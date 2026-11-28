@@ -54,6 +54,33 @@ export function teachColour(teach: number): string {
   return tone((HEAVY_LOAD - teach) / (HEAVY_LOAD - LIGHT_LOAD));
 }
 
+// The glow behind a course on the calendar. It has its own green, yellow, orange and red,
+// because a glow in blue and white would hardly show on a dark card. The numbers keep their
+// own blue, white and peach (difficultyColour), so the two never replace each other.
+// It runs over the same range as difficultyColour: 3 and below is green, 8 and above is red.
+const GLOW_STOPS: readonly Rgb[] = [
+  [110, 220, 150],
+  [240, 214, 96],
+  [245, 156, 82],
+  [240, 96, 86],
+];
+/** The four stops as CSS, for the strip in the legend. */
+export const GLOW_SCALE = GLOW_STOPS.map((c) => `rgb(${c.join(" ")})`);
+
+/** The glow colour of a course's overall difficulty: green when easy, red when hard. */
+export function glowColour(score: number): string {
+  // A score that is not a number (a bad row) must not break the calendar: it gets the middle.
+  if (!Number.isFinite(score)) score = (EASY_COURSE + HARD_COURSE) / 2;
+  const share = Math.min(Math.max((score - EASY_COURSE) / (HARD_COURSE - EASY_COURSE), 0), 1);
+  const at = share * (GLOW_STOPS.length - 1);
+  const index = Math.min(Math.floor(at), GLOW_STOPS.length - 2);
+  const part = at - index;
+  const mixed = GLOW_STOPS[index].map((value, i) =>
+    Math.round(value + (GLOW_STOPS[index + 1][i] - value) * part),
+  );
+  return `rgb(${mixed.join(" ")})`;
+}
+
 // From the blue (0) through white (0.5) to the warm tone (1).
 function tone(position: number): string {
   const share = Math.min(Math.max(position, 0), 1);

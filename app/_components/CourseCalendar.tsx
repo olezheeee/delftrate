@@ -10,6 +10,8 @@ import { PROGRAMMES, YEARS, programmeName } from "@/lib/auth/programmes";
 import {
   courseHref,
   difficultyColour,
+  glowColour,
+  GLOW_SCALE,
   layoutCalendar,
   LOAD_SCALE,
   loadColour,
@@ -199,6 +201,14 @@ export function CourseCalendar({
             />
             to the hardest (10)
           </span>
+          <span className={styles.legendItem}>
+            <span
+              className={styles.scale}
+              style={{ background: `linear-gradient(90deg, ${GLOW_SCALE.join(", ")})` }}
+              aria-hidden="true"
+            />
+            Glow: easy (green) to hard (red)
+          </span>
           {CIRCLES.filter(({ kind }) => kind !== "score").map(({ kind, name }) => (
             <span key={kind} className={styles.legendItem}>
               <span className={styles.swatch} data-kind={kind} aria-hidden="true" />
@@ -299,6 +309,9 @@ function CourseLink({
   className: string;
   style: CSSProperties;
 }) {
+  // A rated course glows in the colour of its score. The glow is only for the eye.
+  const score = numbers?.score ?? null;
+  const glow = score !== null && Number.isFinite(score) ? score : null;
   return (
     // No prefetch: the course sheet needs an account, and for a signed-out visitor every
     // prefetch would only be answered with the login page.
@@ -306,7 +319,8 @@ function CourseLink({
       href={courseHref(course.code, signedIn)}
       prefetch={false}
       className={className}
-      style={style}
+      style={glow === null ? style : ({ ...style, "--glow": glowColour(glow) } as CSSProperties)}
+      data-glow={glow === null ? undefined : ""}
       aria-label={
         `${course.code} ${course.name}, ${quarterLabel(course.quarters).toLowerCase()}` +
         (numbers ? `, ${ratingText(numbers)}` : "")
