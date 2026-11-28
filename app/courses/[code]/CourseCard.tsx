@@ -652,6 +652,7 @@ export function CourseCard({
                     value={rating[criterion.key] ?? null}
                     onChange={set(criterion.key)}
                     scale={criterion.key === "interest" ? "quality" : "hardness"}
+                    ends={{ low: criterion.low, high: criterion.high }}
                   />
                 </div>
               ))}
@@ -673,6 +674,7 @@ export function CourseCard({
                         hint={criterion.hint}
                         value={rating[professorKey(criterion)] ?? null}
                         onChange={set(professorKey(criterion))}
+                        ends={{ low: criterion.low, high: criterion.high }}
                       />
                     </div>
                   ))}
