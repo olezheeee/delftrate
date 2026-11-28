@@ -85,6 +85,34 @@
       "year": 1,
       "quarters": [4],
       "professors": ["Dr. C.E. Brandt", "I.C. de Bruin MSc", "Prof.dr. O.E. Scharenborg"]
+    },
+    {
+      "code": "CSE21B",
+      "name": "Algorithm Design",
+      "year": 2,
+      "quarters": [1],
+      "professors": ["S. Hugtenburg MSc BSc", "Prof.dr. M.M. de Weerdt", "Dr. E. Demirović"]
+    },
+    {
+      "code": "CSE21C",
+      "name": "Operating Systems",
+      "year": 2,
+      "quarters": [1],
+      "professors": ["Dr. J.E.A.P. Decouchant", "Dr. K. Atasu"]
+    },
+    {
+      "code": "CSE22A",
+      "name": "Machine Learning",
+      "year": 2,
+      "quarters": [2],
+      "professors": ["Dr.ir. J.H. Krijthe", "Dr. M.A. Migut", "E. Congeduti"]
+    },
+    {
+      "code": "CSE200",
+      "name": "Software Project",
+      "year": 2,
+      "quarters": [4],
+      "professors": ["Ir. T.A.R. Overklift Vaupel Klein", "I.C. de Bruin MSc", "Dr.ir. H. Wang", "Ir. O.W. Visser", "Dr. M. Skrodzki"]
     }
   ]
 }
