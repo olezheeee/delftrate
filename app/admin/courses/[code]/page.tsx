@@ -11,7 +11,11 @@ import {
   visibilityLabel,
   type CriterionRow,
 } from "@/lib/admin/course";
+import { groupManualVotes, voteKey } from "@/lib/admin/manual-votes";
 import { programmeName } from "@/lib/auth/programmes";
+import { ChangeLog } from "@/app/admin/ChangeLog";
+import { HideSwitch } from "./HideSwitch";
+import { ManualVotes } from "./ManualVotes";
 import styles from "./course.module.css";
 
 export const metadata: Metadata = {
@@ -41,7 +45,8 @@ async function AdminCourse({ params }: { params: PageProps<"/admin/courses/[code
   await requireAdmin();
   const found = await getAdminCourse(decodeURIComponent(code));
   if (!found) notFound();
-  const { course, subject, professors } = found;
+  const { course, subject, professors, manualVotes } = found;
+  const grouped = groupManualVotes(manualVotes);
 
   return (
     <main className={styles.main}>
@@ -58,8 +63,10 @@ async function AdminCourse({ params }: { params: PageProps<"/admin/courses/[code
         </p>
       </div>
 
-      {/* Next round: the manual-vote editor goes into each block below. */}
       <Block
+        courseId={course.id}
+        professorId={null}
+        grouped={grouped}
         title="Subject"
         visibility={visibilityLabel(subject)}
         criteria={subjectCriteria(subject)}
@@ -72,21 +79,39 @@ async function AdminCourse({ params }: { params: PageProps<"/admin/courses/[code
         professors.map((p) => (
           <Block
             key={p.id}
+            courseId={course.id}
+            professorId={p.id}
+            hidden={p.hidden}
+            grouped={grouped}
             title={p.name}
             visibility={visibilityLabel(p.stats, p.hidden)}
             criteria={professorCriteria(p.stats)}
           />
         ))
       )}
+      <section className={styles.block} aria-labelledby="log-title">
+        <h2 id="log-title" className={styles.blockTitle}>
+          Change log
+        </h2>
+        <ChangeLog courseId={course.id} limit={50} />
+      </section>
     </main>
   );
 }
 
 function Block({
+  courseId,
+  professorId,
+  hidden,
+  grouped,
   title,
   visibility,
   criteria,
 }: {
+  courseId: string;
+  professorId: string | null;
+  hidden?: boolean;
+  grouped: Map<string, Map<number, number>>;
   title: string;
   visibility: { visible: boolean; text: string };
   criteria: CriterionRow[];
@@ -98,6 +123,7 @@ function Block({
         <span className={`${styles.badge} ${visibility.visible ? styles.badgeOk : styles.badgeWarn}`}>
           {visibility.text}
         </span>
+        {professorId ? <HideSwitch professorId={professorId} hidden={hidden ?? false} /> : null}
       </div>
       <ul className={styles.criteria}>
         {criteria.map((c) => (
@@ -109,6 +135,13 @@ function Block({
                 {c.votes} {c.votes === 1 ? "vote" : "votes"}
               </span>
             </span>
+            <ManualVotes
+              courseId={courseId}
+              professorId={professorId}
+              criterion={c.key}
+              label={c.label}
+              initial={[...(grouped.get(voteKey(professorId, c.key)) ?? [])]}
+            />
           </li>
         ))}
       </ul>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sumActivity, type ActivityRow } from "./activity";
+import { sumActivity, toHiddenProfessors, type ActivityRow } from "./activity";
 import { filterCourses } from "./filter-courses";
 
 const courses = [
@@ -20,6 +20,19 @@ describe("filterCourses", () => {
   it("filters by programme", () => {
     expect(filterCourses(courses, "", "ae").map((c) => c.code)).toEqual(["AE1110"]);
     expect(filterCourses(courses, "intro", "cs")).toEqual([]);
+  });
+});
+
+describe("toHiddenProfessors", () => {
+  it("lists course codes per professor, sorted by name", () => {
+    const rows = [
+      { id: "2", name: "Dr Z", course_professors: [{ courses: { code: "CS4000" } }, { courses: { code: "AE1110" } }] },
+      { id: "1", name: "Dr A", course_professors: [{ courses: null }] },
+    ];
+    expect(toHiddenProfessors(rows)).toEqual([
+      { id: "1", name: "Dr A", courses: [] },
+      { id: "2", name: "Dr Z", courses: ["AE1110", "CS4000"] },
+    ]);
   });
 });
 

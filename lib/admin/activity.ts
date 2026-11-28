@@ -34,6 +34,39 @@ export function sumActivity(rows: readonly ActivityRow[]): ActivityTotals {
   return total;
 }
 
+export type HiddenProfessor = { id: string; name: string; courses: string[] };
+
+type HiddenProfessorRow = {
+  id: string;
+  name: string;
+  course_professors: { courses: { code: string } | null }[];
+};
+
+export function toHiddenProfessors(rows: readonly HiddenProfessorRow[]): HiddenProfessor[] {
+  return rows
+    .map((r) => ({
+      id: r.id,
+      name: r.name,
+      courses: r.course_professors.flatMap((cp) => (cp.courses ? [cp.courses.code] : [])).sort(),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function getHiddenProfessors(): Promise<HiddenProfessor[]> {
+  const supabase = await createClient();
+  const { data, error, count } = await supabase
+    .from("professors")
+    .select("id, name, course_professors(courses(code))", { count: "exact" })
+    .eq("hidden", true)
+    .order("name");
+  if (error) throw new Error(`The hidden professors could not be read: ${error.message}`);
+  // As for the courses: a list cut off by the API row limit is an error, not a short list.
+  if (count !== null && data.length < count) {
+    throw new Error(`Only ${data.length} of ${count} hidden professors were read: the API row limit was reached.`);
+  }
+  return toHiddenProfessors(data as unknown as HiddenProfessorRow[]);
+}
+
 export async function getAdminActivity(): Promise<{ rows: ActivityRow[]; total: ActivityTotals }> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("admin_activity");

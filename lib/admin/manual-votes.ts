@@ -1,0 +1,117 @@
+// Pure helpers for the manual-votes editor and the hide switch: the criteria, the strict
+// input checks used by the Server Actions, and the grouping of the stored rows.
+
+export type Criterion =
+  | "difficulty"
+  | "exam_level"
+  | "interest"
+  | "engagement"
+  | "understanding"
+  | "approachability";
+
+export const CRITERIA: ReadonlyArray<{ key: Criterion; label: string; professor: boolean }> = [
+  { key: "difficulty", label: "Difficulty", professor: false },
+  { key: "exam_level", label: "Exam level", professor: false },
+  { key: "interest", label: "Interest", professor: false },
+  { key: "engagement", label: "Engagement", professor: true },
+  { key: "understanding", label: "Understanding", professor: true },
+  { key: "approachability", label: "Approachability", professor: true },
+];
+
+export const MAX_COUNT = 50;
+export const MAX_VALUE = 10;
+
+export type ManualVoteInput = {
+  courseId: string;
+  professorId: string | null;
+  criterion: Criterion;
+  value: number;
+  count: number;
+};
+
+export type ManualVoteRow = {
+  professor_id: string | null;
+  criterion: string;
+  value: number;
+  count: number;
+};
+
+export type Parsed<T> = { ok: true; data: T } | { ok: false; error: string };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isRecord(x: unknown): x is Record<string, unknown> {
+  return typeof x === "object" && x !== null && !Array.isArray(x);
+}
+
+function isUuid(x: unknown): x is string {
+  return typeof x === "string" && UUID.test(x);
+}
+
+function isIntIn(x: unknown, min: number, max: number): x is number {
+  return typeof x === "number" && Number.isInteger(x) && x >= min && x <= max;
+}
+
+export function parseManualVoteInput(input: unknown): Parsed<ManualVoteInput> {
+  if (!isRecord(input)) return { ok: false, error: "The request is not valid." };
+  if (!isUuid(input.courseId)) return { ok: false, error: "The course is not valid." };
+  const criterion = CRITERIA.find((c) => c.key === input.criterion);
+  if (!criterion) return { ok: false, error: "The criterion is not valid." };
+  const hasProfessor = input.professorId !== undefined && input.professorId !== null;
+  if (criterion.professor) {
+    if (!isUuid(input.professorId)) return { ok: false, error: "The professor is not valid." };
+  } else if (hasProfessor) {
+    return { ok: false, error: "This criterion has no professor." };
+  }
+  if (!isIntIn(input.value, 0, MAX_VALUE)) {
+    return { ok: false, error: `The value must be a whole number from 0 to ${MAX_VALUE}.` };
+  }
+  if (!isIntIn(input.count, 0, MAX_COUNT)) {
+    return { ok: false, error: `The number of votes must be a whole number from 0 to ${MAX_COUNT}.` };
+  }
+  return {
+    ok: true,
+    data: {
+      courseId: input.courseId,
+      professorId: criterion.professor ? (input.professorId as string) : null,
+      criterion: criterion.key,
+      value: input.value,
+      count: input.count,
+    },
+  };
+}
+
+export function parseHiddenInput(input: unknown): Parsed<{ professorId: string; hidden: boolean }> {
+  if (!isRecord(input)) return { ok: false, error: "The request is not valid." };
+  if (!isUuid(input.professorId)) return { ok: false, error: "The professor is not valid." };
+  if (typeof input.hidden !== "boolean") return { ok: false, error: "The setting is not valid." };
+  return { ok: true, data: { professorId: input.professorId, hidden: input.hidden } };
+}
+
+/** Key of one editor: the professor (or "subject") and the criterion. */
+export function voteKey(professorId: string | null, criterion: string): string {
+  return `${professorId ?? "subject"}:${criterion}`;
+}
+
+/** Per (professor or null, criterion): a map from value to count. Zero counts are left out. */
+export function groupManualVotes(rows: ManualVoteRow[]): Map<string, Map<number, number>> {
+  const grouped = new Map<string, Map<number, number>>();
+  for (const row of rows) {
+    if (row.count <= 0) continue;
+    const key = voteKey(row.professor_id, row.criterion);
+    let counts = grouped.get(key);
+    if (!counts) {
+      counts = new Map();
+      grouped.set(key, counts);
+    }
+    counts.set(row.value, row.count);
+  }
+  return grouped;
+}
+
+/** The number of manual votes in one map. */
+export function manualTotal(counts: ReadonlyMap<number, number>): number {
+  let total = 0;
+  for (const n of counts.values()) total += n;
+  return total;
+}

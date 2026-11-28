@@ -2,6 +2,7 @@
 // minimum, and every professor, hidden ones included. Uses the Supabase server client, so
 // the component that calls it must sit inside <Suspense>. The database returns this data
 // only to admins; the page gate (requireAdmin) is checked before calling it.
+import type { ManualVoteRow } from "@/lib/admin/manual-votes";
 import type { ProfessorStatsRow, SubjectStatsRow } from "@/lib/score";
 import { createClient } from "@/lib/supabase/server";
 
@@ -18,6 +19,7 @@ export type AdminCourse = {
     hidden: boolean;
     stats: ProfessorStatsRow | null;
   }>;
+  manualVotes: ManualVoteRow[];
 };
 
 export type CriterionRow = {
@@ -87,16 +89,18 @@ export async function getAdminCourse(code: string): Promise<AdminCourse | null> 
   if (error) throw new Error(`The course could not be read: ${error.message}`);
   if (!course) return null;
 
-  const [links, subject, professorStats] = await Promise.all([
+  const [links, subject, professorStats, manual] = await Promise.all([
     supabase.from("course_professors").select("professors (id, name, hidden)").eq("course_id", course.id),
     supabase.rpc("course_subject_stats", { p_course_id: course.id }),
     supabase.rpc("course_professor_stats", { p_course_id: course.id }),
+    supabase.from("manual_votes").select("professor_id, criterion, value, count").eq("course_id", course.id),
   ]);
   if (links.error) throw new Error(`The professors could not be read: ${links.error.message}`);
   if (subject.error) throw new Error(`The subject averages could not be read: ${subject.error.message}`);
   if (professorStats.error) {
     throw new Error(`The professor averages could not be read: ${professorStats.error.message}`);
   }
+  if (manual.error) throw new Error(`The manual votes could not be read: ${manual.error.message}`);
 
   const statsById = new Map((professorStats.data as ProfessorStatsRow[]).map((row) => [row.professor_id, row]));
   const professors = links.data
@@ -114,5 +118,6 @@ export async function getAdminCourse(code: string): Promise<AdminCourse | null> 
     },
     subject: (subject.data[0] as SubjectStatsRow | undefined) ?? null,
     professors,
+    manualVotes: manual.data,
   };
 }

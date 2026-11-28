@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { getAdminActivity, getAdminCourses } from "@/lib/admin/activity";
+import { getAdminActivity, getAdminCourses, getHiddenProfessors } from "@/lib/admin/activity";
 import { requireAdmin } from "@/lib/admin/access";
+import { ChangeLog } from "./ChangeLog";
 import { CourseSearch } from "./CourseSearch";
 import styles from "./admin.module.css";
 
@@ -32,7 +33,11 @@ const fmt = new Intl.NumberFormat("en");
 
 async function AdminHome() {
   await requireAdmin(); // first: nothing is read before the admin check
-  const [activity, courses] = await Promise.all([getAdminActivity(), getAdminCourses()]);
+  const [activity, courses, hidden] = await Promise.all([
+    getAdminActivity(),
+    getAdminCourses(),
+    getHiddenProfessors(),
+  ]);
   const { rows, total } = activity;
   const programmes = rows.map((r) => ({ id: r.programme_id, name: r.programme_name }));
 
@@ -87,6 +92,38 @@ async function AdminHome() {
             </tbody>
           </table>
         </div>
+      </section>
+      <section className={styles.section} aria-labelledby="hidden-h">
+        <h2 id="hidden-h" className={styles.h2}>
+          Hidden professors
+        </h2>
+        {hidden.length === 0 ? (
+          <p className={styles.empty}>No professor is hidden</p>
+        ) : (
+          <ul className={styles.hidden}>
+            {hidden.map((p) => (
+              <li key={p.id} className={styles.hiddenItem}>
+                <span>{p.name}</span>
+                <span className={styles.hiddenCodes}>
+                  {p.courses.map((code) => (
+                    <Link key={code} href={`/admin/courses/${encodeURIComponent(code)}`}>
+                      {code}
+                    </Link>
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className={styles.section} aria-labelledby="log-h">
+        <h2 id="log-h" className={styles.h2}>
+          Change log
+        </h2>
+        <ChangeLog limit={20} />
+        <Link href="/admin/log" className={styles.more}>
+          Change log (newest 500)
+        </Link>
       </section>
       <section className={styles.section} aria-labelledby="courses-h">
         <h2 id="courses-h" className={styles.h2}>

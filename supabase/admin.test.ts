@@ -235,3 +235,170 @@ describe("admin_activity() and admin_change_log()", () => {
     });
   });
 });
+
+// ---------------------------------------------------------------------------
+// Manual votes and hiding, as an admin and as students experience them.
+// ---------------------------------------------------------------------------
+function setManualVotes(userId: string | null, course: string, professor: string | null, criterion: string, value: number, count: number) {
+  return rows(
+    userId,
+    "select public.set_manual_votes(p_course_id => $1, p_professor_id => $2, p_criterion => $3, p_value => $4, p_count => $5)",
+    [course, professor, criterion, value, count],
+  );
+}
+
+function rate(userId: string | null, course: string, professor: string, values: number[]) {
+  return rows(userId, "select public.submit_rating($1, $2, $3, $4, $5, $6, $7, $8)", [course, professor, ...values]);
+}
+
+async function subjectStats(userId: string | null, course: string): Promise<Row> {
+  return (await rows(userId, "select * from public.course_subject_stats($1)", [course]))[0];
+}
+
+async function professorStats(userId: string | null, course: string, professor: string): Promise<Row | undefined> {
+  return (
+    await rows(userId, "select * from public.course_professor_stats($1) where professor_id = $2", [course, professor])
+  )[0];
+}
+
+const num = (value: unknown) => Number(value);
+
+describe("manual votes as the admin sees them: the 30 then 20 example", () => {
+  it("changes the average and the vote count exactly with the count, and logs every change", async () => {
+    // Two student ratings with difficulty 2 and 4 (sum 6, 2 votes, average 3).
+    await rate(student, cse, ada, [2, 5, 5, 5, 5, 5]);
+    await rate(other, cse, ada, [4, 5, 5, 5, 5, 5]);
+    let stats = await subjectStats(admin, cse);
+    expect(stats.difficulty_votes).toBe(2);
+    expect(num(stats.difficulty)).toBeCloseTo(3, 2);
+
+    // 30 votes of 5: (6 + 150) / 32 = 4.875
+    await setManualVotes(admin, cse, null, "difficulty", 5, 30);
+    stats = await subjectStats(admin, cse);
+    expect(stats.difficulty_votes).toBe(32);
+    expect(num(stats.difficulty)).toBeCloseTo(4.875, 2);
+
+    // Down to 20: exactly 10 votes are gone. (6 + 100) / 22 = 4.8181...
+    await setManualVotes(admin, cse, null, "difficulty", 5, 20);
+    stats = await subjectStats(admin, cse);
+    expect(stats.difficulty_votes).toBe(22);
+    expect(num(stats.difficulty)).toBeCloseTo(106 / 22, 2);
+
+    // Down to 0: only the two student ratings are left, (2 + 4) / 2 = 3.
+    await setManualVotes(admin, cse, null, "difficulty", 5, 0);
+    stats = await subjectStats(admin, cse);
+    expect(stats.difficulty_votes).toBe(2);
+    expect(num(stats.difficulty)).toBeCloseTo(3, 2);
+
+    expect(
+      await rows(admin, "select criterion, value, old_count, new_count from public.manual_vote_changes order by id"),
+    ).toEqual([
+      { criterion: "difficulty", value: 5, old_count: 0, new_count: 30 },
+      { criterion: "difficulty", value: 5, old_count: 30, new_count: 20 },
+      { criterion: "difficulty", value: 5, old_count: 20, new_count: 0 },
+    ]);
+  });
+});
+
+describe("several manual values for one criterion", () => {
+  it("are stored side by side, change independently and are averaged together", async () => {
+    await setManualVotes(admin, cse, null, "difficulty", 5, 30);
+    await setManualVotes(admin, cse, null, "difficulty", 8, 10);
+    let stats = await subjectStats(admin, cse);
+    expect(stats.difficulty_votes).toBe(40);
+    // (30 x 5 + 10 x 8) / 40 = 5.75
+    expect(num(stats.difficulty)).toBeCloseTo(5.75, 2);
+
+    // Changing the 8s leaves the 5s alone: (30 x 5 + 20 x 8) / 50 = 6.2
+    await setManualVotes(admin, cse, null, "difficulty", 8, 20);
+    expect(await rows(admin, "select value, count from public.manual_votes order by value")).toEqual([
+      { value: 5, count: 30 },
+      { value: 8, count: 20 },
+    ]);
+    stats = await subjectStats(admin, cse);
+    expect(stats.difficulty_votes).toBe(50);
+    expect(num(stats.difficulty)).toBeCloseTo(6.2, 2);
+  });
+});
+
+describe("manual votes make a professor visible to students", () => {
+  beforeEach(async () => {
+    const students = [student, other, await createUser(db, { programme: "CSE" }), await createUser(db, { programme: "CSE" })];
+    for (const s of students) await rate(s, cse, ada, [5, 5, 5, 8, 8, 8]);
+  });
+
+  const nothingShown = (row: Row | undefined) => {
+    expect(row).toBeDefined();
+    expect(row?.engagement).toBeNull();
+    expect(row?.understanding).toBeNull();
+    expect(row?.approachability).toBeNull();
+    expect(row?.enough_votes).toBe(false);
+  };
+
+  it("only once every criterion reaches 10, counting students and manual votes together", async () => {
+    nothingShown(await professorStats(student, cse, ada));
+    expect((await professorStats(student, cse, ada))?.votes).toBe(4);
+
+    // 4 + 5 = 9 votes in every criterion: still hidden from the student.
+    for (const c of ["engagement", "understanding", "approachability"]) await setManualVotes(admin, cse, ada, c, 5, 5);
+    nothingShown(await professorStats(student, cse, ada));
+    expect((await professorStats(student, cse, ada))?.votes).toBe(9);
+
+    // One more in two of the three criteria: the block counts its smallest, still 9.
+    await setManualVotes(admin, cse, ada, "engagement", 5, 6);
+    await setManualVotes(admin, cse, ada, "understanding", 5, 6);
+    nothingShown(await professorStats(student, cse, ada));
+    expect((await professorStats(student, cse, ada))?.votes).toBe(9);
+
+    // The third criterion reaches 10 as well: now the student sees the averages.
+    await setManualVotes(admin, cse, ada, "approachability", 5, 6);
+    const seen = await professorStats(student, cse, ada);
+    expect(seen?.enough_votes).toBe(true);
+    expect(seen?.votes).toBe(10);
+    // (4 x 8 + 6 x 5) / 10 = 6.2 for every criterion
+    expect(num(seen?.engagement)).toBeCloseTo(6.2, 2);
+    expect(num(seen?.understanding)).toBeCloseTo(6.2, 2);
+    expect(num(seen?.approachability)).toBeCloseTo(6.2, 2);
+  });
+});
+
+describe("hiding a professor as a student sees it", () => {
+  it("removes them from the course and the list, and showing them again gives back the same numbers", async () => {
+    for (let i = 0; i < 10; i++) {
+      const s = await createUser(db, { programme: "CSE" });
+      await rate(s, cse, ada, [5, 5, 5, 7, 6, 9]);
+    }
+    const before = await professorStats(student, cse, ada);
+    expect(before?.enough_votes).toBe(true);
+    expect(before?.votes).toBe(10);
+    expect(num(before?.engagement)).toBeCloseTo(7, 2);
+
+    await setHidden(admin, ada, true);
+    expect(await professorStats(student, cse, ada)).toBeUndefined();
+    expect(await rows(student, "select id from public.professors where id = $1", [ada])).toEqual([]);
+    // The admin still sees them.
+    expect(await rows(admin, "select id from public.professors where id = $1", [ada])).toHaveLength(1);
+
+    await setHidden(admin, ada, false);
+    expect(await professorStats(student, cse, ada)).toEqual(before);
+    expect(await rows(student, "select id from public.professors where id = $1", [ada])).toHaveLength(1);
+  });
+});
+
+describe("non-admins cannot change votes or hide professors", () => {
+  it("refuses a student and a signed-out visitor", async () => {
+    await expect(setManualVotes(student, cse, null, "difficulty", 5, 10)).rejects.toThrow(/row-level security/);
+    await expect(setManualVotes(null, cse, null, "difficulty", 5, 10)).rejects.toThrow(/permission denied/);
+    expect(await one("select count(*)::int from public.manual_votes")).toBe(0);
+    expect(await one("select count(*)::int from public.manual_vote_changes")).toBe(0);
+
+    // A student's update changes no row; a signed-out visitor is refused.
+    const result = await as(db, student, (tx) =>
+      tx.query("update public.professors set hidden = true where id = $1", [ada]),
+    );
+    expect(result.affectedRows).toBe(0);
+    await expect(setHidden(null, ada, true)).rejects.toThrow(/permission denied/);
+    expect(await one("select hidden from public.professors where id = $1", [ada])).toBe(false);
+    expect(await log()).toEqual([]);
+  });
+});

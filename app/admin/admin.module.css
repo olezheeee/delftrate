@@ -186,6 +186,38 @@
   font-size: 13px;
   color: hsl(var(--fg) / 0.55);
 }
+.back {
+  font-size: 14px;
+  color: hsl(var(--fg) / 0.65);
+}
+.back:hover {
+  color: var(--accent);
+}
+.hidden {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hiddenItem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--line);
+}
+.hiddenCodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.hiddenCodes a {
+  color: var(--accent);
+}
+.more {
+  display: inline-block;
+  margin-top: 14px;
+  color: var(--accent);
+}
 .skeleton {
   min-height: 240px;
 }

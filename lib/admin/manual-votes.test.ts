@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import { groupManualVotes, manualTotal, parseHiddenInput, parseManualVoteInput, voteKey } from "./manual-votes";
+
+const C = "11111111-1111-4111-8111-111111111111";
+const P = "22222222-2222-4222-8222-222222222222";
+
+describe("parseManualVoteInput", () => {
+  it("accepts a subject criterion without professor", () => {
+    const r = parseManualVoteInput({ courseId: C, criterion: "difficulty", value: 5, count: 30 });
+    expect(r).toEqual({
+      ok: true,
+      data: { courseId: C, professorId: null, criterion: "difficulty", value: 5, count: 30 },
+    });
+  });
+  it("accepts a professor criterion with professor, and the limits", () => {
+    expect(parseManualVoteInput({ courseId: C, professorId: P, criterion: "engagement", value: 0, count: 50 }).ok).toBe(true);
+    expect(parseManualVoteInput({ courseId: C, professorId: P, criterion: "engagement", value: 10, count: 0 }).ok).toBe(true);
+  });
+  it("requires a professor for professor criteria", () => {
+    expect(parseManualVoteInput({ courseId: C, criterion: "engagement", value: 5, count: 1 }).ok).toBe(false);
+    expect(parseManualVoteInput({ courseId: C, professorId: "x", criterion: "engagement", value: 5, count: 1 }).ok).toBe(false);
+  });
+  it("rejects a professor on subject criteria", () => {
+    expect(parseManualVoteInput({ courseId: C, professorId: P, criterion: "interest", value: 5, count: 1 }).ok).toBe(false);
+  });
+  it("rejects bad values, counts, criteria and ids", () => {
+    const ok = { courseId: C, criterion: "difficulty", value: 5, count: 1 };
+    for (const bad of [
+      { ...ok, value: 11 },
+      { ...ok, value: -1 },
+      { ...ok, value: 2.5 },
+      { ...ok, value: "5" },
+      { ...ok, count: 51 },
+      { ...ok, count: -1 },
+      { ...ok, count: 1.5 },
+      { ...ok, count: NaN },
+      { ...ok, criterion: "other" },
+      { ...ok, courseId: "nope" },
+    ]) {
+      expect(parseManualVoteInput(bad).ok).toBe(false);
+    }
+    expect(parseManualVoteInput(null).ok).toBe(false);
+    expect(parseManualVoteInput([]).ok).toBe(false);
+  });
+});
+
+describe("parseHiddenInput", () => {
+  it("accepts a uuid and a boolean", () => {
+    expect(parseHiddenInput({ professorId: P, hidden: true })).toEqual({
+      ok: true,
+      data: { professorId: P, hidden: true },
+    });
+  });
+  it("rejects anything else", () => {
+    expect(parseHiddenInput({ professorId: P, hidden: "true" }).ok).toBe(false);
+    expect(parseHiddenInput({ professorId: "1", hidden: true }).ok).toBe(false);
+    expect(parseHiddenInput(undefined).ok).toBe(false);
+  });
+});
+
+describe("groupManualVotes and manualTotal", () => {
+  const grouped = groupManualVotes([
+    { professor_id: null, criterion: "difficulty", value: 5, count: 30 },
+    { professor_id: null, criterion: "difficulty", value: 7, count: 2 },
+    { professor_id: P, criterion: "engagement", value: 8, count: 4 },
+    { professor_id: null, criterion: "interest", value: 3, count: 0 },
+  ]);
+  it("groups per professor and criterion", () => {
+    expect(grouped.get(voteKey(null, "difficulty"))).toEqual(new Map([[5, 30], [7, 2]]));
+    expect(grouped.get(voteKey(P, "engagement"))).toEqual(new Map([[8, 4]]));
+  });
+  it("leaves out zero counts", () => {
+    expect(grouped.has(voteKey(null, "interest"))).toBe(false);
+  });
+  it("sums counts", () => {
+    expect(manualTotal(grouped.get(voteKey(null, "difficulty"))!)).toBe(32);
+    expect(manualTotal(new Map())).toBe(0);
+  });
+});
