@@ -42,13 +42,12 @@ export async function getCourseSheet(
   // The access rules already keep hidden professors from students; an admin receives them
   // with hidden set, and buildCourseSheet leaves them out. The ranks among all courses are
   // worked out by the database (course_ranks()), in one call.
-  const [links, subject, professors, rankRows, distribution, trend] = await Promise.all([
+  const [links, subject, professors, rankRows, distribution] = await Promise.all([
     supabase.from("course_professors").select("professors (id, name, hidden)").eq("course_id", course.id),
     supabase.rpc("course_subject_stats", { p_course_id: course.id }),
     supabase.rpc("course_professor_stats", { p_course_id: course.id }),
     supabase.rpc("course_ranks", { p_course_id: course.id }),
     supabase.rpc("course_vote_distribution", { p_course_id: course.id }),
-    supabase.rpc("course_vote_trend", { p_course_id: course.id }),
   ]);
   if (links.error) throw new Error(`The professors could not be read: ${links.error.message}`);
   if (subject.error) throw new Error(`The subject averages could not be read: ${subject.error.message}`);
@@ -62,9 +61,9 @@ export async function getCourseSheet(
 
   // The vote details are extra too: without them the card has no charts.
   let details: CourseVoteDetails = {};
-  if (distribution.error || trend.error) {
-    console.error("Vote details left out: they could not be read.", (distribution.error ?? trend.error)?.message);
-  } else details = detailsFromRows(distribution.data, trend.data);
+  if (distribution.error) {
+    console.error("Vote details left out: they could not be read.", distribution.error.message);
+  } else details = detailsFromRows(distribution.data);
 
   return {
     course: {

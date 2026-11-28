@@ -1257,204 +1257,167 @@ describe("the vote distribution of a course", () => {
   });
 });
 
-describe("the vote trend of a course", () => {
-  const trend = (userId: string | null, course = cse) =>
-    rows(
-      userId,
-      "select professor_id, criterion, month::text as month, average, votes from public.course_vote_trend($1)",
-      [course],
+describe("the counts of student vote changes", () => {
+  // The counts as one sorted list of [professor, criterion, value, in, out], for this course.
+  const counts = () =>
+    db
+      .query<Row>(
+        `select professor_id, criterion::text as criterion, value::float as value, votes_in, votes_out
+         from private.rating_counts order by professor_id nulls first, criterion, value`,
+      )
+      .then((r) => r.rows);
+  const sorted = (list: Row[]) =>
+    [...list].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+
+  // Per course, professor, criterion and value: votes in minus votes out, against the ratings
+  // that exist now.
+  async function expectCountsMatchRatings() {
+    const counted = await db.query<Row>(
+      `select course_id, professor_id, criterion::text as criterion, value::float as value,
+         sum(votes_in - votes_out)::int as n
+       from private.rating_counts group by 1, 2, 3, 4 having sum(votes_in - votes_out) <> 0`,
     );
-  const of = async (userId: string | null, professor: string | null, criterion: string) =>
-    (await trend(userId)).filter((r) => r.professor_id === professor && r.criterion === criterion);
-  const logRows = (criterion: string, professor: string | null) =>
-    db.query<{ id: number; value: number }>(
-      "select id, value from public.manual_vote_changes where criterion = $1 and professor_id is not distinct from $2 order by id",
-      [criterion, professor],
+    const current = await db.query<Row>(
+      `select course_id, null::uuid as professor_id, c.criterion::text as criterion, c.value::float as value, count(*)::int as n
+       from public.subject_ratings r
+       cross join lateral (values
+         ('difficulty'::public.criterion, r.difficulty),
+         ('exam_level'::public.criterion, r.exam_level),
+         ('interest'::public.criterion, r.interest)) as c(criterion, value)
+       group by 1, 2, 3, 4
+       union all
+       select course_id, professor_id, c.criterion::text, c.value::float, count(*)::int
+       from public.professor_ratings r
+       cross join lateral (values
+         ('engagement'::public.criterion, r.engagement),
+         ('understanding'::public.criterion, r.understanding),
+         ('approachability'::public.criterion, r.approachability)) as c(criterion, value)
+       group by 1, 2, 3, 4`,
     );
-  const moveLog = (id: number, at: string) =>
-    db.query("update public.manual_vote_changes set changed_at = $2 where id = $1", [id, at]);
+    expect(sorted(counted.rows)).toEqual(sorted(current.rows));
+  }
 
-  it("is closed to a signed-out visitor", async () => {
-    await expect(trend(null)).rejects.toThrow(/permission denied/);
+  it("counts each value of a new rating as come in", async () => {
+    await rate(student, cse, ada, [7, 7.5, 8, 9, 9.5, 10]);
+    expect(sorted(await counts())).toEqual(
+      sorted([
+        { professor_id: ada, criterion: "engagement", value: 9, votes_in: 1, votes_out: 0 },
+        { professor_id: ada, criterion: "understanding", value: 9.5, votes_in: 1, votes_out: 0 },
+        { professor_id: ada, criterion: "approachability", value: 10, votes_in: 1, votes_out: 0 },
+        { professor_id: null, criterion: "difficulty", value: 7, votes_in: 1, votes_out: 0 },
+        { professor_id: null, criterion: "exam_level", value: 7.5, votes_in: 1, votes_out: 0 },
+        { professor_id: null, criterion: "interest", value: 8, votes_in: 1, votes_out: 0 },
+      ]),
+    );
+    await expectCountsMatchRatings();
   });
 
-  it("gives the running average and vote count, starting again after all votes were taken back", async () => {
-    await fillBlocks(10, 5);
-    // Difficulty again, in three steps: 5 votes of 4, 5 of 8, then 2 more of 8.
-    await setManualVotes(admin, cse, null, "difficulty", 5, 0);
-    await setManualVotes(admin, cse, null, "difficulty", 4, 5);
-    await setManualVotes(admin, cse, null, "difficulty", 8, 5);
-    await setManualVotes(admin, cse, null, "difficulty", 8, 7);
-    const steps = (await logRows("difficulty", null)).rows;
-    // The first ten votes of 5, then their removal, then the three steps above.
-    expect(steps).toHaveLength(5);
-    await moveLog(steps[0].id, "2025-10-01 12:00:00+00");
-    await moveLog(steps[1].id, "2025-11-01 12:00:00+00");
-    // 23:30 UTC on 31 December is already 1 January in Amsterdam.
-    await moveLog(steps[2].id, "2025-12-31 23:30:00+00");
-    await moveLog(steps[3].id, "2026-02-10 12:00:00+00");
-    await moveLog(steps[4].id, "2026-03-20 12:00:00+00");
-
-    // From the end back. March (5 of 4 and 7 of 8) is the last month, always a point.
-    // February: only 2 changes before March. January: 5 votes, November: none, too few.
-    // October: 10 votes of 5, and 22 changes since.
-    const found = await of(student, null, "difficulty");
-    expect(found).toEqual([
-      { professor_id: null, criterion: "difficulty", month: "2025-10-01", average: 5, votes: 10 },
-      { professor_id: null, criterion: "difficulty", month: "2026-03-01", average: 76 / 12, votes: 12 },
-    ]);
-  });
-
-  it("leaves out the months before the criterion reached the minimum", async () => {
-    for (const criterion of ["difficulty", "exam_level"] as const) await setManualVotes(admin, cse, null, criterion, 5, 10);
-    for (const criterion of PROFESSOR) await setManualVotes(admin, cse, ada, criterion, 5, 10);
-    // Interest: 4 votes of 2, then 6 of 6, then 2 more of 6, then 8 of 9.
-    await setManualVotes(admin, cse, null, "interest", 2, 4);
-    await setManualVotes(admin, cse, null, "interest", 6, 6);
-    await setManualVotes(admin, cse, null, "interest", 6, 8);
-    await setManualVotes(admin, cse, null, "interest", 9, 8);
-    const steps = (await logRows("interest", null)).rows;
-    await moveLog(steps[0].id, "2025-01-10 12:00:00+00");
-    await moveLog(steps[1].id, "2025-02-10 12:00:00+00");
-    await moveLog(steps[2].id, "2025-03-10 12:00:00+00");
-    await moveLog(steps[3].id, "2025-04-10 12:00:00+00");
-    // April is the last month. March is only 8 changes before it; February 10. January
-    // has only 4 votes.
-    expect(await of(student, null, "interest")).toEqual([
-      { professor_id: null, criterion: "interest", month: "2025-02-01", average: 4.4, votes: 10 },
-      { professor_id: null, criterion: "interest", month: "2025-04-01", average: 6.4, votes: 20 },
-    ]);
-  });
-
-  it("always ends on the current average", async () => {
-    await fillBlocks(10, 5);
-    await db.query("update public.manual_vote_changes set changed_at = '2025-06-01 12:00:00+00'");
-    // Difficulty: 4 votes of 9 in September. September is the current average; June is only
-    // 4 changes before it, so it is not a point: the two together would tell those 4 votes.
-    await setManualVotes(admin, cse, null, "difficulty", 9, 4);
-    const september = (await logRows("difficulty", null)).rows.at(-1)!;
-    await moveLog(september.id, "2025-09-10 12:00:00+00");
-    expect(await of(student, null, "difficulty")).toEqual([
-      { professor_id: null, criterion: "difficulty", month: "2025-09-01", average: 86 / 14, votes: 14 },
-    ]);
-    // 6 more in October: June is now 10 changes before October.
-    await setManualVotes(admin, cse, null, "difficulty", 9, 10);
-    const october = (await logRows("difficulty", null)).rows.at(-1)!;
-    await moveLog(october.id, "2025-10-10 12:00:00+00");
-    expect(await of(student, null, "difficulty")).toEqual([
-      { professor_id: null, criterion: "difficulty", month: "2025-06-01", average: 5, votes: 10 },
-      { professor_id: null, criterion: "difficulty", month: "2025-10-01", average: 7, votes: 20 },
-    ]);
-    for (const user of [student, admin]) {
-      const subject = await subjectStats(user, cse);
-      for (const criterion of SUBJECT) {
-        const found = await of(user, null, criterion);
-        expect(found.at(-1)?.average, criterion).toBeCloseTo(Number(subject[criterion]), 9);
-        expect(found.at(-1)?.votes, criterion).toBe(subject[`${criterion}_votes`]);
-      }
-      const professor = (await professorStats(user, cse, ada)) as Row;
-      for (const criterion of PROFESSOR) {
-        const found = await of(user, ada, criterion);
-        expect(found.at(-1)?.average, criterion).toBeCloseTo(Number(professor[criterion]), 9);
-      }
-    }
-  });
-
-  it("never gives away a handful of student ratings, and counts ratings from the month they were made", async () => {
-    // Ten manual votes of 5 in February.
-    await fillBlocks(10, 5);
-    await db.query("update public.manual_vote_changes set changed_at = '2026-02-10 12:00:00+00'");
-    const april = async () => {
-      await db.query("update public.subject_ratings set created_at = '2026-04-10 12:00:00+00'");
-      await db.query("update public.professor_ratings set created_at = '2026-04-10 12:00:00+00'");
-    };
-    // One student rates 7 in April. April is the current average, which the card shows
-    // anyway; February is not a point, or the two together would tell what that student gave.
+  it("counts the old value as gone and the new one as come in, for a changed value only", async () => {
     await rate(student, cse, ada, [7, 7, 7, 7, 7, 7]);
-    await april();
-    const now = [{ month: "2026-04-01", average: 57 / 11, votes: 11 }];
-    for (const criterion of SUBJECT) expect(await of(student, null, criterion), criterion).toMatchObject(now);
-    for (const criterion of PROFESSOR) expect(await of(student, ada, criterion), criterion).toMatchObject(now);
-    const february = [{ month: "2026-02-01", average: 5, votes: 10 }];
-    // Nine more students rate 7 in April: now ten new votes, so February is a point again.
-    for (let i = 0; i < 9; i += 1) {
-      const classmate = await createUser(db, { programme: "CSE" });
-      await rate(classmate, cse, ada, [7, 7, 7, 7, 7, 7]);
+    await rate(student, cse, ada, [7, 7, 3, 7, 7, 7]);
+    const interest = (await counts()).filter((c) => c.criterion === "interest");
+    expect(interest).toEqual([
+      { professor_id: null, criterion: "interest", value: 3, votes_in: 1, votes_out: 0 },
+      { professor_id: null, criterion: "interest", value: 7, votes_in: 1, votes_out: 1 },
+    ]);
+    expect((await counts()).filter((c) => c.criterion !== "interest").every((c) => c.votes_out === 0)).toBe(true);
+    await expectCountsMatchRatings();
+
+    // The same values again change nothing.
+    const before = await counts();
+    await rate(student, cse, ada, [7, 7, 3, 7, 7, 7]);
+    expect(await counts()).toEqual(before);
+  });
+
+  it("adds two students' votes of the same value into one count", async () => {
+    await rate(student, cse, ada, [5, 5, 5, 5, 5, 5]);
+    await rate(other, cse, ada, [5, 5, 5, 5, 5, 5]);
+    const found = await counts();
+    expect(found).toHaveLength(6);
+    expect(found.every((c) => c.votes_in === 2 && c.votes_out === 0)).toBe(true);
+  });
+
+  it("counts every value as gone when the account is deleted", async () => {
+    await rate(student, cse, ada, [7, 7.5, 8, 9, 9.5, 10]);
+    await rate(other, cse, bob, [1, 2, 3, 4, 5, 6]);
+    await db.query("delete from auth.users where id = $1", [student]);
+    expect(await one("select count(*)::int from public.subject_ratings")).toBe(1);
+    expect(await one("select sum(votes_out)::int from private.rating_counts")).toBe(6);
+    await expectCountsMatchRatings();
+  });
+
+  it("keeps adding up while ratings come, change and go, also when courses and professors go", async () => {
+    await rate(student, cse, ada, [5, 5, 5, 5, 5, 5]);
+    await rate(other, cse, ada, [5, 6, 5, 5, 6, 5]);
+    await expectCountsMatchRatings();
+    await rate(student, cse, ada, [1, 5, 5, 5, 5, 0]);
+    await rate(student, cse, bob, [1, 5, 5, 2, 2, 2]);
+    await rate(other, cse, bob, [4, 4, 4, 8, 8, 8]);
+    await expectCountsMatchRatings();
+    await db.query("delete from public.course_professors where course_id = $1 and professor_id = $2", [cse, bob]);
+    await expectCountsMatchRatings();
+    await db.query("delete from public.professors where id = $1", [ada]);
+    expect(await one("select count(*)::int from public.professor_ratings")).toBe(0);
+    await expectCountsMatchRatings();
+    await db.query("delete from public.courses where id = $1", [cse]);
+    await expectCountsMatchRatings();
+  });
+
+  it("moves the votes of a rating that is moved to another professor", async () => {
+    // For example two copies of one professor that an admin merges by hand.
+    await rate(student, cse, ada, [5, 5, 5, 7, 8, 9]);
+    await db.query("update public.professor_ratings set professor_id = $1 where professor_id = $2", [bob, ada]);
+    await expectCountsMatchRatings();
+  });
+
+  it("counts in the month of the change, in Amsterdam time", async () => {
+    await rate(student, cse, ada, [5, 5, 5, 5, 5, 5]);
+    // Compared with the rating's own time, which is the time of the same transaction.
+    const months = await db.query<{ month: string; rated: string }>(
+      `select distinct c.month::text as month,
+         date_trunc('month', r.created_at at time zone 'Europe/Amsterdam')::date::text as rated
+       from private.rating_counts c, public.subject_ratings r`,
+    );
+    expect(months.rows).toHaveLength(1);
+    expect(months.rows[0].month).toBe(months.rows[0].rated);
+  });
+
+  it("backfills the ratings that exist when the migration runs, in the month they were given", async () => {
+    // Ratings from before the counts: written with the triggers off, given in March 2026.
+    await db.exec(`
+      alter table public.subject_ratings disable trigger subject_ratings_log_change;
+      alter table public.professor_ratings disable trigger professor_ratings_log_change;
+    `);
+    await rate(student, cse, ada, [5, 6, 7, 8, 9, 10]);
+    await rate(other, cse, ada, [5, 2, 3, 8, 5, 6]);
+    await db.exec(`
+      update public.subject_ratings set created_at = '2026-03-10 12:00:00+00';
+      update public.professor_ratings set created_at = '2026-03-10 12:00:00+00';
+      alter table public.subject_ratings enable trigger subject_ratings_log_change;
+      alter table public.professor_ratings enable trigger professor_ratings_log_change;
+    `);
+    expect(await counts()).toEqual([]);
+    // The backfill is the last statement of the migration.
+    const migration = readFileSync(join(import.meta.dirname, "migrations", "20261128000006_rating_counts.sql"), "utf8");
+    await db.exec(migration.slice(migration.lastIndexOf("insert into private.rating_counts")));
+    await expectCountsMatchRatings();
+    expect(await one("select string_agg(distinct month::text, ',') from private.rating_counts")).toBe("2026-03-01");
+    // Both students gave difficulty 5: one count of two.
+    const difficulty = (await counts()).filter((c) => c.criterion === "difficulty");
+    expect(difficulty).toEqual([{ professor_id: null, criterion: "difficulty", value: 5, votes_in: 2, votes_out: 0 }]);
+  });
+
+  it("holds no user, no time and nothing to group by, and is closed to everyone through the API", async () => {
+    const columns = await db.query<{ column_name: string }>(
+      "select column_name from information_schema.columns where table_schema = 'private' and table_name = 'rating_counts'",
+    );
+    expect(columns.rows.map((c) => c.column_name).sort()).toEqual(
+      ["course_id", "criterion", "month", "professor_id", "value", "votes_in", "votes_out"],
+    );
+    await rate(student, cse, ada, [5, 5, 5, 5, 5, 5]);
+    for (const user of [null, student, admin]) {
+      await expect(rows(user, "select * from private.rating_counts")).rejects.toThrow(/permission denied/);
     }
-    await april();
-    const both = [...february, { month: "2026-04-01", average: 6, votes: 20 }];
-    for (const criterion of SUBJECT) expect(await of(student, null, criterion), criterion).toMatchObject(both);
-    for (const criterion of PROFESSOR) expect(await of(student, ada, criterion), criterion).toMatchObject(both);
-  });
-
-  it("never shows a point with fewer votes than the minimum, also when votes were taken back", async () => {
-    // October: 19 manual votes of 5 and one student's 9 on difficulty.
-    await fillBlocks(10, 5);
-    await setManualVotes(admin, cse, null, "difficulty", 5, 19);
-    await rate(student, cse, ada, [9, 5, 5, 5, 5, 5]);
-    await db.query("update public.manual_vote_changes set changed_at = '2025-10-10 12:00:00+00'");
-    await db.query("update public.subject_ratings set created_at = '2025-10-10 12:00:00+00'");
-    await db.query("update public.professor_ratings set created_at = '2025-10-10 12:00:00+00'");
-    // November: an admin takes the 19 back, which leaves only the student's vote.
-    await setManualVotes(admin, cse, null, "difficulty", 5, 0);
-    await moveLog((await logRows("difficulty", null)).rows.at(-1)!.id, "2025-11-10 12:00:00+00");
-    // December: 20 are entered again.
-    await setManualVotes(admin, cse, null, "difficulty", 5, 20);
-    await moveLog((await logRows("difficulty", null)).rows.at(-1)!.id, "2025-12-10 12:00:00+00");
-
-    const all = await trend(student);
-    for (const row of all) expect(row.votes as number, `${row.criterion} ${row.month}`).toBeGreaterThanOrEqual(10);
-    expect(await of(student, null, "difficulty")).toEqual([
-      { professor_id: null, criterion: "difficulty", month: "2025-10-01", average: 104 / 20, votes: 20 },
-      { professor_id: null, criterion: "difficulty", month: "2025-12-01", average: 109 / 21, votes: 21 },
-    ]);
-  });
-
-  it("never lets manual votes that come and go hide one student's rating between two points", async () => {
-    // October: 20 manual votes of 5 on difficulty.
-    await fillBlocks(10, 5);
-    await setManualVotes(admin, cse, null, "difficulty", 5, 20);
-    await db.query("update public.manual_vote_changes set changed_at = '2025-10-10 12:00:00+00'");
-    // November: 10 votes of 3 entered by mistake, and one student rates difficulty 9.
-    await setManualVotes(admin, cse, null, "difficulty", 3, 10);
-    await moveLog((await logRows("difficulty", null)).rows.at(-1)!.id, "2025-11-10 12:00:00+00");
-    await rate(student, cse, ada, [9, 5, 5, 5, 5, 5]);
-    await db.query("update public.subject_ratings set created_at = '2025-11-10 12:00:00+00'");
-    await db.query("update public.professor_ratings set created_at = '2025-11-10 12:00:00+00'");
-    // December: the 10 votes of 3 are taken back.
-    await setManualVotes(admin, cse, null, "difficulty", 3, 0);
-    await moveLog((await logRows("difficulty", null)).rows.at(-1)!.id, "2025-12-10 12:00:00+00");
-
-    // October and December together would differ by the student's 9 alone, so October is not
-    // a point. November and December differ by the admin's correction only.
-    expect(await of(student, null, "difficulty")).toEqual([
-      { professor_id: null, criterion: "difficulty", month: "2025-11-01", average: 139 / 31, votes: 31 },
-      { professor_id: null, criterion: "difficulty", month: "2025-12-01", average: 109 / 21, votes: 21 },
-    ]);
-  });
-
-  it("makes a point of a correction that swaps votes without changing their number", async () => {
-    await fillBlocks(10, 5);
-    await db.query("update public.manual_vote_changes set changed_at = '2025-06-01 12:00:00+00'");
-    // July: the ten votes of 5 were meant to be 8.
-    await setManualVotes(admin, cse, null, "difficulty", 5, 0);
-    await setManualVotes(admin, cse, null, "difficulty", 8, 10);
-    for (const row of (await logRows("difficulty", null)).rows.slice(-2)) await moveLog(row.id, "2025-07-10 12:00:00+00");
-    expect(await of(student, null, "difficulty")).toEqual([
-      { professor_id: null, criterion: "difficulty", month: "2025-06-01", average: 5, votes: 10 },
-      { professor_id: null, criterion: "difficulty", month: "2025-07-01", average: 8, votes: 10 },
-    ]);
-  });
-
-  it("never returns a hidden professor, and leaves out a block below the minimum", async () => {
-    await fillBlocks(10, 5);
-    await rows(admin, "update public.professors set hidden = true where id = $1", [ada]);
-    for (const user of [student, admin]) {
-      const all = await trend(user);
-      expect(all.filter((r) => r.professor_id === ada)).toEqual([]);
-      expect(all.filter((r) => r.professor_id === null)).toHaveLength(3);
-    }
-    expect(await trend(student, ae)).toEqual([]);
   });
 });
 

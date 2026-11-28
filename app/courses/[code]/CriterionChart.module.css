@@ -132,85 +132,8 @@
   transform: none;
 }
 
-/* Trend. */
-.trend {
-  position: relative;
-  min-width: 0;
-  outline: none;
-}
-.trend:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-.svg {
-  display: block;
-  width: 100%;
-  height: 140px;
-  touch-action: pan-y;
-  overflow: visible;
-}
-.grid {
-  stroke: var(--line);
-  stroke-width: 1;
-}
-.cursor {
-  stroke: hsl(var(--fg) / 0.35);
-  stroke-width: 1;
-}
-.svgText {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  fill: hsl(var(--fg) / 0.5);
-}
-.endLabel {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  fill: hsl(var(--fg));
-}
-.line {
-  fill: none;
-  stroke-width: 2;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  animation: draw 600ms var(--ease) backwards;
-}
-.dot {
-  stroke: hsl(210 12% 8%);
-  stroke-width: 2;
-  animation: fade 300ms var(--ease) 500ms backwards;
-}
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
-/* Rendered only while a month is picked, so it shows whenever it is there (a bar's tip waits
-   for its slot to be hovered). */
-.trendTip {
-  display: block;
-  top: 0;
-  bottom: auto;
-}
-.empty {
-  margin: 0;
-  font-size: 13px;
-  line-height: 18px;
-  color: hsl(var(--fg) / 0.5);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .column,
-  .line,
-  .dot {
+  .column {
     animation: none;
   }
 }
