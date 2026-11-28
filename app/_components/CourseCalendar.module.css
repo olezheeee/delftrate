@@ -8,8 +8,6 @@
      Only a few surfaces blur what is behind them (the grid as a whole, not each course): a
      blur on every course is slow. Write the standard property only; the build adds the
      -webkit- one, and drops the standard one if both are written here. */
-  --glass: hsl(210 14% 5% / 0.5);
-  --glass-blur: blur(14px) saturate(140%);
   /* For small text that lies on the clip itself, with nothing behind it. */
   --on-clip: 0 0 10px #000, 0 1px 2px #000;
 }
@@ -36,7 +34,7 @@
   opacity: 0.45;
 }
 .step[data-waiting] .pill {
-  border-color: var(--line);
+  border-color: var(--glass-edge-soft);
   color: hsl(var(--fg) / 0.45);
 }
 .pills {
@@ -48,9 +46,10 @@
   height: 44px;
   padding: 0 18px;
   border-radius: 999px;
-  border: 1px solid var(--line-2);
-  background: var(--glass);
-  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge-soft);
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
+  backdrop-filter: var(--glass-blur-panel);
   cursor: pointer;
   transition:
     background 0.2s var(--ease),
@@ -58,12 +57,15 @@
     color 0.2s var(--ease);
 }
 .pill:hover:not(:disabled) {
-  border-color: #fff;
+  border-color: var(--glass-edge);
+  background: var(--glass-inner-hover);
 }
 .pill[aria-pressed="true"] {
-  background: #fff;
-  border-color: #fff;
-  color: #000;
+  /* An accent edge and tint: a lighter glass alone would look like the pill under the mouse. */
+  background: linear-gradient(180deg, rgb(127 208 247 / 0.3), rgb(127 208 247 / 0.12));
+  border-color: var(--glass-accent-edge);
+  box-shadow: var(--glass-hi-inner), 0 0 14px rgb(127 208 247 / 0.3);
+  color: #fff;
   font-weight: 500;
 }
 .pill:disabled {
@@ -73,9 +75,10 @@
 .message {
   margin: 0;
   padding: 28px 24px;
-  border: 1px dashed var(--line-2);
-  border-radius: 16px;
-  background: var(--glass);
+  border: 1px dashed var(--glass-edge);
+  border-radius: 24px;
+  background: var(--glass-card);
+  box-shadow: var(--glass-hi-inner);
   backdrop-filter: var(--glass-blur);
   color: hsl(var(--fg) / 0.8);
 }
@@ -133,8 +136,9 @@
    own box; the page itself never does. */
 .scroll {
   overflow-x: auto;
-  margin: -4px;
-  padding: 4px;
+  /* Room for the grid's glass shadow: a box that scrolls sideways clips up and down too. */
+  margin: -4px -4px -52px;
+  padding: 4px 4px 52px;
 }
 .grid {
   display: grid;
@@ -142,30 +146,33 @@
   gap: 10px;
   min-width: 720px;
   padding-bottom: 8px;
-  /* One blurred surface behind the four lanes and the gaps between them. */
-  border-radius: 16px;
+  /* One blurred glass surface behind the four lanes and the gaps between them. It is the only
+     blur of the calendar: the lanes and courses are plain fills, which is much faster. */
+  border-radius: 32px;
   backdrop-filter: var(--glass-blur);
+  background: var(--glass-card);
+  box-shadow: var(--glass-hi), var(--glass-glow), var(--glass-shadow);
+  border: 1px solid var(--glass-edge);
 }
 .quarter {
   position: relative;
   padding: 12px 14px 2px;
 }
 .lane {
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--glass);
+  border: 1px solid var(--glass-edge-soft);
+  border-radius: 24px;
+  background: var(--glass-track);
+  box-shadow: var(--glass-hi-inner);
   /* Stretch past the last row so the lane closes below the courses. */
   margin-bottom: -8px;
   pointer-events: none;
 }
 /* On a phone the blur of the grid would be redone for every frame of the clip, over the
-   whole calendar. It is off there and the lanes are darker instead. These rules have to
+   whole calendar. It is off there and the grid is darker instead. These rules have to
    stay below the ones they change. */
 @media (max-width: 860px) {
   .grid {
     backdrop-filter: none;
-  }
-  .lane {
     background: hsl(210 14% 5% / 0.7);
   }
 }
@@ -195,9 +202,10 @@
   container-type: inline-size;
   min-width: 0;
   padding: 12px 14px;
-  border: 1px solid var(--line-2);
-  border-radius: 12px;
-  background: hsl(210 12% 8% / 0.74);
+  border: 1px solid var(--glass-edge-soft);
+  border-radius: 20px;
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
   transition:
     border-color 0.2s var(--ease),
     background 0.2s var(--ease),
@@ -205,8 +213,8 @@
 }
 .course:hover,
 .course:focus-visible {
-  border-color: var(--accent);
-  background: hsl(200 60% 12%);
+  border-color: var(--glass-edge);
+  background: var(--glass-inner-hover);
   transform: translateY(-2px);
 }
 .text {
@@ -259,6 +267,8 @@
   line-height: 0.8;
   letter-spacing: -0.01em;
   color: var(--tone, hsl(var(--fg)));
+  /* A soft glow in the colour of the number, like the bars of the course page. */
+  text-shadow: 0 0 14px color-mix(in srgb, var(--tone, transparent) 55%, transparent);
 }
 .overall span {
   font-family: var(--mono);
@@ -300,8 +310,14 @@
 .arc {
   stroke: var(--accent);
 }
+.ring svg {
+  filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--accent) 60%, transparent));
+}
 /* The load is not a mark out of 10 like the other two (higher is harder, not better), so
    it is drawn in white. */
+.ring[data-kind="load"] svg {
+  filter: drop-shadow(0 0 2.5px hsl(var(--fg) / 0.4));
+}
 .ring[data-kind="load"] .arc {
   stroke: hsl(var(--fg) / 0.82);
 }
@@ -311,6 +327,7 @@
   font-weight: 500;
   /* The colour of what the number says, set per circle (see Ring). */
   color: var(--tone, hsl(var(--fg) / 0.82));
+  text-shadow: 0 0 6px color-mix(in srgb, var(--tone, transparent) 55%, transparent);
   line-height: 1;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
@@ -349,9 +366,10 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px;
-  border: 1px solid var(--line-2);
-  border-radius: 14px;
-  background: hsl(210 12% 11% / 0.6);
+  border: 1px solid var(--glass-edge-soft);
+  border-radius: 24px;
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
 }
 .moduleCode {
   padding: 2px 6px 0;
@@ -368,9 +386,9 @@
   min-width: 0;
 }
 .part {
-  border-color: var(--line);
-  background: hsl(210 14% 5% / 0.66);
-  border-radius: 9px;
+  border-color: var(--glass-edge-soft);
+  background: var(--glass-inner);
+  border-radius: 16px;
   padding: 10px 11px;
 }
 
@@ -398,11 +416,11 @@
 .skeletonPills {
   height: 76px;
   max-width: 520px;
-  border-radius: 16px;
-  background: hsl(210 14% 5% / 0.5);
+  border-radius: 24px;
+  background: var(--glass-track);
 }
 .skeletonGrid {
   height: 320px;
-  border-radius: 16px;
-  background: hsl(210 14% 5% / 0.5);
+  border-radius: 32px;
+  background: var(--glass-track);
 }

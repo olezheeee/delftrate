@@ -12,10 +12,15 @@
   gap: 8px 20px;
   min-height: 62px;
   padding: 8px;
-  border: 1px solid hsl(0 0% 100% / 0.12);
-  border-radius: 999px;
-  background: rgba(8, 10, 12, 0.7);
-  backdrop-filter: blur(18px) saturate(140%);
+  /* Glass like the course page: the shared tokens turn plain and dark by themselves when
+     blur or transparency is off. */
+  border: 1px solid var(--glass-edge);
+  border-radius: 31px;
+  /* The panel glass, which has a dark base: the calendar's bright text scrolls under this bar,
+     and the light glass alone would let it fight with the brand and the links. */
+  background: var(--glass-panel);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-hi), var(--glass-glow), var(--glass-shadow);
 }
 
 .brand {
@@ -86,11 +91,14 @@
   color: #fff;
 }
 .create {
-  background: #fff;
-  color: #000;
+  background: var(--glass-accent);
+  border: 1px solid var(--glass-accent-edge);
+  color: #fff;
+  box-shadow: var(--glass-accent-glow);
+  text-shadow: var(--glass-accent-text-glow);
 }
 .create:hover {
-  background: #e6f5fd;
+  background: var(--glass-pick);
 }
 .narrow {
   display: none;
@@ -124,7 +132,7 @@
     top: auto;
     grid-template-columns: 1fr auto;
     padding: 8px 8px 12px;
-    border-radius: 24px;
+    border-radius: 28px;
   }
   .brand {
     padding-left: 10px;
@@ -137,7 +145,7 @@
     justify-content: space-between;
     gap: 6px 12px;
     padding: 10px 10px 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--glass-edge-soft);
   }
 }
 @media (max-width: 420px) {

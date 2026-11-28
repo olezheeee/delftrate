@@ -191,7 +191,7 @@ function Averages({
                 <span className={`${styles.hint} ${styles.caption}`}>{criterion.hint}</span>
                 <span className={styles.barLine}>
                   <span className={styles.track} aria-hidden="true">
-                    {/* --tone is the same colour for the glass look, which builds its gradient and glow from it. */}
+                    {/* --tone is the same colour, from which the glass fill builds its gradient and glow. */}
                     <span
                       className={styles.fill}
                       style={
@@ -371,7 +371,6 @@ export function CourseCard({
   booklets,
   ranks,
   details = {},
-  look,
 }: {
   course: CourseDetails;
   sheet: CourseSheet;
@@ -379,8 +378,6 @@ export function CourseCard({
   booklets: BookletSummary;
   ranks: CourseRanks;
   details?: CourseVoteDetails;
-  // A design trial (Pack 16): "glass" draws the card in translucent glass. Without it nothing changes.
-  look?: "glass";
 }) {
   const [professorId, setProfessorId] = useState(sheet.startProfessorId);
   const [rateOpen, setRateOpen] = useState(false);
@@ -434,7 +431,7 @@ export function CourseCard({
       {/* Outside the card: the glass card's backdrop filter would hold the full-screen canvas to
           the card's own box and clip it. */}
       <Fireworks burst={burst} />
-      <main ref={card} className={styles.card} data-look={look}>
+      <main ref={card} className={styles.card}>
 
         <header className={styles.head}>
           <Link href={`/?programme=${course.programme}&year=${course.year}`} className={`${styles.back} ${styles.body2}`}>
