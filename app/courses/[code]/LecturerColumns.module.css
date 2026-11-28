@@ -75,6 +75,13 @@
   grid-auto-columns: calc((100cqw - 2 * var(--gap)) / 3);
   gap: var(--s-0) var(--gap);
   width: max-content;
+  /* One or two columns sit in the middle rather than against the left edge. */
+  margin-inline: auto;
+}
+/* More than three: the columns are a little narrower, so a sliver of the next one shows and
+   it is clear that the row scrolls. */
+.columns[data-more] {
+  grid-auto-columns: calc((100cqw - 3 * var(--gap)) / 3.25);
 }
 /* A subgrid of the four rows: the name and each criterion sit on the same line in every column. */
 .column {
@@ -105,7 +112,8 @@
   .scroll {
     scroll-snap-type: x mandatory;
   }
-  .columns {
+  .columns,
+  .columns[data-more] {
     grid-auto-columns: calc(100cqw - var(--s-24, 24px));
   }
 }

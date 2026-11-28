@@ -49,7 +49,11 @@ export function LecturerColumns({
       ) : (
         <div className={styles.scroll}>
           {/* Each column is a subgrid of the four rows, so the dials line up across columns. */}
-          <div className={styles.columns} style={{ "--count": shown.length } as React.CSSProperties}>
+          <div
+            className={styles.columns}
+            style={{ "--count": shown.length } as React.CSSProperties}
+            data-more={shown.length > 3 ? "" : undefined}
+          >
             {shown.map((lecturer) => (
               <section key={lecturer.id} className={styles.column} aria-labelledby={`lecturer-${lecturer.id}`}>
                 <h4 className={`${styles.name} ${styles.body2}`} id={`lecturer-${lecturer.id}`}>
