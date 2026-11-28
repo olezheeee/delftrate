@@ -259,3 +259,21 @@
     transition: none;
   }
 }
+
+/* The glass look (Pack 16, a design trial on one course page): the dial tiles are the lighter
+   glass of the card's other boxes, with the tokens the card sets (CourseCard.module.css). */
+:global([data-look="glass"]) .tile {
+  border-color: var(--g-edge-soft);
+  border-radius: 22px;
+  background: var(--g-inner);
+  box-shadow: var(--g-hi-inner);
+}
+:global([data-look="glass"]) .tile:hover {
+  background: var(--g-inner-hover);
+}
+/* After the tile rules, so a dial that is being dragged keeps its coloured edge (.pressed is
+   set only while a pointer is down). */
+:global([data-look="glass"]) .pressed,
+:global([data-look="glass"]) .pressed:hover {
+  border-color: color-mix(in srgb, var(--tone, var(--accent)) 50%, transparent);
+}

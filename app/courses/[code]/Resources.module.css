@@ -179,3 +179,32 @@
     transform: none;
   }
 }
+
+/* The glass look (Pack 16, a design trial on one course page): the same lighter glass as the
+   card's other boxes, with the tokens the card sets (CourseCard.module.css). No blur here: the
+   boxes sit on the blurred card. */
+:global([data-look="glass"]) .block {
+  border-color: var(--g-edge-soft);
+  border-radius: 24px;
+  background: var(--g-inner);
+  box-shadow: var(--g-hi-inner);
+}
+:global([data-look="glass"]) .booklet {
+  border-color: var(--g-edge-soft);
+  border-radius: 20px;
+  background: var(--g-inner);
+  box-shadow: var(--g-hi-inner);
+}
+:global([data-look="glass"]) .booklet:hover,
+:global([data-look="glass"]) .booklet:focus-visible {
+  border-color: rgb(127 208 247 / 0.6);
+  background: linear-gradient(180deg, rgb(127 208 247 / 0.18), rgb(127 208 247 / 0.06));
+}
+@media (max-width: 520px) {
+  :global([data-look="glass"]) .block {
+    border-radius: 20px;
+  }
+  :global([data-look="glass"]) .booklet {
+    border-radius: 16px;
+  }
+}

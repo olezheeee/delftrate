@@ -812,3 +812,333 @@
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------------------------------------
+   The glass look (Pack 16, a design trial on one course page). Dark "Liquid Glass" after Apple's
+   iOS 26: translucent surfaces with a bright top edge, over the photo of the home page. Every
+   rule hangs off data-look="glass" on the card, so no other page changes.
+
+   Only the card, the Rate button and the dialog panel blur what is behind them. The boxes inside
+   sit on the blurred card and stay plain translucent fills, which keeps phones fast.
+   The colours and blurs are tokens on the card (the dialog, the dials and Resources read them
+   too, they are all inside it), so the fallbacks at the end only have to swap the tokens. */
+
+.card[data-look="glass"] {
+  --g-card: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.04));
+  --g-inner: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.02));
+  --g-inner-hover: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.04));
+  --g-pick: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.08));
+  /* Tooltips lie over text, so they are mostly dark under the glass. */
+  --g-tip: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.04)), rgb(12 16 20 / 0.88);
+  --g-panel: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.05)), rgb(10 14 18 / 0.5);
+  --g-track: rgb(255 255 255 / 0.05);
+  --g-edge: rgb(255 255 255 / 0.14);
+  --g-edge-soft: rgb(255 255 255 / 0.1);
+  --g-hi: inset 0 1px 0 rgb(255 255 255 / 0.28);
+  --g-hi-inner: inset 0 1px 0 rgb(255 255 255 / 0.18);
+  --g-glow: inset 0 0 28px rgb(255 255 255 / 0.04);
+  --g-shadow: 0 16px 48px rgb(0 0 0 / 0.35);
+  --g-blur-card: blur(24px) saturate(170%);
+  --g-blur-panel: blur(30px) saturate(170%);
+  --r-block: 24px;
+}
+
+/* The photo behind the page, dimmed so the text on the glass stays readable. It is a sibling
+   of the card (page.tsx): inside it, the card's backdrop filter would pin it to the card. */
+.glassPhoto {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-size: cover;
+  background-position: 62% 50%;
+  filter: brightness(0.55);
+  pointer-events: none;
+}
+/* The page's black is painted on the body, and the body is painted above anything with a
+   negative z-index. With the photo there, the shell becomes a layer of its own, so the photo
+   sits above that black and below the card. */
+.shell:has(> .glassPhoto) {
+  isolation: isolate;
+}
+.glassPhoto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.15) 0%, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0.6) 100%);
+}
+
+/* The card. */
+.card[data-look="glass"] {
+  border-color: var(--g-edge);
+  border-radius: 32px;
+  background: var(--g-card);
+  -webkit-backdrop-filter: var(--g-blur-card);
+  backdrop-filter: var(--g-blur-card);
+  box-shadow: var(--g-hi), var(--g-glow), var(--g-shadow);
+}
+
+/* The boxes inside: the same glass, lighter, with the same bright top edge. */
+.card[data-look="glass"] .tile,
+.card[data-look="glass"] .block,
+.card[data-look="glass"] .tip,
+.card[data-look="glass"] .strip,
+.card[data-look="glass"] .panel {
+  border-color: var(--g-edge-soft);
+  background: var(--g-inner);
+  box-shadow: var(--g-hi-inner);
+}
+.card[data-look="glass"] .tile,
+.card[data-look="glass"] .block {
+  border-radius: 24px;
+}
+.card[data-look="glass"] .tip,
+.card[data-look="glass"] .strip,
+.card[data-look="glass"] .panel {
+  border-radius: 20px;
+}
+.card[data-look="glass"] .tile:hover,
+.card[data-look="glass"] .tip:hover {
+  border-color: var(--g-edge);
+  background: var(--g-inner-hover);
+}
+/* The open chart sits under its row, a little apart from it. */
+.card[data-look="glass"] .panel {
+  margin-top: var(--s-4);
+  border: 1px solid var(--g-edge-soft);
+}
+.card[data-look="glass"] .verdict {
+  border-color: var(--g-edge-soft);
+  background: var(--g-inner);
+  box-shadow: var(--g-hi-inner);
+}
+/* The row of a bar shows its box on hover, so it needs a deeper corner than the plain 4px. */
+.card[data-look="glass"] .bar {
+  border-radius: 16px;
+}
+
+/* The professor switcher and its highlight. */
+.card[data-look="glass"] .switcher {
+  border-color: var(--g-edge-soft);
+  background: var(--g-inner);
+  box-shadow: var(--g-hi-inner);
+}
+.card[data-look="glass"] .highlight {
+  background: var(--g-pick);
+  box-shadow: var(--g-hi-inner);
+}
+.card[data-look="glass"] .back:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+/* Bars: a clear glass track with a neon fill in the colour of the calendar scale. */
+.card[data-look="glass"] .track {
+  height: var(--s-12);
+  overflow: visible; /* the fill's glow reaches out of the track */
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: var(--g-track);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.45);
+}
+/* The fill's colour is set inline by the bar (it overrides any class), so the gradient needs
+   !important. It grows by width, not by scale: a scaled fill would squash its glow and its round
+   end. */
+.card[data-look="glass"] .track .fill {
+  width: calc(var(--v) * 100%);
+  transform: none;
+  background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--tone) 45%, transparent),
+      color-mix(in srgb, var(--tone) 95%, transparent)
+    )
+    !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 0 8px color-mix(in srgb, var(--tone) 70%, transparent),
+    0 0 18px color-mix(in srgb, var(--tone) 40%, transparent);
+}
+.card[data-look="glass"][data-js] .track .fill {
+  width: 0;
+  transition: width 500ms var(--ease);
+}
+.card[data-look="glass"][data-js] [data-seen] .track .fill {
+  width: calc(var(--v) * 100%);
+}
+
+/* The rating strip in the dialog. */
+.card[data-look="glass"] .segment {
+  background: var(--g-track);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.4);
+}
+.card[data-look="glass"] .segment[data-on] {
+  background: var(--accent);
+  box-shadow: 0 0 8px rgb(127 208 247 / 0.6);
+}
+.card[data-look="glass"] .post:disabled {
+  background: rgb(255 255 255 / 0.08);
+}
+
+/* The Rate button: glass tinted with the accent, with a blue neon glow like the bars. A rounded
+   rectangle, taller and wider than the plain pill. */
+.card[data-look="glass"] .rate {
+  min-width: 200px;
+  min-height: 72px;
+  padding: var(--s-12) var(--s-48);
+  border: 1px solid rgb(166 224 251 / 0.55);
+  border-radius: 20px;
+  /* No blur of its own: inside the blurred card it would only see the card itself, and it
+     would cost a blur pass on every frame of the pulse. */
+  background: linear-gradient(180deg, rgb(127 208 247 / 0.45), rgb(127 208 247 / 0.16));
+  color: #fff;
+  text-shadow: 0 0 14px rgb(127 208 247 / 0.9);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    inset 0 0 20px rgb(127 208 247 / 0.2),
+    0 0 8px rgb(127 208 247 / 0.55),
+    0 0 22px rgb(127 208 247 / 0.3);
+  animation: rateGlassPulse 2.4s ease-in-out 4;
+}
+@keyframes rateGlassPulse {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.5),
+      inset 0 0 20px rgb(127 208 247 / 0.2),
+      0 0 8px rgb(127 208 247 / 0.55),
+      0 0 22px rgb(127 208 247 / 0.3);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      inset 0 0 26px rgb(127 208 247 / 0.3),
+      0 0 12px rgb(127 208 247 / 0.8),
+      0 0 38px rgb(127 208 247 / 0.5);
+  }
+}
+.card[data-look="glass"] .rate:hover {
+  animation: none;
+  background: linear-gradient(180deg, rgb(127 208 247 / 0.62), rgb(127 208 247 / 0.26));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    inset 0 0 28px rgb(127 208 247 / 0.35),
+    0 0 14px rgb(127 208 247 / 0.9),
+    0 0 44px rgb(127 208 247 / 0.55);
+}
+.card[data-look="glass"] .rate:active {
+  animation: none;
+  background: linear-gradient(180deg, rgb(127 208 247 / 0.36), rgb(127 208 247 / 0.14));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    inset 0 2px 8px rgb(0 0 0 / 0.25),
+    0 0 8px rgb(127 208 247 / 0.5);
+}
+
+/* Phones: a little less rounding, so the card does not waste its width on corners. */
+@media (max-width: 520px) {
+  .card[data-look="glass"] {
+    --r-block: 20px;
+    border-radius: 28px;
+  }
+  .card[data-look="glass"] .tile,
+  .card[data-look="glass"] .block {
+    border-radius: 20px;
+  }
+  .card[data-look="glass"] .tip,
+  .card[data-look="glass"] .strip,
+  .card[data-look="glass"] .panel {
+    border-radius: 16px;
+  }
+  .card[data-look="glass"] .bar {
+    border-radius: 14px;
+  }
+  .card[data-look="glass"] .switcher {
+    border-radius: 20px;
+  }
+}
+
+/* No growth and no pulse under reduced motion: the final state at once. */
+@media (prefers-reduced-motion: reduce) {
+  .card[data-look="glass"][data-js] .track .fill,
+  .card[data-look="glass"][data-js] [data-seen] .track .fill {
+    width: calc(var(--v) * 100%);
+    transition: none;
+  }
+  .card[data-look="glass"] .rate {
+    animation: none;
+  }
+}
+
+/* The strip turns its edge accent blue once everything is rated, as in the plain look: the glass
+   edge above would otherwise win. */
+.card[data-look="glass"] .strip[data-complete] {
+  border-color: var(--accent);
+}
+
+/* The placeholder while the page loads, in glass too, so the page does not flash from a plain
+   card to the glass one (page.tsx gives it the look). */
+.skeleton[data-look="glass"] {
+  border-color: rgb(255 255 255 / 0.14);
+  border-radius: 32px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.04));
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+}
+
+/* Without transparency (the visitor asked for less of it, or the browser cannot blur) the glass
+   becomes near-opaque dark surfaces, close to the plain look, so nothing is hard to read. */
+@media (prefers-reduced-transparency: reduce) {
+  .glassPhoto {
+    display: none;
+  }
+  .card[data-look="glass"] {
+    --g-card: hsl(210 12% 5%);
+    --g-inner: hsl(210 12% 8%);
+    --g-inner-hover: hsl(210 12% 11%);
+    --g-pick: hsl(210 12% 14%);
+    --g-tip: hsl(210 12% 5%);
+    --g-panel: hsl(210 12% 5%);
+    --g-track: hsl(210 12% 14%);
+    --g-hi: 0 0 0 0 transparent;
+    --g-hi-inner: 0 0 0 0 transparent;
+    --g-glow: 0 0 0 0 transparent;
+    --g-shadow: 0 0 0 0 transparent;
+    --g-blur-card: none;
+    --g-blur-panel: none;
+  }
+  .card[data-look="glass"] .rate {
+    background: linear-gradient(180deg, rgb(127 208 247 / 0.5), rgb(127 208 247 / 0.28)), hsl(210 12% 5%);
+  }
+  .skeleton[data-look="glass"] {
+    background: hsl(210 12% 5%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* The photo needs :has() as well (see .shell above): a browser that can blur but lacks :has()
+   would show glass over plain black, so it gets the plain surfaces too. */
+@supports not (((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and selector(:has(a))) {
+  .glassPhoto {
+    display: none;
+  }
+  .card[data-look="glass"] {
+    --g-card: hsl(210 12% 5%);
+    --g-inner: hsl(210 12% 8%);
+    --g-inner-hover: hsl(210 12% 11%);
+    --g-pick: hsl(210 12% 14%);
+    --g-tip: hsl(210 12% 5%);
+    --g-panel: hsl(210 12% 5%);
+    --g-track: hsl(210 12% 14%);
+    --g-hi: 0 0 0 0 transparent;
+    --g-hi-inner: 0 0 0 0 transparent;
+    --g-glow: 0 0 0 0 transparent;
+    --g-shadow: 0 0 0 0 transparent;
+    --g-blur-card: none;
+    --g-blur-panel: none;
+  }
+  .card[data-look="glass"] .rate {
+    background: linear-gradient(180deg, rgb(127 208 247 / 0.5), rgb(127 208 247 / 0.28)), hsl(210 12% 5%);
+  }
+  .skeleton[data-look="glass"] {
+    background: hsl(210 12% 5%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

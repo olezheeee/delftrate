@@ -137,3 +137,13 @@
     animation: none;
   }
 }
+
+/* The glass look (Pack 16, a design trial on one course page): the tooltips are glass too, but
+   mostly dark, as they lie over the bars and the numbers. Tokens come from the card
+   (CourseCard.module.css). */
+:global([data-look="glass"]) .tip {
+  border-color: var(--g-edge);
+  border-radius: 12px;
+  background: var(--g-tip);
+  box-shadow: var(--g-hi-inner);
+}

@@ -149,3 +149,35 @@
     transform: none;
   }
 }
+
+/* The glass look (Pack 16, a design trial on one course page): the panel is strong glass over
+   the dimmed, blurred backdrop above. The dialog is inside the card, so it reads the card's
+   glass tokens (CourseCard.module.css). */
+:global([data-look="glass"]) .dialog {
+  border-color: var(--g-edge);
+  border-radius: 32px;
+  background: var(--g-panel);
+  -webkit-backdrop-filter: var(--g-blur-panel);
+  backdrop-filter: var(--g-blur-panel);
+  box-shadow:
+    var(--g-hi),
+    var(--g-glow),
+    0 24px 64px rgb(0 0 0 / 0.5);
+}
+:global([data-look="glass"]) .head {
+  border-bottom-color: var(--g-edge-soft);
+}
+:global([data-look="glass"]) .close {
+  border-color: var(--g-edge-soft);
+  background: var(--g-inner);
+  box-shadow: var(--g-hi-inner);
+}
+:global([data-look="glass"]) .close:hover {
+  background: var(--g-inner-hover);
+}
+@media (max-width: 640px) {
+  :global([data-look="glass"]) .dialog {
+    border-width: 1px 0 0;
+    border-radius: 32px 32px 0 0;
+  }
+}

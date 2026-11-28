@@ -7,6 +7,7 @@ import { getCourseSheet } from "@/lib/course-sheet-data";
 import { papersNoun } from "@/lib/resources";
 import { getCourseMaterial } from "@/lib/resources-data";
 import { CourseCard } from "./CourseCard";
+import still from "@/app/_components/home-background.jpg";
 import styles from "./CourseCard.module.css";
 
 export const metadata: Metadata = { title: "Course — DelftRate" };
@@ -21,21 +22,45 @@ export default function CoursePage({ params }: PageProps<"/courses/[code]">) {
       </header>
       {/* Reads the address and the session, so it is rendered per request. */}
       <Suspense fallback={<div className={styles.skeleton} aria-hidden="true" />}>
-        <Course params={params} />
+        <CourseFrame params={params} />
       </Suspense>
     </div>
   );
 }
 
-async function Course({ params }: { params: PageProps<"/courses/[code]">["params"] }) {
-  const { code } = await params;
+// A design trial (Pack 16): only this one course page is drawn in glass, over the home page photo.
+function lookFor(code: string): "glass" | undefined {
+  return code === "AE2111-I" ? "glass" : undefined;
+}
+
+// The address is known long before the course is read, so the photo and a glass placeholder
+// are drawn from it straight away, and the page does not flash from plain to glass.
+async function CourseFrame({ params }: { params: PageProps<"/courses/[code]">["params"] }) {
+  const code = decodeURIComponent((await params).code);
+  const look = lookFor(code);
+  return (
+    <>
+      {/* A sibling of the card, not inside it: a card with a backdrop filter would hold a fixed
+          child to its own box instead of the screen. */}
+      {look === "glass" && (
+        <div className={styles.glassPhoto} style={{ backgroundImage: `url(${still.src})` }} aria-hidden="true" />
+      )}
+      <Suspense fallback={<div className={styles.skeleton} data-look={look} aria-hidden="true" />}>
+        <Course code={code} look={look} />
+      </Suspense>
+    </>
+  );
+}
+
+async function Course({ code, look }: { code: string; look: "glass" | undefined }) {
   await requireUser();
-  const found = await getCourseSheet(decodeURIComponent(code));
+  const found = await getCourseSheet(code);
   if (!found) notFound();
   // The study material is keyed by the course code as the database spells it.
   const material = await getCourseMaterial(found.course.code);
   return (
     <CourseCard
+      look={look}
       course={found.course}
       sheet={found.sheet}
       ranks={found.ranks}
