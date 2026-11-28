@@ -221,6 +221,38 @@ export type Database = {
           },
         ]
       }
+      professor_visibility_changes: {
+        Row: {
+          changed_at: string
+          changed_by: string | null
+          hidden: boolean
+          id: number
+          professor_id: string
+        }
+        Insert: {
+          changed_at?: string
+          changed_by?: string | null
+          hidden: boolean
+          id?: never
+          professor_id: string
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string | null
+          hidden?: boolean
+          id?: never
+          professor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professor_visibility_changes_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       professors: {
         Row: {
           created_at: string
@@ -339,6 +371,35 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_activity: {
+        Args: never
+        Returns: {
+          last_30_days: number
+          last_7_days: number
+          programme_id: string
+          programme_name: string
+          ratings: number
+          registrations: number
+          today: number
+        }[]
+      }
+      admin_change_log: {
+        Args: { p_course_id?: string; p_limit?: number }
+        Returns: {
+          changed_at: string
+          changed_by_email: string
+          course_code: string
+          course_id: string
+          criterion: Database["public"]["Enums"]["criterion"]
+          hidden: boolean
+          kind: string
+          new_count: number
+          old_count: number
+          professor_id: string
+          professor_name: string
+          value: number
+        }[]
+      }
       calendar_scores: {
         Args: never
         Returns: {
