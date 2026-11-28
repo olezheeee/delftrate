@@ -10,8 +10,6 @@ import { PROGRAMMES, YEARS, programmeName } from "@/lib/auth/programmes";
 import {
   courseHref,
   difficultyColour,
-  glowColour,
-  GLOW_SCALE,
   layoutCalendar,
   LOAD_SCALE,
   loadColour,
@@ -193,21 +191,13 @@ export function CourseCalendar({
       {layout && layout.rows > 0 && (scores ? (
         <p className={styles.legend}>
           <span className={styles.legendItem}>
-            Difficulty, from the easiest
+            Difficulty (the number and the glow), from the easiest
             <span
               className={styles.scale}
               style={{ background: `linear-gradient(to right, ${LOAD_SCALE.join(", ")})` }}
               aria-hidden="true"
             />
             to the hardest (10)
-          </span>
-          <span className={styles.legendItem}>
-            <span
-              className={styles.scale}
-              style={{ background: `linear-gradient(90deg, ${GLOW_SCALE.join(", ")})` }}
-              aria-hidden="true"
-            />
-            Glow: easy (green) to hard (red)
           </span>
           {CIRCLES.filter(({ kind }) => kind !== "score").map(({ kind, name }) => (
             <span key={kind} className={styles.legendItem}>
@@ -309,7 +299,8 @@ function CourseLink({
   className: string;
   style: CSSProperties;
 }) {
-  // A rated course glows in the colour of its score. The glow is only for the eye.
+  // A rated course glows in the colour of its difficulty number. The glow is only for the eye.
+  // A score that is not a finite number (a bad row) gets no glow instead of breaking the page.
   const score = numbers?.score ?? null;
   const glow = score !== null && Number.isFinite(score) ? score : null;
   return (
@@ -319,7 +310,7 @@ function CourseLink({
       href={courseHref(course.code, signedIn)}
       prefetch={false}
       className={className}
-      style={glow === null ? style : ({ ...style, "--glow": glowColour(glow) } as CSSProperties)}
+      style={glow === null ? style : ({ ...style, "--glow": difficultyColour(glow) } as CSSProperties)}
       data-glow={glow === null ? undefined : ""}
       aria-label={
         `${course.code} ${course.name}, ${quarterLabel(course.quarters).toLowerCase()}` +

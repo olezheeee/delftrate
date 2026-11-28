@@ -117,8 +117,8 @@
   border: 2px solid var(--accent);
   border-radius: 50%;
 }
-/* The strips of the legend: the colours of the overall score (LOAD_SCALE) and of the glow
-   behind a course (GLOW_SCALE). The component sets the colours of each. */
+/* The strip of the legend: the colours of the overall difficulty, for the number and for
+   the glow (LOAD_SCALE). The component sets the colours. */
 .scale {
   flex: none;
   width: 30px;
@@ -209,7 +209,7 @@
   background: hsl(200 60% 12%);
   transform: translateY(-2px);
 }
-/* A rated course glows faintly in the colour of its score (--glow, set per course). The dark
+/* A rated course glows faintly in the colour of its difficulty number (--glow, set per course). The dark
    base stays, so the name and the numbers read as before. The tint comes from the top right,
    where the score is. The outer glow is small because the scroll box around the grid
    would cut a wide one off. The hover and focus rules sit below and must stay there. */

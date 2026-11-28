@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   courseHref,
   difficultyColour,
-  glowColour,
-  GLOW_SCALE,
   layoutCalendar,
   loadColour,
   teachColour,
@@ -174,37 +172,5 @@ describe("the link of a course", () => {
     expect(href).toBe("/login?next=%2Fcourses%2FAE1110-I");
     // The login form accepts that page as the place to return to.
     expect(safeNextPath(new URL(href, "http://localhost").searchParams.get("next"))).toBe("/courses/AE1110-I");
-  });
-});
-
-describe("glowColour", () => {
-  it("is green for an easy course and red for a hard one", () => {
-    expect(glowColour(3)).toBe("rgb(110 220 150)");
-    expect(glowColour(8)).toBe("rgb(240 96 86)");
-  });
-
-  it("hits the yellow and orange stops", () => {
-    expect(glowColour(3 + 5 / 3)).toBe("rgb(240 214 96)");
-    expect(glowColour(3 + 10 / 3)).toBe("rgb(245 156 82)");
-  });
-
-  it("mixes between two stops", () => {
-    // Halfway between green and yellow.
-    expect(glowColour(3 + 5 / 6)).toBe("rgb(175 217 123)");
-  });
-
-  it("stays at the ends outside 3 to 8", () => {
-    expect(glowColour(0)).toBe(glowColour(3));
-    expect(glowColour(10)).toBe(glowColour(8));
-  });
-
-  it("gives a score that is not a number the middle colour instead of failing", () => {
-    expect(glowColour(Number.NaN)).toBe(glowColour(5.5));
-    expect(glowColour(Number.POSITIVE_INFINITY)).toBe(glowColour(5.5));
-  });
-
-  it("lists the four stops for the legend", () => {
-    expect(GLOW_SCALE).toHaveLength(4);
-    expect(GLOW_SCALE[0]).toBe("rgb(110 220 150)");
   });
 });
