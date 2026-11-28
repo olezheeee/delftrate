@@ -390,6 +390,25 @@ export type Database = {
           votes: number
         }[]
       }
+      course_vote_distribution: {
+        Args: { p_course_id: string }
+        Returns: {
+          criterion: Database["public"]["Enums"]["criterion"]
+          professor_id: string | null
+          value: number
+          votes: number
+        }[]
+      }
+      course_vote_trend: {
+        Args: { p_course_id: string }
+        Returns: {
+          average: number
+          criterion: Database["public"]["Enums"]["criterion"]
+          month: string
+          professor_id: string | null
+          votes: number
+        }[]
+      }
       is_admin: { Args: never; Returns: boolean }
       min_votes: { Args: never; Returns: number }
       set_manual_votes: {

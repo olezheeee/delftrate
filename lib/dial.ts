@@ -1,10 +1,11 @@
 /**
- * Pure maths for the rating dial. Angles follow lib/beam.ts: degrees, 0 points
- * right, clockwise on screen (y points down); 180 is left (value 0), 270 is up
+ * Pure maths for the rating dial. Angles are in degrees, 0 points right,
+ * clockwise on screen (y points down); 180 is left (value 0), 270 is up
  * (value 5) and 360 is right (value 10).
  */
-import type { Point } from "./beam";
 import { loadColour, teachColour } from "./calendar";
+
+export type Point = { x: number; y: number };
 
 export const STEP = 0.5;
 export const MIN = 0;

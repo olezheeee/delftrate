@@ -1,12 +1,13 @@
 "use client";
 
-// The card of one course: the combined score that counts up, the rank tiles, the professor
-// switcher, the subject and professor bars, the study plan, Resources, and the rating game
-// (rating dials, a progress strip, a lighthouse that lights one window per rated dial, and
-// fireworks when the rating is posted).
+// The card of one course: the combined score that counts up with the Rate button beside it, the
+// rank tiles, the professor switcher, the subject and professor bars (a bar with votes opens a
+// chart under it), the study plan and Resources. The rating game (rating dials and a progress
+// strip) lives in a dialog that the Rate button opens (RatingDialog.tsx), with fireworks when the
+// rating is posted.
 //
-// Between the professor block and the dials sits "Resources" (Resources.tsx): the study
-// material and the two booklets of the course.
+// After the professor block comes "Resources" (Resources.tsx): the study material and the two
+// booklets of the course.
 //
 // Still to do (Pack 5): posting the rating through submit_rating().
 import Link from "next/link";
@@ -15,18 +16,28 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useId,
   type CSSProperties,
   type KeyboardEvent,
 } from "react";
+import { difficultyColour, loadColour, teachColour } from "@/lib/calendar";
 import { programmeName } from "@/lib/auth/programmes";
 import { studyPlan, type CourseRanks, type Rank } from "@/lib/course-insights";
 import type { CourseDetails } from "@/lib/course-sheet-data";
 import { PROFESSOR_CRITERIA, SUBJECT_CRITERIA, type CourseSheet } from "@/lib/course-sheet";
 import type { CourseResources } from "@/lib/resources";
 import { VERDICT_LABELS, type Verdict } from "@/lib/score";
+import {
+  SUBJECT_BLOCK,
+  detailsFor,
+  scaleColour,
+  scaleFor,
+  type CourseVoteDetails,
+} from "@/lib/vote-details";
 import { BeamDial } from "./BeamDial";
 import { Fireworks } from "./Fireworks";
-import { Lighthouse } from "./Lighthouse";
+import { CriterionChart } from "./CriterionChart";
+import { RatingDialog } from "./RatingDialog";
 import styles from "./CourseCard.module.css";
 import { Resources, type BookletSummary } from "./Resources";
 
@@ -140,37 +151,88 @@ function useInViewOnce<T extends Element>() {
 
 type Criterion = { key: string; label: string; hint: string };
 
-// The averages of one block as bars, or the vote count while there are too few votes.
+// The averages of one block as bars, or the vote count while there are too few votes. A bar with
+// details is a button: it opens the chart of that criterion right under it. Only one row of the
+// whole card is open, so the card keeps which one (`openRow`, as "block:criterion").
 function Averages({
+  block,
   criteria,
   averages,
   votes,
+  details,
+  openRow,
+  onToggle,
 }: {
+  block: string;
   criteria: readonly Criterion[];
   averages: Record<string, number> | null;
   votes: number;
+  details: CourseVoteDetails;
+  openRow: string | null;
+  onToggle: (row: string) => void;
 }) {
   const [ref, seen] = useInViewOnce<HTMLDivElement>();
+  const prefix = useId();
   return (
     <div ref={ref} data-seen={seen ? "" : undefined}>
       {averages ? (
-        <dl className={styles.bars}>
-          {criteria.map((criterion) => (
-            <div key={criterion.key} className={`${styles.bar} ${styles.target}`} data-beam-target>
-              <dt className={styles.body2}>{criterion.label}</dt>
-              <dd className={`${styles.hint} ${styles.caption}`}>{criterion.hint}</dd>
-              <dd className={styles.barLine}>
-                <span className={styles.track} aria-hidden="true">
-                  <span
-                    className={styles.fill}
-                    style={{ "--v": averages[criterion.key] / 10 } as CSSProperties}
-                  />
+        <ul className={styles.bars}>
+          {criteria.map((criterion) => {
+            const average = averages[criterion.key];
+            const scale = scaleFor(criterion.key);
+            const found = detailsFor(details, block, criterion.key);
+            const row = `${block}:${criterion.key}`;
+            const open = found !== null && openRow === row;
+            const panelId = `${prefix}-${criterion.key}`;
+            const content = (
+              <>
+                <span className={`${styles.name} ${styles.body2}`}>{criterion.label}</span>
+                <span className={`${styles.hint} ${styles.caption}`}>{criterion.hint}</span>
+                <span className={styles.barLine}>
+                  <span className={styles.track} aria-hidden="true">
+                    <span
+                      className={styles.fill}
+                      style={{ "--v": average / 10, background: scaleColour(average, scale) } as CSSProperties}
+                    />
+                  </span>
+                  <b className={`${styles.mono} ${styles.body2}`}>{one(average)}</b>
+                  {/* Always takes its space, so the bars of rows with and without a chart line up. */}
+                  <span className={styles.chevron} data-open={open ? "" : undefined} aria-hidden="true">
+                    {found && (
+                      <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5">
+                        <path d="M3 4.5 6 7.5l3-3" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    )}
+                  </span>
                 </span>
-                <b className={`${styles.mono} ${styles.body2}`}>{one(averages[criterion.key])}</b>
-              </dd>
-            </div>
-          ))}
-        </dl>
+              </>
+            );
+            return (
+              <li key={criterion.key}>
+                {found ? (
+                  <button
+                    type="button"
+                    className={`${styles.bar} ${styles.target} ${styles.barButton}`}
+                    aria-expanded={open}
+                    aria-controls={open ? panelId : undefined}
+                    onClick={() => onToggle(row)}
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <div className={`${styles.bar} ${styles.target}`}>{content}</div>
+                )}
+                {open && found && (
+                  <div id={panelId} className={styles.panel}>
+                    <div className={styles.panelInner}>
+                      <CriterionChart label={criterion.label} scale={scale} details={found} />
+                    </div>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
       ) : (
         <p className={`${styles.waiting} ${styles.body2}`}>
           {MIN_VOTES_NOTE} · {votes} {votes === 1 ? "vote" : "votes"} so far
@@ -194,7 +256,7 @@ function Tile({
 }) {
   const known = value !== null;
   return (
-    <li className={`${styles.tile} ${styles.target}`} data-beam-target>
+    <li className={`${styles.tile} ${styles.target}`}>
       <span className={`${styles.tileValue} ${styles.mono} ${styles.title1}`}>
         {known ? `${of === undefined ? value : `#${value}`}${of === undefined ? "%" : ""}` : "–"}
         {known && of !== undefined && <small className={styles.caption}> of {of}</small>}
@@ -304,14 +366,26 @@ export function CourseCard({
   resources,
   booklets,
   ranks,
+  details = {},
 }: {
   course: CourseDetails;
   sheet: CourseSheet;
   resources: CourseResources | null;
   booklets: BookletSummary;
   ranks: CourseRanks;
+  details?: CourseVoteDetails;
 }) {
   const [professorId, setProfessorId] = useState(sheet.startProfessorId);
+  const [rateOpen, setRateOpen] = useState(false);
+  // The one open bar of the whole card, as "block:criterion", or null.
+  const [openRow, setOpenRow] = useState<string | null>(null);
+  const toggleRow = (row: string) => setOpenRow((current) => (current === row ? null : row));
+  // Another professor has other votes, so an open professor bar closes. The subject bars stay.
+  const pickProfessor = (id: string) => {
+    if (id === professorId) return;
+    setProfessorId(id);
+    setOpenRow((current) => (current !== null && current.startsWith(`${SUBJECT_BLOCK}:`) ? current : null));
+  };
   const [rating, setRating] = useState<Record<string, number>>({});
   const [burst, setBurst] = useState(0);
   // The professor the rating was posted for, so the ready message never shows for another one.
@@ -350,7 +424,6 @@ export function CourseCard({
 
   return (
     <main ref={card} className={styles.card}>
-      <Lighthouse windows={total} lit={rated} complete={complete} className={styles.lighthouse} />
       <Fireworks burst={burst} />
 
       <header className={styles.head}>
@@ -378,7 +451,7 @@ export function CourseCard({
               Difficulty · higher is harder
             </p>
             <p className={styles.number} aria-hidden="true">
-              <b className={`${styles.mono} ${styles.display}`}>
+              <b className={`${styles.mono} ${styles.display}`} style={{ color: difficultyColour(combined.score) }}>
                 <CountUp target={combined.score} />
               </b>
               <small className={`${styles.mono} ${styles.title2}`}>/ 10</small>
@@ -398,6 +471,20 @@ export function CourseCard({
             enough votes.
           </p>
         )}
+        <button
+          type="button"
+          className={styles.rate}
+          aria-label="Rate this course"
+          aria-haspopup="dialog"
+          onClick={() => setRateOpen(true)}
+        >
+          Rate
+        </button>
+        {/* Posting closes the dialog, so the confirmation is said here, on the card. Always in
+            the page, so the change of text is announced. */}
+        <p role="status" className={`${styles.rateStatus} ${styles.caption}`}>
+          {submitted ? "Your rating is ready. Posting opens soon, so it is not saved yet." : ""}
+        </p>
       </section>
 
       {/* Without the averages of all courses there are no ranks, so the tiles are left out
@@ -428,19 +515,27 @@ export function CourseCard({
             The subject
           </h2>
           {sheet.subject.load !== null && (
-            <b className={`${styles.mono} ${styles.title1}`}>
+            <b className={`${styles.mono} ${styles.title1}`} style={{ color: loadColour(sheet.subject.load) }}>
               <small className={styles.caption}>Load</small>
               {one(sheet.subject.load)}
             </b>
           )}
         </div>
-        <Averages criteria={SUBJECT_CRITERIA} averages={sheet.subject.averages} votes={sheet.subject.votes} />
+        <Averages
+          block={SUBJECT_BLOCK}
+          criteria={SUBJECT_CRITERIA}
+          averages={sheet.subject.averages}
+          votes={sheet.subject.votes}
+          details={details}
+          openRow={openRow}
+          onToggle={toggleRow}
+        />
       </section>
 
       {professor && (
         <div className={styles.pickRow}>
           {sheet.professors.length > 1 ? (
-            <Switcher professors={sheet.professors} selected={professor.id} onSelect={setProfessorId} />
+            <Switcher professors={sheet.professors} selected={professor.id} onSelect={pickProfessor} />
           ) : (
             <p className={`${styles.single} ${styles.body2}`}>
               <span className={styles.caption}>Taught by</span> {professor.name}
@@ -455,14 +550,22 @@ export function CourseCard({
             The professor{professor ? ` · ${professor.name}` : ""}
           </h2>
           {professor && professor.teach !== null && (
-            <b className={`${styles.mono} ${styles.title1}`}>
+            <b className={`${styles.mono} ${styles.title1}`} style={{ color: teachColour(professor.teach) }}>
               <small className={styles.caption}>Teaching</small>
               {one(professor.teach)}
             </b>
           )}
         </div>
         {professor ? (
-          <Averages criteria={PROFESSOR_CRITERIA} averages={professor.averages} votes={professor.votes} />
+          <Averages
+            block={professor.id}
+            criteria={PROFESSOR_CRITERIA}
+            averages={professor.averages}
+            votes={professor.votes}
+            details={details}
+            openRow={openRow}
+            onToggle={toggleRow}
+          />
         ) : (
           <p className={`${styles.waiting} ${styles.body2}`}>No professor is listed for this course yet.</p>
         )}
@@ -483,7 +586,6 @@ export function CourseCard({
                   key={tip}
                   className={`${styles.tip} ${styles.target}`}
                   style={{ "--delay": `${Math.min(i * 60, 400)}ms` } as CSSProperties}
-                  data-beam-target
                 >
                   <span className={`${styles.tipNumber} ${styles.mono} ${styles.body2}`}>
                     {String(i + 1).padStart(2, "0")}
@@ -498,15 +600,15 @@ export function CourseCard({
 
       <Resources code={course.code} resources={resources} booklets={booklets} />
 
-      <section className={styles.block} aria-labelledby="rating-title">
-        <div className={styles.blockHead}>
-          <h2 className={`${styles.mono} ${styles.caption} ${styles.label}`} id="rating-title">
-            Your rating
-          </h2>
-          <span className={`${styles.legend} ${styles.caption}`}>
-            0 to 10 in steps of 0.5 · posting opens soon, nothing is saved yet
-          </span>
-        </div>
+      <RatingDialog
+        open={rateOpen}
+        onClose={() => setRateOpen(false)}
+        title={`Rate ${course.code}`}
+        subtitle={course.name}
+      >
+        <p className={`${styles.legend} ${styles.caption}`}>
+          0 to 10 in steps of 0.5 · posting opens soon, nothing is saved yet
+        </p>
         <div className={styles.strip} data-complete={complete ? "" : undefined}>
           <span className={`${styles.stripText} ${styles.body2}`}>
             {rated} of {total} rated
@@ -524,6 +626,9 @@ export function CourseCard({
           onSubmit={(event) => {
             event.preventDefault();
             if (!complete) return;
+            // The dialog closes first: it sits in the top layer, above everything else on the
+            // page, so the fireworks would otherwise play behind it.
+            setRateOpen(false);
             setBurst((current) => current + 1);
             setSubmittedFor(professor?.id ?? "");
           }}
@@ -546,6 +651,11 @@ export function CourseCard({
           </div>
           {professor && (
             <>
+              {sheet.professors.length > 1 && (
+                <div className={styles.dialogPick}>
+                  <Switcher professors={sheet.professors} selected={professor.id} onSelect={pickProfessor} />
+                </div>
+              )}
               <h3 className={`${styles.group} ${styles.body2}`}>{professor.name}</h3>
               <div className={styles.dials}>
                 {PROFESSOR_CRITERIA.map((criterion) => (
@@ -575,7 +685,7 @@ export function CourseCard({
             </button>
           </div>
         </form>
-      </section>
+      </RatingDialog>
     </main>
   );
 }
