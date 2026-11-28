@@ -29,11 +29,14 @@ export function ratingProgress(
 ) {
   const keys = keysToRate(lecturerIds, chosen);
   const rated = keys.filter((key) => rating[key] !== undefined).length;
-  const total = keys.length;
   const picked = lecturerIds.some((id) => chosen.has(id));
   // A course with lecturers needs at least one of them, or the rating says nothing about teaching.
-  const complete = rated === total && (lecturerIds.length === 0 || picked);
-  return { rated, total, left: total - rated, complete };
+  // Until one is chosen, the three dials of one lecturer count as still to rate, so the strip
+  // never looks full while the rating cannot be finished.
+  const needsChoice = lecturerIds.length > 0 && !picked;
+  const total = keys.length + (needsChoice ? PROFESSOR_CRITERIA.length : 0);
+  const complete = rated === total && !needsChoice;
+  return { rated, total, left: total - rated, complete, needsChoice };
 }
 
 // The chosen lecturers as they stand, so a posted rating is only "ready" for the same choice.

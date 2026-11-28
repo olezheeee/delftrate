@@ -417,7 +417,7 @@ export function CourseCard({
   const professor = sheet.professors.find((p) => p.id === professorId) ?? null;
   const combined = professor?.combined ?? null;
   const lecturerIds = sheet.professors.map((p) => p.id);
-  const { rated, total, left, complete } = ratingProgress(lecturerIds, chosen, rating);
+  const { rated, total, left, complete, needsChoice } = ratingProgress(lecturerIds, chosen, rating);
   const signature = choiceSignature(lecturerIds, chosen);
   const submitted = submittedFor !== null && submittedFor === signature;
   const set = (key: string) => (value: number) => {
@@ -670,11 +670,13 @@ export function CourseCard({
             />
             <div className={styles.formFoot}>
               <p role="status" className={`${styles.status} ${styles.body2}`}>
-                {!complete
-                  ? `${left} left to rate.`
-                  : submitted
-                    ? "Your rating is ready. Posting opens soon, so it is not saved yet."
-                    : "Posting ratings is not open yet."}
+                {needsChoice
+                  ? "Choose who taught you, then rate them."
+                  : !complete
+                    ? `${left} left to rate.`
+                    : submitted
+                      ? "Your rating is ready. Posting opens soon, so it is not saved yet."
+                      : "Posting ratings is not open yet."}
               </p>
               <button type="submit" className={`${styles.post} ${styles.body2}`} disabled>
                 Post rating
