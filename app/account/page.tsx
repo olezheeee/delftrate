@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { logout } from "@/app/(auth)/actions";
-import { GlassPhoto } from "@/app/_components/GlassPhoto";
 import styles from "@/app/ui/form.module.css";
 import { programmeName } from "@/lib/auth/programmes";
 import { getProfile, requireUser } from "@/lib/auth/session";
@@ -13,7 +12,6 @@ export const metadata: Metadata = { title: "Your account — DelftRate" };
 export default function AccountPage() {
   return (
     <div className={styles.shell}>
-      <GlassPhoto />
       <Link href="/" className={styles.brand}>
         Delft<em>Rate</em>
       </Link>
