@@ -25,6 +25,7 @@ import { programmeName } from "@/lib/auth/programmes";
 import { studyPlan, type CourseRanks, type Rank } from "@/lib/course-insights";
 import type { CourseDetails } from "@/lib/course-sheet-data";
 import { PROFESSOR_CRITERIA, SUBJECT_CRITERIA, type CourseSheet } from "@/lib/course-sheet";
+import { choiceSignature, initialChoice, ratingProgress } from "@/lib/rating-choice";
 import type { CourseResources } from "@/lib/resources";
 import { VERDICT_LABELS, type Verdict } from "@/lib/score";
 import {
@@ -36,6 +37,7 @@ import {
 } from "@/lib/vote-details";
 import { BeamDial } from "./BeamDial";
 import { Fireworks } from "./Fireworks";
+import { LecturerColumns } from "./LecturerColumns";
 import { CriterionChart } from "./CriterionChart";
 import { RatingDialog } from "./RatingDialog";
 import styles from "./CourseCard.module.css";
@@ -392,7 +394,17 @@ export function CourseCard({
   };
   const [rating, setRating] = useState<Record<string, number>>({});
   const [burst, setBurst] = useState(0);
-  // The professor the rating was posted for, so the ready message never shows for another one.
+  // The lecturers the student says taught them. The values stay in `rating` when one is unticked.
+  const [chosen, setChosen] = useState<Set<string>>(() => initialChoice(sheet.professors.map((p) => p.id)));
+  const toggleLecturer = (id: string) => {
+    setSubmittedFor(null);
+    setChosen((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  };
+  // The choice the rating was posted for, so the ready message never shows for another one.
   const [submittedFor, setSubmittedFor] = useState<string | null>(null);
   const card = useRef<HTMLElement>(null);
   // Hidden start states (bars, tips) apply only once this runs, so no JavaScript shows the final
@@ -404,19 +416,10 @@ export function CourseCard({
 
   const professor = sheet.professors.find((p) => p.id === professorId) ?? null;
   const combined = professor?.combined ?? null;
-  // A professor's three values are kept under that professor, so they stay behind when
-  // another professor is picked.
-  const professorKey = (criterion: Criterion) => `${professor?.id}:${criterion.key}`;
-  const keys = [
-    ...SUBJECT_CRITERIA.map((criterion) => criterion.key),
-    ...(professor ? PROFESSOR_CRITERIA.map(professorKey) : []),
-  ];
-  const left = keys.filter((key) => rating[key] === undefined).length;
-  const rated = keys.length - left;
-  const total = keys.length;
-  const complete = total > 0 && left === 0;
-  // "" stands for a course without a professor, so its rating can be submitted too.
-  const submitted = submittedFor !== null && submittedFor === (professor?.id ?? "");
+  const lecturerIds = sheet.professors.map((p) => p.id);
+  const { rated, total, left, complete } = ratingProgress(lecturerIds, chosen, rating);
+  const signature = choiceSignature(lecturerIds, chosen);
+  const submitted = submittedFor !== null && submittedFor === signature;
   const set = (key: string) => (value: number) => {
     setSubmittedFor(null);
     setRating((current) => ({ ...current, [key]: value }));
@@ -628,7 +631,8 @@ export function CourseCard({
           </div>
           {/* Nothing is saved yet. Posting goes through submit_rating() (Pack 5). Until then the Post
               button stays disabled; the onSubmit and the fireworks are kept so Pack 5 only has to
-              enable posting. */}
+              enable posting. Pack 5 must save one rating per chosen lecturer, with the subject values
+              in each. */}
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -637,7 +641,7 @@ export function CourseCard({
               // page, so the fireworks would otherwise play behind it.
               setRateOpen(false);
               setBurst((current) => current + 1);
-              setSubmittedFor(professor?.id ?? "");
+              setSubmittedFor(signature);
             }}
             noValidate
           >
@@ -657,30 +661,13 @@ export function CourseCard({
                 </div>
               ))}
             </div>
-            {professor && (
-              <>
-                {sheet.professors.length > 1 && (
-                  <div className={styles.dialogPick}>
-                    <Switcher professors={sheet.professors} selected={professor.id} onSelect={pickProfessor} />
-                  </div>
-                )}
-                <h3 className={`${styles.group} ${styles.body2}`}>{professor.name}</h3>
-                <div className={styles.dials}>
-                  {PROFESSOR_CRITERIA.map((criterion) => (
-                    <div key={professorKey(criterion)} className={styles.dialCell}>
-                      <BeamDial
-                        id={`rate-${professor.id}-${criterion.key}`}
-                        label={criterion.label}
-                        hint={criterion.hint}
-                        value={rating[professorKey(criterion)] ?? null}
-                        onChange={set(professorKey(criterion))}
-                        ends={{ low: criterion.low, high: criterion.high }}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
+            <LecturerColumns
+              lecturers={sheet.professors}
+              chosen={chosen}
+              onToggle={toggleLecturer}
+              rating={rating}
+              onRate={set}
+            />
             <div className={styles.formFoot}>
               <p role="status" className={`${styles.status} ${styles.body2}`}>
                 {!complete

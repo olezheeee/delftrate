@@ -456,14 +456,6 @@
   margin: var(--s-0) var(--s-0) var(--s-12);
   color: hsl(var(--fg) / 0.6);
 }
-/* The switcher above the professor dials in the dialog. */
-.dialogPick {
-  margin-top: var(--s-16);
-}
-.dialogPick + .group {
-  margin-top: var(--s-16);
-}
-
 /* Bars. */
 .bars {
   display: grid;

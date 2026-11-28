@@ -1,0 +1,111 @@
+/* The lecturer choice and the columns of dials in the rating dialog. */
+.body2 {
+  font-size: 14px;
+  line-height: 20px;
+}
+.caption {
+  font-size: 12px;
+  line-height: 16px;
+}
+.heading {
+  margin: var(--s-16) var(--s-4) var(--s-4);
+  font-weight: 500;
+  color: hsl(var(--fg) / 0.6);
+}
+.hint {
+  margin: var(--s-0) var(--s-4) var(--s-8);
+  color: hsl(var(--fg) / 0.6);
+}
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+}
+.toggle {
+  max-width: 100%;
+  padding: var(--s-8) var(--s-12);
+  border: 1px solid var(--glass-edge-soft);
+  border-radius: 9999px;
+  background: var(--glass-inner);
+  color: hsl(var(--fg) / 0.6);
+  font-family: var(--sans);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 300ms var(--ease),
+    border-color 300ms var(--ease),
+    background 300ms var(--ease);
+}
+.toggle:hover {
+  border-color: var(--glass-edge);
+  background: var(--glass-inner-hover);
+}
+/* Chosen: the brighter glass and the accent edge, so it reads without colour alone too (the
+   state is also in aria-pressed). */
+.toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--glass-pick);
+  color: hsl(var(--fg));
+}
+.toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.note {
+  margin: var(--s-16) var(--s-4) var(--s-0);
+  color: hsl(var(--fg) / 0.6);
+}
+
+/* About three columns fit the dialog; more scroll sideways inside it. */
+.scroll {
+  --gap: var(--s-12);
+  container-type: inline-size;
+  margin-top: var(--s-16);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  padding-bottom: var(--s-8);
+}
+.columns {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: auto repeat(3, auto);
+  grid-auto-columns: calc((100cqw - 2 * var(--gap)) / 3);
+  gap: var(--s-0) var(--gap);
+  width: max-content;
+}
+/* A subgrid of the four rows: the name and each criterion sit on the same line in every column. */
+.column {
+  display: grid;
+  grid-row: 1 / span 4;
+  grid-template-rows: subgrid;
+  row-gap: var(--s-12);
+  min-width: 0;
+  padding: var(--s-12);
+  border: 1px solid var(--glass-edge-soft);
+  border-radius: var(--r-block);
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
+  scroll-snap-align: start;
+}
+.name {
+  margin: var(--s-0);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.cell {
+  min-width: 0;
+  overflow-wrap: anywhere; /* a long label wraps inside the tile instead of crossing its border */
+}
+
+/* Phones: about one column per screen width, with a sliver of the next one as a hint. */
+@media (max-width: 640px) {
+  .scroll {
+    scroll-snap-type: x mandatory;
+  }
+  .columns {
+    grid-auto-columns: calc(100cqw - var(--s-24, 24px));
+  }
+}

@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { choiceSignature, initialChoice, ratingProgress } from "./rating-choice";
+
+const subject = { difficulty: 5, exam_level: 5, interest: 5 };
+const lecturer = (id: string) => ({ [`${id}:engagement`]: 6, [`${id}:understanding`]: 6, [`${id}:approachability`]: 6 });
+
+describe("rating choice", () => {
+  it("needs only the subject when the course has no lecturers", () => {
+    const empty = ratingProgress([], initialChoice([]), {});
+    expect(empty).toEqual({ rated: 0, total: 3, left: 3, complete: false });
+    expect(ratingProgress([], new Set(), subject).complete).toBe(true);
+  });
+
+  it("chooses the only lecturer from the start", () => {
+    const chosen = initialChoice(["a"]);
+    expect([...chosen]).toEqual(["a"]);
+    expect(ratingProgress(["a"], chosen, subject)).toMatchObject({ total: 6, rated: 3, complete: false });
+    expect(ratingProgress(["a"], chosen, { ...subject, ...lecturer("a") }).complete).toBe(true);
+  });
+
+  it("is not complete with several lecturers and none chosen", () => {
+    const ids = ["a", "b"];
+    expect(initialChoice(ids).size).toBe(0);
+    expect(ratingProgress(ids, new Set(), subject)).toMatchObject({ total: 3, rated: 3, complete: false });
+  });
+
+  it("adds three keys per chosen lecturer", () => {
+    const p = ratingProgress(["a", "b", "c"], new Set(["a", "c"]), { ...subject, ...lecturer("a") });
+    expect(p).toEqual({ rated: 6, total: 9, left: 3, complete: false });
+  });
+
+  it("does not count the values of an unticked lecturer", () => {
+    const rating = { ...subject, ...lecturer("a"), ...lecturer("b") };
+    expect(ratingProgress(["a", "b"], new Set(["a"]), rating)).toMatchObject({ rated: 6, total: 6, complete: true });
+  });
+
+  it("keeps the values of an unticked lecturer for when it is ticked again", () => {
+    const rating = { ...subject, ...lecturer("a") };
+    expect(ratingProgress(["a", "b"], new Set(["b"]), rating).rated).toBe(3);
+    expect(ratingProgress(["a", "b"], new Set(["a", "b"]), rating)).toMatchObject({ rated: 6, total: 9 });
+  });
+
+  it("gives the same signature whatever order the choice was made in", () => {
+    const ids = ["b", "a", "c"];
+    expect(choiceSignature(ids, new Set(["c", "a"]))).toBe(choiceSignature(ids, new Set(["a", "c"])));
+    expect(choiceSignature(ids, new Set())).toBe("");
+  });
+});
