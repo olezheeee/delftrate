@@ -1,0 +1,114 @@
+/* The input is the whole box (faces and line), so a press anywhere across it sets the value. */
+.input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 88px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+
+.fx {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 10px);
+}
+
+/*
+ * A face's size runs from --base (at rest) to --big (under the value) with its --lift. Its centre
+ * is where its value sits (8px in from each end, as the press reads it), but it is pushed inwards
+ * when it would stick out of the box, so a grown face at 0 or 10 stays inside the tile.
+ *   --base: 13px at 73px wide, 18px at 96px, 30px on a desktop (five fit side by side).
+ *   --big: half the width: 36px at 73px, 48px at 96px, 66px on a desktop (the box is 62 / 78 high).
+ * The percentages are of the row's width (the containing block of left and width).
+ */
+.face {
+  --base: clamp(13px, calc((100% - 16px) / 4.4), 30px);
+  --big: clamp(34px, 50%, 66px);
+  --size: calc(var(--base) + (var(--big) - var(--base)) * var(--lift));
+  position: absolute;
+  top: 50%;
+  left: clamp(calc(var(--size) / 2), calc(8px + var(--at) * (100% - 16px)), calc(100% - var(--size) / 2));
+  width: var(--size);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition:
+    left 220ms var(--ease),
+    width 220ms var(--ease),
+    opacity 220ms var(--ease);
+}
+
+/* Rated, the faces away from the value step back, so the grown one reads as the choice. */
+.rest {
+  opacity: 0.55;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.base {
+  fill: none;
+  stroke: hsl(var(--fg) / 0.3);
+  stroke-width: 3;
+}
+
+.under {
+  fill: var(--card);
+}
+
+.lit {
+  fill: color-mix(in srgb, var(--tone) 30%, transparent);
+  stroke: var(--tone);
+  stroke-width: 3;
+}
+
+.features {
+  fill: hsl(var(--fg));
+  transition: opacity 220ms var(--ease);
+}
+
+.mouth {
+  fill: none;
+  stroke: hsl(var(--fg));
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.halo {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 2;
+}
+
+.sweat {
+  fill: rgb(127 208 247 / 0.9);
+}
+
+/* A drag rates live, so nothing may lag behind the finger. */
+.following .face,
+.following .features {
+  transition: none;
+}
+
+@media (max-width: 520px) {
+  .input {
+    height: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face,
+  .features {
+    transition: none;
+  }
+}

@@ -1,14 +1,14 @@
 "use client";
 
-// A design trial (Pack 21) on AE2111-I: the letter says which style is which (A bar, B face,
-// C meter, D knob, E tape, F stepper). The chosen one replaces the dial later for all six criteria.
+// A design trial (Pack 21) on AE2111-I: six variations of the face, one per criterion, tagged A to F
+// (A Classic, B Blob, C Line, D Row, E Fill, F Gloss). The one Oleg picks replaces the dial later.
 import type { PROFESSOR_CRITERIA, SUBJECT_CRITERIA } from "@/lib/course-sheet";
-import { BarSlider } from "./BarSlider";
+import { BlobFaceSlider } from "./BlobFaceSlider";
 import { FaceSlider } from "./FaceSlider";
-import { KnobSlider } from "./KnobSlider";
-import { MeterSlider } from "./MeterSlider";
-import { StepperSlider } from "./StepperSlider";
-import { TapeSlider } from "./TapeSlider";
+import { FillFaceSlider } from "./FillFaceSlider";
+import { GlossFaceSlider } from "./GlossFaceSlider";
+import { LineFaceSlider } from "./LineFaceSlider";
+import { RowFaceSlider } from "./RowFaceSlider";
 import type { SliderProps } from "./useRatingGesture";
 
 export type CriterionKey =
@@ -18,17 +18,17 @@ export type CriterionKey =
 export function TrialSlider({ criterion, ...props }: SliderProps & { criterion: CriterionKey }) {
   switch (criterion) {
     case "difficulty":
-      return <BarSlider {...props} />;
-    case "exam_level":
       return <FaceSlider {...props} />;
+    case "exam_level":
+      return <BlobFaceSlider {...props} />;
     case "interest":
-      return <MeterSlider {...props} />;
+      return <LineFaceSlider {...props} />;
     case "engagement":
-      return <KnobSlider {...props} />;
+      return <RowFaceSlider {...props} />;
     case "understanding":
-      return <TapeSlider {...props} />;
+      return <FillFaceSlider {...props} />;
     case "approachability":
-      return <StepperSlider {...props} />;
+      return <GlossFaceSlider {...props} />;
     default: {
       const unreachable: never = criterion;
       return unreachable;
