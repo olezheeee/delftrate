@@ -1192,6 +1192,237 @@ describe("the course ranks", () => {
   });
 });
 
+// Votes on every criterion of the subject of CSE1 and of Ada, as a set of manual votes.
+async function fillBlocks(count: number, value: number) {
+  for (const criterion of SUBJECT) await setManualVotes(admin, cse, null, criterion, value, count);
+  for (const criterion of PROFESSOR) await setManualVotes(admin, cse, ada, criterion, value, count);
+}
+
+describe("the vote distribution of a course", () => {
+  const distribution = (userId: string | null, course = cse) =>
+    rows(userId, "select * from public.course_vote_distribution($1)", [course]);
+  const of = async (userId: string | null, professor: string | null, criterion: string) =>
+    (await distribution(userId)).filter((r) => r.professor_id === professor && r.criterion === criterion);
+
+  it("is closed to a signed-out visitor", async () => {
+    await expect(distribution(null)).rejects.toThrow(/permission denied/);
+  });
+
+  it("gives eleven rows per criterion, with zeros, and the votes add up to the vote count", async () => {
+    await fillBlocks(10, 5);
+    await setManualVotes(admin, cse, null, "difficulty", 8, 3);
+    const all = await distribution(student);
+    // The subject and Ada, three criteria each.
+    expect(all).toHaveLength(2 * 3 * 11);
+    const found = await of(student, null, "difficulty");
+    expect(found.map((r) => r.value)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(found.map((r) => r.votes)).toEqual([0, 0, 0, 0, 0, 10, 0, 0, 3, 0, 0]);
+    const stats = await subjectStats(student, cse);
+    for (const criterion of SUBJECT) {
+      const total = (await of(student, null, criterion)).reduce((sum, r) => sum + (r.votes as number), 0);
+      expect(total, criterion).toBe(stats[`${criterion}_votes`]);
+    }
+  });
+
+  it("counts a student rating of 6.5 towards 7, and adds student and manual votes up", async () => {
+    await fillBlocks(10, 7);
+    await rate(student, cse, ada, [6.5, 7, 7, 6, 7, 7]);
+    const difficulty = await of(student, null, "difficulty");
+    expect(difficulty.find((r) => r.value === 7)?.votes).toBe(11);
+    expect(difficulty.find((r) => r.value === 6)?.votes).toBe(0);
+    const engagement = await of(student, ada, "engagement");
+    expect(engagement.find((r) => r.value === 6)?.votes).toBe(1);
+    expect(engagement.find((r) => r.value === 7)?.votes).toBe(10);
+  });
+
+  it("leaves out a block below the minimum", async () => {
+    await fillBlocks(10, 5);
+    await setManualVotes(admin, cse, ada, "understanding", 5, 9);
+    const all = await distribution(student);
+    expect(all.filter((r) => r.professor_id === ada)).toEqual([]);
+    expect(all).toHaveLength(3 * 11);
+    expect(await distribution(student, ae)).toEqual([]);
+  });
+
+  it("never returns a hidden professor, also not to an admin, and gives admin and student the same", async () => {
+    await fillBlocks(10, 5);
+    expect(await distribution(student)).toEqual(await distribution(admin));
+    await rows(admin, "update public.professors set hidden = true where id = $1", [ada]);
+    for (const user of [student, admin]) {
+      const all = await distribution(user);
+      expect(all.filter((r) => r.professor_id === ada)).toEqual([]);
+      expect(all).toHaveLength(3 * 11);
+    }
+    expect(await distribution(student)).toEqual(await distribution(admin));
+  });
+});
+
+describe("the counts of student vote changes", () => {
+  // The counts as one sorted list of [professor, criterion, value, in, out], for this course.
+  const counts = () =>
+    db
+      .query<Row>(
+        `select professor_id, criterion::text as criterion, value::float as value, votes_in, votes_out
+         from private.rating_counts order by professor_id nulls first, criterion, value`,
+      )
+      .then((r) => r.rows);
+  const sorted = (list: Row[]) =>
+    [...list].sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+
+  // Per course, professor, criterion and value: votes in minus votes out, against the ratings
+  // that exist now.
+  async function expectCountsMatchRatings() {
+    const counted = await db.query<Row>(
+      `select course_id, professor_id, criterion::text as criterion, value::float as value,
+         sum(votes_in - votes_out)::int as n
+       from private.rating_counts group by 1, 2, 3, 4 having sum(votes_in - votes_out) <> 0`,
+    );
+    const current = await db.query<Row>(
+      `select course_id, null::uuid as professor_id, c.criterion::text as criterion, c.value::float as value, count(*)::int as n
+       from public.subject_ratings r
+       cross join lateral (values
+         ('difficulty'::public.criterion, r.difficulty),
+         ('exam_level'::public.criterion, r.exam_level),
+         ('interest'::public.criterion, r.interest)) as c(criterion, value)
+       group by 1, 2, 3, 4
+       union all
+       select course_id, professor_id, c.criterion::text, c.value::float, count(*)::int
+       from public.professor_ratings r
+       cross join lateral (values
+         ('engagement'::public.criterion, r.engagement),
+         ('understanding'::public.criterion, r.understanding),
+         ('approachability'::public.criterion, r.approachability)) as c(criterion, value)
+       group by 1, 2, 3, 4`,
+    );
+    expect(sorted(counted.rows)).toEqual(sorted(current.rows));
+  }
+
+  it("counts each value of a new rating as come in", async () => {
+    await rate(student, cse, ada, [7, 7.5, 8, 9, 9.5, 10]);
+    expect(sorted(await counts())).toEqual(
+      sorted([
+        { professor_id: ada, criterion: "engagement", value: 9, votes_in: 1, votes_out: 0 },
+        { professor_id: ada, criterion: "understanding", value: 9.5, votes_in: 1, votes_out: 0 },
+        { professor_id: ada, criterion: "approachability", value: 10, votes_in: 1, votes_out: 0 },
+        { professor_id: null, criterion: "difficulty", value: 7, votes_in: 1, votes_out: 0 },
+        { professor_id: null, criterion: "exam_level", value: 7.5, votes_in: 1, votes_out: 0 },
+        { professor_id: null, criterion: "interest", value: 8, votes_in: 1, votes_out: 0 },
+      ]),
+    );
+    await expectCountsMatchRatings();
+  });
+
+  it("counts the old value as gone and the new one as come in, for a changed value only", async () => {
+    await rate(student, cse, ada, [7, 7, 7, 7, 7, 7]);
+    await rate(student, cse, ada, [7, 7, 3, 7, 7, 7]);
+    const interest = (await counts()).filter((c) => c.criterion === "interest");
+    expect(interest).toEqual([
+      { professor_id: null, criterion: "interest", value: 3, votes_in: 1, votes_out: 0 },
+      { professor_id: null, criterion: "interest", value: 7, votes_in: 1, votes_out: 1 },
+    ]);
+    expect((await counts()).filter((c) => c.criterion !== "interest").every((c) => c.votes_out === 0)).toBe(true);
+    await expectCountsMatchRatings();
+
+    // The same values again change nothing.
+    const before = await counts();
+    await rate(student, cse, ada, [7, 7, 3, 7, 7, 7]);
+    expect(await counts()).toEqual(before);
+  });
+
+  it("adds two students' votes of the same value into one count", async () => {
+    await rate(student, cse, ada, [5, 5, 5, 5, 5, 5]);
+    await rate(other, cse, ada, [5, 5, 5, 5, 5, 5]);
+    const found = await counts();
+    expect(found).toHaveLength(6);
+    expect(found.every((c) => c.votes_in === 2 && c.votes_out === 0)).toBe(true);
+  });
+
+  it("counts every value as gone when the account is deleted", async () => {
+    await rate(student, cse, ada, [7, 7.5, 8, 9, 9.5, 10]);
+    await rate(other, cse, bob, [1, 2, 3, 4, 5, 6]);
+    await db.query("delete from auth.users where id = $1", [student]);
+    expect(await one("select count(*)::int from public.subject_ratings")).toBe(1);
+    expect(await one("select sum(votes_out)::int from private.rating_counts")).toBe(6);
+    await expectCountsMatchRatings();
+  });
+
+  it("keeps adding up while ratings come, change and go, also when courses and professors go", async () => {
+    await rate(student, cse, ada, [5, 5, 5, 5, 5, 5]);
+    await rate(other, cse, ada, [5, 6, 5, 5, 6, 5]);
+    await expectCountsMatchRatings();
+    await rate(student, cse, ada, [1, 5, 5, 5, 5, 0]);
+    await rate(student, cse, bob, [1, 5, 5, 2, 2, 2]);
+    await rate(other, cse, bob, [4, 4, 4, 8, 8, 8]);
+    await expectCountsMatchRatings();
+    await db.query("delete from public.course_professors where course_id = $1 and professor_id = $2", [cse, bob]);
+    await expectCountsMatchRatings();
+    await db.query("delete from public.professors where id = $1", [ada]);
+    expect(await one("select count(*)::int from public.professor_ratings")).toBe(0);
+    await expectCountsMatchRatings();
+    await db.query("delete from public.courses where id = $1", [cse]);
+    await expectCountsMatchRatings();
+  });
+
+  it("moves the votes of a rating that is moved to another professor", async () => {
+    // For example two copies of one professor that an admin merges by hand.
+    await rate(student, cse, ada, [5, 5, 5, 7, 8, 9]);
+    await db.query("update public.professor_ratings set professor_id = $1 where professor_id = $2", [bob, ada]);
+    await expectCountsMatchRatings();
+  });
+
+  it("counts in the month of the change, in Amsterdam time", async () => {
+    await rate(student, cse, ada, [5, 5, 5, 5, 5, 5]);
+    // Compared with the rating's own time, which is the time of the same transaction.
+    const months = await db.query<{ month: string; rated: string }>(
+      `select distinct c.month::text as month,
+         date_trunc('month', r.created_at at time zone 'Europe/Amsterdam')::date::text as rated
+       from private.rating_counts c, public.subject_ratings r`,
+    );
+    expect(months.rows).toHaveLength(1);
+    expect(months.rows[0].month).toBe(months.rows[0].rated);
+  });
+
+  it("backfills the ratings that exist when the migration runs, in the month they were given", async () => {
+    // Ratings from before the counts: written with the triggers off, given at half past midnight
+    // on 1 April 2026 in Amsterdam, which is still 31 March in UTC. So they count in April only if
+    // the backfill takes the month in Amsterdam time.
+    await db.exec(`
+      alter table public.subject_ratings disable trigger subject_ratings_log_change;
+      alter table public.professor_ratings disable trigger professor_ratings_log_change;
+    `);
+    await rate(student, cse, ada, [5, 6, 7, 8, 9, 10]);
+    await rate(other, cse, ada, [5, 2, 3, 8, 5, 6]);
+    await db.exec(`
+      update public.subject_ratings set created_at = '2026-03-31 22:30:00+00';
+      update public.professor_ratings set created_at = '2026-03-31 22:30:00+00';
+      alter table public.subject_ratings enable trigger subject_ratings_log_change;
+      alter table public.professor_ratings enable trigger professor_ratings_log_change;
+    `);
+    expect(await counts()).toEqual([]);
+    // The backfill is the last statement of the migration.
+    const migration = readFileSync(join(import.meta.dirname, "migrations", "20261128000006_rating_counts.sql"), "utf8");
+    await db.exec(migration.slice(migration.lastIndexOf("insert into private.rating_counts")));
+    await expectCountsMatchRatings();
+    expect(await one("select string_agg(distinct month::text, ',') from private.rating_counts")).toBe("2026-04-01");
+    // Both students gave difficulty 5: one count of two.
+    const difficulty = (await counts()).filter((c) => c.criterion === "difficulty");
+    expect(difficulty).toEqual([{ professor_id: null, criterion: "difficulty", value: 5, votes_in: 2, votes_out: 0 }]);
+  });
+
+  it("holds no user, no time and nothing to group by, and is closed to everyone through the API", async () => {
+    const columns = await db.query<{ column_name: string }>(
+      "select column_name from information_schema.columns where table_schema = 'private' and table_name = 'rating_counts'",
+    );
+    expect(columns.rows.map((c) => c.column_name).sort()).toEqual(
+      ["course_id", "criterion", "month", "professor_id", "value", "votes_in", "votes_out"],
+    );
+    await rate(student, cse, ada, [5, 5, 5, 5, 5, 5]);
+    for (const user of [null, student, admin]) {
+      await expect(rows(user, "select * from private.rating_counts")).rejects.toThrow(/permission denied/);
+    }
+  });
+});
+
 describe("something a later migration adds", () => {
   it("is closed to the API roles until that migration grants access", async () => {
     await db.exec(`

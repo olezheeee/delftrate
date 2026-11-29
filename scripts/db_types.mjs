@@ -20,6 +20,8 @@ const header = `// The shape of the database, for the Supabase clients.
 const NULLABLE = {
   calendar_scores: ["score", "load", "teach"],
   course_ranks: ["professor_id", "score_rank", "score_of", "teach_rank", "teach_of", "lighter_load"],
+  // The subject's rows have no professor.
+  course_vote_distribution: ["professor_id"],
   course_subject_stats: ["difficulty", "exam_level", "interest"],
   course_professor_stats: ["engagement", "understanding", "approachability"],
 };

@@ -25,8 +25,7 @@
   color: var(--accent);
 }
 
-/* The card. Its direct children sit above the lighthouse beam layer (z-index 0). :where keeps
-   this rule at zero specificity, so the beam layer and the tower keep their own positions. */
+/* The card. */
 .card,
 .skeleton {
   --s-0: 0;
@@ -61,19 +60,6 @@
 }
 .skeleton {
   height: 640px;
-}
-:where(.card) > * {
-  position: relative;
-  z-index: 1;
-}
-.card > .lighthouse {
-  position: absolute;
-  top: var(--s-16);
-  right: var(--s-16);
-  width: var(--s-64);
-  height: auto;
-  z-index: 1;
-  pointer-events: none;
 }
 
 /* Text styles. */
@@ -130,7 +116,7 @@
   white-space: nowrap;
 }
 
-/* Shared states. A target is something the lighthouse beam can land on. */
+/* Shared states. A target is a row, tile or tip with a border that shows on hover. */
 .target {
   border: 1px solid transparent;
   border-radius: var(--r-inner);
@@ -141,10 +127,6 @@
 }
 .target:hover {
   border-color: var(--line-2);
-}
-.target[data-lit="true"] {
-  border-color: rgb(127 208 247 / 0.5);
-  background: hsl(210 12% 11%);
 }
 .back:focus-visible,
 .radio:focus-visible,
@@ -159,7 +141,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-12);
-  padding-right: var(--s-80);
 }
 .back {
   align-self: flex-start;
@@ -322,6 +303,73 @@
   color: hsl(var(--fg) / 0.6);
 }
 
+/* The Rate button: the one thing on the card that asks to be pressed. Filled with the accent,
+   with a glow that pulses a few times after load and then stays steady. */
+.rate {
+  align-self: center;
+  margin-left: auto;
+  min-width: 144px;
+  min-height: 56px;
+  padding: var(--s-12) var(--s-32);
+  border: 0;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: #04141c;
+  font-family: var(--sans);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0 22px 2px rgb(127 208 247 / 0.4);
+  animation: ratePulse 2.4s ease-in-out 4;
+  transition:
+    background-color 300ms var(--ease),
+    box-shadow 300ms var(--ease),
+    transform 500ms var(--ease);
+}
+@keyframes ratePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 22px 2px rgb(127 208 247 / 0.4);
+  }
+  50% {
+    box-shadow: 0 0 44px 8px rgb(127 208 247 / 0.7);
+  }
+}
+/* Under the score and the Rate button, on a line of its own; empty until a rating is posted. */
+.rateStatus {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: right;
+  color: hsl(var(--fg) / 0.7);
+}
+/* Empty, it takes no room but stays in the page: a live region that is hidden with display:
+   none may not be announced when its text appears. */
+.rateStatus:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.rate:hover {
+  animation: none;
+  background: #a6e0fb;
+  box-shadow: 0 0 48px 10px rgb(127 208 247 / 0.75);
+}
+.rate:active {
+  animation: none;
+  background: var(--accent);
+  box-shadow: 0 0 16px 0 rgb(127 208 247 / 0.5);
+  transform: scale(0.97);
+}
+.rate:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
 /* Rank tiles. */
 .tiles {
   display: grid;
@@ -377,7 +425,15 @@
   font-weight: 400;
 }
 .legend {
+  margin: var(--s-0) var(--s-0) var(--s-12);
   color: hsl(var(--fg) / 0.6);
+}
+/* The switcher above the professor dials in the dialog. */
+.dialogPick {
+  margin-top: var(--s-16);
+}
+.dialogPick + .group {
+  margin-top: var(--s-16);
 }
 
 /* Bars. */
@@ -386,6 +442,10 @@
   gap: var(--s-4);
   margin: var(--s-0);
 }
+.bars {
+  list-style: none;
+  padding: var(--s-0);
+}
 .bar {
   display: grid;
   grid-template-columns: 144px minmax(0, 1fr);
@@ -393,7 +453,20 @@
   column-gap: var(--s-12);
   padding: var(--s-8) var(--s-12);
 }
-.bar dt {
+/* A bar with a chart is a button over the whole row: reset the button, keep the row look. */
+.barButton {
+  width: 100%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.barButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.name {
   grid-column: 1;
   grid-row: 1;
   color: hsl(var(--fg) / 0.8);
@@ -402,7 +475,7 @@
   grid-column: 2;
   grid-row: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--s-32);
+  grid-template-columns: minmax(0, 1fr) var(--s-32) var(--s-16);
   align-items: center;
   gap: var(--s-12);
   margin: var(--s-0);
@@ -410,6 +483,15 @@
 .barLine b {
   font-weight: 500;
   text-align: right;
+}
+.chevron {
+  display: grid;
+  place-items: center;
+  color: hsl(var(--fg) / 0.6);
+  transition: transform 300ms var(--ease);
+}
+.chevron[data-open] {
+  transform: rotate(180deg);
 }
 .hint {
   grid-column: 1 / -1;
@@ -430,6 +512,25 @@
     opacity: 1;
   }
 }
+/* The open chart fades in under its row. It does not grow from zero height: that needs the
+   panel to hide its overflow, which would cut off the tooltips of the chart, whose bars sit
+   right under the panel's top edge. */
+.panel {
+  animation: panelIn 250ms var(--ease);
+}
+.panelInner {
+  padding: var(--s-4) var(--s-12) var(--s-12);
+}
+@keyframes panelIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 .track {
   height: var(--s-8);
   overflow: hidden;
@@ -442,7 +543,7 @@
   width: 100%;
   height: 100%;
   border-radius: 9999px;
-  background: var(--accent);
+  background: var(--accent); /* the bar sets its own colour from the calendar scales */
   transform: scaleX(var(--v));
   transform-origin: left;
 }
@@ -488,8 +589,19 @@
   opacity: 1;
   transform: none;
 }
-.tip[data-lit="true"] {
-  background: hsl(210 12% 11%);
+/* On paper nothing scrolls into view, so bars and tips that were never seen would print empty:
+   both take their final state there, with no transition. The parent class (.track, .tips) makes
+   these rules win over the reduced-motion ones further down as well. */
+@media print {
+  .card[data-js] .track .fill {
+    transform: scaleX(var(--v));
+    transition: none;
+  }
+  .card[data-js] .tips .tip {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 .tipNumber {
   color: var(--accent);
@@ -606,13 +718,9 @@
     --r-block: 8px;
     --r-inner: 2px;
   }
-  .card > .lighthouse {
-    top: var(--s-12);
-    right: var(--s-12);
-    width: var(--s-40);
-  }
-  .head {
-    padding-right: var(--s-48);
+  .rate {
+    flex-basis: 100%;
+    margin-left: 0;
   }
   .heading1 {
     font-size: 36px;
@@ -638,7 +746,7 @@
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--s-4);
   }
-  .bar dt,
+  .name,
   .barLine,
   .hint {
     grid-column: 1;
@@ -702,6 +810,7 @@
   .tile:hover,
   .back:active,
   .radio:active,
+  .rate:active,
   .post:hover:not(:disabled),
   .post:active:not(:disabled) {
     transform: none;
@@ -710,7 +819,12 @@
     transform: none;
     transition: opacity 300ms var(--ease);
   }
-  .number b {
+  .number b,
+  .rate,
+  .panel {
     animation: none;
+  }
+  .chevron {
+    transition: none;
   }
 }
