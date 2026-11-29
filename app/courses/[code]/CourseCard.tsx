@@ -410,8 +410,8 @@ export function CourseCard({
         )}
       </section>
 
-      {/* Without the averages of all courses there are no ranks, so the tiles are left out
-          rather than showing a wrong reason. */}
+      {/* When the ranks could not be read (the call to course_ranks() failed), the tiles are
+          left out rather than showing a wrong reason. */}
       {ranks.available && (
       <ul className={styles.tiles} aria-label="Ranks">
         {rankTile(
@@ -420,7 +420,7 @@ export function CourseCard({
           professor ? undefined : NO_PROFESSOR_NOTE,
         )}
         <Tile
-          value={ranks.easierThan}
+          value={ranks.lighterLoad}
           caption="Of rated courses have a lighter load"
           note={sheet.subject.averages ? "No other rated courses yet" : MIN_VOTES_NOTE}
         />
