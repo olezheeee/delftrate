@@ -1,10 +1,9 @@
 /**
  * The pointer rules of the rating dial as a state machine, so every slider style follows them
  * and they can be tested without a browser. The comments say why each rule exists; they were
- * learned on the dial (BeamDial.tsx), which this file ports for three kinds of input.
+ * learned on the dial (BeamDial.tsx), which this file ports for one kind of input: a position across the control.
  */
 import { classifyTouch, tapCounts } from "./dial";
-import { UNRATED_BASE, valueFromDrag } from "./slider";
 
 export const TAP_SLOP = 8; // px a pointer may move and still be a tap
 // Ms after a scroll in which a touch does not rate. A fling sends a scroll event about every
@@ -32,24 +31,14 @@ export type GestureEvent = {
   fromChild?: boolean;
 };
 
-export type Resolver =
-  /** The value is where the pointer is (a track, bars, a face). */
-  | { mode: "absolute"; at: (x: number, y: number) => number | null }
-  /** The value moves with the drag distance (a knob, a tape, a scrub). `tapAt` is what a tap rates, or null for nothing. */
-  | {
-      mode: "relative";
-      pxPerUnit: number;
-      direction: 1 | -1;
-      tapAt: (x: number, y: number, current: number | null) => number | null;
-    }
-  /** A tap or a mouse press gives next(current) (a stepper's − and +). No drag. */
-  | { mode: "button"; next: (current: number | null) => number };
+/** The value is where the pointer is (a face across its width). Null: nothing to rate there. */
+export type Resolver = { at: (x: number, y: number) => number | null };
 
 export type GestureState = {
-  /** A press that is not decided yet: a touch or pen (any mode), or a mouse in relative mode. `base` is the value at down (UNRATED_BASE when unrated). */
-  pending: { id: number; pointer: PointerKind; x: number; y: number; at: number; base: number } | null;
-  /** The drag under way. `originX` is the x where the pointer went down. */
-  drag: { id: number; pointer: PointerKind; originX: number; base: number } | null;
+  /** A press that is not decided yet: a touch or pen (a mouse rates at once, so it is never pending). */
+  pending: { id: number; pointer: PointerKind; x: number; y: number; at: number } | null;
+  /** The drag under way. */
+  drag: { id: number; pointer: PointerKind } | null;
   /** For a touch or pen drag: the value before it, and whether a move of it has rated. */
   undo: { id: number; value: number | null; changed: boolean } | null;
 };
@@ -72,20 +61,6 @@ export type GestureEffects = {
 
 type Step = { state: GestureState; effects: GestureEffects };
 
-/** The value a drag stands for at a pointer position. A button has no drag. */
-export function dragValue(
-  drag: { originX: number; base: number },
-  x: number,
-  y: number,
-  resolver: Resolver,
-): number | null {
-  if (resolver.mode === "absolute") return resolver.at(x, y);
-  if (resolver.mode === "relative") {
-    return valueFromDrag(drag.base, x - drag.originX, resolver.pxPerUnit, resolver.direction);
-  }
-  return null;
-}
-
 export function gestureStep(
   state: GestureState,
   event: GestureEvent,
@@ -94,7 +69,7 @@ export function gestureStep(
 ): Step {
   switch (event.type) {
     case "down":
-      return onDown(state, event, resolver, ctx);
+      return onDown(state, event, resolver);
     case "move":
       return onMove(state, event, resolver, ctx);
     case "up":
@@ -105,7 +80,7 @@ export function gestureStep(
   }
 }
 
-function onDown(state: GestureState, e: GestureEvent, resolver: Resolver, ctx: GestureContext): Step {
+function onDown(state: GestureState, e: GestureEvent, resolver: Resolver): Step {
   const nothing: Step = { state, effects: {} };
   // Only the main button rates: not the right mouse button, nor a pen's barrel button (2) or
   // eraser (5). A finger has no buttons to tell apart.
@@ -116,38 +91,20 @@ function onDown(state: GestureState, e: GestureEvent, resolver: Resolver, ctx: G
   // or is still being decided, is ignored.
   if (state.pending !== null || state.drag !== null) return nothing;
 
-  const base = ctx.committed ?? UNRATED_BASE;
-  const pending = { id: e.id, pointer: e.pointer, x: e.x, y: e.y, at: e.at, base };
+  const pending = { id: e.id, pointer: e.pointer, x: e.x, y: e.y, at: e.at };
 
-  if (resolver.mode === "button") {
-    if (e.pointer === "mouse") return { state, effects: { commit: resolver.next(ctx.committed), focus: true } };
-    // The browser's implicit capture is kept for a finger; the pen of a graphics tablet is not
-    // captured that way, so it is captured here, or a pen that slides off and lifts would leave
-    // its record behind for good.
-    return { state: { ...state, pending }, effects: e.pointer === "pen" ? { capture: true } : {} };
+  if (e.pointer === "mouse") {
+    // A mouse rates where it presses.
+    const value = resolver.at(e.x, e.y);
+    const effects: GestureEffects = { capture: true, focus: true, pressed: true };
+    if (value !== null) effects.commit = value;
+    return { state: { pending: null, drag: { id: e.id, pointer: e.pointer }, undo: null }, effects };
   }
-
-  if (resolver.mode === "absolute") {
-    if (e.pointer === "mouse") {
-      // A mouse rates where it presses.
-      const value = resolver.at(e.x, e.y);
-      const effects: GestureEffects = { capture: true, focus: true, pressed: true };
-      if (value !== null) effects.commit = value;
-      return {
-        state: { pending: null, drag: { id: e.id, pointer: e.pointer, originX: e.x, base }, undo: null },
-        effects,
-      };
-    }
-    // A finger that lands may only be scrolling the page, so nothing is rated on the way down.
-    return { state: { ...state, pending }, effects: e.pointer === "pen" ? { capture: true } : {} };
-  }
-
-  // Relative: the value depends on how far the pointer moves, so every pointer waits to see
-  // whether it is a tap or a drag.
-  const effects: GestureEffects = {};
-  if (e.pointer !== "touch") effects.capture = true;
-  if (e.pointer === "mouse") effects.pressed = true;
-  return { state: { ...state, pending }, effects };
+  // A finger that lands may only be scrolling the page, so nothing is rated on the way down. The
+  // browser's implicit capture is kept for a finger; the pen of a graphics tablet is not captured
+  // that way, so it is captured here, or a pen that slides off and lifts would leave its record
+  // behind for good.
+  return { state: { ...state, pending }, effects: e.pointer === "pen" ? { capture: true } : {} };
 }
 
 function onMove(state: GestureState, e: GestureEvent, resolver: Resolver, ctx: GestureContext): Step {
@@ -155,14 +112,13 @@ function onMove(state: GestureState, e: GestureEvent, resolver: Resolver, ctx: G
 
   // A mouse that moves without the main button held has let go of it, or lost its up somewhere.
   // Its press is over, or every hover (or a drag with only another button held) would rate.
-  const record = drag ?? pending;
-  if (record && record.id === e.id && record.pointer === "mouse" && e.buttons !== undefined && (e.buttons & 1) === 0) {
+  if (drag && drag.id === e.id && drag.pointer === "mouse" && e.buttons !== undefined && (e.buttons & 1) === 0) {
     return { state: IDLE, effects: { release: true, pressed: false, following: false } };
   }
 
   if (drag) {
     if (e.id !== drag.id) return { state, effects: {} };
-    const value = dragValue(drag, e.x, e.y, resolver);
+    const value = resolver.at(e.x, e.y);
     // Marked only when the move really rates, so a cancel after moves that rated nothing new
     // does not call onChange at all. It compares with the value as last committed: the prop can
     // lag behind a fast drag whose updates have not rendered.
@@ -179,39 +135,23 @@ function onMove(state: GestureState, e: GestureEvent, resolver: Resolver, ctx: G
   const dx = e.x - pending.x;
   const dy = e.y - pending.y;
 
-  if (pending.pointer === "mouse") {
-    // Only the relative mode keeps a mouse pending. Past the slop sideways it is a drag; a mouse
-    // cannot be scrolling, so it rates at once. A mostly vertical move changes nothing a drag
-    // could measure (only x counts), so it would only commit the base: an unrated control would
-    // be rated 5 by a wobble. So it ends the press instead, without rating, as a touch would.
-    const kind = classifyTouch(dx, dy, TAP_SLOP);
-    if (kind === "undecided") return { state, effects: {} };
-    // The capture taken at down is let go too: no record is left for the later up to release it.
-    if (kind === "scroll") return { state: { ...state, pending: null }, effects: { pressed: false, release: true } };
-    const started = { id: pending.id, pointer: pending.pointer, originX: pending.x, base: pending.base };
-    const effects: GestureEffects = { focus: true, following: true };
-    const value = dragValue(started, e.x, e.y, resolver);
-    if (value !== null) effects.commit = value;
-    return { state: { pending: null, drag: started, undo: null }, effects };
-  }
-
   const kind = classifyTouch(dx, dy, TAP_SLOP);
   if (kind === "undecided") return { state, effects: {} };
   // Decided: it can no longer become a tap.
   const cleared = { ...state, pending: null };
-  if (kind === "drag" && resolver.mode !== "button") {
+  if (kind === "drag") {
     // A touch or pen drag rates from its next move on: the move that decided it was a drag
     // might still turn into a scroll of the page, and a scroll must leave the value as it was.
     return {
       state: {
         pending: null,
-        drag: { id: pending.id, pointer: pending.pointer, originX: pending.x, base: pending.base },
+        drag: { id: pending.id, pointer: pending.pointer },
         undo: { id: pending.id, value: ctx.committed, changed: false },
       },
       effects: { capture: true, focus: true, pressed: true },
     };
   }
-  // A scroll, or a drag of a button: left to the browser, nothing is rated. A pen was captured at
+  // A scroll: left to the browser, nothing is rated. A pen was captured at
   // down, so that capture is let go, or its moves would keep coming here until it lifts.
   return { state: cleared, effects: pending.pointer === "pen" ? { release: true } : {} };
 }
@@ -244,18 +184,9 @@ function onRelease(state: GestureState, e: GestureEvent, resolver: Resolver, ctx
     tapped && pending.pointer !== "mouse" && !tapCounts(pending.at, ctx.lastScrollAt, TAP_QUIET_MS);
   if (e.type === "up" && !stoppedScroll) {
     // As on the dial, every tap and every drag that ends here focuses the control, also when it
-    // rates nothing (a tap on the knob's cap, or on the stepper's number).
+    // rates nothing (the resolver gave null).
     effects.focus = true;
-    let value: number | null = null;
-    if (tapped) {
-      if (resolver.mode === "absolute") value = resolver.at(e.x, e.y);
-      else if (resolver.mode === "relative") value = resolver.tapAt(e.x, e.y, ctx.committed);
-      else value = resolver.next(ctx.committed);
-    } else if (drag) {
-      // The start of the drag (`originX`, `base`) stays as it was at pointer down, whatever the
-      // moves committed since.
-      value = dragValue(drag, e.x, e.y, resolver);
-    }
+    const value = resolver.at(e.x, e.y);
     if (value !== null) effects.commit = value;
   }
   return { state: next, effects };
@@ -263,7 +194,7 @@ function onRelease(state: GestureState, e: GestureEvent, resolver: Resolver, ctx
 
 function onLost(state: GestureState, e: GestureEvent): Step {
   // A finger (and a pen on a touchscreen) is captured by the element it lands on, which is often
-  // a part drawn inside the input element (a thumb, a slot, a piece of an svg). When a drag
+  // a part drawn inside the input element (a piece of a face's svg). When a drag
   // starts, or a pen goes down, the input element takes the capture over, and the part's own
   // lostpointercapture bubbles up to the input. That capture was never ours, and the pointer
   // goes on: it must not end the drag that has just begun.
@@ -273,8 +204,6 @@ function onLost(state: GestureState, e: GestureEvent): Step {
   const effects: GestureEffects = {};
   let next = state;
   if (state.pending?.id === e.id) {
-    // A mouse in relative mode raised the pressed flag when it went down.
-    if (state.pending.pointer === "mouse") effects.pressed = false;
     next = { ...next, pending: null };
   }
   if (state.drag?.id === e.id) {

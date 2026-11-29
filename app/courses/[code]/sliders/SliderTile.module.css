@@ -34,7 +34,7 @@
   min-width: 0;
 }
 
-/* It must fit the 73px content box of a tile on a 320px phone ("F · Stepper"); see the phone
+/* It must fit the 73px content box of a tile on a 320px phone ("A · Classic"); see the phone
    rule below. If a font is wider than expected, it is cut rather than sticking out. */
 .tag {
   align-self: flex-start;

@@ -28,15 +28,7 @@ export type SliderProps = {
 /** A pointer position and the bounding box of the input element (event.currentTarget), measured at the event. */
 export type PointerSample = { x: number; y: number; rect: DOMRect };
 
-export type InputSpec =
-  | { mode: "absolute"; valueAt: (p: PointerSample) => number | null }
-  | {
-      mode: "relative";
-      pxPerUnit: number;
-      direction: 1 | -1;
-      tapAt: ((p: PointerSample, current: number | null) => number | null) | null;
-    }
-  | { mode: "button"; next: (current: number | null) => number };
+export type InputSpec = { valueAt: (p: PointerSample) => number | null };
 
 export type InputHandlers = {
   onPointerDown: (e: PointerEvent<HTMLElement>) => void;
@@ -67,8 +59,7 @@ export type RatingGesture = {
   pressed: boolean; // a pointer is down on the control
   following: boolean; // a drag is rating live: styles turn their position transitions off
   sliderProps: SliderElementProps;
-  /** The pointer handlers for one input element. A control may bind several elements (a
-   *  stepper's −, number and +); they share one gesture, so one pointer at a time across all. */
+  /** The pointer handlers for the input element. One pointer at a time. */
   bind: (spec: InputSpec) => InputHandlers;
 };
 
@@ -201,19 +192,7 @@ export function useRatingGesture(props: SliderProps, fx: RefObject<Element | nul
   function resolverFor(spec: InputSpec, measure: () => DOMRect): Resolver {
     let rect: DOMRect | null = null;
     const sample = (x: number, y: number): PointerSample => ({ x, y, rect: (rect ??= measure()) });
-    if (spec.mode === "absolute") {
-      return { mode: "absolute", at: (x, y) => spec.valueAt(sample(x, y)) };
-    }
-    if (spec.mode === "relative") {
-      const { tapAt } = spec;
-      return {
-        mode: "relative",
-        pxPerUnit: spec.pxPerUnit,
-        direction: spec.direction,
-        tapAt: (x, y, current) => (tapAt ? tapAt(sample(x, y), current) : null),
-      };
-    }
-    return { mode: "button", next: spec.next };
+    return { at: (x, y) => spec.valueAt(sample(x, y)) };
   }
 
   function handle(type: GestureEvent["type"], spec: InputSpec, e: PointerEvent<HTMLElement>) {

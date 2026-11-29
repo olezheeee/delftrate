@@ -1,17 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { captionFor } from "./dial";
 import {
-  KNOB_SWEEP,
-  UNRATED_BASE,
+  FACE_INSET,
   UNRATED_CAPTION,
   allCaptions,
+  blobShape,
   faceShape,
+  fillLevelY,
   formatValue,
-  knobAngle,
-  stepBy,
-  valueFromDrag,
-  valueFromKnobPoint,
-  valueFromSlots,
+  glossMouth,
+  lineFace,
+  moodStep,
+  mouthPath,
+  round2,
+  rowFaces,
+  starPath,
   valueFromTrack,
   valueText,
 } from "./slider";
@@ -86,99 +89,6 @@ describe("valueFromTrack", () => {
   });
 });
 
-describe("valueFromSlots", () => {
-  it("covers 0 to 10 with 21 slots", () => {
-    expect(valueFromSlots(0, 0, 210, 21)).toBe(0);
-    expect(valueFromSlots(209, 0, 210, 21)).toBe(10);
-    expect(valueFromSlots(105, 0, 210, 21)).toBe(5);
-  });
-  it("changes slot exactly on the boundary", () => {
-    expect(valueFromSlots(9.99, 0, 210, 21)).toBe(0);
-    expect(valueFromSlots(10, 0, 210, 21)).toBe(0.5);
-    expect(valueFromSlots(20, 0, 210, 21)).toBe(1);
-  });
-  it("clamps to the first and the last slot", () => {
-    expect(valueFromSlots(-50, 0, 210, 21)).toBe(0);
-    expect(valueFromSlots(500, 0, 210, 21)).toBe(10);
-    expect(valueFromSlots(210, 0, 210, 21)).toBe(10);
-  });
-  it("handles a box that does not start at zero", () => {
-    expect(valueFromSlots(150, 100, 210, 21)).toBe(2.5);
-  });
-  it("gives null for no width or no slots", () => {
-    expect(valueFromSlots(5, 0, 0, 21)).toBeNull();
-    expect(valueFromSlots(5, 0, 100, 0)).toBeNull();
-  });
-});
-
-describe("valueFromDrag", () => {
-  it("moves with the drag in the given direction", () => {
-    expect(valueFromDrag(5, 12, 12, 1)).toBe(6);
-    expect(valueFromDrag(5, 12, 12, -1)).toBe(4);
-    expect(valueFromDrag(5, -6, 12, 1)).toBe(4.5);
-  });
-  it("clamps to 0 and 10 and snaps", () => {
-    expect(valueFromDrag(5, 600, 12, 1)).toBe(10);
-    expect(valueFromDrag(5, 600, 12, -1)).toBe(0);
-    expect(valueFromDrag(5, 4, 12, 1)).toBe(5.5);
-  });
-});
-
-describe("knobAngle", () => {
-  it("maps the ends and the middle", () => {
-    expect(knobAngle(0)).toBe(-135);
-    expect(knobAngle(5)).toBe(0);
-    expect(knobAngle(10)).toBe(135);
-    expect(knobAngle(2.5)).toBe(-67.5);
-  });
-  it("clamps", () => {
-    expect(knobAngle(-3)).toBe(-135);
-    expect(knobAngle(30)).toBe(135);
-  });
-  it("sweeps 270 degrees", () => {
-    expect(KNOB_SWEEP).toBe(270);
-  });
-});
-
-describe("valueFromKnobPoint", () => {
-  const c = { x: 100, y: 100 };
-  it("reads up as 5, right (90 degrees) as 8.5 and left as 1.5", () => {
-    expect(valueFromKnobPoint(c, { x: 100, y: 50 }, 5)).toBe(5);
-    expect(valueFromKnobPoint(c, { x: 150, y: 100 }, 5)).toBe(8.5);
-    expect(valueFromKnobPoint(c, { x: 50, y: 100 }, 5)).toBe(1.5);
-  });
-  it("reads the ends of the sweep", () => {
-    expect(valueFromKnobPoint(c, { x: 50, y: 150 }, 5)).toBe(0);
-    expect(valueFromKnobPoint(c, { x: 150, y: 150 }, 5)).toBe(10);
-  });
-  it("sends the gap at the bottom to the nearer end", () => {
-    expect(valueFromKnobPoint(c, { x: 90, y: 150 }, 5)).toBe(0);
-    expect(valueFromKnobPoint(c, { x: 110, y: 150 }, 5)).toBe(10);
-  });
-  it("sends straight down to 10", () => {
-    expect(valueFromKnobPoint(c, { x: 100, y: 150 }, 5)).toBe(10);
-  });
-  it("gives null inside the dead radius", () => {
-    expect(valueFromKnobPoint(c, { x: 100, y: 100 }, 5)).toBeNull();
-    expect(valueFromKnobPoint(c, { x: 103, y: 100 }, 5)).toBeNull();
-    expect(valueFromKnobPoint(c, { x: 106, y: 100 }, 5)).toBe(8.5);
-  });
-});
-
-describe("stepBy", () => {
-  it("starts an unrated stepper at 5 whichever button is pressed", () => {
-    expect(UNRATED_BASE).toBe(5);
-    expect(stepBy(null, 0.5)).toBe(5);
-    expect(stepBy(null, -0.5)).toBe(5);
-  });
-  it("steps and clamps", () => {
-    expect(stepBy(5, 0.5)).toBe(5.5);
-    expect(stepBy(5, -1)).toBe(4);
-    expect(stepBy(10, 0.5)).toBe(10);
-    expect(stepBy(0, -0.5)).toBe(0);
-  });
-});
-
 describe("faceShape", () => {
   it("sleeps when unrated", () => {
     expect(faceShape(null, "quality")).toEqual({ asleep: true, mood: 0, look: 0, sweat: false, glow: false });
@@ -212,5 +122,127 @@ describe("faceShape", () => {
     expect(faceShape(7.5, "quality").look).toBe(0.5);
     const odd = faceShape(3.5, "hardness");
     expect(odd.mood).toBe(Math.round(odd.mood * 100) / 100);
+  });
+});
+
+describe("round2", () => {
+  it("never gives -0 and keeps two decimals", () => {
+    expect(round2(-0.001)).toBe(0);
+    expect(Object.is(round2(-0.001), 0)).toBe(true);
+    expect(round2(2.345678)).toBe(2.35);
+  });
+});
+
+describe("FACE_INSET", () => {
+  it("is 8 px", () => {
+    expect(FACE_INSET).toBe(8);
+  });
+});
+
+describe("moodStep", () => {
+  it("cuts the mood into five steps at 0.6, 0.2, -0.2 and -0.6", () => {
+    const cases: [number, number][] = [
+      [1, 2], [0.6, 2], [0.59, 1], [0.2, 1], [0.19, 0], [0, 0],
+      [-0.19, 0], [-0.2, -1], [-0.59, -1], [-0.6, -2], [-1, -2],
+    ];
+    for (const [mood, step] of cases) expect(moodStep(mood)).toBe(step);
+  });
+  it("gives the step of a face value", () => {
+    const step = (v: number, scale: "quality" | "hardness") => moodStep(faceShape(v, scale).mood);
+    expect([4, 5, 6].map((v) => step(v, "quality"))).toEqual([-1, 0, 1]);
+    expect([4, 5, 6].map((v) => step(v, "hardness"))).toEqual([1, 0, -1]);
+  });
+});
+
+describe("mouthPath", () => {
+  it("draws a smile and a frown", () => {
+    expect(mouthPath(50, 55, 14, 12)).toBe("M36 55 Q50 67 64 55");
+    expect(mouthPath(50, 46, 22, -18)).toBe("M28 46 Q50 28 72 46");
+  });
+});
+
+describe("blobShape", () => {
+  it("squashes up when happy and melts down when unhappy", () => {
+    expect(blobShape(0)).toEqual({ sx: 1, sy: 1, melt: 0 });
+    expect(blobShape(1)).toEqual({ sx: 0.92, sy: 1.12, melt: 0 });
+    expect(blobShape(-1)).toEqual({ sx: 1.3, sy: 0.58, melt: 1 });
+    expect(blobShape(-0.5)).toEqual({ sx: 1.15, sy: 0.79, melt: 0.5 });
+    expect(blobShape(0.33)).toEqual({ sx: 0.97, sy: 1.04, melt: 0 });
+  });
+});
+
+describe("lineFace", () => {
+  it("picks the eyes by mood step", () => {
+    expect([1, 0.4, 0, -0.4, -1].map((m) => lineFace(m).eyes)).toEqual(["arc", "dot", "dot", "worried", "squeeze"]);
+  });
+  it("sets the mouth from the mood", () => {
+    expect(lineFace(1)).toMatchObject({ bend: 18, halfWidth: 26 });
+    expect(lineFace(-0.5)).toMatchObject({ bend: -9, halfWidth: 20 });
+  });
+});
+
+describe("rowFaces", () => {
+  const lifts = (v: number | null) => rowFaces(v, "quality").map((f) => f.lift);
+  it("has five faces, the moods running with the scale", () => {
+    const quality = rowFaces(null, "quality");
+    expect(quality.map((f) => f.at)).toEqual([0, 0.25, 0.5, 0.75, 1]);
+    expect(quality.map((f) => f.mood)).toEqual([-1, -0.5, 0, 0.5, 1]);
+    expect(quality.every((f) => f.lift === 0)).toBe(true);
+    expect(rowFaces(null, "hardness").map((f) => f.mood)).toEqual([1, 0.5, 0, -0.5, -1]);
+  });
+  it("lifts the faces nearest the value", () => {
+    expect(lifts(5)).toEqual([0, 0, 1, 0, 0]);
+    expect(lifts(4)).toEqual([0, 0.4, 0.6, 0, 0]);
+    expect(lifts(6)).toEqual([0, 0, 0.6, 0.4, 0]);
+    expect(lifts(10)).toEqual([0, 0, 0, 0, 1]);
+    expect(lifts(0.5)).toEqual([0.8, 0.2, 0, 0, 0]);
+  });
+});
+
+describe("fillLevelY", () => {
+  it("shows no liquid when unrated, a little at 0 and runs to 8 (full) at 10", () => {
+    expect([null, 0, 5, 7.5, 10].map(fillLevelY)).toEqual([72, 64, 36, 22, 8]);
+  });
+  it("rounds to two decimals", () => {
+    expect(fillLevelY(0.5)).toBe(61.2);
+    expect(fillLevelY(9.5)).toBe(10.8);
+  });
+});
+
+describe("starPath", () => {
+  it("draws a four-pointed star, the first tip straight up", () => {
+    expect(starPath(0, 0, 10, 4, 4)).toBe("M0 -10 L2.83 -2.83 L10 0 L2.83 2.83 L0 10 L-2.83 2.83 L-10 0 L-2.83 -2.83 Z");
+  });
+});
+
+describe("glossMouth", () => {
+  it("opens wide with a tongue at the top step", () => {
+    expect(glossMouth(1)).toEqual({
+      d: "M34 47 Q50 75 66 47 Z",
+      filled: true,
+      tongue: { cy: 61, rx: 9.6, ry: 8.4 },
+    });
+  });
+  it("has no tongue one step lower", () => {
+    const m = glossMouth(0.4);
+    expect(m.tongue).toBeNull();
+    expect(m.filled).toBe(true);
+  });
+  it("is an open line when neutral", () => {
+    expect(glossMouth(0)).toEqual({ d: "M41 50 Q50 50 59 50", filled: false, tongue: null });
+  });
+  it("is a filled frown when unhappy", () => {
+    const m = glossMouth(-1);
+    expect(m.d).toBe("M38 56 Q50 36 62 56 Z");
+    expect(m.filled).toBe(true);
+  });
+  it("writes no -0 and no more than two decimals for any mood", () => {
+    for (let i = -10; i <= 10; i++) {
+      const m = glossMouth(i / 10);
+      const text = JSON.stringify(m);
+      expect(text).not.toContain("-0 ");
+      expect(text).not.toMatch(/-0[^.\d]/);
+      expect(text).not.toMatch(/\d\.\d{3,}/);
+    }
   });
 });

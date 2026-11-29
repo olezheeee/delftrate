@@ -34,12 +34,11 @@ export function FaceSlider(props: SliderProps) {
   const dotStyle = value === null ? undefined : ({ "--f": round2(value / 10) } as CSSProperties);
 
   return (
-    <SliderTile gesture={g} {...props} styleName="face" tag="B · Face">
+    <SliderTile gesture={g} {...props} styleName="face" tag="A · Classic">
       <div
         className={inputClass}
         data-slider-input="main"
         {...g.bind({
-          mode: "absolute",
           valueAt: (p) => valueFromTrack(p.x, p.rect.left, p.rect.width, 8),
         })}
       >

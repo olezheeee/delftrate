@@ -7,21 +7,22 @@ import styles from "./SliderTile.module.css";
 /*
  * How a style is written on top of this tile (the input element carries data-slider-input="main"):
  *
- *   export function BarSlider(props: SliderProps) {
+ *   export function BlobFaceSlider(props: SliderProps) {
  *     const fx = useRef<HTMLDivElement>(null);
  *     const g = useRatingGesture(props, fx);
  *     return (
- *       <SliderTile gesture={g} {...props} styleName="bar" tag="A · Bar">
+ *       <SliderTile gesture={g} {...props} styleName="face-blob" tag="B · Blob">
  *         <div className={styles.input} data-slider-input="main"
- *              {...g.bind({ mode: "absolute", valueAt: (p) => valueFromTrack(p.x, p.rect.left, p.rect.width, 11) })}>
+ *              {...g.bind({ valueAt: (p) => valueFromTrack(p.x, p.rect.left, p.rect.width, FACE_INSET) })}>
  *           <div ref={fx} className={styles.fx}>…</div>
+ *           <FaceLine value={g.value} following={g.following} />
  *         </div>
  *       </SliderTile>
  *     );
  *   }
  */
 
-export type SliderStyleName = "bar" | "face" | "meter" | "knob" | "tape" | "stepper";
+export type SliderStyleName = "face" | "face-blob" | "face-line" | "face-row" | "face-fill" | "face-gloss";
 
 export function SliderTile(props: {
   gesture: RatingGesture;
@@ -30,13 +31,11 @@ export function SliderTile(props: {
   hint: string;
   ends?: { low: string; high: string };
   styleName: SliderStyleName;
-  tag: string; // "A · Bar"; trial only
-  /** False when the control shows the number itself (knob, tape, stepper). Default true. */
-  showValue?: boolean;
+  tag: string; // "A · Classic"; trial only
   /** The control: it contains the element with data-slider-input="main". */
   children: ReactNode;
 }) {
-  const { gesture, id, label, hint, ends, styleName, tag, showValue = true, children } = props;
+  const { gesture, id, label, hint, ends, styleName, tag, children } = props;
   const { value, scale, rated, pressed } = gesture;
 
   const tileClass = [styles.tile, rated ? "" : styles.unrated, pressed ? styles.pressed : ""]
@@ -61,12 +60,10 @@ export function SliderTile(props: {
       <div className={styles.slider} {...gesture.sliderProps}>
         <div className={styles.control}>{children}</div>
         <div className={styles.readout}>
-          {showValue ? (
-            // Keyed on the value so the pop plays again at each change.
-            <span key={value ?? "none"} className={rated ? `${styles.value} ${styles.pop}` : styles.value}>
-              {value === null ? "–" : formatValue(value)}
-            </span>
-          ) : null}
+          {/* Keyed on the value so the pop plays again at each change. */}
+          <span key={value ?? "none"} className={rated ? `${styles.value} ${styles.pop}` : styles.value}>
+            {value === null ? "–" : formatValue(value)}
+          </span>
           <span className={styles.captions}>
             {/* Every caption, stacked and invisible, so the tile is as tall as the longest. */}
             {allCaptions(scale, ends).map((caption) => (
