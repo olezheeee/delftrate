@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCourseSheet } from "./course-sheet";
+import { buildCourseSheet, withStartProfessor } from "./course-sheet";
 import type { ProfessorStatsRow, SubjectStatsRow } from "./score";
 
 const COURSE = "c";
@@ -83,5 +83,19 @@ describe("the course sheet", () => {
     ]);
     expect(sheet.professors.map((p) => p.id)).toEqual(["a"]);
     expect(sheet.startProfessorId).toBe("a");
+  });
+
+  it("starts on the professor the address asks for, if that professor is visible", () => {
+    const hidden = { id: "h", name: "Hidden", hidden: true };
+    const sheet = buildCourseSheet([ADA, BOB, hidden], subject(10, [5, 5, 5]), [
+      professor("a", 10, 7),
+      professor("b", 10, 9),
+    ]);
+    expect(withStartProfessor(sheet, "a").startProfessorId).toBe("a");
+    expect(withStartProfessor(sheet, "b").startProfessorId).toBe("b");
+    expect(withStartProfessor(sheet, "h")).toBe(sheet);
+    expect(withStartProfessor(sheet, "nobody")).toBe(sheet);
+    expect(withStartProfessor(sheet, undefined)).toBe(sheet);
+    expect(withStartProfessor(sheet, ["a", "b"])).toBe(sheet);
   });
 });
