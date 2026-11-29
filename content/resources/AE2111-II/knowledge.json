@@ -1,0 +1,331 @@
+{
+  "course": "AE2111-II",
+  "title": "Aerospace Design & Systems Engineering Elements II",
+  "ects": 3,
+  "summary": "Design and sizing in three parts: the wing of an aircraft (airfoils, planform, transonic effects, stall, structure), spacecraft attitude control (wheels, thrusters, magnetorquers) and spacecraft telecommunications (link budgets, noise, bit errors). The sources do not describe how the course is taught; they are six exams with a formula sheet attached to each. By exam points the aircraft part is 50 percent, attitude control 33 and telecommunications 17.",
+  "basis": {
+    "lectures": 0,
+    "description": "No lecture slides, reader or book chapters were available. Time shares count the exam points of six dated papers from November 2013 to January 2016: 600 points and 187 question items, sub-questions counted separately. The two sample sets are not counted.",
+    "caveat": "The papers are from 2013 to 2016 and may differ from the course today. No solution file gives the answers to the aircraft multiple-choice questions Q1-10, so check doubts there against the course material. The formula sheet used in the papers may have changed."
+  },
+  "topics": [
+    {
+      "name": "Airfoil characteristics",
+      "lectures": [
+        "Aircraft questions Q1-10 and open question A1",
+        "Aircraft formula sheet"
+      ],
+      "timeShare": 7,
+      "importance": "useful",
+      "know": [
+        "NACA 6-series code, for example 64_1-212: 6 = series, 4 = minimum pressure at 0.4c, subscript 1 = low-drag range of +-0.1 around the design Cl, 2 = design Cl of 0.2, [[12 = t/c of 12 percent]]",
+        "Design Cl is the centre of the low-drag bucket in the Cl-Cd polar; camber shifts the polar up, and the position of maximum thickness moves the bucket",
+        "Higher Reynolds number gives a higher Cl,max and a lower Cd,min, while the lift-curve slope hardly changes",
+        "A strong adverse pressure gradient near the trailing edge leads to transition and separation",
+        "Static stability from the Cm-alpha curve: [[a negative slope is stable, a positive slope is unstable]]",
+        "Flow parameters: [[Re = rho V x / mu and M = V / a]]",
+        "Airfoil normal to a sweep line: [[Cl = CL / cos^2(Lambda)]] and [[(t/c)_normal = (t/c)_streamwise / cos(Lambda)]], with the line (leading edge or 0.25c) the question names"
+      ],
+      "do": [
+        "Read polar figures to tell which curve has the highest Reynolds number, the most camber or the most forward or aft maximum thickness",
+        "Pick the design Cl from an experimental polar, rounded to 0.1",
+        "Suggest a NACA 6-series airfoil from a required Cl and t/c",
+        "Convert the wing Cl to the Cl of the airfoil normal to a sweep line"
+      ],
+      "pitfalls": [
+        "Using the wrong sweep line: take the leading edge or the quarter chord exactly as the question states"
+      ]
+    },
+    {
+      "name": "Wing planform & geometry",
+      "lectures": [
+        "Aircraft questions Q1-10 and open question A1",
+        "Aircraft formula sheet"
+      ],
+      "timeShare": 10,
+      "importance": "important",
+      "know": [
+        "A single trapezoid wing has area S, span b, aspect ratio A, taper ratio, root chord and tip chord, and a mean aerodynamic chord (MAC) with a spanwise position",
+        "Trapezoid geometry: [[S = (b/2)(c_r + c_t), A = b^2 / S, lambda = c_t / c_r]], so c_r = 2S / (b (1 + lambda))",
+        "[[MAC = (2/3) c_r (1 + lambda + lambda^2) / (1 + lambda)]] and its spanwise position [[Y = (b/6)(1 + 2 lambda) / (1 + lambda)]]",
+        "Sweep of the x/c line: [[tan(Lambda_x/c) = tan(Lambda_LE) - (x/c)(2 c_r / b)(1 - lambda)]]; cantilever ratio = (b/2) / (t_r cos(Lambda_0.5c))",
+        "Sweep is chosen from the historical trend against cruise Mach; taper ratio and sweep shape the spanwise lift distribution",
+        "Sweep adds effective dihedral, a high wing adds lateral stability, and anhedral offsets too much of it",
+        "Twist (washout) tailors the lift distribution and delays tip stall; incidence sets the fuselage attitude in cruise"
+      ],
+      "do": [
+        "Find the MAC position, cantilever ratio and quarter-chord sweep of a drawn planform",
+        "Replace a kinked wing by an equivalent single trapezoid that keeps S and the tip chord",
+        "Find root and tip chord from the lift coefficient, aspect ratio and taper ratio",
+        "Choose the representative 2D section at the MAC"
+      ],
+      "pitfalls": [
+        "Using the semi-span for b: b is the full span in every formula",
+        "Going the wrong way between sweep lines: moving from the 0.5c line forward to the 0.25c line adds to tan(Lambda)"
+      ]
+    },
+    {
+      "name": "Design CL, Mach scaling & lift slope",
+      "lectures": [
+        "Aircraft questions Q1-10 and open question A1",
+        "Aircraft formula sheet"
+      ],
+      "timeShare": 8,
+      "importance": "essential",
+      "know": [
+        "Design lift coefficient at the design weight: [[C_L,des = 1.1 W g / (0.5 rho V^2 S)]]; every official solution uses lift = 1.1 times the weight",
+        "Prandtl-Glauert: compressibility raises Cl and Cp at constant alpha, [[Cl = 2 pi alpha / sqrt(1 - M^2) and Cp = Cp0 / sqrt(1 - M^2)]]",
+        "Lift-curve slope from the formula sheet: C_L,alpha = 2 pi A / (2 + sqrt(4 + (A beta / eta)^2 (1 + tan^2(Lambda_0.5c) / beta^2))), with [[beta = sqrt(1 - M^2)]] and eta about 0.95",
+        "The angle of attack needed in cruise: [[alpha = alpha_0L + C_L / C_L,alpha]]",
+        "Higher aspect ratio gives a higher lift-curve slope, a lower stall angle and lower induced drag"
+      ],
+      "do": [
+        "Find the cruise CL of a wing from Mach number, speed of sound, density, weight and area (V = M a)",
+        "Reverse the design CL formula to get the design weight or the wing area",
+        "Find the Cl at M = 0 for the same angle of attack",
+        "Find the angle of attack needed for a given CL"
+      ],
+      "pitfalls": [
+        "Leaving out the factor 1.1: [[the 1.1 multiplies the weight]], and without it the January 2016 answer is 0.31 instead of 0.34",
+        "Scaling Prandtl-Glauert the wrong way: Cl at M = 0 is Cl at M times sqrt(1 - M^2)"
+      ]
+    },
+    {
+      "name": "Transonic flow & drag divergence",
+      "lectures": [
+        "Aircraft questions Q1-10 and open question A1",
+        "Aircraft formula sheet"
+      ],
+      "timeShare": 7,
+      "importance": "essential",
+      "know": [
+        "Critical Mach number: [[the first local M = 1 on the airfoil]]; drag divergence Mach number: [[the onset of the steep drag rise]]",
+        "Above M_crit a local supersonic pocket forms, ended by a shock",
+        "Sweep: the airfoil only sees M cos(Lambda), and [[M_crit,wing = M_crit,airfoil / cos(Lambda)]]",
+        "Supercritical airfoil: flat upper surface and a weaker shock, k = 0.95 instead of 0.87, so a thicker and lighter wing at the same M_DD",
+        "A thicker t/c lowers M_crit but also lowers the structural weight",
+        "Korn equation: [[M_DD = k / cos(Lambda) - (t/c) / cos^2(Lambda) - C_L / (10 cos^3(Lambda))]], with k = 0.87 for NACA 6-series and 0.95 supercritical, Lambda the quarter-chord sweep and t/c streamwise",
+        "Wing drag divergence from the wing critical Mach number: [[M_DD = M_crit (1.02 + 0.08 (1 - cos(Lambda_0.25c)))]]",
+        "Cp at a point with local Mach M_A (gamma = 1.4); M_A = 1 gives Cp*, and the incompressible peak is Cp0 = Cp* sqrt(1 - M_crit^2)"
+      ],
+      "do": [
+        "Find the maximum cruise Mach from the M_crit of an airfoil",
+        "Find the t/c needed for M_DD of at least 1.05 times the cruise Mach with the Korn equation",
+        "Find the maximum suction Cp without supersonic flow",
+        "Go through M_crit: wing critical Mach, then M_DD, or the reverse"
+      ],
+      "pitfalls": [
+        "Korn uses [[the quarter-chord sweep and the streamwise t/c]]; using the leading-edge sweep, or forgetting the 1/cos step to the airfoil normal to the sweep line, loses most of a 10-point question"
+      ]
+    },
+    {
+      "name": "Stall, pitch-up & high-lift devices",
+      "lectures": [
+        "Aircraft questions Q1-10 and open question A1",
+        "Aircraft formula sheet"
+      ],
+      "timeShare": 7,
+      "importance": "important",
+      "know": [
+        "Sweep-back and low taper load the tip, so tip stall is a risk; forward sweep unloads the tip",
+        "Pitch-up: tip stall on a swept wing moves the aerodynamic centre forward and inboard",
+        "Remedies for tip stall: washout, fences, leading-edge devices at the tip and limiting spanwise flow",
+        "Leading-edge devices avoid leading-edge separation and raise the stall angle and CL,max; trailing-edge flaps make alpha_0L more negative and raise CL,max",
+        "Spoilers give roll control, lift dumping and braking, and a steeper descent",
+        "Stall angle (DATCOM method of the solutions): [[alpha_s = C_L,max / C_L,alpha + alpha_0L + delta alpha(C_L,max)]]",
+        "Flap increment on the wing: [[delta C_L,max = 0.9 delta Cl,max (S_wf / S) cos(Lambda_hinge)]], and the zero-lift angle shifts by the same scaling"
+      ],
+      "do": [
+        "Check a planform for pitch-up against the NASA TN 1093 boundary",
+        "Draw the clean and landing CL-alpha curves and read off slope, CL,max, zero-lift angle and stall angle",
+        "Find delta CL,max of a flapped inboard wing",
+        "Find the shift of the aerodynamic centre when the outer span stalls"
+      ],
+      "pitfalls": [
+        "Taking the flap area for S_wf: it is the wing area in front of the flapped span, both halves together"
+      ]
+    },
+    {
+      "name": "Wing structure, fuel & other design",
+      "lectures": [
+        "Aircraft questions Q1-10 and open question A1",
+        "Aircraft formula sheet"
+      ],
+      "timeShare": 11,
+      "importance": "important",
+      "know": [
+        "A thicker wing gives a lighter structure; a higher aspect ratio gives a heavier structure",
+        "Aileron reversal comes from elastic wing twist under aileron load; the outboard ailerons are locked at high speed",
+        "Fuel in the wing gives bending relief and little CG shift, and outboard tanks are kept full longest; a tank between sections S1 and S2 a distance L apart holds [[V = L/3 (S1 + S2 + sqrt(S1 S2))]]",
+        "Winglets gain aspect ratio at lower weight than the same span increase; induced drag is [[C_Di = C_L^2 / (pi A e)]]",
+        "The tailplane has a lower aspect ratio than the wing so it stalls later; a canard should stall first",
+        "Lightning needs a conductive path for the current; icing is worst near freezing, not in the coldest air",
+        "Transport wing weight (formula sheet): W_w = ZFW k_w b_s^0.75 (1 + sqrt(b_ref/b_s)) n_ult^0.55 ((b_s/t_r) / (ZFW/S))^0.30, with k_w = 6.67e-3, b_ref = 1.905 m, b_s = b / cos(Lambda_0.5c) and t_r = c_r (t/c)_r",
+        "CS-25 load factor for a transport above 50,000 lb: [[n_max = 2.5]], so n_ult = 1.5 n_max = 3.75"
+      ],
+      "do": [
+        "Find the change in wing weight from a supercritical airfoil: new t/c, new root thickness, then the weight formula with everything else unchanged",
+        "Find the gross wing-box fuel volume from the section areas at root and 80 percent span",
+        "Choose the measures that reduce induced drag"
+      ],
+      "pitfalls": [
+        "Counting the fuel volume of one wing half only: double it for both halves"
+      ]
+    },
+    {
+      "name": "Requirements, frames & attitude dynamics",
+      "lectures": [
+        "Spacecraft questions Q11-20 and open question S1",
+        "Spacecraft formula sheet"
+      ],
+      "timeShare": 8,
+      "importance": "important",
+      "know": [
+        "Functional requirement: what the system does (point the z-axis to nadir); non-functional: how well (accuracy of 0.1 degrees 3 sigma, stability)",
+        "Requirement wording uses [[shall]] and states what, not why or how",
+        "N2 chart: [[outputs of a function sit in its row, inputs in its column]]",
+        "Body frame (u, v, w) against a reference frame; the direction-cosine matrix is built from elementary rotations, [[inverse = transpose, and for successive rotations A = A3 A2 A1 with the last rotation on the left]]",
+        "Euler equations: [[body-fixed dH/dt + omega x H = sum of M, inertial dH/dt = sum of M]]",
+        "Constant torque about a principal axis: [[omega = omega_0 + M t / I]]",
+        "Mechanical gyroscope: the balancing torque on the output axis is proportional to the input rate, [[M_y = (I_z - I_x) omega_z Omega_x]]",
+        "Pointing stability of a line imager: [[S = theta_pixel / t_pixel with t_pixel = P_s / V_ground]]; orbital period P = 2 pi sqrt((R_E + h)^3 / mu_E), R_E = 6371 km, mu_E = 398600 km^3/s^2"
+      ],
+      "do": [
+        "Give the matrix after two or three rotations of 90 or 45 degrees",
+        "Find the rate after a constant torque",
+        "Find the spin speed or the maximum measurable rate of a gyroscope",
+        "Find the pointing stability a line imager needs",
+        "Place a function in an N2 chart and call a requirement functional or non-functional"
+      ],
+      "pitfalls": [
+        "Using I_z instead of I_z - I_x in the gyroscope equation: it halves the answer in January 2014 and January 2015",
+        "Reading an N2 chart carelessly: the printed explanation in November 2015 describes the opposite direction, so read the box position"
+      ]
+    },
+    {
+      "name": "Wheel sizing & gyroscopic stiffness",
+      "lectures": [
+        "Spacecraft questions Q11-20 and open question S1",
+        "Spacecraft formula sheet"
+      ],
+      "timeShare": 15,
+      "importance": "essential",
+      "know": [
+        "Reaction wheel: nominal speed 0, torque by speeding up or down. Momentum wheel: nominal speed omega_0, and the stored h gives gyroscopic stiffness about the transverse axes",
+        "Wheel torque is sized by the larger of T_dist and T_slew; T_slew usually dominates",
+        "Wheel torque for a slew angle theta in time t: [[T = 4 I theta / t^2]]; against disturbances: [[T = T_D (1 + MF)]]",
+        "Rest-to-rest slew: accelerate for t/2 and decelerate for t/2, so the peak wheel speed comes at t/2; if no stop is required, accelerate for the whole time t",
+        "Momentum stored per orbit for a periodic disturbance: [[h = (sqrt(2)/2) T_D P / 4]]; for gyroscopic stiffness with drift theta_a: [[h = T_D P / (4 theta_a)]]",
+        "Solid disc wheel: I_W = (1/2) rho pi h r^4, so r = (2 I_W / (rho pi h))^(1/4)",
+        "Wheel speed under constant torque is omega_W0 + T t / I_W; minimum inertia for a speed limit: [[I_W,min = (T t_accel + h_0) / omega_max]], with h_0 = 0 for a reaction wheel",
+        "A periodic disturbance makes the stored momentum grow over the orbit until it is dumped; units: [[1 rpm = 2 pi / 60 rad/s]], and theta in radians"
+      ],
+      "do": [
+        "Compute T_dist, T_slew and the minimum wheel radius",
+        "Compute the wheel speed after one orbit of momentum storage",
+        "Compute the number of orbits until the wheel saturates",
+        "Compute the drift per orbit from gyroscopic stiffness",
+        "Find the slew time at the wheel speed limit and check the answer against the range printed after the question"
+      ],
+      "pitfalls": [
+        "Using rpm or degrees in a formula: convert to rad/s and radians first",
+        "Mixing up a slew that ends at rest (t/2) with one that does not (full t)"
+      ]
+    },
+    {
+      "name": "Thrusters, magnetorquers & dumping",
+      "lectures": [
+        "Spacecraft questions Q11-20 and open question S1",
+        "Spacecraft formula sheet"
+      ],
+      "timeShare": 10,
+      "importance": "essential",
+      "know": [
+        "Thrusters work in pairs, a pure couple with torque 2 F_T L, where L is half the distance between the nozzles",
+        "Momentum dumping: an external torque (thrusters or a magnetorquer) removes the stored momentum h of the wheel",
+        "Pair of thrusters, as in every exam: [[h = 2 F_T t L and omega = 2 F_T L t / I]]",
+        "The formula sheet is for one thruster: dumping F_T = h / (t L), slew rate F_T = I omega / (L t), slew of a momentum-wheel vehicle F_T = h theta / (t L), disturbance F_T L = T_D (1 + MF)",
+        "Magnetorquer: dipole [[D = N I A]] and torque [[M = D x B]], so M = N I A B when D is perpendicular to B, and h = M t_on",
+        "A magnetorquer gives torque only with a field component perpendicular to the dipole, none about the field direction",
+        "Redundancy: every axis keeps control after any single failure; wheels need a dumping device"
+      ],
+      "do": [
+        "Find the thrust or burn time for one dumping per orbit",
+        "Count the pulses per orbit with n = h_orbit / h_pulse and h_pulse = 2 F_T t_max L",
+        "Find the coil current or area from h = N I A B t_on",
+        "Find the slew rate or slew time with thrusters only and compare it with the requirement"
+      ],
+      "pitfalls": [
+        "Copying the formula sheet straight: it is for one thruster, so a factor 2 is missing for a pair, and L is not the full nozzle distance",
+        "Rounding the pulse count: January 2015 gives 2.12 per orbit as the official answer, although whole pulses would mean 3"
+      ]
+    },
+    {
+      "name": "Link budget, dB & antennas",
+      "lectures": [
+        "Spacecraft questions Q11-20",
+        "Spacecraft formula sheet"
+      ],
+      "timeShare": 10,
+      "importance": "important",
+      "know": [
+        "Decibels turn products into sums: [[a factor 2 = 3 dB, a factor 10 = 10 dB, a factor 100 = 20 dB]], with X_dB = 10 log10(X / X_ref) for powers and gains",
+        "Space loss goes with S^-2, so ten times the distance costs 20 dB: [[L_s = (lambda / (4 pi S))^2]]",
+        "Parabolic antenna: [[G = pi^2 D^2 eta / lambda^2]], G_dB = 20 log D(m) + 20 log f(GHz) + 17.8, half-power angle = 21 / (f(GHz) D(m)) degrees",
+        "Gain goes with (f D)^2 and beamwidth with 1/(f D), so [[more gain always means less coverage]]",
+        "Link budget: [[Eb/N0 = P L_l G_t L_a G_r L_s L_pr / (R k T_s)]]",
+        "EIRP = P L_l G_t, and the flux density at distance S is [[Phi = EIRP / (4 pi S^2)]]",
+        "An isotropic antenna radiates equally in all directions, and its flux still falls with 1/S^2; design drivers are low BER, high data rate, low power and mass, and small bandwidth",
+        "Doppler shift: [[delta f = f v_rel / c]]; slant range is sqrt((R_E + h)^2 - R_E^2) at zero elevation and h at zenith"
+      ],
+      "do": [
+        "Convert between dB and watts",
+        "Find the altitude from a space-loss ratio",
+        "Find the flux density from the EIRP, or the frequency from an antenna gain",
+        "Find the extra power needed for a higher Eb/N0 as a dB difference"
+      ],
+      "pitfalls": [
+        "Asking for more gain and more coverage at once by changing f and D: it cannot be done",
+        "Treating a factor 2 as 3 dB for gain: through f^2 it is 6 dB",
+        "Combining dB and linear values: convert all of them to one form first"
+      ]
+    },
+    {
+      "name": "Noise, BER & data rates",
+      "lectures": [
+        "Spacecraft questions Q11-20",
+        "Spacecraft formula sheet"
+      ],
+      "timeShare": 7,
+      "importance": "important",
+      "know": [
+        "Noise power density N = k T, with the Boltzmann constant k = 1.38e-23 J/K; an amplifier output is N_out = k G (T_in + T_n)",
+        "Noise figure: [[F = (T_0 + T_n) / T_0, so T_n = T_0 (F - 1)]] with T_0 = 290 K; convert F from dB first",
+        "A cable with loss factor L: [[T_cable = T_0 (1 - L) / L]]; system noise temperature: [[T_sys = T_ant + T_cable + T_amp]]",
+        "Amplifier cascade (Friis): [[T = T_1 + T_2 / G_1 + T_3 / (G_1 G_2)]]; the first stage dominates, so put the high-gain, low-noise amplifier first",
+        "A frame of N bits is error-free with probability [[P_0 = (1 - BER)^N]]; with errors 1 - (1 - BER)^N, about N BER if N BER is much smaller than 1",
+        "Data volume generated must equal data volume downlinked: [[R_G T_acq = R_DL T_DL]]; line imager data rate R_G = B S_w V / P_s^2"
+      ],
+      "do": [
+        "Find the system noise temperature of a chain of antenna, cable and amplifier",
+        "Find the number of erroneous frames or images per second",
+        "Find the number of ground passes per day from the data balance",
+        "Find the swath width of a line imager in pixels"
+      ],
+      "pitfalls": [
+        "Using a noise figure in dB as a plain number: it is given in dB in some papers and as a number in others",
+        "Halving the BER when the question halves the error probability: they are not the same"
+      ]
+    }
+  ],
+  "prerequisites": [],
+  "practical": null,
+  "studyAdvice": [
+    "Master the wheel sizing chain first: it is the largest topic (86 of the 600 points) and the core of every open spacecraft question. Practise the November 2015 and January 2016 ones end to end, with the rpm and degree conversions.",
+    "Secure the dumping and thruster items: one or two in every open spacecraft question plus multiple choice, about 10 percent of points. Always use the pair formula [[h = 2 F_T t L]].",
+    "Drill the telecommunications multiple choice: 17 percent of points, all multiple choice, with the same patterns coming back: dB ratios, noise sums and BER frames.",
+    "Practise the open aircraft chain: CL, then sweep, then the Korn t/c, then the airfoil Cl. The Korn step was 10 of 20 points in January 2016 and the weight step 10 of 20 in November 2015.",
+    "Practise planform geometry and high-lift items: MAC, sweep conversion, equivalent wing and flap increments return in the open question and in figure-based multiple choice.",
+    "Learn the aircraft concept statements: Q1-10 are 30 points per paper, mostly two-statement or one-incorrect questions on sweep, stall, Reynolds number and aspect ratio."
+  ]
+}

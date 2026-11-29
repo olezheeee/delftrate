@@ -1,0 +1,169 @@
+{
+  "course": "AE1108-I",
+  "title": "Aerospace Materials",
+  "available": true,
+  "summary": "Four papers from 2013 to 2020: in 2013 a regular exam of 8 questions worth 100 printed points, from 2017 papers of 10 questions (of equal weight in 2017 and January 2020) that open with ten true/false statements, followed by short explanations and calculations. Material selection, fatigue and crack calculations, creep ratios and composite bounds recur; structure and polymer concepts carry the most points. In 2013 an answer without the calculation shown earned no points.",
+  "basis": {
+    "papers": [
+      {
+        "name": "Resit April 2020",
+        "year": 2020,
+        "kind": "resit",
+        "questions": 10,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam January 2020",
+        "year": 2020,
+        "kind": "endterm",
+        "questions": 10,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Example exam December 2017",
+        "year": 2017,
+        "kind": "practice",
+        "questions": 10,
+        "points": null,
+        "minutes": null
+      },
+      {
+        "name": "Exam January 2013",
+        "year": 2013,
+        "kind": "endterm",
+        "questions": 8,
+        "points": 100,
+        "minutes": 180
+      }
+    ],
+    "note": "Every paper is scaled to 100 points as the exam guide does (2013 as printed, the others 10 per question split over its parts), and shares count those 400 points; ties on rounding went in list order. The guide gives no split by kind, so question types are its difficulty ratings. The 2013, 2017 and January 2020 papers have keys (parts of the 2017 key are textbook solution pages); the online resit of April 2020 has none. All four papers are older than the present course."
+  },
+  "format": {
+    "mode": "Written paper of 8 to 10 questions: ten true/false statements (from 2017), then short open answers and calculations",
+    "duration": "3 hours (printed in 2013 and both 2020 papers; not stated for 2017)",
+    "structure": "2013 has 8 questions worth 100 points. From 2017 there are 10 questions of equal weight, and question 1 is ten true/false statements. Questions 2 to 10 are short open answers and calculations, each on a different part of the course. The April 2020 resit was an unproctored online exam.",
+    "grading": "2013: an answer without the calculation shown earns 0 points, and a right formula with a wrong answer loses 1 point. In 2020 each wrong true/false answer costs 0.2 point and ambiguous marks count as wrong. The papers state no grading formula or pass mark.",
+    "aids": "2013: no books, readers, slides or notes; a non-programmed graphic calculator is allowed. The papers of 2017 to 2020 state no aids. A student formula sheet says only the must-know formulas are learnt by heart and the others are given in the exam."
+  },
+  "topicWeights": [
+    {
+      "topic": "Atomic structure: crystals, glasses, polymers",
+      "share": 14,
+      "appearsIn": 4,
+      "asks": "True/false statements and a question on every paper: bonding, unit cell against grain, glass against crystal, polymer classes with Tg, defects, rubber, and sketches of polymer and fibre structure."
+    },
+    {
+      "topic": "Elastic properties, composites and foams",
+      "share": 11,
+      "appearsIn": 4,
+      "asks": "Composite bounds and foams: fibre fraction of a ply, a cross-ply skin, the range of f for a target modulus, whether a fibre is brittle, and foams placed on the E-density chart."
+    },
+    {
+      "topic": "Material families, charts and selection",
+      "share": 12,
+      "appearsIn": 4,
+      "asks": "Derive a material index for a tie, beam, panel or post, screen with a geometry limit, rank materials from the chart, and name other factors; also guide-line slopes and the shape factor."
+    },
+    {
+      "topic": "Stress-strain, plasticity and testing",
+      "share": 7,
+      "appearsIn": 3,
+      "asks": "Read a tensile curve for E, the elongation at the proof stress, unloading and true stress; describe Charpy and Vickers tests; polymer behaviour around Tg."
+    },
+    {
+      "topic": "Strengthening and heat treatment of metals",
+      "share": 10,
+      "appearsIn": 4,
+      "asks": "Cold work and its effects, the strengthening mechanisms, the Al-Cu phase diagram with the lever rule, homogenisation and solution treatment, and ageing. Heavy in 2013, light later."
+    },
+    {
+      "topic": "Fracture mechanics and brittle fracture",
+      "share": 7,
+      "appearsIn": 3,
+      "asks": "Critical crack length, survival against a working and a proof stress, stress concentration at a hole, and the size effect and tempered glass in ceramics."
+    },
+    {
+      "topic": "Fatigue",
+      "share": 12,
+      "appearsIn": 4,
+      "asks": "Static against fatigue failure, S-N curves with and without an endurance limit, notches, Goodman, Miner and Basquin from test blocks, fracture surfaces and crack growth cycles."
+    },
+    {
+      "topic": "Thermal properties",
+      "share": 6,
+      "appearsIn": 3,
+      "asks": "A bimetal strip, wood and metal foams on the thermal chart, and heat loss through a wall with insulation. Absent from 2013."
+    },
+    {
+      "topic": "Creep, diffusion and high temperature",
+      "share": 7,
+      "appearsIn": 3,
+      "asks": "Creep ratio calculations: extension from a rate graph, the load from an extension ratio, the temperature change at an equal rate, creep mechanisms and creep-resistant alloys."
+    },
+    {
+      "topic": "Durability: corrosion, oxidation, degradation",
+      "share": 9,
+      "appearsIn": 4,
+      "asks": "Corrosion criteria, pitting of Al alloys, anode area, Tafel plot with an inhibitor, limiting oxygen index for cabin polymers, and oxide layers in hot zones."
+    },
+    {
+      "topic": "Materials and the environment",
+      "share": 5,
+      "appearsIn": 2,
+      "asks": "Embodied energy, the five-factor analysis, the 3P, eco-audit phases, and a short sustainability essay (electric passenger aircraft in the 2020 resit). Only in the two 2020 papers."
+    }
+  ],
+  "questionTypes": [
+    {
+      "type": "Standard method, few steps (easy)",
+      "share": 26,
+      "description": "One standard method and few steps: a tensile curve, corrosion and pitting, heat through a wall, sustainability, defects and cold work."
+    },
+    {
+      "type": "Two or more methods combined (medium)",
+      "share": 67,
+      "description": "Two or more methods combined or a proof from a template: material indices, composite bounds, crack survival, Goodman and Miner, phase diagram work, true/false statements."
+    },
+    {
+      "type": "Non-standard or multi-step (hard)",
+      "share": 7,
+      "description": "Multi-step calculations: fatigue with Goodman and Miner, creep ratios, and composite bounds read from a chart."
+    }
+  ],
+  "recurring": [
+    "Concept statements in every paper: multiple choice in 2013, ten true/false statements in question 1 from 2017, on bonding, polymers, defects and which level sets a property",
+    "A material index derivation with a selection from the chart in every paper from 2017 on, often two: [[objective, constraint, free variable, index]]",
+    "Composite bounds and foam scaling in every paper, hard in January 2020",
+    "A fatigue question in every paper: S-N behaviour, or a calculation with Goodman, Miner and Basquin",
+    "Crack questions in 2013, January 2020 and the resit: critical size, survival against a proof stress, cycles to failure",
+    "A creep ratio calculation in 2017 and January 2020, 10 points each, where [[the ratio of two states cancels C]] and temperatures are in kelvin",
+    "A tensile curve in 2017, January 2020 and the resit: E, elongation at the proof stress, unloading, true stress",
+    "Quick wins: a corrosion question in every paper; from 2017 also thermal properties (a bimetal strip, heat lost through a wall) and the limiting oxygen index, and in both 2020 papers a sustainability question (an essay in the resit)"
+  ],
+  "trends": [
+    "2013 printed points per sub-question; from 2017 the papers have 10 questions of equal weight and a true/false first question",
+    "Phase diagrams and Al heat treatment carried 20 points in 2013 and only a few points or none in the later papers",
+    "Thermal and creep questions are absent from 2013 and present in every later paper; sustainability appears only in the two 2020 papers",
+    "A penalty of 0.2 point per wrong true/false answer appears in 2020"
+  ],
+  "strategy": [
+    "Start with the true/false statements and test absolute words (only, all, always, inversely proportional) against one counterexample",
+    "Ask which level sets a property: [[bonding sets E, Tm and rho Cp; microstructure sets strength and ductility]]",
+    "Show every step: in 2013 an answer without the calculation earned 0 points, and a right formula with a wrong answer lost 1",
+    "For an index question write the objective with the free dimension as a symbol, solve the constraint for it, substitute and invert so that the index is maximised; answer other factors with cost, corrosion, fabrication and toughness",
+    "Collect the easy points of the short topics: corrosion, LOI, thermal properties and sustainability need only definitions and one-line reasons",
+    "For fatigue and creep, convert the data first (peak-to-peak to amplitude, Celsius to kelvin) and then work with ratios",
+    "Mark one box clearly in true/false statements: ambiguous marks are wrong, and in 2020 each error cost 0.2 point, so do not guess blindly",
+    "Practise with the 2013, 2017 and January 2020 papers, which have answer keys, and treat the resit as practice without a key"
+  ],
+  "pitfalls": [
+    "Answers without the calculation shown (2013: 0 points; right formula, wrong answer: -1)",
+    "Naming only one of two required properties, or explaining strengthening without the word dislocations (2013)",
+    "Using the full crack length for an internal crack, where [[c is half the length]], or leaving mm in a formula that needs m",
+    "Ambiguous true/false marks and guesses at -0.2 each",
+    "Confusing cycles to failure with lifetime when the frequency changes",
+    "Celsius in the Arrhenius term"
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "course": "AE2130-III",
+  "title": "Aerodynamics II",
+  "available": true,
+  "summary": "A three-hour written exam of numerical problems with derivations, flow sketches and discussion of charts: five problems worth 100 points in the papers from 2014, four or five problems in 2012 and 2013, and three problems with parts in the older papers. Nearly every paper has a supersonic airfoil by linear theory and a nozzle or wind-tunnel problem; the rest is shocks and expansion waves, Prandtl-Glauert, and short derivations on the energy equation or the Pitot tube. The papers state neither a grade formula nor a pass mark.",
+  "basis": {
+    "papers": [
+      {
+        "name": "Exam January 2017",
+        "year": 2017,
+        "kind": "other",
+        "questions": 5,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam January 2016",
+        "year": 2016,
+        "kind": "other",
+        "questions": 5,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam April 2015",
+        "year": 2015,
+        "kind": "other",
+        "questions": 5,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam January 2015",
+        "year": 2015,
+        "kind": "other",
+        "questions": 5,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam April 2014",
+        "year": 2014,
+        "kind": "other",
+        "questions": 5,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam January 2014",
+        "year": 2014,
+        "kind": "other",
+        "questions": 5,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam August 2013",
+        "year": 2013,
+        "kind": "other",
+        "questions": 5,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam July 2013",
+        "year": 2013,
+        "kind": "other",
+        "questions": 4,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam August 2012",
+        "year": 2012,
+        "kind": "other",
+        "questions": 5,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam July 2012",
+        "year": 2012,
+        "kind": "other",
+        "questions": 5,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam July 2011",
+        "year": 2011,
+        "kind": "other",
+        "questions": null,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2011",
+        "year": 2011,
+        "kind": "other",
+        "questions": null,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam January 2011",
+        "year": 2011,
+        "kind": "other",
+        "questions": null,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam August 2010",
+        "year": 2010,
+        "kind": "other",
+        "questions": null,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2010",
+        "year": 2010,
+        "kind": "other",
+        "questions": null,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam January 2010",
+        "year": 2010,
+        "kind": "other",
+        "questions": null,
+        "points": null,
+        "minutes": 180
+      }
+    ],
+    "note": "Shares count the printed points of the 6 papers from January 2014 to January 2017 (600 points); paper counts use all 16, without the 12 thermodynamics questions of the AE2125 papers. Question counts are left open up to July 2011 (three problems in parts, partly thermodynamics). Answers exist for August 2010, January, June and July 2011 and January 2017; the 4 newest papers print final answers. Question-type shares are an estimate from those 4 papers. The papers are older than the present course."
+  },
+  "format": {
+    "mode": "Written paper of numerical problems, derivations, flow sketches and chart discussions; the papers do not state whether a calculator is allowed",
+    "duration": "3 hours on every paper (13:30 to 16:30 from 2016)",
+    "structure": "From January 2014: 5 problems of 10 to 30 points, 100 points in all. July 2012 to August 2013: 4 or 5 problems without printed points. Up to July 2011: three problems split into parts, without points. Nearly every paper has one supersonic airfoil problem and one nozzle or wind-tunnel problem; the other problems cover shocks, expansion waves, Prandtl-Glauert and short derivations.",
+    "grading": "No grade formula or pass mark is printed. In the 4 newest papers the easy questions give about 19 points per paper; most of the rest comes from one linear-theory problem and one nozzle or tunnel problem.",
+    "aids": "A formula sheet is referenced in July 2011 (eq. 7.25) and April 2015 (eq. 8.80); R0, R for air and cp are printed on the papers from 2012"
+  },
+  "topicWeights": [
+    {
+      "topic": "Energy equation and isentropic relations",
+      "share": 8,
+      "appearsIn": 7,
+      "asks": "Mostly derivations and short calculations: the limit velocity of air against helium from a given T0 or Mach number, the energy ellipse, M*, and the proof that the envelope of waves is a Mach wave."
+    },
+    {
+      "topic": "Normal shocks and the Pitot tube",
+      "share": 5,
+      "appearsIn": 7,
+      "asks": "A supersonic Pitot reading turned into flight Mach number, speed, stagnation temperature and stagnation-point pressure, plus the proof that total pressure drops over a shock."
+    },
+    {
+      "topic": "Oblique shocks and the M-beta-theta chart",
+      "share": 8,
+      "appearsIn": 6,
+      "asks": "A sketch and discussion of the M-beta-theta chart, which quantities rise or fall across a shock, and a wedge or spike-inlet calculation."
+    },
+    {
+      "topic": "Shock reflection and interaction",
+      "share": 4,
+      "appearsIn": 7,
+      "asks": "A wave reflecting from a wall, with or without a kink, or two intersecting shocks with a slip line; rated hard, and it sometimes asks for the limit of regular reflection."
+    },
+    {
+      "topic": "Expansion waves and shock-expansion theory",
+      "share": 11,
+      "appearsIn": 6,
+      "asks": "Pressure per region for a flat plate with flap, a double wedge or an expansion corner followed by a compression corner, then cl and cd; also compared with linear theory."
+    },
+    {
+      "topic": "Nozzle flow and rocket engines",
+      "share": 17,
+      "appearsIn": 10,
+      "asks": "Ranges of back pressure or p0 for each nozzle regime, the exit and throat Mach numbers, the shock position, and rocket mass flow and thrust. A nozzle or tunnel problem is in 15 of 16 papers."
+    },
+    {
+      "topic": "Supersonic wind tunnels",
+      "share": 8,
+      "appearsIn": 5,
+      "asks": "The minimum reservoir pressure with and without a shock at the exit, the mass flow, the diffuser throat for starting, and the design of the largest test section."
+    },
+    {
+      "topic": "Linearised subsonic potential flow",
+      "share": 6,
+      "appearsIn": 2,
+      "asks": "The local V, T, M and cp from a given perturbation potential, and the boundary conditions of the potential equation; only 2015 January and April."
+    },
+    {
+      "topic": "Prandtl-Glauert rule and critical Mach number",
+      "share": 14,
+      "appearsIn": 10,
+      "asks": "cp or cl moved to another Mach number through cp0, the local Mach number at the minimum-pressure point, the critical Mach number, and a sketch of cd against M."
+    },
+    {
+      "topic": "Supersonic linear theory",
+      "share": 19,
+      "appearsIn": 12,
+      "asks": "The most common large problem: assumptions, cp per panel, cl and cd of a diamond, flap, parabolic or kinked airfoil at M = 2 or 3, and a flap angle for zero lift."
+    }
+  ],
+  "questionTypes": [
+    {
+      "type": "Numerical problem, calculation only",
+      "share": 41,
+      "description": "Chains of standard steps, such as nozzle regimes, a wind tunnel, shock reflection, a perturbation potential or Prandtl-Glauert, ending in Mach numbers, pressures or forces."
+    },
+    {
+      "type": "Supersonic airfoil or wave pattern",
+      "share": 32,
+      "description": "A supersonic airfoil or corner flow worked panel by panel or region by region to cp, cl and cd, often with a sketch of the waves first."
+    },
+    {
+      "type": "Calculation with a derivation part",
+      "share": 18,
+      "description": "A numerical problem that also asks for a derivation, such as the Rayleigh Pitot formula, the exit Mach relation of a nozzle, or the boundary conditions of the potential equation."
+    },
+    {
+      "type": "Derivation, proof or discussion",
+      "share": 9,
+      "description": "Show that a wave envelope is a Mach wave, derive and discuss the energy ellipse, or sketch and discuss the M-beta-theta chart."
+    }
+  ],
+  "recurring": [
+    "A supersonic airfoil by linear theory (diamond, flap, parabolic or kinked profile at M = 2 or 3): the assumptions, cp per panel, then cl and cd. It is in 12 of 16 papers and worth 20 to 25 points.",
+    "A nozzle: the ranges of back pressure or p0 for each regime, the exit Mach number, and in some papers the shock position or the unchoked case. A nozzle or tunnel problem is in 15 of 16 papers.",
+    "Prandtl-Glauert in 10 of 16 papers: a pressure coefficient moved to another Mach number, the local Mach number at the minimum-pressure point and the critical Mach number.",
+    "A supersonic Pitot reading turned into Mach number, speed and stagnation temperature, or the proof that [[the total pressure drops across a shock]]; 7 papers, usually easy.",
+    "The energy equation in 7 papers: the limit velocity of air against helium, M* or the energy ellipse.",
+    "Pressure per region by shock-expansion theory with the M-beta-theta chart and the Prandtl-Meyer function: 6 papers as main problem, plus sub-parts of linear-theory problems.",
+    "A wind tunnel in 5 papers: the minimum reservoir pressure, the mass flow and the diffuser throat, in the same three steps each time.",
+    "Shock reflection or intersecting shocks in 7 papers, 10 to 15 points and rated hard."
+  ],
+  "trends": [
+    "Points are printed only from January 2014; every paper from then on has 5 problems and 100 points.",
+    "The printed course code changes: AE2125 up to June 2011, AE2210 from July 2011 to August 2013 and AE2130-III from January 2014. The AE2125 papers also hold thermodynamics questions that do not belong to this course.",
+    "The perturbation potential appears only in January and April 2015, a ramjet only in July 2012 and real-gas effects only in January 2011."
+  ],
+  "strategy": [
+    "Practise the task types in the order of their points: linear theory, nozzle regimes, Prandtl-Glauert, shock-expansion regions, then the wind tunnel.",
+    "Sketch the wave pattern before calculating: [[shocks at the leading edge and concave corners, fans at convex corners, a slip line at the trailing edge]]; in linear theory every wave is a Mach line.",
+    "Check each sign physically: a flow turned into itself gives a positive cp, and a wave that needs a pressure rise is a shock.",
+    "Collect the easy theory points first: 10 to 20 points per paper come from the total-pressure proof, Rayleigh Pitot, M*, the energy ellipse, the Mach angle and the chart discussion.",
+    "In property questions justify every answer from constant tangential velocity and constant T0, not from memory.",
+    "Do each rare problem once, shock reflection and the perturbation potential, since up to 22 points depend on it when it appears."
+  ],
+  "pitfalls": [
+    "Angles in degrees inside the linear-theory cp formula, or the wrong sign of theta on the upper or lower surface.",
+    "Using p0/p ratios across a shock, or the isentropic ratio for a supersonic Pitot reading.",
+    "Taking the wrong root of the area-Mach relation, or inverting the diffuser ratio of a wind tunnel.",
+    "Applying Prandtl-Glauert from a non-zero Mach number without going back to cp0 first.",
+    "Using the static temperature instead of T0 for the limit velocity.",
+    "Treating helium like air: it has a different gamma and gas constant."
+  ]
+}

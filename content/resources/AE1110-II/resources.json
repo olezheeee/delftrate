@@ -1,0 +1,29 @@
+{
+  "course": "AE1110-II",
+  "source": {
+    "name": "AE student Drive",
+    "title": "AE1110-II Introduction to Aerospace Engineering II",
+    "url": "https://drive.google.com/drive/folders/1s_l-6ZCfaMNxI2l_X0WLO4iOMp4tOly2",
+    "retrieved": "2026-11-29"
+  },
+  "groups": [
+    {
+      "kind": "lectures",
+      "items": [
+        {
+          "title": "Structures and Materials reader (AE1102), October 2011",
+          "url": "https://drive.google.com/file/d/1oDZrGuhiNbqcMYaw7IFvNX_G_pSJOC0K/view",
+          "size": "45 MB"
+        },
+        {
+          "title": "Structures reader - errata 2019",
+          "url": "https://drive.google.com/file/d/15JQu77ZstojnmbZV4rILQtv6MuYv_b2o/view"
+        },
+        {
+          "title": "Materials preparation quiz",
+          "url": "https://drive.google.com/file/d/1Xgnpmgcz0Ffad15o64uJ9xQIteXgQjo5/view"
+        }
+      ]
+    }
+  ]
+}

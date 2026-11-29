@@ -1,0 +1,284 @@
+{
+  "course": "AE1130-I",
+  "title": "Statics",
+  "ects": 4,
+  "summary": "Engineering statics for aerospace structures, following Hibbeler: force vectors and moments, equilibrium of particles and rigid bodies in 2D and 3D, trusses, frames, internal forces with N, V and M diagrams, centroids, area moments of inertia and virtual work. It is practised in seven weekly tutorial blocks (COZ, in Mastering Engineering) and examined in one written exam of five open problems.",
+  "basis": {
+    "lectures": 0,
+    "description": "Time shares count the 58 problems of the seven weekly COZ tutorial sets of 2017 (block 1: 10, block 2: 8, block 3: 6, block 4: 6, block 5: 10, block 6: 9, block 7: 9), each filed under one topic, with chapters of Hibbeler's 14th edition. The folder holds no slides or reader.",
+    "caveat": "The tutorial sets are from 2017 and the past papers from 2013 to 2019, so the course today may differ. Four block-4 problems ask for a centroid and then a moment of inertia and are counted half to each topic, so those two shares are estimates. Exam weight differs strongly from this load: see the exam booklet."
+  },
+  "topics": [
+    {
+      "name": "Force vectors and particle equilibrium",
+      "lectures": [
+        "COZ blocks 1 and 2",
+        "Hibbeler chapters 2 and 3"
+      ],
+      "timeShare": 12,
+      "importance": "important",
+      "know": [
+        "A force is a vector with magnitude, direction and sense; two forces combine by the parallelogram or triangle rule, with the law of cosines and the law of sines for the resultant",
+        "Cartesian components F = F_x i + F_y j + F_z k, with direction cosines: [[cos^2(alpha) + cos^2(beta) + cos^2(gamma) = 1]]",
+        "Position vector r_AB = r_B - r_A; the force along a line from A to B is [[F = F u_AB, with u_AB = r_AB / |r_AB|]]",
+        "Dot product, for the angle between two lines and the component of a force along a line: [[A . B = A_x B_x + A_y B_y + A_z B_z = A B cos(theta)]]",
+        "A particle has concurrent forces only, so [[sum of F = 0]] is enough: 2 equations in 2D and 3 in 3D. A linear spring gives [[F_s = k s]] with s = l - l_0",
+        "Cables carry tension only; a frictionless pulley or eye keeps the rope force equal on both sides"
+      ],
+      "do": [
+        "Find the resultant of two forces in a required direction, as for tugboats or a bracket",
+        "Write every force of a 3D problem as its magnitude times a unit vector before setting up equilibrium",
+        "Find a spring stiffness or a cable tension from the equilibrium of a crate hung from cables and springs",
+        "Solve three bars pinned at one point that carry a rope load"
+      ],
+      "pitfalls": []
+    },
+    {
+      "name": "Moments and equivalent systems",
+      "lectures": [
+        "COZ blocks 1 and 4",
+        "Hibbeler chapter 4"
+      ],
+      "timeShare": 12,
+      "importance": "essential",
+      "know": [
+        "Moment of a force about a point: [[M_O = r x F]], with r from O to any point on the line of action of F",
+        "In 2D, counter-clockwise positive: [[M_O = F d]] with d the perpendicular distance, or [[M_O = x F_y - y F_x]]",
+        "For a force at (x, y, z), the moments about the axes are [[M_x = y F_z - z F_y, M_y = z F_x - x F_z, M_z = x F_y - y F_x]]",
+        "Moment about an axis with unit vector u_a: [[M_a = u_a . (r x F)]], the projection of M_O on the axis",
+        "Principle of moments (Varignon): the moment of the resultant equals the sum of the moments of its components",
+        "A couple is two equal, opposite, parallel forces; it is a free vector",
+        "Any force system reduces to one force and one couple at a chosen point: [[F_R = sum of F]] and [[(M_R)_O = sum of M_C + sum of r x F]]",
+        "Distributed load w(x): [[F_R = integral of w dx over L]], at [[x_bar = integral of x w dx / integral of w dx]]. Uniform w gives w L at L/2; a triangle with peak w_0 gives w_0 L / 2 at L/3 from the peak"
+      ],
+      "do": [
+        "Replace a distributed load by a single resultant at the centroid of the load area",
+        "Move an offset load, such as an engine below a wing, to the beam axis as a force plus a couple",
+        "Find thruster forces from a given resultant force and moment, as in the shuttle docking problem of January 2016",
+        "Find the moment of a force about an axis, as in wrench and torque problems"
+      ],
+      "pitfalls": [
+        "Moving an offset load to the axis without its couple, one of the most common point losses"
+      ]
+    },
+    {
+      "name": "2D equilibrium, frames and hinged structures",
+      "lectures": [
+        "COZ blocks 2 and 7",
+        "Hibbeler chapters 5.1 to 5.4 and 6.6"
+      ],
+      "timeShare": 9,
+      "importance": "essential",
+      "know": [
+        "Free-body diagram (FBD): isolate the body and draw every load and every support reaction",
+        "Supports in 2D: [[roller 1 force, hinge or pin 2 forces, clamp 2 forces and 1 moment]]",
+        "Equilibrium of a rigid body in the plane: [[sum of F_x = 0, sum of F_y = 0, sum of M_A = 0]]",
+        "Alternative sets: [[sum of F_x = sum of M_A = sum of M_B = 0]] with A and B not on a line perpendicular to x, or three moment sums about A, B, C not on a line",
+        "Two-force member: the force acts along the line joining its two pins; a cable or such a member at angle theta has one unknown N, with N_x = N cos(theta) and N_y = N sin(theta)",
+        "Internal hinge: [[the moment about the hinge of one part alone is zero]], which gives one extra equation",
+        "Statically determinate: the unknowns equal the available equations, 3 per rigid body",
+        "Frames and machines: split at the pins; the two parts carry equal and opposite pin forces"
+      ],
+      "do": [
+        "Find the reactions of a beam held by a hinge and a cable",
+        "Solve a frame clamped at one end with a roller and an internal hinge: first the part with only 3 unknowns, then the rest",
+        "Take moments about the point where most unknown forces intersect",
+        "Check the result with a third equation not yet used, such as moments about a second point",
+        "Draw every reaction in the direction in which it really acts, as the exams ask"
+      ],
+      "pitfalls": [
+        "Putting a moment at an internal hinge",
+        "Forgetting that a member pinned at both ends without loads in between is a two-force member with one unknown"
+      ]
+    },
+    {
+      "name": "3D rigid-body equilibrium",
+      "lectures": [
+        "COZ block 2",
+        "Hibbeler chapters 5.5 to 5.7"
+      ],
+      "timeShare": 5,
+      "importance": "essential",
+      "know": [
+        "Six equations: [[sum of F_x = sum of F_y = sum of F_z = 0]] and [[sum of M_x = sum of M_y = sum of M_z = 0]]",
+        "Vector form: [[sum of F = 0 and sum of M_O = sum of r x F + sum of M_C = 0]]",
+        "Supports: [[ball-and-socket 3 forces]], journal bearing aligned with others 2 forces, thrust bearing 3 forces, aligned hinges forces only, a support that acts in one direction (a wall, a wheel normal force) 1 force",
+        "A cable force is written [[T u, with u = r / |r|]]; a slack cable has T = 0",
+        "A moment about a single axis, u . (r x F), isolates one unknown"
+      ],
+      "do": [
+        "Set up the coordinates of every point and write r and u for each cable",
+        "Take moments about the ball joint first: it removes 3 unknowns",
+        "Use symmetry or a single-axis moment to relate the cable forces, then sum the forces for the joint reactions",
+        "Solve a boom with two cables, a sign on cables and a wall, or a solar panel on a socket and three cables"
+      ],
+      "pitfalls": [
+        "One wrong coordinate sign in r spoils all six equations; draw the 3D FBD first, which earns its own 2 to 4 points",
+        "Using the wrong number of support unknowns for a bearing: use what the exam states"
+      ]
+    },
+    {
+      "name": "Trusses",
+      "lectures": [
+        "COZ block 3",
+        "Hibbeler chapters 6.1 to 6.4"
+      ],
+      "timeShare": 10,
+      "importance": "essential",
+      "know": [
+        "Ideal truss: straight members, pin joints, loads only at joints, so every member is a two-force member",
+        "A simple truss built from triangles is determinate when [[m + r = 2j]] (members, reactions, joints)",
+        "Sign convention in the exams: [[tension +, compression -]]; assume every unknown member in tension, and a negative answer means compression",
+        "Zero-force rule 1: [[an unloaded joint without a support and with two non-collinear members: both members carry zero force]]",
+        "Zero-force rule 2: [[an unloaded joint with three members, two of them collinear: the third member carries zero force]], and the collinear pair carries equal forces",
+        "Method of joints: [[sum of F_x = sum of F_y = 0]] per joint, starting at a joint with at most two unknown members",
+        "Method of sections: cut at most three members with unknown force; [[sum of F_x = sum of F_y = sum of M = 0]] per section, with moments about the point where two cut members meet",
+        "Inclined member with run a and rise b: N_x = N a / sqrt(a^2 + b^2) and N_y = N b / sqrt(a^2 + b^2); exact roots such as sqrt(2), sqrt(5) and sqrt(10) appear in the answers"
+      ],
+      "do": [
+        "Find the reactions from the whole truss first, with moments about one support",
+        "Name every zero-force member: apply both joint rules to each unloaded joint, remove those members in your head and repeat",
+        "Find chosen member forces with the method of sections, then finish with the joints next to the cut",
+        "Fill the answer table with signs and units, every value backed by a calculation"
+      ],
+      "pitfalls": [
+        "Calling a loaded joint a zero-force case: in November 2016 a loaded joint passes its full load into one member",
+        "Expecting the rules to find every zero-force member: in January 2017 they give only two, and two more are zero only after the calculation",
+        "Cutting more than three members with unknown force in one section"
+      ]
+    },
+    {
+      "name": "Internal forces and N-V-M diagrams",
+      "lectures": [
+        "COZ blocks 6 and 7",
+        "Hibbeler chapter 7"
+      ],
+      "timeShare": 28,
+      "importance": "essential",
+      "know": [
+        "Internal loads at a cut: normal force N, shear force V and bending moment M (in 3D three forces and three moments), equal and opposite on the two faces; use the part with fewer loads",
+        "State the sign convention; the exams ask for signs and key values at every point of every diagram",
+        "Load, shear and moment (Hibbeler signs, w positive upward): [[dV/dx = w(x) and dM/dx = V(x)]]",
+        "Over a segment [[Delta V = integral of w dx and Delta M = integral of V dx]] (the area under V); across a concentrated load [[Delta V = F]], across a couple [[Delta M = M_0]]",
+        "Shapes: a distributed load gives V linear and M parabolic; a point force gives a jump in V and a kink in M; a couple gives a jump in M. [[M has a local extreme where V = 0]]",
+        "Uniform load q on a segment, cut at x: [[V(x) = V_0 + q x and M(x) = M_0 + V_0 x + q x^2 / 2]], signs following the chosen convention",
+        "Simply supported beam, uniform q over span L: [[V_max = q L / 2 and M_max = q L^2 / 8 at mid-span]]",
+        "Frame corner without an external couple: M is continuous, and N and V exchange roles with the member direction"
+      ],
+      "do": [
+        "Draw N, V and M diagrams of beams and of L-shaped or bent frames, such as a wing with winglet, a landing gear or a radio dish, with values and signs at every key point",
+        "Cut at a local coordinate x for each segment between load changes, corners and supports, and write N(x), V(x) and M(x) from the part you keep",
+        "Move offset loads to the member axis as a force plus a couple before cutting",
+        "Find the largest moment and where it acts; find the largest load a beam can carry from limits on V_max and M_max",
+        "Rebuild the loads from a given V or M diagram and check equilibrium, or choose the matching diagram and motivate it"
+      ],
+      "pitfalls": [
+        "Handing in a diagram without signs or key values: it loses most of its points",
+        "Moving an offset load without its couple",
+        "Skipping the checks: the slope of M against V, jumps at point loads and couples, and M continuous round corners"
+      ]
+    },
+    {
+      "name": "Centroids",
+      "lectures": [
+        "COZ block 4",
+        "Hibbeler chapter 9"
+      ],
+      "timeShare": 3,
+      "importance": "important",
+      "know": [
+        "Centroid: the geometric centre of an area; for a uniform body it equals the centre of gravity, and it lies on every axis of symmetry",
+        "Composite area, tabulated as A_i, x_i, y_i: [[x_bar = sum of x_i A_i / sum of A_i and y_bar = sum of y_i A_i / sum of A_i]]",
+        "Integral form: [[x_bar = integral of x dA / integral of dA]]",
+        "Standard parts: [[rectangle x = b/2; right triangle x = b/3 and y = h/3 from the right-angle corner; semicircle y = 4 r / (3 pi) from the diameter]]",
+        "A hole or cut-out counts with negative area",
+        "Thin-walled section: the area of each wall is its length times t, placed at the mid-line of the wall"
+      ],
+      "do": [
+        "Find the centroid of aircraft profiles such as Z- and hat stringers, C-profiles and an I-beam with a cover plate",
+        "Treat a trapezoid-type stabiliser as a rectangle minus two triangles",
+        "Choose a hole size so that the centroid falls on a given point",
+        "Find the centre of mass of an assembly such as a pendulum"
+      ],
+      "pitfalls": [
+        "Not carrying on with a value the question gives: in January 2014 a later part says to use a centroid at 90 mm, while the answer model of part a finds 92 mm",
+        "Forgetting that a cut-out subtracts both its area and its moment in the table"
+      ]
+    },
+    {
+      "name": "Area moments of inertia",
+      "lectures": [
+        "COZ blocks 4 and 5",
+        "Hibbeler chapter 10"
+      ],
+      "timeShare": 7,
+      "importance": "important",
+      "know": [
+        "The second moment of area measures the resistance of a section to bending about an axis; area far from the axis counts quadratically",
+        "Definitions: [[I_x = integral of y^2 dA, I_y = integral of x^2 dA, I_xy = integral of x y dA, J_O = I_x + I_y]]",
+        "Parallel-axis theorem: [[I_x = I_x' + A d_y^2, I_y = I_y' + A d_x^2, I_xy = I_x'y' + A d_x d_y]], always shifting from the part's own centroid",
+        "About its own centroid: [[rectangle b h^3 / 12, triangle b h^3 / 36, circle pi r^4 / 4]]",
+        "Thin wall of length L and thickness t at angle theta to the x-axis: [[I_x = t L^3 sin^2(theta) / 12]], dropping terms with t^3",
+        "I_xy is zero if either axis is a symmetry axis; principal axes have I_xy = 0",
+        "Principal moments: [[I_max,min = (I_x + I_y)/2 +- sqrt(((I_x - I_y)/2)^2 + I_xy^2)]] and [[tan(2 theta_p) = -2 I_xy / (I_x - I_y)]]",
+        "Mass moment of inertia (COZ sets only): I = integral of r^2 dm, [[I = I_G + m d^2]], slender rod about its centre m L^2 / 12, disk m r^2 / 2"
+      ],
+      "do": [
+        "Compute I_x and I_y of a composite section about its centroid or about a given point O, with a table of parts",
+        "Compare the thin-walled value with the exact one as a relative error and say whether the simplification is acceptable",
+        "Say which profiles resist bending better, or share the same I_xx, by reasoning with I = integral of y^2 dA instead of calculating",
+        "Find the principal moments of inertia of a Z-stringer",
+        "Compute I of a square with cut-outs about a corner point"
+      ],
+      "pitfalls": [
+        "Taking the parallel-axis distance to the wrong axis, for example to the reference origin when the axis is the section centroid, or the reverse",
+        "Relying on the inertia formula sheet: it is printed in the papers up to January 2017 but not in the scans of November 2017 and January 2019"
+      ]
+    },
+    {
+      "name": "Virtual work",
+      "lectures": [
+        "COZ block 5",
+        "Hibbeler chapter 11"
+      ],
+      "timeShare": 14,
+      "importance": "important",
+      "know": [
+        "Principle of virtual work: [[a body in equilibrium does zero virtual work for every admissible virtual displacement]], written [[delta U = sum of F . delta r + sum of M delta theta = 0]]",
+        "A mechanism with one degree of freedom: all virtual displacements follow from one delta theta or delta u",
+        "Reactions and internal forces do no work, unless the constraint is released",
+        "To find a support reaction, remove that support and replace it by its force; to find an internal moment, insert a hinge and apply the moment pair on both sides",
+        "A point at distance l from a pivot moves [[delta u = l delta theta]], perpendicular to the radius",
+        "For finite angles use position coordinates: [[y = l sin(theta) gives delta y = l cos(theta) delta theta]] and [[x = l cos(theta) gives delta x = -l sin(theta) delta theta]]",
+        "A spring force F_s = k s acts against the stretch; a distributed load works through the displacement of its resultant point"
+      ],
+      "do": [
+        "Draw the kinematic diagram: the rotation of every rigid part and the displacement of every loaded point",
+        "Relate rotations through shared points or instantaneous centres",
+        "Find a support reaction, an internal moment or a holding force of a mechanism by virtual work",
+        "Check the result with ordinary equilibrium when the exam asks for it, as in November 2016 and January 2017"
+      ],
+      "pitfalls": [
+        "Forgetting the work of applied couples and spring torques",
+        "Taking the wrong sign when a point moves against its force",
+        "Using the small-angle approximation where the exam says not to",
+        "Skipping the kinematic diagram: it is graded on its own (4 points in January 2019)"
+      ]
+    }
+  ],
+  "prerequisites": [
+    "Vector algebra in 2D and 3D: components, dot product and cross product",
+    "Trigonometry: sine and cosine rules and angles of inclined members",
+    "Simple integration and differentiation, used for distributed loads and for position coordinates in virtual work",
+    "Solving systems of linear equations by hand, with a calculator allowed in the exam from 2016"
+  ],
+  "practical": "Seven weekly COZ tutorial blocks (Mastering Engineering) with 6 to 10 problems each. The sources name no labs or other assignments.",
+  "studyAdvice": [
+    "N, V and M diagrams carry 28 percent of the tutorial problems and 24 percent of the exam points, and appear in every paper. Practise frames with offset loads, hinges and inclined members until the values at every point come out right.",
+    "Trusses are 21 percent of the exam points and in every paper. Learn the two zero-force rules and the section method with one equation per member: these points are the most reliable on the paper.",
+    "3D equilibrium is only 5 percent of the tutorial problems but 14 percent of the exam points and in every paper since November 2016, usually 20 to 24 points. Drill coordinates, unit vectors and cross products by hand.",
+    "Centroid plus moment of inertia is in every paper (about 18 percent together); a tidy table and the parallel-axis theorem secure most of it. Virtual work is 10 to 20 points in every paper since 2016: practise kinematic diagrams and the position-coordinate method.",
+    "Collect the free-body-diagram points: they come as separate 2 to 6 point sub-questions. Draw reactions in their real direction, with SI units and inside the answer box.",
+    "Plain force vectors and equivalent force systems are almost never examined alone, so use them as tools for the larger problems."
+  ]
+}

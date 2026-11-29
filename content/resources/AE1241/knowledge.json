@@ -1,0 +1,386 @@
+{
+  "course": "AE1241",
+  "title": "Physics",
+  "ects": 6,
+  "summary": "First-year physics for aerospace engineering in two halves, both built on Giancoli's Physics for Scientists and Engineers. Thermodynamics covers temperature, gases, the first and second law, oscillations, waves and sound. Waves and Electromagnetism covers oscillations, waves, electricity, circuits, magnetism, induction, AC circuits and electromagnetic waves. Each half has its own multiple-choice exams and carries half of the course. The sources name no lectures: they are problem sets and past papers.",
+  "basis": {
+    "lectures": 0,
+    "description": "Time shares count the 223 pages of the MasteringPhysics problem sets (Giancoli ch. 14-20) for Thermodynamics, and the 416 exam questions of 24 papers for Waves and Electromagnetism, whose folder holds no slides or reader. Each half's shares are scaled by one half; oscillations and waves, taught in both halves, add up.",
+    "caveat": "Written from material of 2010 to 2019 under the old codes AE1240-I and AE1240-II. The split of the chapter 20 problem set between engines and entropy is an estimate. From 2019 oscillations and waves seem to have moved to the Thermodynamics half: its 2019 papers ask them, the 2019 Waves and Electromagnetism papers do not. Optics (ch. 32-35) was examined until 2012 and is left out."
+  },
+  "topics": [
+    {
+      "name": "Temperature, gases and kinetic theory",
+      "lectures": [
+        "Giancoli chapter 17: temperature, expansion and the ideal gas",
+        "Giancoli chapter 18: kinetic theory of gases",
+        "MasteringPhysics problem sets, chapters 17 to 20"
+      ],
+      "timeShare": 9,
+      "importance": "important",
+      "know": [
+        "Zeroth law: two systems each in thermal equilibrium with a third are in equilibrium with each other; the Kelvin scale comes from the constant-volume gas thermometer, with the triple point of water at 273.16 K",
+        "Temperature scales: [[T(K) = T(C) + 273.15]] and T(F) = 9/5 T(C) + 32",
+        "Expansion: [[Delta L = alpha L0 Delta T]] and [[Delta V = beta V0 Delta T]], with beta about 3 alpha for a solid; water is densest at 4 °C, so it expands when cooled from 4 to 0 °C",
+        "Thermal stress of a rod held at fixed length: sigma = F/A = E alpha Delta T; a bimetallic strip bends into an arc of radius r = d / ((alpha1 - alpha2) Delta T)",
+        "Ideal gas: [[PV = nRT = NkT]] with R = 8.314 J/(mol K) and k = 1.38 x 10^-23 J/K; for a fixed amount of gas P1 V1 / T1 = P2 V2 / T2, with T in kelvin",
+        "Kinetic theory: the mean translational kinetic energy is [[(3/2) k T]] for every gas, whatever its mass; pressure P = (1/3)(N/V) m (v_rms)^2",
+        "Speeds: [[v_rms = sqrt(3kT/m)]] is larger than the mean speed, which is larger than the most probable speed; lighter molecules are faster at the same temperature",
+        "Real gases: van der Waals equation, mean free path = kT / (sqrt(2) pi d^2 P), relative humidity = P(H2O) / P(sat) x 100 percent, dew point, Fick's law of diffusion"
+      ],
+      "do": [
+        "Find the volume of a rising weather balloon, or the number of molecules in a container, from the ideal gas law in SI units",
+        "Find the volume spilled from a full container when the liquid and the container expand by different amounts",
+        "Find the radius of curvature of a heated bimetallic strip",
+        "Find the pressure from the molecular density, mass and rms speed, and the mean free path at a given pressure, temperature and molecular size"
+      ],
+      "pitfalls": [
+        "Using Celsius instead of kelvin in the gas law",
+        "Forgetting that the container expands too (beta of the container = 3 alpha) when finding how much liquid spills",
+        "Believing the heavier gas of a mixture has the larger mean kinetic energy: at the same temperature both have the same"
+      ]
+    },
+    {
+      "name": "Heat, calorimetry and heat transfer",
+      "lectures": [
+        "Giancoli chapter 19.1 to 19.5: heat and calorimetry",
+        "Giancoli chapter 19.10: heat transfer",
+        "MasteringPhysics problem sets, chapters 17 to 20"
+      ],
+      "timeShare": 3,
+      "importance": "useful",
+      "know": [
+        "Heat is energy transferred because of a temperature difference, 1 cal = 4.186 J; internal energy is the total energy of the molecules, and heat and work are transfers, not contents",
+        "Sensible heat [[Q = m c Delta T]] and latent heat [[Q = m L]]; the temperature does not change during a phase change",
+        "Calorimetry in an isolated system: [[the sum of all Q_i is 0]], so the heat lost by one body equals the heat gained by the other in size, whatever their specific heats",
+        "Water data are printed with the exam: c(ice) 2100, c(water) 4186, c(steam) 2010 J/(kg K), L(fusion) 333 kJ/kg, L(vaporisation) 2260 kJ/kg",
+        "Conduction dQ/dt = k A (T1 - T2) / l, convection by bulk flow and radiation by electromagnetic waves; a blackbody has emissivity 1 and good absorbers are good emitters",
+        "Radiation: [[P = epsilon sigma A T^4]] and net P = epsilon sigma A (T1^4 - T2^4), with T in kelvin and sigma = 5.67 x 10^-8 W/(m^2 K^4); absorbed sunlight P = epsilon I A cos(theta)"
+      ],
+      "do": [
+        "List every stage of a heating or cooling problem: cool the liquid, freeze or melt at 0 °C, then cool or heat the ice or steam, each with its own c or L",
+        "Find the final temperature, or the mass of ice left, when water, ice and a calorimeter cup are mixed",
+        "Find the net power radiated by a body in a room",
+        "Find the equilibrium temperature of an insulated solar collector by setting the absorbed sunlight equal to the net emitted power"
+      ],
+      "pitfalls": [
+        "Leaving out the calorimeter cup, or the ice that does not melt: when ice remains, the final temperature is 0 °C",
+        "Ignoring the radiation from the surroundings: it gives a collector temperature that is not even among the options"
+      ]
+    },
+    {
+      "name": "First law and gas processes",
+      "lectures": [
+        "Giancoli chapter 19.6 to 19.9: first law and gas processes",
+        "MasteringPhysics problem sets, chapters 17 to 20"
+      ],
+      "timeShare": 8,
+      "importance": "important",
+      "know": [
+        "[[Delta E_int = Q - W]] with W the work done by the system; E_int is a state function while Q and W depend on the path, and a closed cycle has Delta E_int = 0, so Q_net = W_net",
+        "Work is the area under the PV curve, W = integral of P dV: [[isobaric W = P Delta V]] and [[isothermal W = n R T ln(V2/V1)]]",
+        "Processes: isothermal (Delta T = 0), isobaric, isochoric (W = 0) and adiabatic (Q = 0); an adiabatic expansion cools the gas, and a higher gamma gives a steeper adiabat",
+        "Equipartition: (1/2) k T per degree of freedom, f = 3 for a monatomic and f = 5 for a diatomic gas, so E_int = (f/2) n R T",
+        "Molar heat capacities: [[C_V = (f/2) R, C_P = C_V + R, gamma = C_P / C_V]], with gamma = 5/3 (monatomic) and 7/5 (diatomic)",
+        "[[Delta E_int = n C_V Delta T in every process]], also at constant pressure; the heat is Q_V = n C_V Delta T at constant volume and Q_P = n C_P Delta T at constant pressure",
+        "Reversible adiabat: [[P V^gamma = constant]] and T V^(gamma - 1) = constant, with work W = (P1 V1 - P2 V2) / (gamma - 1)"
+      ],
+      "do": [
+        "Get Delta E_int from one path between two states and reuse it on the other path to find Q",
+        "Find Q, W and Delta E_int for each step of a two-step process that returns to the starting temperature",
+        "Compare the pressure rise of helium and oxygen when both are compressed adiabatically by the same factor",
+        "Find the temperature of two states of a gas from an adiabatic expansion"
+      ],
+      "pitfalls": [
+        "Using C_P instead of C_V for Delta E_int at constant pressure: several wrong options on the papers are exactly this slip",
+        "Mixing up the sign of work: work done on the gas is a negative W in Delta E_int = Q - W"
+      ]
+    },
+    {
+      "name": "Heat engines, Carnot and refrigerators",
+      "lectures": [
+        "Giancoli chapter 20.1 to 20.4: second law, engines and refrigerators",
+        "MasteringPhysics problem sets, chapters 17 to 20"
+      ],
+      "timeShare": 8,
+      "importance": "essential",
+      "know": [
+        "Second law: Clausius says heat does not flow spontaneously from cold to hot; Kelvin-Planck says [[no cyclic engine turns heat completely into work]]",
+        "Heat engine: [[Q_H = W + Q_L]] and efficiency [[e = W / Q_H = 1 - Q_L / Q_H]]",
+        "Carnot cycle (two isotherms, two adiabats, all reversible) has the highest possible efficiency: [[e = 1 - T_L / T_H]] with T in kelvin, and Q_L / Q_H = T_L / T_H; these are on no formula sheet",
+        "Refrigerator and air conditioner: [[COP = Q_L / W, at most T_L / (T_H - T_L)]]; heat pump: [[COP = Q_H / W, at most T_H / (T_H - T_L)]]",
+        "Net work of a Carnot cycle with the isothermal expansion going from Va to Vb: [[W = n R (T_H - T_L) ln(Vb/Va)]], because the adiabats cancel",
+        "Otto cycle as a model of the petrol engine, with compression ratio r = V_max / V_min: e = 1 - r^(1 - gamma)"
+      ],
+      "do": [
+        "Find the heat exhausted by an engine from its efficiency and work, or by a power plant per day from the fuel mass and the output power",
+        "Find the power a Carnot refrigerator needs, or the heat an air conditioner dumps outside (Q_H = Q_L + W)",
+        "Find the mass of ice a freezer makes in an hour from its COP and power, with Q_L = m L_f",
+        "Find the efficiency of a cycle from a PV diagram: tabulate P, V and T at each corner, then Q and W per step"
+      ],
+      "pitfalls": [
+        "Using the fridge COP for a heat pump, or the other way round",
+        "Using e = 1 - T_L / T_H for a cycle that is not a Carnot cycle",
+        "Counting every Q in Q_in: [[Q_in is only the sum of the positive heats of the cycle]]",
+        "Skipping the unit change, such as MJ/h to W (divide by 3600) or a day to 86 400 s"
+      ]
+    },
+    {
+      "name": "Entropy",
+      "lectures": [
+        "Giancoli chapter 20.5 to 20.10: entropy",
+        "MasteringPhysics problem sets, chapters 17 to 20"
+      ],
+      "timeShare": 6,
+      "importance": "essential",
+      "know": [
+        "Entropy is a state function: [[Delta S = integral of dQ/T along a reversible path]], and any reversible path between the same two states gives the same value",
+        "Second law: [[Delta S_system + Delta S_environment > 0 for every natural process]], and = 0 only if the process is reversible",
+        "At constant temperature, for a phase change or a reservoir: [[Delta S = m L / T]] and Delta S_res = Q / T_res",
+        "Heating or cooling with constant c: [[Delta S = m c ln(T2 / T1)]]; heat Q flowing from T_H to T_L gives [[Delta S = Q / T_L - Q / T_H > 0]]",
+        "Ideal gas, any process: [[Delta S = n C_V ln(T2/T1) + n R ln(V2/V1)]], which is n R ln(V2/V1) for an isothermal one",
+        "Statistical view: S = k ln W with W the number of microstates of a macrostate; unavailable energy W = T_L Delta S; the third law says absolute zero cannot be reached in a finite number of steps"
+      ],
+      "do": [
+        "Find the entropy change of melting ice, or of two bodies that mix: first T_f from the sum of m c Delta T = 0, then m c ln(T_f / T_i) for each body",
+        "Find the total entropy change of a body dropped into a very large bath, with the bath at constant temperature",
+        "Find the entropy change of an ideal gas between two states on a PV diagram, getting n from PV = nRT at the known state",
+        "Find the mass of ice left, or a final temperature, from a given entropy change",
+        "Compare the entropy of two states by counting the microstates of a few coins"
+      ],
+      "pitfalls": [
+        "Leaving out the bath or environment term, which leaves a negative total",
+        "Using Celsius instead of kelvin in an entropy formula",
+        "Forgetting that the hot body's term in a mixing problem is negative",
+        "Missing the unit of the question: melting ice may be asked in cal/K instead of J/K"
+      ]
+    },
+    {
+      "name": "Oscillations",
+      "lectures": [
+        "Giancoli chapter 14: oscillations",
+        "MasteringPhysics problem sets, chapters 14 to 16"
+      ],
+      "timeShare": 7,
+      "importance": "important",
+      "know": [
+        "Simple harmonic motion: restoring force F = -kx and [[x = A cos(omega t + phi) with omega = sqrt(k/m) = 2 pi f]]; the period does not depend on the amplitude",
+        "[[v_max = omega A and a_max = omega^2 A]]; at the turning points v = 0 and |a| is largest, at equilibrium a = 0 and |v| is largest",
+        "Energy: [[E = (1/2) k A^2 = (1/2) m v^2 + (1/2) k x^2]], with kinetic equal to potential energy at x = A / sqrt(2)",
+        "Springs in series: 1/k = 1/k1 + 1/k2; in parallel: k = k1 + k2; simple pendulum [[omega = sqrt(g/l)]]; physical pendulum omega = sqrt(m g d / I)",
+        "Damping F = -bv: the amplitude decays as e^(-b t / (2m)) and the frequency drops slightly, omega' = sqrt(omega0^2 - gamma^2) with gamma = b / (2m); critical damping at b = 2 sqrt(m k)",
+        "Forced oscillation: steady state at the driving frequency with resonance near omega0; undamped, the amplitude is F0 / (m |omega0^2 - omega^2|)"
+      ],
+      "do": [
+        "Find the amplitude from the initial displacement and velocity: A = sqrt(x0^2 + (v0 / omega)^2)",
+        "Find the period of a vertical spring from its static stretch, or of a floating block or the liquid in a U-tube by writing the restoring force",
+        "Find the damping coefficient from an amplitude ratio over a time: b = (2m / t) ln(A0 / A)",
+        "Find the speed at which a wheel imbalance drives a car into resonance: v = omega0 r",
+        "Solve a bullet-in-block problem: momentum for the collision, then energy for the compression"
+      ],
+      "pitfalls": [
+        "Mixing up omega and f: f = omega / (2 pi)",
+        "Taking springs in series as k1 + k2"
+      ]
+    },
+    {
+      "name": "Waves and sound",
+      "lectures": [
+        "Giancoli chapters 15 and 16: waves and sound",
+        "MasteringPhysics problem sets, chapters 14 to 16"
+      ],
+      "timeShare": 20,
+      "importance": "essential",
+      "know": [
+        "Travelling wave D = A sin(kx - omega t): [[v = lambda f = omega / k]]; the medium sets the speed and the source sets the frequency",
+        "Speed on a string [[v = sqrt(F_T / mu)]], in a fluid sqrt(B / rho), in a solid rod sqrt(E / rho); in air about (331 + 0.60 T) m/s with T in °C",
+        "[[Any function of (x +- v t) solves the wave equation d2D/dt2 = v^2 d2D/dx2]]; a sum of a function of x and a function of t does not",
+        "At a boundary the frequency stays the same while speed and wavelength change; at the junction of two cords the transmitted amplitude is 2 v2 / (v1 + v2) times the incident one",
+        "Superposition: standing waves with nodes and antinodes, [[beats f_beat = |f1 - f2|]], and two-source interference with path difference n lambda (constructive) or (n + 1/2) lambda (destructive)",
+        "String fixed at both ends or open pipe: [[f_n = n v / (2L)]]; pipe closed at one end: [[f_n = n v / (4L) with odd n only]], so neighbouring harmonics differ by 2 f_1",
+        "Intensity [[I = P / (4 pi r^2)]] for a point source; [[sound level = 10 log(I / I0)]] with I0 = 10^-12 W/m^2, changing by 20 log(r1/r2) with distance and 10 log N for N equal sources",
+        "[[Doppler: f' = f (v +- v_obs) / (v -+ v_src)]], upper signs when moving towards each other; echo from a wall at speed u: f'' = f (v + u) / (v - u); shock cone sin(theta) = v / v_src"
+      ],
+      "do": [
+        "Find the wavelength on the heavier section of a cord from the frequency and the new wave speed",
+        "Find the speed of a particle on a standing wave by differentiating D(x,t) with respect to t",
+        "Find the round-trip time of a pulse on a hanging rope: v = sqrt(g y) grows with height, so integrate dy / v(y)",
+        "Find the sound level after switching engines off, or at another distance, and the frequency of an echo from a wall",
+        "Find the delay of a sonic boom after a supersonic plane passes overhead",
+        "Find the fundamental of a pipe or string from two consecutive harmonics"
+      ],
+      "pitfalls": [
+        "Taking the particle velocity dD/dt for the wave speed",
+        "Halving the number of equal sources lowers the level by 3 dB, not by half",
+        "Forgetting that an echo shifts twice: the wall hears a moving source, then the listener hears a moving observer",
+        "Evaluating sin(kx) or sin(omega t) with the calculator in degrees instead of radians"
+      ]
+    },
+    {
+      "name": "Electric charge, field and Gauss's law",
+      "lectures": [
+        "Giancoli chapters 21 and 22: electric charge, field and Gauss's law",
+        "MasteringPhysics problem sets, chapters 21 to 26",
+        "Gauss' law study guide (6 pages)"
+      ],
+      "timeShare": 6,
+      "importance": "important",
+      "know": [
+        "Coulomb's law [[F = k |Q1 Q2| / r^2]] and [[E = k |Q| / r^2]] with k = 1/(4 pi eps0) = 8.99 x 10^9 N m^2/C^2; fields add as vectors, so split them into components",
+        "The field E = F/q points away from positive and towards negative charge; infinite line E = lambda / (2 pi eps0 r), infinite sheet E = sigma / (2 eps0)",
+        "Continuous charge: integrate dE with dq = lambda dl, and use symmetry to cancel components; dipole p = Q l feels torque p x E and its far field falls as 1/r^3",
+        "[[Gauss's law: the flux through a closed surface is Q_enclosed / eps0]]; choose a Gaussian surface that matches the symmetry (sphere, cylinder, pillbox)",
+        "Conductor in equilibrium: E = 0 inside and the excess charge sits on the surface; a charge q in a cavity induces -q on the cavity wall and the rest goes to the outer surface",
+        "Uniform sphere: [[E = rho r / (3 eps0) inside]] and [[Q / (4 pi eps0 r^2) outside]]; cylinder E = lambda_enclosed / (2 pi eps0 r); at a conductor surface E = sigma / eps0"
+      ],
+      "do": [
+        "Find the point between or outside two charges where the field is zero",
+        "Find the net charge in a cube from a given field E(x,y,z): eps0 times the integral of (dEx/dx + dEy/dy + dEz/dz) over the volume",
+        "Find the flux of a uniform field through an open hemisphere as the flux through the flat disc that closes it: pi r^2 E",
+        "Find the field outside a charged sphere with a cavity by superposing the full sphere and a sphere of opposite charge in the cavity",
+        "Find the deflection of a charge between charged plates from a = qE/m"
+      ],
+      "pitfalls": [
+        "Taking all components of E in the cube: only the ones that change across the cube contribute",
+        "Forgetting the induced charges: for a conductor with net charge Q around a cavity holding -q, [[the outer surface carries Q - q]]",
+        "Taking each sphere's field from the wrong centre in a cavity problem: each comes from its own centre"
+      ]
+    },
+    {
+      "name": "Electric potential and capacitance",
+      "lectures": [
+        "Giancoli chapters 23 and 24: potential and capacitance",
+        "MasteringPhysics problem sets, chapters 21 to 26"
+      ],
+      "timeShare": 7,
+      "importance": "important",
+      "know": [
+        "Potential is a scalar: [[V = sum of k Q_i / r_i]], added without directions; equipotentials are perpendicular to E and E points towards lower V",
+        "[[E = - grad V = -(dV/dx, dV/dy, dV/dz)]]; the potential difference is V_b - V_a = - integral of E dl, and in a uniform field Delta V = - E . Delta r",
+        "Energy: pair energy U = k Q1 Q2 / r12 summed over all pairs, [[Delta K = - q Delta V]], work of an external agent W = q Delta V; 1 eV = 1.60 x 10^-19 J",
+        "Capacitance [[C = Q/V]]: parallel plates [[C = eps0 A / d]], spherical 4 pi eps0 ra rb / (rb - ra), cylindrical 2 pi eps0 l / ln(rb/ra), two parallel wires pi eps0 / ln(d/R) per length",
+        "Series: same charge and 1/C_eq = sum of 1/C_i; parallel: same voltage and C_eq = sum of C_i; energy [[U = Q^2 / (2C) = (1/2) Q V = (1/2) C V^2]]",
+        "A dielectric multiplies C by K. Isolated capacitor: [[Q is fixed]], so V and U divide by K. Connected to a battery: [[V is fixed]], so Q and U multiply by K",
+        "A charged capacitor joined to an uncharged one: charge is conserved, V = C1 V0 / (C1 + C2), and part of the energy is lost"
+      ],
+      "do": [
+        "Find the direction of the force on a charge, or on an electron, at a point from a given V(x,y,z)",
+        "Find the potential at the centre of a square of charges, or the kinetic energy of a charge released from a given distance",
+        "Reduce a capacitor network step by step; in a chain every capacitor has the same Q, then V_i = Q / C_i",
+        "Find the energy change when the plates are pulled apart at constant charge, or a dielectric is inserted after the battery is removed"
+      ],
+      "pitfalls": [
+        "Forgetting the minus sign in E = -grad V: the options always include the sign-flipped vector, and an electron is pushed the other way",
+        "Mixing up battery removed (Q fixed) and battery connected (V fixed) when a dielectric goes in",
+        "Answering for the wrong capacitor of a chain: each has its own voltage"
+      ]
+    },
+    {
+      "name": "Current and DC circuits",
+      "lectures": [
+        "Giancoli chapters 25 and 26: current, resistance and DC circuits",
+        "MasteringPhysics problem sets, chapters 21 to 26"
+      ],
+      "timeShare": 7,
+      "importance": "essential",
+      "know": [
+        "Current I = dQ/dt = n q v_d A and j = sigma E = E / rho; the same current through a narrower section means a higher drift speed",
+        "[[R = rho l / A]] and R_T = R_0 (1 + alpha (T - T_0)): resistance grows with length and temperature",
+        "Power [[P = I V = I^2 R = V^2 / R]]; for a bulb R = V_rated^2 / P_rated, and in series the bulb with the larger R glows brighter",
+        "Series resistors [[R_eq = sum of R_i]]; parallel resistors [[1/R_eq = sum of 1/R_i]]",
+        "Kirchhoff: [[the junction rule (charge) and the loop rule (energy)]]; a real battery has terminal voltage V = emf - I r",
+        "RC circuit with time constant [[tau = RC]]: [[V_C(t) = V_inf + (V_0 - V_inf) e^(-t / RC)]]; the energy on discharge falls as U = U0 e^(-2t / RC)",
+        "Ammeter: galvanometer with a small parallel shunt, R_sh = I_G r / (I - I_G); voltmeter: galvanometer with a large series resistor, R_s = V / I_G - r"
+      ],
+      "do": [
+        "Solve a two- or three-loop circuit with internal resistances: choose current directions, write one junction and the loop equations; a negative result means the opposite direction",
+        "Replace two batteries in parallel by their Thevenin equivalent, or use the node voltage",
+        "Find the time an RC circuit needs to go between two voltages by solving with a logarithm",
+        "Find the temperature from R(T), or the new resistance of a wire stretched to n times its length at constant volume",
+        "Choose the shunts of a multirange ammeter or the series resistor of a voltmeter",
+        "Find the charging time or energy cost of a battery from current, voltage and kWh"
+      ],
+      "pitfalls": [
+        "Treating half the energy as half the charge: U falls as e^(-2t / RC), so half the energy is at t = (RC / 2) ln 2",
+        "Doubling the resistance of a wire stretched to double length: at constant volume it is 4 times"
+      ]
+    },
+    {
+      "name": "Magnetic force and magnetic fields",
+      "lectures": [
+        "Giancoli chapters 27 and 28: magnetic force and sources of field",
+        "MasteringPhysics problem sets, chapters 27 to 31"
+      ],
+      "timeShare": 8,
+      "importance": "important",
+      "know": [
+        "[[Lorentz force F = q (E + v x B)]]; force on a wire F = I l x B, with size I l B sin(theta); the magnetic force does no work, so the speed stays constant",
+        "Circular motion: [[r = m v_perp / (q B)]] and f = q B / (2 pi m); the velocity component along B is unchanged, giving a helix with pitch v_par 2 pi m / (q B)",
+        "Current loop in a uniform field: no net force but a torque [[tau = N I A B sin(theta)]], with theta between B and the normal; magnetic moment mu = N I A and U = -mu . B",
+        "Velocity selector v = E / B; mass spectrometer r = m v / (q B)",
+        "Long straight wire [[B = mu0 I / (2 pi r)]] with the right-hand rule; force per length between wires mu0 I1 I2 / (2 pi d), parallel currents attract and antiparallel repel",
+        "[[Ampere's law: the closed integral of B dl = mu0 I_enclosed]]; solenoid B = mu0 n I, toroid B = mu0 N I / (2 pi r)",
+        "Biot-Savart: loop centre B = mu0 I / (2R), arc B = mu0 I theta / (4 pi R), centre of a square loop 2 sqrt(2) mu0 I / (pi a); radial pieces add no field",
+        "Magnetic materials: B = (1 + chi) B0; ferromagnets have mu much larger than mu0"
+      ],
+      "do": [
+        "Find the radius, period and pitch of a charged particle's path, or the mass of an ion in a spectrometer",
+        "Find the current that accelerates a rod on rails or holds a rod up against gravity",
+        "Find the field of several parallel wires: draw each wire's B, split into components and add",
+        "Find the field at the centre of two arcs joined by radial wires, or the wire current that cancels a loop's field at its centre",
+        "Find the field outside a hollow cylinder with a given current density with Ampere's law"
+      ],
+      "pitfalls": [
+        "Using the angle to the field instead of the angle to the normal in the torque: a loop at 30 degrees to the field has its normal at 60 degrees",
+        "Adding the fields of antiparallel currents wrongly: between the wires they add, for parallel currents they cancel there"
+      ]
+    },
+    {
+      "name": "Induction, inductance, AC and EM waves",
+      "lectures": [
+        "Giancoli chapters 29 to 31: induction, inductance, AC circuits, EM waves",
+        "MasteringPhysics problem sets, chapters 27 to 31"
+      ],
+      "timeShare": 11,
+      "importance": "essential",
+      "know": [
+        "[[Faraday's law: emf = -N d(flux)/dt]] with [[flux = B A cos(theta)]]; an emf appears whenever the field, the area or the angle changes, and by Lenz the induced current opposes the change",
+        "Motional emf [[emf = B l v]], rotating rod (1/2) B omega l^2, generator peak emf N B A omega, force to pull a loop at constant speed B^2 l^2 v / R",
+        "Ideal transformer [[V_s / V_p = N_s / N_p = I_p / I_s]]; line loss (P/V)^2 R, so high voltage and low current cut the loss; matching N_p / N_s = sqrt(R_p / R_s)",
+        "Inductance: [[emf = -L dI/dt]], solenoid L = mu0 N^2 A / l, energy [[U = (1/2) L I^2]]; inductors combine like resistors",
+        "RL circuit with tau = L/R: [[I = (V/R)(1 - e^(-t / tau))]]; at t = 0 the inductor acts as an open circuit, long after as a wire",
+        "LC circuit: [[omega = 1 / sqrt(LC)]] with Q0^2 / (2C) = (1/2) L I_max^2; X_L = omega L, X_C = 1 / (omega C), Z = sqrt(R^2 + (X_L - X_C)^2); current lags 90 degrees in L and leads in C",
+        "[[Resonance at f0 = 1 / (2 pi sqrt(LC))]], whatever R is; at resonance I0 = V0 / R and Q0 = I0 / omega0",
+        "EM waves: E perpendicular to B, travelling along E x B, with [[c = 1 / sqrt(mu0 eps0) and E = c B]]; I = (1/2) c eps0 E0^2, energy density I / c, radiation pressure I / c absorbed or 2I / c reflected; no magnetic monopoles"
+      ],
+      "do": [
+        "Find the direction of the induced current in loops near a wire with a changing current, or the force on a frame entering a field region",
+        "Find the step-up voltage or turns ratio so that a transmission line loses a given fraction of its power",
+        "Find the RL current at a given time, or the time to half the final current: t = (L/R) ln 2",
+        "Find the frequency a notch filter removes from L and C",
+        "Find the field amplitudes at a distance from an isotropic source, or the range of a radio station for a minimum field",
+        "Find the maximum capacitor charge at resonance"
+      ],
+      "pitfalls": [
+        "A field that reverses changes the flux by 2 B A, not B A",
+        "Mixing up the time constants: tau = L/R for RL and RC for RC; a larger R gives a smaller final current and a faster rise",
+        "Answering a resonance question in rad/s when hertz is asked",
+        "Using amplitude values where rms values are given in the intensity formula: with rms there is no factor 1/2"
+      ]
+    }
+  ],
+  "prerequisites": [
+    "Partial derivatives and gradients: the exams find E from V(x,y,z) and the charge in a cube from E(x,y,z)",
+    "Integration and logarithms: work as an integral of P dV, entropy as a logarithm, RC and RL decay as exponentials",
+    "Vectors and cross products for forces, torques and fields, and mechanics: forces, energy and momentum for springs, pendulums and collisions"
+  ],
+  "practical": null,
+  "studyAdvice": [
+    "Work through the past papers with their keys: questions come back almost word for word, such as the cube-flux question in 9 papers, the notch filter in 5 and the damping coefficient in 4.",
+    "Learn the formulas by heart: the 2019 papers that state their rules forbid formula sheets and print only constants (and water data in Thermodynamics). The Carnot efficiency and COP formulas were on no sheet.",
+    "In Thermodynamics, entropy and engines carry the most points (21 of 47 questions): master the five entropy cases and the Carnot ratios, and convert to kelvin first.",
+    "In the electricity half circuits are the largest single topic: practise Kirchhoff with internal resistances, RC with a non-zero start and the meter shunts.",
+    "In the magnetism half many points are plug-in formulas (RL current, notch frequency, transformer loss, EM intensity): learn them and practise with a plain calculator.",
+    "Drill oscillations, waves and sound from the keyed first partial exams: decibels, Doppler and pipes were not asked in the 2019 Thermodynamics papers."
+  ]
+}

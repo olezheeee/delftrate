@@ -20,7 +20,7 @@ export type CourseMaterial = {
   exams: ExamBooklet | null;
 };
 
-// A course without the file (every Aerospace course, for one) is the usual case, not an
+// A course without the file (a course with no folder yet, for one) is the usual case, not an
 // error: the import fails and the answer is null.
 async function load<T>(file: string, importing: () => Promise<{ default: unknown }>, parse: (value: unknown) => T) {
   let raw: unknown;

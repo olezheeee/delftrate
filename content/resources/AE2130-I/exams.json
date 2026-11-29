@@ -1,0 +1,253 @@
+{
+  "course": "AE2130-I",
+  "title": "Aerodynamics I",
+  "available": true,
+  "summary": "A three-hour written exam of four open problems with lettered parts, one for each block of the course: flow fundamentals, potential flow, airfoils and finite wings. The cylinder with circulation and the lifting line recur most. Problem types repeat almost unchanged between papers, so past papers are the best preparation.",
+  "basis": {
+    "papers": [
+      {
+        "name": "Exam April 2011",
+        "year": 2011,
+        "kind": "other",
+        "questions": 4,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam January 2011",
+        "year": 2011,
+        "kind": "other",
+        "questions": 4,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam April 2010",
+        "year": 2010,
+        "kind": "other",
+        "questions": 4,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam October 2009",
+        "year": 2009,
+        "kind": "other",
+        "questions": 4,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam April 2009",
+        "year": 2009,
+        "kind": "other",
+        "questions": 4,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam October 2008",
+        "year": 2008,
+        "kind": "other",
+        "questions": 4,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam March 2008",
+        "year": 2008,
+        "kind": "other",
+        "questions": 4,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam November 2007",
+        "year": 2007,
+        "kind": "other",
+        "questions": 4,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam April 2007",
+        "year": 2007,
+        "kind": "other",
+        "questions": 4,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam October 2006",
+        "year": 2006,
+        "kind": "other",
+        "questions": 4,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam April 2006",
+        "year": 2006,
+        "kind": "other",
+        "questions": 4,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam November 2005",
+        "year": 2005,
+        "kind": "other",
+        "questions": 4,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam April 2005",
+        "year": 2005,
+        "kind": "other",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam November 2004",
+        "year": 2004,
+        "kind": "other",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      }
+    ],
+    "note": "Exam points over 14 papers, 2004 to 2011, all with solutions. Weights are printed only for November 2004 (30, 30, 20, 20) and April 2005 (25 each); the other 12 count 25 per problem, an estimate, so their points are empty. One October 2006 problem is split over two topics by its parts. Regular and resit sittings are not told apart, so all are other. Question-type shares estimate the topic shares grouped by recurring task. The papers are 15 to 22 years old, so the present exam may differ."
+  },
+  "format": {
+    "mode": "Written exam of four open problems with full derivations and sketches; no multiple choice",
+    "duration": "3 hours",
+    "structure": "Four problems, each with lettered parts (a to f): Problem 1 is usually kinematics, a pressure field or a control volume, Problem 2 a cylinder or potential flow, Problem 3 thin airfoil theory or discrete vortices, and Problem 4 a lifting-line problem. Only two papers print weights: 30, 30, 20 and 20 points, and 25 each.",
+    "grading": "The papers state no grading formula or pass mark.",
+    "aids": "From March 2008 books, notes and formula sheets are forbidden, and key formulas are printed on the paper; before that no aids rule is printed. Papers up to April 2007 are bilingual Dutch and English, and answers may be in either language."
+  },
+  "topicWeights": [
+    {
+      "topic": "Kinematics and vorticity",
+      "share": 10,
+      "appearsIn": 6,
+      "asks": "Continuity, streamlines, vorticity and the stream function of a given velocity field, sometimes in polar form, and the circulation of a solid-body rotation by line integral and by Stokes."
+    },
+    {
+      "topic": "Pressure field: Euler and Bernoulli",
+      "share": 6,
+      "appearsIn": 4,
+      "asks": "The pressure field of a given flow by integrating the Euler components, or a check whether Bernoulli holds everywhere; one paper has a rotational flow with p equal to p_inf."
+    },
+    {
+      "topic": "Integral momentum",
+      "share": 7,
+      "appearsIn": 4,
+      "asks": "Drag per unit length of a channel flow from a control volume, lift and drag of a wing in a propeller slipstream, and short definitions such as the wake rake."
+    },
+    {
+      "topic": "Elementary flows and non-lifting bodies",
+      "share": 11,
+      "appearsIn": 6,
+      "asks": "Bodies built from uniform flow with a source or doublet: stagnation points, body shape, Cp on the surface and the force on an arc, including a corner flow and a cylinder in shear."
+    },
+    {
+      "topic": "Lifting cylinder and Kutta-Joukowski",
+      "share": 16,
+      "appearsIn": 9,
+      "asks": "A cylinder given by psi or phi: far field, stagnation points, circulation, lift and c_l, often with shifted coordinates; the same problem returns almost unchanged across papers."
+    },
+    {
+      "topic": "Thin airfoil theory",
+      "share": 12,
+      "appearsIn": 7,
+      "asks": "Fourier coefficients of a parabolic or cubic camber line, then c_l, moment, centre of pressure, zero-lift angle and the design angle; once the effect of a leading or trailing edge flap."
+    },
+    {
+      "topic": "Discrete-vortex airfoil models",
+      "share": 13,
+      "appearsIn": 7,
+      "asks": "Tandem, biplane, canard and flap models with one vortex and one control point per panel: solve for the strengths, compare with the isolated airfoil, and once the Wagner effect."
+    },
+    {
+      "topic": "Vortex systems and Biot-Savart",
+      "share": 12,
+      "appearsIn": 7,
+      "asks": "Stepwise circulation or one or two horseshoe vortices: sketch the vortex system, lift, C_L, rolling moment, induced angle and downwash at the wing, behind it or at the tail."
+    },
+    {
+      "topic": "Lifting line: Fourier and elliptic loading",
+      "share": 13,
+      "appearsIn": 7,
+      "asks": "A given Fourier circulation: C_L, induced angle, induced drag and span efficiency, or a tapered wing with elliptic loading and its local c_l and angles."
+    }
+  ],
+  "questionTypes": [
+    {
+      "type": "Flow-field analysis",
+      "share": 27,
+      "description": "Analyse a given velocity field or stream function: continuity, streamlines, vorticity, pressure, stagnation points, surface Cp and force on an arc."
+    },
+    {
+      "type": "Cylinder with circulation",
+      "share": 16,
+      "description": "Find the far field, stagnation points, circulation, lift and c_l of a cylinder from a given psi or phi, often in shifted coordinates."
+    },
+    {
+      "type": "Discrete-vortex set-up",
+      "share": 13,
+      "description": "Place a vortex and a control point on each airfoil or panel, solve the small linear system and compare with the isolated airfoil."
+    },
+    {
+      "type": "Lifting line with Fourier loading",
+      "share": 13,
+      "description": "Find C_L, alpha_i, C_Di and e from a given circulation, or the local angles of a tapered wing with elliptic loading."
+    },
+    {
+      "type": "Thin airfoil coefficients",
+      "share": 12,
+      "description": "Find the Fourier coefficients of a camber line, then lift, moment, centre of pressure and the zero-lift or design angle."
+    },
+    {
+      "type": "Vortex system and induced velocity",
+      "share": 12,
+      "description": "Sketch a stepwise or horseshoe vortex system and find lift, rolling moment, induced angle and downwash with Biot-Savart."
+    },
+    {
+      "type": "Control-volume balance",
+      "share": 7,
+      "description": "Draw the control volume and apply continuity and momentum to find drag or lift of a channel or a slipstream."
+    }
+  ],
+  "recurring": [
+    "A cylinder with circulation given by psi or phi appears as Problem 2 in 9 of 14 papers; the 2010 April problem is the 2006 April one, 2011 January is 2007 April, and 2009 April is 2004 November.",
+    "Problem 4 is a finite-wing problem in every paper: stepwise circulation or horseshoe vortices in 7 papers, a Fourier circulation in 5 and a tapered wing with elliptic loading in 2.",
+    "Camber line coefficients (A0, A1, A2) and then c_l, c_m,le, x_cp and the design angle appear in 7 papers, mostly with a parabolic camber line.",
+    "Discrete-vortex models of tandem, biplane, canard and flap appear in 7 papers and are rated hard.",
+    "Problem 1 is a given velocity field in 9 of 14 papers, with continuity, streamlines, vorticity, the stream function and sometimes a pressure field.",
+    "Bodies built from elementary flows, such as a source in a uniform flow or a doublet, appear in 6 papers.",
+    "A control-volume drag or lift question appears in 4 papers, and the channel-drag problem returns in 2006, 2008 and 2010."
+  ],
+  "trends": [
+    "From March 2008 no books, notes or formula sheets are allowed, so the formulas the paper does not print must be known by heart.",
+    "Most papers from October 2006 print a formula box with the thin-airfoil coefficients, the induced-angle integral and standard integrals; Biot-Savart is printed on the 2010 and 2011 April papers.",
+    "Papers up to April 2007 are bilingual Dutch and English."
+  ],
+  "strategy": [
+    "Drill the cylinder with circulation until you can do it from a given psi in minutes: it carries the most points of any topic.",
+    "Practise stepwise and Fourier circulation until C_L, alpha_i, C_Di and e are routine, since Problem 4 is a lifting-line problem every time.",
+    "For discrete-vortex problems start with a sketch to scale: [[a vortex at a quarter and a control point at three quarters of each chord]], with every distance written.",
+    "Check how Gamma is scaled and which way alpha is measured on each paper before using a formula; derive it from the given function.",
+    "Secure Problem 1 with the short standard derivations: continuity, streamlines, vorticity, psi, phi and the channel control volume.",
+    "Learn the formulas the paper does not print: elementary-flow psi and phi, polar derivatives, Bernoulli, Cp, Kutta-Joukowski, [[c_l = 2 Gamma/(V c)]] and [[C_L = pi A A1]]."
+  ],
+  "pitfalls": [
+    "Taking the sign of Gamma and the far-field direction of V_inf from memory instead of from the given function.",
+    "Using an infinite instead of a semi-infinite vortex for the induced angle on the wing, or missing a trailing vortex at an inner circulation jump.",
+    "Getting the sign of the induced velocity wrong for a vortex behind the control point.",
+    "Applying Bernoulli between streamlines in a rotational flow.",
+    "Mixing units: tonnes and newtons, km/h and m/s, degrees and radians.",
+    "Computing x_cp from the wrong moment coefficient."
+  ]
+}

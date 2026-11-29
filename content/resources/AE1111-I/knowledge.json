@@ -1,0 +1,274 @@
+{
+  "course": "AE1111-I",
+  "title": "Exploring Aerospace Engineering",
+  "ects": 3,
+  "summary": "A project course on flying wings. Groups work through practicals in the wind tunnel, on propellers, solar cells and a 3D swept wing, then do performance sums, design a solar aeroplane for Mars and design, build and test their own flying wing; every part ends in a group report. The grade is a group poster (20 percent), an individual multiple-choice computer test at the end of the project (40 percent) and an individual assessment by the tutor (40 percent).",
+  "basis": {
+    "lectures": 0,
+    "description": "The 68 pages of the 2017/2018 project manual, chapters 2D to M3 and Appendix A, plus the 2020 practice test. Time shares count manual pages, not lecture time; the introduction and grading pages are left out and Appendix A is counted with the lift chapter.",
+    "caveat": "The manual is the 2017/2018 edition and no lecture slides were available; the theory comes from Anderson (2008) and Ruijgrok (2009), which the manual cites. The grading weights come from that manual and may have changed. The structures and materials sessions at the start of the project are not described in the manual and are not covered here."
+  },
+  "topics": [
+    {
+      "name": "Wind tunnels, pressure and similarity",
+      "lectures": [
+        "Project manual, chapter 2D (pp. 9-20)",
+        "Anderson sections 4.10 and 4.11"
+      ],
+      "timeShare": 18,
+      "importance": "important",
+      "know": [
+        "Static, dynamic and total pressure: [[static + dynamic = total pressure]], and a Pitot-static tube reads total minus static",
+        "Bernoulli holds for steady, incompressible, irrotational, inviscid flow; the incompressible assumption is fine below Mach 0.3",
+        "Continuity: [[rho_1 A_1 V_1 = rho_2 A_2 V_2]], which is A_1 V_1 = A_2 V_2 when the flow is incompressible",
+        "Test-section speed from the settling chamber: [[V_2 = sqrt(2 (p_1 - p_2) / rho)]], with the speed in the settling chamber taken as about 0",
+        "Ideal gas, speed of sound and Mach number: [[rho = p / (R T), a = sqrt(gamma R T), M = V / a]]. The speed of sound depends only on temperature, so on cold Mars compressibility starts at lower speeds",
+        "Reynolds number: [[Re = rho V L / mu]], the ratio of inertial to viscous forces. The thin Martian air gives a low Re",
+        "A manometer reads only a pressure difference, [[p_1 - p_2 = rho_fluid g (delta h)]]; water instead of mercury gives a larger height difference for a small pressure difference, so a more accurate reading"
+      ],
+      "do": [
+        "Name the parts of the wind tunnel: fan, settling chamber (large area, low speed), contraction and test section",
+        "Find the test-section speed from the settling-chamber pressure difference and the area ratio",
+        "Find the settling-chamber pressure needed for the same speed on Mars",
+        "Judge the accuracy of a wind meter from the pressure difference it can resolve"
+      ],
+      "pitfalls": [
+        "Treating the flow as incompressible at high Mach numbers; a test that mentions Mach 0.8 is transonic",
+        "Using Earth density or Earth gravity in a Mars question"
+      ]
+    },
+    {
+      "name": "Pressure coefficient and lift",
+      "lectures": [
+        "Project manual, chapter LI and Appendix A (pp. 21-29)",
+        "Anderson sections 5.3 to 5.7, 5.13 and 5.14"
+      ],
+      "timeShare": 16,
+      "importance": "important",
+      "know": [
+        "Pressure coefficient: [[C_p = (p - p_inf) / q_inf = (p - p_inf) / (1/2 rho_inf V_inf^2)]]",
+        "Minus C_p is plotted upward, so the suction side appears on top; the stagnation point has [[C_p = 1]], the highest value, and the suction peak sits near the leading edge",
+        "Normal force coefficient, the area between the lower and upper C_p curves: [[c_n = (1/c) integral of (C_p,l - C_p,u) dx from 0 to c]], so only the C_p distribution is needed; [[c_l = c_n cos(alpha) - c_a sin(alpha)]], about c_n for small angles",
+        "Lift curve: zero-lift angle alpha_L=0, a linear part [[c_l = (dc_l/d(alpha)) (alpha - alpha_L=0)]] with a thin-aerofoil [[slope of about 2 pi per radian, about 0.11 per degree]], a top at c_l,max and then stall by separation",
+        "Symmetric aerofoils (NACA 0020 has 20 percent thickness) pass through the origin of the lift curve; cambered ones do not",
+        "Lift and minimum speed: [[L = 1/2 rho V^2 S C_L, V_min = sqrt(2 W / (rho S C_L,max))]] with L = W",
+        "An infinite wing has c_l, a finite wing C_L. An elliptical lift distribution is a realistic model of a 3D wing, with [[C_L = E c_l, E = pi/4]] for an ellipse"
+      ],
+      "do": [
+        "Work out c_p and c_l from the 2D tunnel measurements at six angles of attack",
+        "Integrate the lift coefficient of the MH44 aerofoil with the trapezoid rule with unequal steps",
+        "Find the cruise lift coefficient of a Mars aeroplane from L = W",
+        "Build the lift and weight sheet in Excel and read the minimum landing speed from C_L,max"
+      ],
+      "pitfalls": [
+        "Reading the normal force coefficient as the lift coefficient at large angles of attack",
+        "Multiplying a weight that is already given in newtons by g a second time"
+      ]
+    },
+    {
+      "name": "Drag and longitudinal stability",
+      "lectures": [
+        "Project manual, chapter DR (pp. 30-36)",
+        "Anderson sections 4.20, 5.13, 5.14 and 7.3 to 7.5"
+      ],
+      "timeShare": 10,
+      "importance": "essential",
+      "know": [
+        "Infinite wing: [[D = D_f + D_p + D_w]], friction plus pressure (separation) drag is profile drag, and wave drag only occurs transonic and supersonic",
+        "A finite wing adds induced drag from tip vortices, downwash and a lift vector tilted back; [[C_D,i = C_L^2 / (pi e AR)]] with [[AR = b^2 / S]]",
+        "The span efficiency e is 1 for an elliptical lift distribution (lowest induced drag) and typically 0.85 to 0.95",
+        "Subsonic total drag: [[C_D = c_d + C_L^2 / (pi e AR), D = 1/2 rho V^2 S C_D]]; in level flight D = W C_D / C_L",
+        "Compressibility correction as used in the 2020 test (Prandtl-Glauert): [[C_D = C_D,0 / sqrt(1 - M^2)]]",
+        "Centre of gravity, centre of pressure and aerodynamic centre (the point where the moment does not depend on angle of attack)",
+        "Static longitudinal stability: [[dC_m/d(alpha) < 0, CG ahead of the aerodynamic centre]]. Most aerofoils have C_m below 0, so a flying wing needs a reflexed aerofoil with C_m,ac above 0"
+      ],
+      "do": [
+        "Fill an Excel drag sheet with c_d = 0.03 and e = 0.95 and compare it with a thrust of about 15 g at full throttle",
+        "Explain why airliners do not use glider aspect ratios",
+        "Find the induced drag of a light aircraft at cruise and at stall speed",
+        "Judge the stability of a tailless aircraft from aerofoil, sweep or canards"
+      ],
+      "pitfalls": [
+        "Reading C_D for the maximum glide ratio anywhere but at the tangent from the origin to the C_L-C_D polar"
+      ]
+    },
+    {
+      "name": "3D swept wing and flow phenomena",
+      "lectures": [
+        "Project manual, chapter 3D (pp. 47-56)",
+        "Anderson sections 4.15 to 4.20 and 5.13"
+      ],
+      "timeShare": 15,
+      "importance": "useful",
+      "know": [
+        "Open Jet Facility: 600 kW motor, 3.2 m fan, contraction 4:1, speeds up to about 30 m/s",
+        "The model is a 30 degree swept wing with b = 1.2 m, c = 0.2 m and S = 0.236 m^2 on a six-component external balance",
+        "Tip vortices come from the pressure difference between the upper and lower side; at high sweep and high angle of attack a leading edge vortex adds lift through its low pressure",
+        "Separation is driven by the adverse pressure gradient and also depends on Re and surface roughness; later transition means more laminar flow and less profile drag",
+        "Balance forces to coefficients: [[C_X = X / (q S), C_m = M / (q S c), q = 1/2 rho V^2]]",
+        "Body axes to wind axes: [[L = N cos(alpha) - A sin(alpha), D = N sin(alpha) + A cos(alpha)]]",
+        "Prandtl-Glauert for higher subsonic speed: [[C_p = C_p,0 / sqrt(1 - M^2)]]"
+      ],
+      "do": [
+        "Show vortices and separation with tufts and a tuft probe, and find transition with a stethoscope",
+        "Force transition with a strip near the leading edge",
+        "Plot C_L and C_m against alpha and the polar, and compare them with the Excel sheet (slope 2.83 per radian, e = 0.95, c_d = 0.00735)",
+        "Compare Earth tunnel and Mars free flight through the Reynolds number"
+      ],
+      "pitfalls": [
+        "Reading the false statement as the true one, such as claiming separation is set directly by the nose shape"
+      ]
+    },
+    {
+      "name": "Propellers and thrust",
+      "lectures": [
+        "Project manual, chapter TH (pp. 37-41)",
+        "Ruijgrok pp. 140-143"
+      ],
+      "timeShare": 8,
+      "importance": "important",
+      "know": [
+        "Power available, shaft power and propulsive efficiency: [[P_a = T V, eta_p = P_a / P_br, P_br = M omega, omega = 2 pi n / 60]]",
+        "Efficiencies in a chain: [[eta_total = eta_engine eta_p]], and P_br = P_el eta_motor",
+        "A fixed-pitch propeller at constant rpm loses thrust as airspeed rises, and its efficiency rises to a peak and then drops; variable pitch keeps the blade near its best angle over a speed range, fixed pitch is simpler and lighter",
+        "Blade element method: split the blade into sections, use the 2D lift and drag of each, and sum the results numerically",
+        "Blade element with induced velocity 0: [[V_r = sqrt(V^2 + (omega r)^2), phi = arctan(V / (omega r)), alpha = beta - phi]]",
+        "Element thrust and tangential force: [[dT = dL cos(phi) - dD sin(phi), dK = dL sin(phi) + dD cos(phi)]]",
+        "Motor speed-torque line, with n_0 the no-load speed: [[n = n_0 - (delta n / delta M) M, n_0 = k_n U]]"
+      ],
+      "do": [
+        "Measure thrust, power available and efficiency against speed at 20 to 100 percent rpm in the wind tunnel",
+        "Read the motor torque from the speed-torque line of the Maxon RE motor (369 rpm per volt, 8.69 times 10^3 rpm per Nm)",
+        "Find the blade element thrust at 8000 and 10000 rpm with induced velocity set to 0",
+        "Find engine efficiency from the total and propulsive efficiency"
+      ],
+      "pitfalls": [
+        "Raising rpm raises both the speed and the angle of attack of a blade element; forgetting one of them gives the wrong trend",
+        "Mixing up the curves of efficiency, thrust and power of a fixed-pitch propeller"
+      ]
+    },
+    {
+      "name": "Solar power",
+      "lectures": [
+        "Project manual, chapter PW (pp. 42-46)",
+        "Nelson (2003) chapter 1"
+      ],
+      "timeShare": 7,
+      "importance": "important",
+      "know": [
+        "I-V curve of a cell: short circuit (SC), maximum power at the knee (MP) and open circuit (OC); the power is the rectangle V times I under the curve",
+        "Power and efficiency: [[P = V I, eta = P_max / P_received]]",
+        "Efficiency depends on material (band gap), spectrum, temperature (hotter is worse), internal resistance and reflection",
+        "Incidence angle measured from the normal: [[P(theta) = P_0 cos(theta)]]",
+        "A point source gives [[S proportional to 1 / d^2]], so S_Mars = S_Earth (d_E / d_M)^2",
+        "Continuous power from a sunlit fraction of the day: [[P_req = A S cos(theta) eta t_eff / t_day]]",
+        "Photometric units: [[1 lm = 1 cd sr]], so a uniform 1 cd source over a full sphere gives 4 pi, about 12.57 lm"
+      ],
+      "do": [
+        "Measure I-V curves for LEDs at 5 to 40 cm and 0 to 80 degrees incidence",
+        "Work out cell efficiency from P_max and the LED data",
+        "Compare solar flux on Mars and Earth",
+        "Size a solar area for continuous power around the clock"
+      ],
+      "pitfalls": [
+        "Using the sine instead of the cosine of the incidence angle",
+        "Scaling the flux with 1/d instead of 1/d^2: a farther planet gives a lower current curve, and the factor is squared"
+      ]
+    },
+    {
+      "name": "Performance: range, endurance, climb, glide",
+      "lectures": [
+        "Project manual, chapters RE and FE (pp. 62-66)",
+        "Ruijgrok pp. 283-287"
+      ],
+      "timeShare": 7,
+      "importance": "essential",
+      "know": [
+        "Steady, straight, symmetric, level flight: [[L = W, T = D]]; an electric aircraft burns no fuel, so its weight is constant and one optimum speed serves the whole mission",
+        "Power required and rate of climb: [[P_r = D V, RC = (P_a - P_r) / W]]; the maximum rate of climb is at the largest excess power",
+        "Battery endurance and range: [[t = E_bat eta / P_r, R = V t]], with eta the total efficiency",
+        "Propeller aircraft: [[max range at minimum drag, so max C_L/C_D]], found as the tangent from the origin to the P_r curve; the minimum of P_r gives max endurance",
+        "Stall speed and maximum speed with induced drag neglected: [[V_stall = sqrt(2 W / (rho S C_L,max)), P_a = 1/2 rho V_max^3 S C_D,0]]",
+        "Glide: [[tan(gamma) = D / L, R_glide = h L/D]]; the minimum glide angle is set only by (L/D)_max, and a tail wind gives V_g = V cos(gamma) + V_w",
+        "Point performance (max speed, max climb rate) versus path performance (range, endurance). Hotter air at the same pressure means lower rho, a lower max climb rate and a higher V_min"
+      ],
+      "do": [
+        "Compare a UAV relay (endurance) with a search flight (range) on Earth and Mars from span, masses, battery energy and efficiencies",
+        "Predict the effect of doubling span, battery or payload",
+        "Size a solar area for indefinite daytime flight",
+        "Find the thrust-limited flight envelope and ceiling, and a glide from 1500 m with and without tail wind"
+      ],
+      "pitfalls": [
+        "Leaving the efficiency out of the battery energy, or mixing kJ and J",
+        "Taking the minimum of P_r for range, which is the endurance point",
+        "The given V and W do not exactly satisfy L = W, so the drag from 1/2 rho V^2 S C_D and from W C_D / C_L differ slightly; choose the nearest option"
+      ]
+    },
+    {
+      "name": "Mars mission: imaging, orbit and data",
+      "lectures": [
+        "Project manual, chapters M1 to M3 (pp. 70-74)"
+      ],
+      "timeShare": 7,
+      "importance": "important",
+      "know": [
+        "Mission: a solar aeroplane to study dust storms in the Hellas Basin (2300 km wide, centre 7 km deep); storms reflect up to 25 percent of sunlight and can double drag",
+        "Requirements: one minute of video at 30 fps and a ground resolution of 1 m; the camera needs 6.5 W and 1 kg, the night lasts 13.2 h and the launch container is 2.65 m in diameter",
+        "Ground swath and height: [[w = N_px res, h = (w/2) / tan(FOV/2)]]",
+        "Circular orbit period: [[T = 2 pi sqrt(r^3 / mu), r = R + h]]",
+        "Contact arc at 0 degrees elevation: [[beta = 2 arccos(R / r), t_c = (beta / 360 degrees) T]], with planet rotation ignored",
+        "Data volume and link capacity: [[bits = N_x N_y (bit depth) fps t, C = (bit rate) t_c]]",
+        "Battery mass for the night: [[m_bat = P_night t_night / (200 Wh/kg)]]"
+      ],
+      "do": [
+        "Fold a large span into the launch cylinder",
+        "Make a day and night power budget and find cell area, cell mass and battery mass",
+        "Find the cruise height for the required ground resolution",
+        "Find the orbit height at which the movie can be sent each pass, including Mars rotation"
+      ],
+      "pitfalls": [
+        "Using the full field of view and full swath in the tangent instead of half of each",
+        "Mixing bits and bytes in the data budget"
+      ]
+    },
+    {
+      "name": "Flying wing design and build",
+      "lectures": [
+        "Project manual, chapters AD and BT (pp. 57-61 and 67-69)"
+      ],
+      "timeShare": 12,
+      "importance": "useful",
+      "know": [
+        "A flying wing has less drag than a tail plus fuselage, but is inherently unstable in pitch",
+        "The EPP block is wire-cut with a maximum wing thickness of 20 mm: orientation A has a span of 300 mm with long chord and sweep, orientation B a span of 600 mm with limited chord and sweep",
+        "Minimum tip chord 65 mm; typical flight at 3 to 4 m/s and 2 to 5 degrees angle of attack",
+        "Taper ratio and trapezoidal area: [[lambda = c_tip / c_root, S = b (c_root + c_tip) / 2]]",
+        "Weight of the model: [[W = (rho_EPP V_foam + m_bpe + m_extra) g, rho_EPP = 20 kg/m^3]]",
+        "Aerofoil choice looks at C_L, C_D and C_m (stability); the trade-off score is [[score = sum of w_i g_i]] over weighted criteria from the mission requirements",
+        "Build rules: angled outer panels for roll stability; engines and battery far forward so the CG is ahead of the aerodynamic centre, at about 20 percent of the mean chord. A battery further forward makes the model faster and usually more stable"
+      ],
+      "do": [
+        "Choose an aerofoil and wing geometry by a weighted trade-off",
+        "Place engines and battery so that the CG is in the right place",
+        "Steer by differential propeller speed, which needs a wide engine spacing",
+        "Correct pitching up or down in level flight by adjusting the thrust angle"
+      ],
+      "pitfalls": [
+        "Choosing an aerofoil by C_L and C_D alone: a flying wing also needs a positive pitching moment"
+      ]
+    }
+  ],
+  "prerequisites": [
+    "AE1110-I Introduction to Aerospace Engineering runs in parallel and the project may run ahead of it, so be ready to read chapters 1 to 5 of Anderson's Introduction to Flight yourself",
+    "Excel, for the lift, weight and drag sheets of the project",
+    "Numerical integration with the trapezoid rule (Appendix A of the manual), for c_l and the blade element sums"
+  ],
+  "practical": "Every project part is a group session that ends in a report answering its questions, and attendance is compulsory: at most two parts may be missed, and they must be made up with the tutor. The parts are tunnel tests on an aerofoil, a propeller and a 30 degree swept wing in the Open Jet Facility, solar cell measurements, the design, building and testing of a flying wing, and a Mars mission design presented on a group poster (20 percent of the grade). The individual assessment (40 percent) is given by the tutor, half of it on technical quality.",
+  "studyAdvice": [
+    "Performance sums take 25 percent of the 2020 practice test from only 7 percent of the manual. Practise range, endurance, stall speed and maximum speed with Mars numbers until each takes two minutes.",
+    "Learn the flying wing stability rules by heart: [[CG ahead of the aerodynamic centre and C_m,ac above 0]], a reflexed trailing edge, and a CG moved forward lowers alpha and raises the trimmed speed.",
+    "Do the Mars orbit and data sums and the solar sizing on a calculator; use Mars density and gravity, the cosine of the incidence angle and the 1/d^2 rule.",
+    "Read your own lab results again: the practicals produce the curves and diagrams the test asks you to interpret.",
+    "Know the lift and drag formulas, the 2 pi slope and the Prandtl-Glauert correction, and practise reading a tangent on a drag polar."
+  ]
+}

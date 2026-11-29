@@ -1,0 +1,37 @@
+{
+  "course": "AE1222-II",
+  "title": "Aerospace Design & Systems Engineering Elements I",
+  "available": false,
+  "summary": "No past exam papers were found, so how this course is examined is not known from the sources. The workbook calls its problems representative of exam questions without limiting the exam to them, and says 70 to 80 percent of its questions are also on Maple TA. Points, duration, aids and grading are not printed anywhere. The booklet therefore describes the practice material, not exam points.",
+  "basis": {
+    "papers": [],
+    "note": "The folder holds no exam papers. This booklet rests on the 107 practice items: 84 workbook problems (issue 1.04, spacecraft only) and 23 tasks inferred from three student Excel sheets, of which 75 are numeric, 31 recall-and-explain and 1 classification. The launcher chapters have no practice items except the 12 problems in the reader."
+  },
+  "format": {
+    "mode": "Not stated in any source; the practice material is mostly numeric problems and short explain-or-list questions",
+    "duration": null,
+    "structure": "The workbook has 84 problems in 8 chapters, one chapter rated easy and seven medium. The aircraft sheets add 12 tasks in tutorial I, 6 in tutorial II and 5 design blocks in the drawing exam sheet, rated 6 easy, 10 medium and 7 hard. Spacecraft topics hold 79 percent of the practice items, aircraft 21 percent and the launcher none.",
+    "grading": null,
+    "aids": null
+  },
+  "topicWeights": [],
+  "questionTypes": [],
+  "recurring": [],
+  "trends": [],
+  "strategy": [
+    "Treat the workbook as the closest thing to an exam: it says its problems are representative, and 70 to 80 percent of them are also on Maple TA. Work all of its chapters, ADCS (17 problems) and propulsion (14) first.",
+    "For every recurring task, practise the chain until it is routine: delta V budget to propellant mass, statistical budgets and margins, disturbance torques and actuator sizing, structural and thermal checks, and power, data and link budgets.",
+    "Do not skip the launcher part: it has no workbook problems but takes 28 percent of the reader pages. Work the 12 problems at the end of the launcher reader, which cover mass fractions and staging.",
+    "Prepare the aircraft tasks by rebuilding each Excel sheet by hand and checking your numbers against the sheet, remembering that these are sheet results, not official answers.",
+    "Learn the recall lists, since 31 of the 84 workbook problems are explain-or-list questions.",
+    "Because points, duration and aids are not known, check the course page for what is allowed in the exam before relying on a formula sheet."
+  ],
+  "pitfalls": [
+    "Wrong order of manoeuvres in a multi-burn propellant calculation",
+    "Degrees instead of radians in torques and slews, and rpm not converted to rad/s",
+    "Wrong SSD multiple for the asked exceedance probability",
+    "Celsius used in the T^4 term, or radiating from one face of a two-sided panel instead of two",
+    "Bits versus bytes and minutes versus seconds in data budgets",
+    "Wrong configuration constants (flaps, gear, extra e) for a given T/W condition"
+  ]
+}

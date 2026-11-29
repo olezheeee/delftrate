@@ -1,0 +1,125 @@
+{
+  "course": "AE1111-I",
+  "title": "Exploring Aerospace Engineering",
+  "available": true,
+  "summary": "The individual test is a multiple-choice computer test at the end of the project, in January, and counts for 40 percent of the project grade. The 2020 practice test has 36 four-option questions of 1 point each, in English and Dutch: 17 need a calculation and 19 need recall or reading a figure. Performance carries a quarter of the points, and the flying wing design and build has no question.",
+  "basis": {
+    "papers": [
+      {
+        "name": "Practice test 2020",
+        "year": 2020,
+        "kind": "practice",
+        "questions": 36,
+        "points": 36,
+        "minutes": null
+      }
+    ],
+    "note": "Only one paper: the 2020-2021 practice test, with a student answer sheet and no official solution; the numeric answers were recomputed and match (on the Mars solar curve the sheet uses 1/d instead of 1/d^2, with the same option). Shares are by points over 36 one-point questions: one test, not a trend. Flying wing design and build has no question and carries no share. Question-type shares are estimated from the question table. The paper and the 2017/2018 manual are older than the present course."
+  },
+  "format": {
+    "mode": "Individual multiple-choice computer test at the end of the project, in January; four options per question",
+    "duration": null,
+    "structure": "36 questions of 1 point each, in English and Dutch. Of these, 17 need a calculation and 19 need recall or reading a figure. By difficulty: 14 easy, 17 medium, 5 hard.",
+    "grading": "By the 2017/2018 manual the project grade is group poster 20 percent, individual test 40 percent and individual assessment by the tutor 40 percent. The test grade must be 5.0 or higher and may be below 6.0 only if the other project grades are above 6.0; the project needs a 6 or higher with at most one grade below 6.0. The pass mark of the test itself is not stated.",
+    "aids": null
+  },
+  "topicWeights": [
+    {
+      "topic": "Performance: range, endurance, climb, glide",
+      "share": 25,
+      "appearsIn": 1,
+      "asks": "Battery range and endurance on Mars, excess power and speed for the best climb from a power diagram, maximum speed, the point of maximum specific range, the minimum glide angle and the effect of hotter air."
+    },
+    {
+      "topic": "Drag and longitudinal stability",
+      "share": 17,
+      "appearsIn": 1,
+      "asks": "Induced drag of a rectangular wing, profile drag with a compressibility correction, and four stability questions on CG, aerodynamic centre, centre of pressure and reflexed aerofoils."
+    },
+    {
+      "topic": "Pressure coefficient and lift",
+      "share": 14,
+      "appearsIn": 1,
+      "asks": "Labelling a pressure coefficient plot, what the normal force coefficient needs, lift coefficient from the lift curve, minimum landing speed and the lift distribution of a 3D wing."
+    },
+    {
+      "topic": "Solar power",
+      "share": 11,
+      "appearsIn": 1,
+      "asks": "Which I-V curve applies on Mars, power at an incidence angle, the cell area for continuous power on Mars and true or false statements on LEDs."
+    },
+    {
+      "topic": "Mars mission: imaging, orbit and data",
+      "share": 11,
+      "appearsIn": 1,
+      "asks": "Ground size of an image from metadata, camera height for a resolution, contact time of an orbiter and whether a movie and images fit in one contact."
+    },
+    {
+      "topic": "Wind tunnels, pressure and similarity",
+      "share": 8,
+      "appearsIn": 1,
+      "asks": "A statement on the speed of sound and Mach number, the test-section speed from the settling chamber and the definition of the Reynolds number."
+    },
+    {
+      "topic": "Propellers and thrust",
+      "share": 8,
+      "appearsIn": 1,
+      "asks": "Identifying the efficiency, thrust and power curves of a fixed-pitch propeller, the effect of rpm on a blade element and engine efficiency."
+    },
+    {
+      "topic": "3D swept wing and flow phenomena",
+      "share": 6,
+      "appearsIn": 1,
+      "asks": "The false statement about boundary layers and the effect of a leading edge vortex on a swept wing."
+    }
+  ],
+  "questionTypes": [
+    {
+      "type": "Calculation",
+      "share": 47,
+      "description": "A numeric answer from a formula, such as range on Mars, stall speed, induced drag, image size or contact time; pick the nearest of four options."
+    },
+    {
+      "type": "Statement or definition",
+      "share": 22,
+      "description": "Pick the true or false statement or a definition, for example on Mach number, boundary layers or vortices."
+    },
+    {
+      "type": "Reasoning about effects",
+      "share": 17,
+      "description": "Predict what changes when a parameter moves, such as CG forward, hotter air or higher rpm."
+    },
+    {
+      "type": "Reading a figure",
+      "share": 14,
+      "description": "Label points on a plot or read a value or curve from a power diagram or I-V plot."
+    }
+  ],
+  "recurring": [
+    "Battery range and endurance on Mars with efficiency included, in two questions.",
+    "Questions on a power diagram: excess power, speed for best climb, maximum speed and the tangent for [[maximum range at minimum drag]].",
+    "Lift and stall: a lift coefficient from the slope, then [[V_min = sqrt(2 W / (rho S C_L,max))]] for landing or stall speed.",
+    "Induced and compressible drag: aspect ratio, then [[C_D,i = C_L^2 / (pi e AR)]] and Prandtl-Glauert.",
+    "Solar sizing with the cosine rule and the flux falling with distance squared, once as a true or false question.",
+    "Flying wing stability in four questions: [[CG ahead of the aerodynamic centre and C_m above 0]].",
+    "Mars orbit and data link: contact time from the period and arc, and bits against bit rate times contact time."
+  ],
+  "trends": [
+    "With a single paper there is no trend to show; the practice test is the only evidence of the format."
+  ],
+  "strategy": [
+    "Drill the performance tasks first: 9 of 36 points from the smallest part of the manual.",
+    "Learn the flying wing stability rules, which are four points of pure reasoning.",
+    "Practise the Mars orbit period and contact angle on a calculator, and the solar sizing.",
+    "Secure the 11 recall points: Bernoulli and continuity, C_p features, propeller curves, boundary layers and vortices.",
+    "Read your own lab results again; the practicals produce the curves the test asks about."
+  ],
+  "pitfalls": [
+    "Using Earth density or gravity in a Mars question, or multiplying a weight given in newtons by g again.",
+    "Leaving the efficiency out of the battery energy.",
+    "Using the sine instead of the cosine of the incidence angle.",
+    "Confusing the minimum of power required (endurance) with the tangent point (range).",
+    "Using the full field of view in the tangent instead of half of it.",
+    "Answering with the true statement when the question asks for the false one."
+  ]
+}

@@ -9,6 +9,7 @@ import {
   type Importance,
   type KnowledgeBooklet,
 } from "@/lib/resources";
+import { materialWords } from "../../../material";
 import { pencil } from "./colours";
 import { Badge, Bar, Pie, Swatch, scaleMax } from "./figures";
 import { Lines, Rests, Section, Sheet, courseHref, plural } from "./parts";
@@ -22,8 +23,9 @@ const IMPORTANCE: Record<Importance, string> = {
 
 export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBooklet; exams: ExamBooklet }) {
   // With past papers a topic has a share of the exam points and a suggested number of
-  // hours. Without them (a project) there is only the lecture time.
+  // hours. Without them (a project) there is only the lecture time (or course material).
   const counted = exams.available;
+  const word = materialWords(knowledge.basis.lectures);
   const statistics = topicStatistics(knowledge, exams).map((row) => ({
     ...row,
     examShare: row.examShare ?? 0,
@@ -48,24 +50,25 @@ export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBook
           <p className={styles.lead}>{knowledge.summary}</p>
           <p>
             {knowledge.ects} EC is about {hours} hours of study. This booklet covers{" "}
-            {plural(knowledge.basis.lectures, "lecture", "lectures")} in {plural(knowledge.topics.length, "topic", "topics")}
+            {knowledge.basis.lectures > 0 && <>{plural(knowledge.basis.lectures, "lecture", "lectures")} in </>}
+            {plural(knowledge.topics.length, "topic", "topics")}
             {counted && `, and counts exam points from ${papers} ${papersNoun(exams)}`}.
           </p>
         </>
       }
     >
-      <Section title={counted ? `Where the ${hours} hours go` : "Where the lecture time goes"}>
+      <Section title={counted ? `Where the ${hours} hours go` : `Where the ${word.time} goes`}>
         <div className={styles.figure}>
           <Pie
             label={
               counted
                 ? `Circle diagram of the suggested study hours per topic, out of ${hours}`
-                : "Circle diagram of the share of the lecture time per topic"
+                : `Circle diagram of the share of the ${word.time} per topic`
             }
             slices={statistics.map((row, index) => ({
               title: counted
                 ? `${row.name}: about ${plural(row.hours, "hour", "hours")}`
-                : `${row.name}: ${row.timeShare}% of the lecture time`,
+                : `${row.name}: ${row.timeShare}% of the ${word.time}`,
               sign: String(index + 1),
               value: counted ? row.hours : row.timeShare,
               pencil: pencil(index),
@@ -76,7 +79,7 @@ export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBook
               <ul className={styles.legend} aria-label="Legend">
                 <li>
                   <Swatch dense={false} />
-                  Lecture time
+                  {word.legend}
                 </li>
                 <li>
                   <Swatch dense />
@@ -95,10 +98,10 @@ export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBook
                     </div>
                     <dl className={styles.bars}>
                       <div>
-                        <dt>Lectures</dt>
+                        <dt>{word.label}</dt>
                         <dd>
                           <Bar
-                            label={`${row.name}: ${row.timeShare}% of the lecture time`}
+                            label={`${row.name}: ${row.timeShare}% of the ${word.time}`}
                             value={row.timeShare}
                             max={max}
                             pencil={pencil(index)}
@@ -130,14 +133,14 @@ export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBook
         {counted ? (
           <p className={styles.note}>
             The circle divides the {hours} hours ({knowledge.ects} EC of {HOURS_PER_ECTS} hours) over the topics. A
-            topic&apos;s part is the mean of two shares: its share of the lecture material, and its share of the points
+            topic&apos;s part is the mean of two shares: its share of the {word.share}, and its share of the points
             in {papers} {papersNoun(exams)}
             {outside ? ", leaving out the exam points that belong to no topic" : ""}. Take it as a starting point.
           </p>
         ) : (
           <p className={styles.note}>
-            The circle shows each topic&apos;s share of the lecture material. There are no past papers to count exam
-            points from, so no study time is suggested: the shares say how the taught sessions are divided, not where
+            The circle shows each topic&apos;s share of the {word.share}. There are no past papers to count exam
+            points from, so no study time is suggested: the shares say how the {word.divided} divided, not where
             the hours of the course go.
           </p>
         )}
@@ -154,7 +157,7 @@ export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBook
                   <h3>{topic.name}</h3>
                 </div>
                 <p className={styles.meta}>
-                  {IMPORTANCE[topic.importance]}. {topic.timeShare}% of the lecture time
+                  {IMPORTANCE[topic.importance]}. {topic.timeShare}% of the {word.time}
                   {counted &&
                     `, ${row.examShare}% of the exam points, about ${plural(row.hours, "hour", "hours")} of study`}
                   .

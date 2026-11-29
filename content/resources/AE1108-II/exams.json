@@ -1,0 +1,253 @@
+{
+  "course": "AE1108-II",
+  "title": "Aerospace Mechanics of Materials",
+  "available": true,
+  "summary": "A three-hour closed-book written exam of four open problems of 25 points, with full working in printed answer boxes and SI units (April 2013 had five problems and 90 points). From 2018 the papers name an April final exam and a July resit. Beam deflection with indeterminate beams carries 24 percent of the points and stress state and failure 21 percent. From April 2018 the points of each part are printed.",
+  "basis": {
+    "papers": [
+      {
+        "name": "Resit July 2019",
+        "year": 2019,
+        "kind": "resit",
+        "questions": 4,
+        "points": 95,
+        "minutes": 180
+      },
+      {
+        "name": "Exam April 2019",
+        "year": 2019,
+        "kind": "endterm",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Resit July 2018",
+        "year": 2018,
+        "kind": "resit",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam April 2018",
+        "year": 2018,
+        "kind": "endterm",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2017",
+        "year": 2017,
+        "kind": "other",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam April 2017",
+        "year": 2017,
+        "kind": "other",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2016",
+        "year": 2016,
+        "kind": "other",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam April 2016",
+        "year": 2016,
+        "kind": "other",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2015",
+        "year": 2015,
+        "kind": "other",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam April 2015",
+        "year": 2015,
+        "kind": "other",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2014",
+        "year": 2014,
+        "kind": "other",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam April 2014",
+        "year": 2014,
+        "kind": "other",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam April 2013",
+        "year": 2013,
+        "kind": "other",
+        "questions": 5,
+        "points": 90,
+        "minutes": 180
+      }
+    ],
+    "note": "Shares count 1285 points over 13 papers, 2013 to 2019; before April 2018 each problem is split equally over its parts, so those are estimates. The July 2019 resit prints parts of only 20 points for question 3 and counts as 95. Only 2018 and 2019 name their kind (April final exam, July resit). Every paper has scanned handwritten answers of mixed quality; the 2017 June file repeats the questions. Question-type shares are estimated from the last four papers. The papers predate the present course."
+  },
+  "format": {
+    "mode": "Written closed-book exam of open problems; answers with full working go in printed answer boxes, in SI units",
+    "duration": "3 hours for every paper",
+    "structure": "4 open problems of 25 points, about 45 minutes each, split into parts (April 2013 had 5 problems and 90 points). From 2018 the points of each part are printed; earlier papers print only a weight of 2.5 (of 10) per problem.",
+    "grading": "The papers do not state a grade formula. In 2019 only the final diagrams were graded.",
+    "aids": "One handwritten double-sided A4 formula sheet and a calculator, non-programmable from 2018. Aids are not printed in the papers of 2013 to April 2015; the formula sheet is stated from June 2015 on."
+  },
+  "topicWeights": [
+    {
+      "topic": "Equilibrium and internal-load diagrams",
+      "share": 12,
+      "appearsIn": 13,
+      "asks": "Free body diagram, reactions and shear and moment diagrams of a cantilever or simply supported beam in every paper, and the clamp reactions of a 3D bent bar or wing box, with values, signs and units at the key points."
+    },
+    {
+      "topic": "Axial load, thermal strain and springs",
+      "share": 7,
+      "appearsIn": 5,
+      "asks": "Stress and total elongation of a stepped or tapered bar with load and temperature change, a gap that must stay open, or springs in series such as a landing gear. Last seen in 2017 June."
+    },
+    {
+      "topic": "Indeterminate axial and thermal problems",
+      "share": 8,
+      "appearsIn": 5,
+      "asks": "A bar fixed at both ends, a gap or two parallel members: set the total displacement equal to the constraint and solve for the reaction. Last seen in April 2018."
+    },
+    {
+      "topic": "Torsion",
+      "share": 13,
+      "appearsIn": 8,
+      "asks": "Twist of a hollow or stepped shaft, reaction torques of geared or fixed-end shafts, misfit between two tubes, and a thin-walled or compound section. A full problem in July 2018, April 2019 and July 2019."
+    },
+    {
+      "topic": "Bending stress and section properties",
+      "share": 6,
+      "appearsIn": 11,
+      "asks": "Maximum bending stress and its place for a built-up section, bending about two axes in a wing box, and the section thickness that a stress limit requires."
+    },
+    {
+      "topic": "Transverse shear, shear flow and joints",
+      "share": 9,
+      "appearsIn": 10,
+      "asks": "Stress in a weld, spacing or force of bolts and nails from the shear flow, shear-stress sketches for a thin-walled section, and a closed box under shear force plus torque."
+    },
+    {
+      "topic": "Combined loading",
+      "share": 11,
+      "appearsIn": 11,
+      "asks": "Normal and shear stress at a point of a pipe, shaft or wing box from all six internal loads, often a full 25-point problem that continues into Mohr's circle."
+    },
+    {
+      "topic": "Mohr's circle and failure criteria",
+      "share": 10,
+      "appearsIn": 12,
+      "asks": "Stress element and circle from a combined-loading point, minimum yield stress by Tresca, strain-gauge angle or gauge reading, ranking of stress states, and three circles for a pressurised fuselage."
+    },
+    {
+      "topic": "Beam deflection",
+      "share": 12,
+      "appearsIn": 12,
+      "asks": "Tip deflection of a cantilever under uniform, stepped or parabolic load by Macaulay functions or integration, and bending plus twist of a 3D structure. A deflection problem in every paper since April 2014."
+    },
+    {
+      "topic": "Indeterminate beams and frames",
+      "share": 12,
+      "appearsIn": 10,
+      "asks": "A beam supported also by a spring, a strut or a second beam: reaction by compatibility, the new deflection compared with the old, and the spring stiffness needed for a given reduction."
+    }
+  ],
+  "questionTypes": [
+    {
+      "type": "Indeterminate system by compatibility",
+      "share": 27,
+      "description": "Find the redundant force or torque of a beam on a spring, strut or second beam, of geared or pinned shafts, or of a bar between walls, using equilibrium and compatibility."
+    },
+    {
+      "type": "Stress at a point and Mohr's circle",
+      "share": 22,
+      "description": "Find the stresses at a point from the internal loads, draw the circle and apply Tresca, or read a strain gauge."
+    },
+    {
+      "type": "Shear flow, joints and section sizing",
+      "share": 13,
+      "description": "Find the stress in a weld, the force per bolt or the thickness of a section that satisfies a bending and a shear limit."
+    },
+    {
+      "type": "Reactions and internal-load diagrams",
+      "share": 12,
+      "description": "Draw the free body diagram, find the reactions and draw the shear and moment diagrams with values, signs and units."
+    },
+    {
+      "type": "Beam deflection",
+      "share": 12,
+      "description": "Find the tip deflection and slope of a beam with Macaulay functions, integration or the standard cases, or compare two set-ups."
+    },
+    {
+      "type": "Twist and axial elongation",
+      "share": 9,
+      "description": "Compute the twist of a shaft or the elongation of a stepped bar from loads and temperature."
+    },
+    {
+      "type": "Reasoning, ranking and sketching",
+      "share": 5,
+      "description": "Rank stress states, say where the largest shear flow is, compare tube and shaft or sketch shear-stress distributions."
+    }
+  ],
+  "recurring": [
+    "Stress at a point, then Mohr's circle, then [[Tresca: sigma_Y >= 2 tau_abs]]: combined loading is in 11 of 13 papers and Mohr's circle in 12 of 13, often as a full 25-point problem.",
+    "Free body diagram, shear diagram and moment diagram are in all 13 papers, worth 3 to 9 points per part.",
+    "Deflection of a cantilever by integration or Macaulay functions is in 12 of 13 papers, 10 points per part in 2018 and 2019.",
+    "A beam held by a spring, a strut or a second beam, solved by compatibility, is in 10 of 13 papers and worth 10 to 17 points.",
+    "Stress in a weld, bolt or nail line from the shear flow is in 10 of 13 papers, worth 9 to 16 points.",
+    "Torsion of geared, fixed-end, compound or thin-walled shafts is in 8 of 13 papers, a full problem in three of the last four.",
+    "Axial bar problems, often with a temperature change and up to 25 points, are in 9 of 13 papers.",
+    "Bending stress, often sizing a section for a bending and a shear limit and worth 6 to 16 points, is in 11 of 13 papers."
+  ],
+  "trends": [
+    "Torsion is 13 percent of all points but 19 percent of the points in the last four papers.",
+    "Axial and thermal problems last appeared in April 2018.",
+    "A deflection problem has been in every paper since April 2014.",
+    "In the last four papers 57 of 395 points are easy parts, 219 medium and 119 hard, so passing needs most of the medium work."
+  ],
+  "strategy": [
+    "Practise under time: four problems in 3 hours, about 45 minutes each, with only a handwritten A4 formula sheet; put the standard cantilever and simply supported deflection cases on it.",
+    "Drill the stress-at-a-point chain until it is automatic, since combined loading and Mohr's circle are 21 percent of all points.",
+    "Make the diagrams quick and exact: they are in every paper and feed every stress and deflection part.",
+    "The easy parts give only about 15 points per paper, so aim for the medium work: diagrams, Mohr and Tresca, Macaulay and twist angles.",
+    "Write the sign convention, the choice of axis and the direction of every twist or deflection on the sheet.",
+    "When sizing a section, check both the bending limit and the shear limit and take the larger thickness."
+  ],
+  "pitfalls": [
+    "Using tau_abs instead of 2 tau_abs for Tresca.",
+    "Missing the circle through sigma_3 = 0 when sigma_1 and sigma_2 have the same sign.",
+    "Directions of twist or deflection not stated.",
+    "Boundary conditions at the wrong end in Macaulay functions.",
+    "Mixing N·mm and N·m, or solid and thin-walled J.",
+    "Diagrams without values, signs or units, when only the final diagram is graded."
+  ]
+}

@@ -1,0 +1,348 @@
+{
+  "course": "WI1403LR",
+  "source": {
+    "name": "AE student Drive and Treasure cave",
+    "title": "WI1403LR Linear Algebra",
+    "url": "https://drive.google.com/drive/folders/1tS_Ps17KxFUSWMuT1wZ8RcyZlWir_h35",
+    "retrieved": "2026-11-29"
+  },
+  "groups": [
+    {
+      "kind": "exams",
+      "items": [
+        {
+          "title": "Exam June 2003",
+          "url": "https://import.cdn.thinkific.com/207856/2003Juneexam-200422-012045.pdf",
+          "section": "Treasure cave",
+          "size": "93 KB"
+        },
+        {
+          "title": "Exam August 2003",
+          "url": "https://import.cdn.thinkific.com/207856/2003Augustexam-200422-012038.pdf",
+          "section": "Treasure cave",
+          "size": "93 KB"
+        },
+        {
+          "title": "Exam June 2004",
+          "url": "https://import.cdn.thinkific.com/207856/2004Juneexam-200422-012102.pdf",
+          "section": "Treasure cave",
+          "size": "122 KB"
+        },
+        {
+          "title": "Exam August 2004",
+          "url": "https://import.cdn.thinkific.com/207856/2004Augustexam-200422-012051.pdf",
+          "section": "Treasure cave",
+          "size": "127 KB"
+        },
+        {
+          "title": "Exam June 2005",
+          "url": "https://import.cdn.thinkific.com/207856/2005Juneexam-200422-012135.pdf",
+          "section": "Treasure cave",
+          "size": "120 KB"
+        },
+        {
+          "title": "Exam August 2005",
+          "url": "https://import.cdn.thinkific.com/207856/2005Augustexam-200422-012132.pdf",
+          "section": "Treasure cave",
+          "size": "123 KB"
+        },
+        {
+          "title": "Exam June 2006",
+          "url": "https://import.cdn.thinkific.com/207856/2006Juneexam-200422-012144.pdf",
+          "section": "Treasure cave",
+          "size": "112 KB"
+        },
+        {
+          "title": "Exam August 2006",
+          "url": "https://import.cdn.thinkific.com/207856/2006Augustexam-200422-012139.pdf",
+          "section": "Treasure cave",
+          "size": "129 KB"
+        },
+        {
+          "title": "Exam June 2007",
+          "url": "https://import.cdn.thinkific.com/207856/2007Juneexam-200422-012153.pdf",
+          "section": "Treasure cave",
+          "size": "131 KB"
+        },
+        {
+          "title": "Exam August 2007",
+          "url": "https://import.cdn.thinkific.com/207856/2007Augustexam-200422-012149.pdf",
+          "section": "Treasure cave",
+          "size": "134 KB"
+        },
+        {
+          "title": "Exam June 2008",
+          "url": "https://import.cdn.thinkific.com/207856/2008Juneexam-200422-012204.pdf",
+          "section": "Treasure cave",
+          "size": "131 KB"
+        },
+        {
+          "title": "Exam August 2008",
+          "url": "https://import.cdn.thinkific.com/207856/2008Augustexam-200422-012200.pdf",
+          "section": "Treasure cave",
+          "size": "131 KB"
+        },
+        {
+          "title": "Exam June 2009",
+          "url": "https://import.cdn.thinkific.com/207856/2009Juneexam-200422-012940.pdf",
+          "section": "Treasure cave",
+          "size": "144 KB"
+        },
+        {
+          "title": "Exam August 2009",
+          "url": "https://import.cdn.thinkific.com/207856/2009Augustexam-200422-012221.pdf",
+          "section": "Treasure cave",
+          "size": "147 KB"
+        },
+        {
+          "title": "Exam April 2010",
+          "url": "https://import.cdn.thinkific.com/207856/2010Aprilexam-200422-012948.pdf",
+          "section": "Treasure cave",
+          "size": "136 KB"
+        },
+        {
+          "title": "Exam June 2010",
+          "url": "https://import.cdn.thinkific.com/207856/2010Juneexam-200422-012954.pdf",
+          "section": "Treasure cave",
+          "size": "140 KB"
+        },
+        {
+          "title": "Exam June 2013",
+          "url": "https://import.cdn.thinkific.com/207856/2013Juneexam-200422-013018.pdf",
+          "section": "Treasure cave",
+          "size": "72 KB"
+        },
+        {
+          "title": "Exam August 2013",
+          "url": "https://import.cdn.thinkific.com/207856/2013Augustexam-200422-013014.pdf",
+          "section": "Treasure cave",
+          "size": "73 KB"
+        },
+        {
+          "title": "Exam June 2014",
+          "url": "https://import.cdn.thinkific.com/207856/2014Juneexam-200422-013027.pdf",
+          "section": "Treasure cave",
+          "size": "73 KB"
+        },
+        {
+          "title": "Exam August 2014",
+          "url": "https://import.cdn.thinkific.com/207856/2014Augustexam-200422-013023.pdf",
+          "section": "Treasure cave",
+          "size": "70 KB"
+        },
+        {
+          "title": "Exam June 2015",
+          "url": "https://import.cdn.thinkific.com/207856/2015Juneexam-200422-013035.pdf",
+          "section": "Treasure cave",
+          "size": "72 KB"
+        },
+        {
+          "title": "Exam August 2015",
+          "url": "https://import.cdn.thinkific.com/207856/2015Augustexam-200422-013031.pdf",
+          "section": "Treasure cave",
+          "size": "72 KB"
+        }
+      ]
+    },
+    {
+      "kind": "solutions",
+      "items": [
+        {
+          "title": "Exam June 2003 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2003Junesolutions-200422-012047.pdf",
+          "section": "Treasure cave",
+          "size": "158 KB"
+        },
+        {
+          "title": "Exam August 2003 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2003Augustsolutions-200422-012042.pdf",
+          "section": "Treasure cave",
+          "size": "163 KB"
+        },
+        {
+          "title": "Exam June 2004 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2004Junesolutions-200422-012104.pdf",
+          "section": "Treasure cave",
+          "size": "132 KB"
+        },
+        {
+          "title": "Exam August 2004 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2004Augustsolutions-200422-012057.pdf",
+          "section": "Treasure cave",
+          "size": "130 KB"
+        },
+        {
+          "title": "Exam June 2005 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2005Junesolutions-200422-012137.pdf",
+          "section": "Treasure cave",
+          "size": "129 KB"
+        },
+        {
+          "title": "Exam August 2005 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2005Augustsolutions-200422-012134.pdf",
+          "section": "Treasure cave",
+          "size": "140 KB"
+        },
+        {
+          "title": "Exam June 2006 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2006Junesolutions-200422-012146.pdf",
+          "section": "Treasure cave",
+          "size": "143 KB"
+        },
+        {
+          "title": "Exam August 2006 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2006Augustsolutions-200422-012141.pdf",
+          "section": "Treasure cave",
+          "size": "163 KB"
+        },
+        {
+          "title": "Exam June 2007 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2007Junesolutions-200422-012155.pdf",
+          "section": "Treasure cave",
+          "size": "136 KB"
+        },
+        {
+          "title": "Exam August 2007 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2007Augustsolutions-200422-012151.pdf",
+          "section": "Treasure cave",
+          "size": "135 KB"
+        },
+        {
+          "title": "Exam June 2008 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2008Junesolutions-200422-012207.pdf",
+          "section": "Treasure cave",
+          "size": "167 KB"
+        },
+        {
+          "title": "Exam August 2008 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2008Augustsolutions-200422-012202.pdf",
+          "section": "Treasure cave",
+          "size": "134 KB"
+        },
+        {
+          "title": "Exam June 2009 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2009Junesolutions-200422-012944.pdf",
+          "section": "Treasure cave",
+          "size": "209 KB"
+        },
+        {
+          "title": "Exam August 2009 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2009Augustsolutions-200422-012223.pdf",
+          "section": "Treasure cave",
+          "size": "134 KB"
+        },
+        {
+          "title": "Exam April 2010 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2010Aprilsolutions-200422-012950.pdf",
+          "section": "Treasure cave",
+          "size": "128 KB"
+        },
+        {
+          "title": "Exam June 2010 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2010Junesolutions-200422-013012.pdf",
+          "section": "Treasure cave",
+          "size": "156 KB"
+        },
+        {
+          "title": "Exam June 2013 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2013Junesolutions-200422-013021.pdf",
+          "section": "Treasure cave",
+          "size": "78 KB"
+        },
+        {
+          "title": "Exam August 2013 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2013Augustsolutions-200422-013016.pdf",
+          "section": "Treasure cave",
+          "size": "82 KB"
+        },
+        {
+          "title": "Exam June 2014 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2014Junesolutions-200422-013029.pdf",
+          "section": "Treasure cave",
+          "size": "2 MB"
+        },
+        {
+          "title": "Exam August 2014 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2014Augustsolutions-200422-013025.pdf",
+          "section": "Treasure cave",
+          "size": "2 MB"
+        },
+        {
+          "title": "Exam June 2015 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2015Junesolutions-200422-013037.pdf",
+          "section": "Treasure cave",
+          "size": "2 MB"
+        },
+        {
+          "title": "Exam August 2015 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2015Augustsolutions-200422-013033.pdf",
+          "section": "Treasure cave",
+          "size": "82 KB"
+        },
+        {
+          "title": "Exam July 2016 - worked out short answers",
+          "url": "https://drive.google.com/file/d/1a-_qKYm1p7ryDEgwzYXFBLIJsYkar8to/view",
+          "section": "Worked out Exams",
+          "size": "1 MB"
+        },
+        {
+          "title": "Exam August 2016 - worked out short answers",
+          "url": "https://drive.google.com/file/d/1w2pKsLL0txq1fiByeQbgDcw_CQP5LzVE/view",
+          "section": "Worked out Exams",
+          "size": "1 MB"
+        },
+        {
+          "title": "Exam June 2017 - worked out short answers",
+          "url": "https://drive.google.com/file/d/171bOG3wL2uj7TkLQxCz3Uq2oJ76XFhYt/view",
+          "section": "Worked out Exams",
+          "size": "1 MB"
+        },
+        {
+          "title": "Exam June 2018 - worked out short answers",
+          "url": "https://drive.google.com/file/d/16DJ9vyrFdag2ldET7hMpO-CI0zBy6A79/view",
+          "section": "Worked out Exams",
+          "size": "1 MB"
+        },
+        {
+          "title": "Exam August 2018 - worked out short answers",
+          "url": "https://drive.google.com/file/d/1w7ln0DnMelMzBVY3oA5VaPpzPts_Yjbk/view",
+          "section": "Worked out Exams",
+          "size": "2 MB"
+        }
+      ]
+    },
+    {
+      "kind": "notes",
+      "items": [
+        {
+          "title": "Linear Algebra summary (V. Meijer, 2019)",
+          "url": "https://drive.google.com/file/d/1uRIXVEe-Zwgz1vvlF0l6DjNgYkEliEEP/view",
+          "size": "2 MB"
+        },
+        {
+          "title": "Summary I",
+          "url": "https://drive.google.com/file/d/1kQATV74-Taj3N4uqfphHGcv73vxP5GcR/view",
+          "section": "Treasure cave"
+        },
+        {
+          "title": "Summary II",
+          "url": "https://drive.google.com/file/d/1XUTNAcMDFLcnauEAf6Foai8yf-FrPZkl/view",
+          "section": "Treasure cave"
+        },
+        {
+          "title": "Summary III",
+          "url": "https://drive.google.com/file/d/1JhiOubOZtE0EAhQVXWdeTXQbevL41yYP/view",
+          "section": "Treasure cave"
+        }
+      ]
+    },
+    {
+      "kind": "textbooks",
+      "items": [
+        {
+          "title": "Linear Algebra and Its Applications, 5th edition - D. C. Lay, S. R. Lay, J. J. McDonald"
+        }
+      ]
+    }
+  ]
+}

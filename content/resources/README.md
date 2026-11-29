@@ -6,7 +6,7 @@ only some of the files, simply shows less.
 
 | File | What it is | Made by |
 | --- | --- | --- |
-| `resources.json` | The study material of the course, as titles and links | `scripts/import_lightspace.py` |
+| `resources.json` | The study material of the course, as titles and links | `scripts/import_lightspace.py` (Computer Science); written by hand from the two archives' file lists (Aerospace) |
 | `knowledge.json` | Booklet 1, "What to know": topics, lecture time, importance | written per course |
 | `exams.json` | Booklet 2, "The exam": what the past papers show | written per course |
 
@@ -18,6 +18,13 @@ not pass is not shown, and `content/resources/content.test.ts` (part of `npm tes
 The material is collected by [Lightspace](https://lightspace.study), a student-run archive
 of the TU Delft Computer Science and Engineering bachelor. It is not an official TU Delft
 source, and we say so wherever we show it.
+
+The Aerospace material is collected by two student-run archives of the Aerospace
+Engineering bachelor: the AE student Drive (a public
+[Google Drive folder](https://drive.google.com/drive/folders/1F-LJHkjcxgfOEMrYkWE33JNS7TMrCp0P))
+and the [Treasure cave](https://aerotreasurecave.thinkific.com/). Neither is an official
+TU Delft source, and we say so wherever we show them. The same rules below hold: links
+only, books by title only (and no solution manuals of textbooks), booklets in our own words.
 
 ## Rules (keep these when you add or change a file)
 
@@ -56,6 +63,19 @@ source, and we say so wherever we show it.
   says how the taught sessions are divided, not where the hours go. Worked out by
   `topicStatistics` in `lib/resources.ts`, not stored.
 
+For Aerospace the booklets were converted from summaries made from the archives' files, and
+the same numbers are made a little differently:
+
+- **Course material** instead of lecture time: where a course has no lecture slides, the
+  share of a topic counts what the booklet's `basis.description` names (tutorial problems,
+  reader chapters or pages). `basis.lectures` is then 0, and the page says "course
+  material" instead of "lecture time".
+- **Exam points** are counted over all the papers listed in `basis.papers`. For Aerospace
+  that can be more than six, and the papers are older (mostly 2010 to 2020); `basis.note`
+  says so.
+- **Two halves**: a course examined in two halves (Calculus I, Physics) has one pair of
+  booklets. Each half's shares are scaled by one half.
+
 ## Refreshing
 
 ```
@@ -64,6 +84,9 @@ python3 scripts/import_lightspace.py CSE21C     # one course
 npx vitest run content                          # check everything
 npx vitest run content -t CSE21C                # check one course
 ```
+
+The import script covers only the Computer Science courses. The Aerospace `resources.json`
+files are written by hand.
 
 The import only rewrites `resources.json`. It reads the public course pages, keeps to the
 site's `robots.txt` and waits between requests. Courses the archive files under another

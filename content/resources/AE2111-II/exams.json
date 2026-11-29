@@ -1,0 +1,187 @@
+{
+  "course": "AE2111-II",
+  "title": "Aerospace Design & Systems Engineering Elements II",
+  "available": true,
+  "summary": "One closed-book exam of three hours worth 100 points: 20 multiple-choice questions (ten on the aircraft, ten on the spacecraft) and two open questions, one on the aircraft wing and one on spacecraft attitude control. By points the aircraft is 50 percent, attitude control 33 and telecommunications 17, all of it multiple choice. The wheel sizing chain is the largest single topic.",
+  "basis": {
+    "papers": [
+      {
+        "name": "Exam January 2016",
+        "year": 2016,
+        "kind": "other",
+        "questions": 29,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam November 2015",
+        "year": 2015,
+        "kind": "other",
+        "questions": 29,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam January 2015",
+        "year": 2015,
+        "kind": "other",
+        "questions": 30,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam November 2014",
+        "year": 2014,
+        "kind": "other",
+        "questions": 31,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam January 2014",
+        "year": 2014,
+        "kind": "other",
+        "questions": 33,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Exam November 2013",
+        "year": 2013,
+        "kind": "other",
+        "questions": 35,
+        "points": 100,
+        "minutes": 180
+      }
+    ],
+    "note": "Shares are of the 600 printed points of the six dated papers (187 items, sub-questions counted apart); the sample sets are not counted. All six have solutions, but none answers aircraft Q1-10, and the aircraft open solutions of 2013 to 2015 are handwritten. January 2014 has no cover page, so its duration is unknown. The sources do not say which papers are resits. Question-type shares are estimated from the tables of the two latest papers. The papers are older than the present course."
+  },
+  "format": {
+    "mode": "Written closed-book exam; only the attached aircraft and spacecraft formula sheet and a calculator",
+    "duration": "3 hours, as printed on every dated cover page",
+    "structure": "Part 1: 20 multiple-choice questions, Q1-10 aircraft and Q11-20 spacecraft, 55 to 60 points. Part 2: one open aircraft question A1, 20 points. Part 3: one open spacecraft question S1, 20 points (25 in November 2014 and January 2015, when Part 1 is 55). Aircraft multiple-choice questions are 3 points each, spacecraft ones 2 to 4.",
+    "grading": "Multiple choice is graded on the answer only; open questions on the answers and the calculations. No grade formula or pass mark is printed in the papers.",
+    "aids": "The attached formula sheet and a calculator. A graphical calculator is allowed from November 2015 if its memory is cleared."
+  },
+  "topicWeights": [
+    {
+      "topic": "Wheel sizing & gyroscopic stiffness",
+      "share": 15,
+      "appearsIn": 6,
+      "asks": "The core of every open spacecraft question: disturbance and slew torque, minimum wheel radius, wheel speed after one orbit of storage, orbits until saturation and drift per orbit from gyroscopic stiffness."
+    },
+    {
+      "topic": "Wing structure, fuel & other design",
+      "share": 11,
+      "appearsIn": 6,
+      "asks": "Wing weight change from a supercritical airfoil (10 points in November 2015), gross wing-box fuel volume, induced-drag reduction choices, and statements on aileron reversal, fuel in the wing, tailplane aspect ratio, lightning and icing."
+    },
+    {
+      "topic": "Wing planform & geometry",
+      "share": 10,
+      "appearsIn": 6,
+      "asks": "Read span and chords from a figure to find the MAC position, cantilever ratio and quarter-chord sweep; replace a kinked wing by an equivalent trapezoid; find root and tip chord; questions on sweep, taper, twist and dihedral effects."
+    },
+    {
+      "topic": "Thrusters, magnetorquers & dumping",
+      "share": 10,
+      "appearsIn": 6,
+      "asks": "Burn time or thrust for one dumping per orbit in every open spacecraft question, pulses per orbit, coil current or area of a magnetorquer, and slew rate with thrusters only."
+    },
+    {
+      "topic": "Link budget, dB & antennas",
+      "share": 10,
+      "appearsIn": 6,
+      "asks": "Multiple choice only: dB and watt conversions, an altitude from a space-loss ratio, flux density from EIRP, frequency from antenna gain, and the power needed for a higher Eb/N0."
+    },
+    {
+      "topic": "Design CL, Mach scaling & lift slope",
+      "share": 8,
+      "appearsIn": 6,
+      "asks": "The cruise CL of the wing as the first open item in three papers, the design weight from a given CL, Cl at M = 0 for the same angle of attack by Prandtl-Glauert, and statements on aspect ratio."
+    },
+    {
+      "topic": "Requirements, frames & attitude dynamics",
+      "share": 8,
+      "appearsIn": 6,
+      "asks": "Rotation matrices after two or three rotations, the rate after a constant torque, gyroscope spin speed or maximum rate, pointing stability of a line imager, and statements on functional requirements, requirement wording and N2 charts."
+    },
+    {
+      "topic": "Airfoil characteristics",
+      "share": 7,
+      "appearsIn": 6,
+      "asks": "Decode a NACA 6-series code, read polar figures for Reynolds number, camber and thickness effects, judge stability from a Cm-alpha curve, and in the open question pick the design Cl or suggest a 6-series airfoil from a required Cl and t/c."
+    },
+    {
+      "topic": "Transonic flow & drag divergence",
+      "share": 7,
+      "appearsIn": 5,
+      "asks": "Maximum cruise Mach from an airfoil M_crit, the t/c needed for a drag divergence Mach number with the Korn equation (a hard 10-point part in January 2016), and the maximum suction Cp without supersonic flow."
+    },
+    {
+      "topic": "Stall, pitch-up & high-lift devices",
+      "share": 7,
+      "appearsIn": 5,
+      "asks": "A pitch-up check against a planform boundary, the clean and landing CL-alpha curves, the CL,max increase of a flapped inboard wing, the shift of the aerodynamic centre when the outer span stalls, and statements on leading-edge devices."
+    },
+    {
+      "topic": "Noise, BER & data rates",
+      "share": 7,
+      "appearsIn": 6,
+      "asks": "Multiple choice only: system noise temperature of antenna, cable and amplifiers, erroneous frames or images, ground passes per day, and the swath width of a line imager."
+    }
+  ],
+  "questionTypes": [
+    {
+      "type": "Multiple choice: concept statements",
+      "share": 37,
+      "description": "Aircraft statements on sweep, stall, Reynolds number and aspect ratio, and spacecraft questions on requirements, N2 charts, gyroscopes and antennas; one or two statements, or find the false one."
+    },
+    {
+      "type": "Open: spacecraft sizing chain",
+      "share": 20,
+      "description": "Every open spacecraft question is an attitude control sizing chain: torques, wheel radius and speed, storage per orbit, dumping thrust or burn time."
+    },
+    {
+      "type": "Open: aircraft wing chain",
+      "share": 20,
+      "description": "Cruise CL, then sweep, Korn t/c or drag divergence Mach number, and an airfoil Cl or a wing weight, in several steps."
+    },
+    {
+      "type": "Multiple choice: short calculation",
+      "share": 23,
+      "description": "One formula and a unit conversion: rotation matrices, rates after a torque, dB and noise sums, bit-error probabilities and data rates."
+    }
+  ],
+  "recurring": [
+    "Every paper has an open spacecraft sizing chain: [[T_slew = 4 I theta / t^2]], wheel radius from the inertia, storage per orbit, then dumping with thrusters or a magnetorquer.",
+    "Every paper asks for the wing lift coefficient, as the first item of the open aircraft question or as multiple choice: [[C_L = 1.1 W g / (0.5 rho V^2 S)]], reversed for the design weight or wing area.",
+    "A drag divergence or critical Mach item appears in five of six papers, from a simple M_crit to a 10-point Korn t/c question in January 2016.",
+    "Planform geometry (MAC, sweep conversion, equivalent wing, fuel volume) appears in every paper, in figure-based multiple choice or in A1.",
+    "Wheel sizing and thruster or magnetorquer dumping appear in every paper, as items of the open question and as multiple choice.",
+    "Telecommunications is multiple choice only, five to seven questions per paper: dB ratios, space loss, antenna gain, noise temperature of a chain and error-free frame probabilities.",
+    "The lift curve with high-lift devices (DATCOM) is an open item in November 2013 and November 2014.",
+    "Short attitude questions return: rotation matrices, the rate after a constant torque, gyroscope rate and N2 charts."
+  ],
+  "trends": [
+    "A graphical calculator is allowed from November 2015 if its memory is cleared.",
+    "Part 1 is 60 points in four papers and 55 in November 2014 and January 2015, where the open spacecraft question is 25 points instead of 20.",
+    "In six papers there is no open telecommunications question: all 103 telecommunications points are multiple choice."
+  ],
+  "strategy": [
+    "Master the wheel sizing chain first: it is the largest topic and the core of every open spacecraft question. Practise the November 2015 and January 2016 ones end to end.",
+    "Secure the dumping and thruster items, one or two in every open spacecraft question, and always use the pair formula [[h = 2 F_T t L]].",
+    "Drill the telecommunications multiple choice: dB ratios, noise sums and BER frames come back every year.",
+    "Practise the open aircraft chain from cruise CL through sweep and Korn to the airfoil Cl; the Korn step was 10 of 20 points in January 2016.",
+    "Spend the time on the items that need only one standard method: in the two latest papers the easy questions alone give 39 to 44 points each.",
+    "For the aircraft concept statements (30 points per paper) check doubts against the course material, since the sources hold no answer key for them."
+  ],
+  "pitfalls": [
+    "Leaving out the factor 1.1 in the design CL or the design weight.",
+    "Copying the one-thruster formulas from the sheet when the question has a pair, or using the full nozzle distance as L.",
+    "Using rpm instead of rad/s, or degrees instead of radians, in the wheel and slew formulas, and mixing t with t/2 for rest-to-rest slews.",
+    "Using the leading-edge sweep in the Korn equation, or the normal t/c instead of the streamwise one.",
+    "Using a noise figure in dB as a plain number.",
+    "Using I_z instead of I_z - I_x in the gyroscope equation."
+  ]
+}

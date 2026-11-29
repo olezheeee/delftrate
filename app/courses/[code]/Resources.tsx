@@ -1,7 +1,9 @@
 // The "Resources" block of the course card: the two booklets and the study material the
-// Lightspace archive holds for the course, as links. No state: it only shows what it gets.
+// student-run archives hold for the course (Lightspace for Computer Science, the AE student
+// Drive and the Treasure cave for Aerospace), as links. No state: it only shows what it gets.
 import Link from "next/link";
 import type { CourseResources, ResourceKind } from "@/lib/resources";
+import { materialWords } from "./material";
 import styles from "./Resources.module.css";
 
 // What the card needs to know about the booklets to link to them.
@@ -59,7 +61,8 @@ export function Resources({
             <span className="mono">Booklet 1</span>
             <b>What to know</b>
             <small>
-              {plural(booklets.knowledge.topics, "topic", "topics")}, with the lecture time
+              {plural(booklets.knowledge.topics, "topic", "topics")}, with the{" "}
+              {materialWords(booklets.knowledge.lectures).time}
               {booklets.exams.papers > 0 ? " and exam weight" : ""} of each
             </small>
           </Link>

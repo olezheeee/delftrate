@@ -1,0 +1,367 @@
+{
+  "course": "AE1222-II",
+  "title": "Aerospace Design & Systems Engineering Elements I",
+  "ects": 4,
+  "summary": "Design and sizing of space systems and aircraft in three parts: a spacecraft bus (requirements, budgets, structures, thermal control, power, propulsion, attitude control, data handling and telecommunications), a launch vehicle (rocket equation, staging, stage and mass sizing) and aircraft (Class I weight estimate, wing and thrust loading, layout). The sources show a reader for each space part, a workbook of problems and student tutorial sheets for aircraft. They do not say how the course is taught or examined.",
+  "basis": {
+    "lectures": 0,
+    "description": "Printed page counts of the spacecraft (bus) reader (August 2017, chapters 1 to 4.7, pages 1 to 208) and the launch vehicle reader (v1.06.1, September 2017, chapters 1 to 8, pages 1 to 82), 290 pages in all, plus the 107 practice items of the workbook (issue 1.04) and three student Excel sheets. No lecture slides were used, so the shares count course material, not lecture time.",
+    "caveat": "The aircraft part has no reader: its two topics get 21 percent, the aircraft share of the 107 practice items, and the ten reader topics share the other 79 percent by pages (an estimate). The aircraft topics rest on student Excel sheets with no question wording or official answers, so check them against the official aircraft material. Reader sections 4.8 and 4.9 are marked not for examination and are left out. The readers and workbook date from 2015 to 2017, the sheets sit in folders dated 2020."
+  },
+  "topics": [
+    {
+      "name": "Requirements and design process",
+      "lectures": [
+        "Spacecraft reader chapters 1 and 2",
+        "Workbook chapter 1 (mission, requirements, delta V budget)"
+      ],
+      "timeShare": 9,
+      "importance": "important",
+      "know": [
+        "Mission elements: subject, payload, launch system, orbit, communications architecture, ground system and mission operations",
+        "Engineering steps: define objectives, establish requirements, set up options, analyse, compare, choose, implement and iterate",
+        "Requirements come from the payload, launcher, orbit, communications, and finance or politics; [[functional versus non-functional (operations is non-functional)]]",
+        "Good requirements are [[SMART: specific, measurable, acceptable, realistic, traceable or time bound]]",
+        "The bus subsystems: structures and mechanisms, thermal, power, propulsion, attitude control, data handling, telecommunications and navigation",
+        "Environment hazards: handling (humidity, contamination), launch (sound, shock, vibration, acceleration) and orbit (radiation, debris, atomic oxygen)"
+      ],
+      "do": [
+        "Judge given requirements: 'shall be launched in LEO' leaves the orbit open, 'costs shall be minimised' cannot be verified, 'impervious to failure' needs a reliability figure",
+        "Derive bus requirements from the payload: size, mass, life, peak and orbit-average power, data rate and storage",
+        "Derive requirements from the launcher: maximum mass to GTO, fairing volume and diameter, adapter ring and separation velocity",
+        "Find the orbit-average payload power for an imaging duty cycle d: [[P_avg = d P_peak + (1 - d) P_standby]]",
+        "Find the raw payload data rate, [[DR = pixels x bits per pixel x images per second]], then divide it by the compression ratio",
+        "Build a mission delta V budget from station-keeping rate per year times life, with apogee kick, wheel unloading and disposal"
+      ],
+      "pitfalls": [
+        "Treating a vague wish as a requirement: check each one against the SMART list"
+      ]
+    },
+    {
+      "name": "Vehicle-level sizing and budgets",
+      "lectures": [
+        "Spacecraft reader chapter 3",
+        "Workbook chapter 1 (estimates, reliability, margins, inertia)"
+      ],
+      "timeShare": 11,
+      "importance": "important",
+      "know": [
+        "Estimation by analogy (one similar craft) versus parametric estimation (regression on a data set)",
+        "Most likely estimate with a spread: the standard deviation of a ratio, or the standard error of a regression",
+        "The 68-95-99.7 rule: [[1 SSD covers 68 percent (16 percent chance of exceeding), 2 SSD cover 95 percent (2.5 percent chance of exceeding)]]",
+        "Budgets for mass, power, delta V, reliability and cost, with contingency and margin (around 20 percent for new craft of 500 to 2500 kg)",
+        "Reliability: [[R = exp(-lambda t)]]; risk is the probability of failure (1 - R) times the consequence, shown in a 3 x 3 risk matrix",
+        "Quick-look configuration: bulk density gives volume and side length, [[L = (M / rho)^(1/3)]]; mass moments of inertia feed attitude control",
+        "Inertia: [[cube I = M L^2 / 6]], [[flat plate I = m (a^2 + b^2) / 12]], parallel axis I = I_c + m d^2"
+      ],
+      "do": [
+        "Estimate on-station mass from a payload-to-total mass ratio, and power from a payload-to-total power ratio",
+        "Fit a regression y = a x + b (for example kick-stage dry mass against propellant mass) and report R^2 and the standard error",
+        "Spread of a sum of independent estimates: [[s_total = sqrt(sum of s_i^2)]] (root-sum-square)",
+        "Distribute a dry mass over subsystems from average percentages, renormalised to 100 percent when one subsystem is excluded",
+        "Allocate bus reliability over subsystems, equally with [[R_i = R^(1/n)]] or by share of failure rate, and divide out known parts"
+      ],
+      "pitfalls": [
+        "Using 1 SSD when the question asks for a 2.5 percent chance of exceeding: that needs 2 SSD, although the official answer to workbook 1.6.1 uses 1 SSD",
+        "Forgetting to rescale lambda to the new mission time before computing the reliability of a part"
+      ]
+    },
+    {
+      "name": "Structures and mechanisms",
+      "lectures": [
+        "Spacecraft reader section 4.1",
+        "Workbook chapter 2"
+      ],
+      "timeShare": 6,
+      "importance": "important",
+      "know": [
+        "Functions: carry launch loads, provide stiffness, mount and align equipment, protect it; mechanisms deploy and release",
+        "Size for stiffness first (launcher minimum natural frequencies), then for strength (quasi-static loads times safety factor)",
+        "Margin of safety: [[MS = sigma_allowable / (SF sigma_applied) - 1 >= 0]]",
+        "Main materials: aluminium alloys, titanium, carbon fibre composites and honeycomb sandwich",
+        "Other excitation sources: thruster pulses, unbalanced wheels (6000 rpm is 100 Hz) and propellant sloshing",
+        "Thin-walled cylinder: [[A = pi D t and I = pi r^3 t]]",
+        "Natural frequency, mass at the tip of a massless beam: [[f_axial = 0.160 sqrt(A E / (m L)), f_lateral = 0.276 sqrt(E I / (m L^3))]]",
+        "Natural frequency, mass spread uniformly: [[f_axial = 0.250 sqrt(A E / (m L)), f_lateral = 0.560 sqrt(E I / (m L^3))]]"
+      ],
+      "do": [
+        "Find the minimum wall thickness of a central cylinder for a required axial frequency: solve f >= f_required for A, then t = A / (pi D)",
+        "Compare natural frequencies for different cylinder diameters (stiffer as D grows)",
+        "Maximum compressive stress under combined axial and lateral g-loads: [[sigma = SF n_x M g / A + SF n_y M g L r / I]]"
+      ],
+      "pitfalls": [
+        "Mixing up the two mass models: workbook 2.6 uses the uniform-mass constants with L = 3 m, not the tip-mass ones"
+      ]
+    },
+    {
+      "name": "Thermal control",
+      "lectures": [
+        "Spacecraft reader section 4.2",
+        "Workbook chapter 3"
+      ],
+      "timeShare": 4,
+      "importance": "important",
+      "know": [
+        "Heat inputs: direct solar, albedo (Earth Bond albedo about 0.3), planetary infrared and internal dissipation",
+        "Heat leaves by radiation only (no convection in space); conduction moves heat inside the craft",
+        "Surface properties: solar absorptance alpha_s and infrared emittance epsilon; [[infrared absorptance equals epsilon]]",
+        "Passive control: coatings (white paint, second-surface mirror tape) and multi-layer insulation; active control: heaters, louvres and heat pipes",
+        "Solar flux: [[S = P_sun / (4 pi d^2), about 1371 / d_AU^2 W/m^2]], with P_sun = 3.8 x 10^26 W",
+        "Planet infrared flux [[q_IR = sigma T_E^4 (R_E / r)^2]] (Earth T about 255 K) and albedo flux q_a = a S F with visibility factor F",
+        "Steady-state balance: [[alpha_s S A_s + epsilon q_IR A_IR + alpha_s q_a A_a + Q_int = epsilon sigma A_rad T^4]], with T in kelvin and sigma = 5.67 x 10^-8 W/(m^2 K^4)",
+        "Conduction: Q = k A delta T / L"
+      ],
+      "do": [
+        "Find the radiator area for a maximum allowed temperature",
+        "Find the heater power for survival mode at the minimum temperature (the shortfall in the cold case)",
+        "Compute the conductive heat leak through a boom",
+        "Choose a low-alpha, high-epsilon coating to keep body-mounted solar cells cool"
+      ],
+      "pitfalls": [
+        "A two-sided panel radiates from both faces but absorbs sunlight on one",
+        "Using Celsius inside the T^4 term: always convert to kelvin"
+      ]
+    },
+    {
+      "name": "Electrical power",
+      "lectures": [
+        "Spacecraft reader section 4.3",
+        "Workbook chapter 4"
+      ],
+      "timeShare": 6,
+      "importance": "useful",
+      "know": [
+        "The power chain: primary source, energy storage, and power conditioning and distribution",
+        "Primary sources: solar cells on most craft, RTG or nuclear far from the Sun; batteries and fuel cells on launchers and short missions",
+        "Path efficiency for first estimates: about 80 percent in daylight and about 60 percent in eclipse",
+        "Battery depth of discharge (DOD) is limited by the number of charge cycles",
+        "Array output degrades over life, from beginning of life (BOL) to end of life (EOL)",
+        "[[Array power P_SA = (P_d t_d / eta_d + P_e t_e / eta_e) / t_d]] from the daylight and eclipse energy balance",
+        "[[Battery energy E = P t / (DOD eta)]], then mass M = E / E_specific and volume V = E / E_volume"
+      ],
+      "do": [
+        "Size a solar array: power, then area A = P / (P/A) and mass M = P / (P/M) from specific values",
+        "Size a battery for an eclipse load: capacity, mass and volume",
+        "Estimate the fuel cell system mass for a crewed mission as tank mass plus energy times kg/kWh plus power divided by W/kg",
+        "Compare body-mounted and deployed arrays; a spinner needs about pi times the area"
+      ],
+      "pitfalls": []
+    },
+    {
+      "name": "Propulsion and delta V",
+      "lectures": [
+        "Spacecraft reader section 4.4",
+        "Workbook chapter 8"
+      ],
+      "timeShare": 6,
+      "importance": "essential",
+      "know": [
+        "Primary propulsion (booster, sustainer, apogee or perigee kick) versus secondary (drag make-up, station keeping, attitude control)",
+        "Disturbing forces: drag in low orbits, solar radiation pressure and third-body gravity",
+        "Rocket types: cold gas, chemical (mono- and bipropellant, solid), thermal (resistojet, arcjet, nuclear), ion and plasma",
+        "Chemical rockets carry their energy in the propellant; electric rockets need a separate power source whose mass counts",
+        "Rocket equation: [[delta V = w ln(M_0 / M_e)]], with w = I_sp g_0 and [[M_p = M_e (exp(delta V / w) - 1)]]",
+        "Thrust [[F = m_dot w]], jet power [[P_j = F w / 2]], input power P_in = P_j / eta",
+        "Total impulse: I_total = integral of F dt = M delta V for constant mass, = M_p w",
+        "[[Drag D = rho V^2 C_D A / 2, solar radiation force F_s = (1 + r) S A / c]], with c = 3 x 10^8 m/s"
+      ],
+      "do": [
+        "Find the propellant mass for a delta V budget with two propulsion systems, grouping manoeuvres by system",
+        "Find thrust and burn time under an acceleration limit: constant thrust is set by the lightest (end) mass, throttled thrust by the start mass",
+        "Size a solid kick motor: propellant plus 8 percent, volume, case, with length over diameter of 2",
+        "Size electric propulsion: input power, power source mass and thrust time; find the drag make-up thrust F = D / f when firing during a fraction f of the orbit"
+      ],
+      "pitfalls": [
+        "Reversing the order of manoeuvres: with a dry mass given, work backwards from the last burn; with a wet mass given, work forwards",
+        "Trusting the workbook key blindly: it prints the wheel unloading of 1.3.6 as 15 x 6 = 80 m/s (it is 90), and 8.3.2 uses the 1005 m/s total built on that 80"
+      ]
+    },
+    {
+      "name": "Attitude determination and control",
+      "lectures": [
+        "Spacecraft reader section 4.5",
+        "Workbook chapter 7"
+      ],
+      "timeShare": 5,
+      "importance": "essential",
+      "know": [
+        "Attitude is orientation in space; determination measures it and control establishes it relative to a reference frame",
+        "Modes: de-tumble, spin-up, acquisition, normal, thrusting, communication and safe",
+        "Stabilisation: 3-axis (fine, complex), spin and dual-spin (GEO comsats), gravity gradient, solar radiation and magnetic (coarse, simple)",
+        "Sensors: star (accurate, expensive), Sun, horizon, inertial (drifts), GPS (LEO) and magnetometer; actuators: thrusters, reaction or momentum wheels, torque rods",
+        "Altitude trend: aerodynamic torque falls fast, gravity gradient and magnetic torque go as 1/r^3, solar torque is independent of altitude",
+        "[[Gravity gradient T_g = 3 mu / (2 R^3) |I_z - I_y| sin(2 theta)]]; solar T_s = (S / c) A (1 + q) cos(i) (c_ps - c_m); magnetic T_m = D 2 M / R^3 with M = 7.96 x 10^15 T m^3",
+        "Constant torque: [[alpha = T / I]], omega = alpha t, theta = alpha t^2 / 2, [[H = I omega = T t]]",
+        "Slew over theta in time t (half accelerating, half braking): [[T = 4 theta I / t^2]]"
+      ],
+      "do": [
+        "Take the worst-case disturbance torque by adding the four torques as if they act in one direction",
+        "Count wheels (3 for three axes, 4 with one failure) and thrusters (12 for pure couples, 24 with redundancy)",
+        "Size a wheel: momentum H = T_d t_unload, speed omega = H / I_w, disc mass from I_w = m r^2 / 2, and unloading with torque rods",
+        "Size a torque rod: D = T / B, current I = P / U, turns n = D / (I pi r^2), divided by the core gain if there is a core",
+        "Size thrusters: force F = T / (2 L) per thruster for a couple, propellant per axis M_p = T t / (L w), and spin-up thrust"
+      ],
+      "pitfalls": [
+        "Using degrees instead of radians, or forgetting to convert rpm to rad/s",
+        "Using the small-angle form of the gravity gradient torque: workbook 7.2 only adds up to its total with the sin(2 theta) form"
+      ]
+    },
+    {
+      "name": "Data handling and telecommunications",
+      "lectures": [
+        "Spacecraft reader sections 4.6 and 4.7",
+        "Workbook chapters 5 and 6"
+      ],
+      "timeShare": 9,
+      "importance": "important",
+      "know": [
+        "Data handling collects housekeeping and science data, processes it (on-board computer), stores it (solid-state recorder) and routes commands",
+        "Telecommunications: telemetry down, telecommands up, tracking and ranging; two transponders give redundancy",
+        "Bands: C (6 and 4 GHz), Ku (14 and 11 or 12 GHz) and higher bands above 20 GHz for capacity",
+        "Spectrum utilisation is roughly 0.2 to 2 bit/Hz; broadband means above 200 kHz",
+        "Ranging gives distance, and repeated measurements allow orbit reconstruction",
+        "Data rate [[DR = sum of N f_s n_bits]]; bits per sample [[2^n >= 1 / (2 epsilon)]]; sampling f_s = 2.2 f_max",
+        "Wavelength [[c = lambda f]], bandwidth B = DR / (bit/Hz)",
+        "Link: flux density [[Phi = P_t G_t / (4 pi d^2)]], received power P_r = Phi eta pi D^2 / 4, noise density N_0 = k T with k = 1.38 x 10^-23, and [[E_b / N_0 = (P_r / DR) / N_0]]"
+      ],
+      "do": [
+        "Work out storage between ground contacts, C = DR x time between contacts, and the downlink rate during a pass, C / t_contact",
+        "Estimate C&DH mass: data handling 2.75 kg per 100 channels, computer 0.7 kg per MIPS, harness 0.011 kg per metre per signal",
+        "Find bits per sample from a quantisation error and the sampling rate from the Nyquist rule",
+        "Work through a simple GEO link: flux density, received power, noise density and E_b / N_0"
+      ],
+      "pitfalls": [
+        "Mixing up bits and bytes (divide by 8), or minutes and seconds, in data budgets",
+        "Workbook 5.2 text says 12 bits for 0.01 percent but 13 is right (2^12 = 4096 is below 5000)"
+      ]
+    },
+    {
+      "name": "Rocket equation and staging",
+      "lectures": [
+        "Launch vehicle reader chapters 1 to 5",
+        "Launch vehicle reader problems 1 to 5"
+      ],
+      "timeShare": 9,
+      "importance": "essential",
+      "know": [
+        "Design process: mission objectives, requirements (payload mass and orbit, fairing volume, loads), concepts, analysis, choice",
+        "Gross lift-off mass is roughly linear in payload mass (a regression with residual standard error)",
+        "Mass ratio [[Lambda = M_0 / M_f]]; payload, structural and propellant mass fractions add up to 1",
+        "[[Structural coefficient sigma = M_s / M_p]] (from 3.8 percent to about 45 percent in practice); Lambda = (1 + sigma) / (lambda + sigma)",
+        "Serial versus parallel staging; boosters are the 0th stage, and the nth sub-rocket has stage n at the bottom",
+        "Staging: [[payload ratios multiply (lambda_total = product of lambda_i)]] and [[delta V adds (sum of w_i ln(Lambda_i))]]",
+        "Optimum staging: an equal delta V split when the stages have equal w and sigma",
+        "Gravity loss: high thrust helps but acceleration limits it; lift-off thrust over weight above 1 (Shuttle 1.5) and slenderness L/D of 6 to 16 limits drag"
+      ],
+      "do": [
+        "Find the mass fractions and delta V of each sub-rocket of a launcher such as Vega",
+        "Find the minimum launch mass of a two-stage rocket by varying the delta V split, with M_0 = M_payload / (lambda_1 lambda_2)",
+        "Average the exhaust velocity of a core with boosters: [[w_avg = sum of F_i / sum of m_dot_i]]",
+        "Set the thrust level under a maximum acceleration, using vertical flight T - W - D = M a"
+      ],
+      "pitfalls": [
+        "Mixing the two structural definitions: 'structural mass ratio' in problem 2 is M_s / M_0 per sub-rocket, not sigma = M_s / M_p",
+        "Not removing the jettisoned fairing mass at the right stage when adding delta V over sub-rockets"
+      ]
+    },
+    {
+      "name": "Launcher subsystems and mass sizing",
+      "lectures": [
+        "Launch vehicle reader chapters 6 to 8"
+      ],
+      "timeShare": 14,
+      "importance": "important",
+      "know": [
+        "Stage elements: tanks, engines, thrust structure and interstages; plus fairing, avionics and power distribution",
+        "Propellant choice: solid, storable, kerolox and hydrolox, a trade of density against specific impulse",
+        "Static stability needs [[the centre of pressure aft of the centre of mass]]",
+        "Tank design for internal pressure: hoop stress sizes the cylinder",
+        "Simple models for stage mass, stage size (density, slenderness), multi-stage reliability and cost",
+        "Propellant volume from mixture ratio O/F: [[M_f = M_p / (1 + O/F)]], M_o = M_p - M_f, V = M_f / rho_f + M_o / rho_o",
+        "Thin-walled tank: [[t_cyl = p SF D / (2 sigma)]], spherical end caps t_sph = t_cyl / 2",
+        "Centre of mass x_cm = sum of m_i x_i / sum of m_i; centre of pressure x_cp = sum of C_D,i A_i x_i / sum of C_D,i A_i; stage size V = M / rho, D = (4 V / (pi s))^(1/3) and H = s D, with slenderness s = H / D"
+      ],
+      "do": [
+        "Work Space Shuttle style problems: tank volumes and lengths, centre of mass and pressure, mass moment of inertia, control torque and hydrogen boil-off",
+        "Find stage diameter and height from loaded mass, density and slenderness",
+        "Size a fairing from the payload envelope",
+        "Find the reliability of a multi-stage launcher, R = product of R_i, and the heating of a tank, delta T = q A t / (m c_p)"
+      ],
+      "pitfalls": [
+        "Leaving the launcher chapters untried: apart from the 12 problems in the launcher reader, no practice material covers them"
+      ]
+    },
+    {
+      "name": "Aircraft weight estimation and payload-range",
+      "lectures": [
+        "Aircraft tutorial I (student Excel sheet)"
+      ],
+      "timeShare": 10,
+      "importance": "important",
+      "know": [
+        "Take-off weight split: [[W_TO = W_OE + W_F + W_P]]",
+        "Empty weight from statistics: [[W_OE = a W_TO + b]], a regression on similar aircraft",
+        "Fuel fraction method: the product of phase fractions (start-up, taxi, take-off, climb, cruise, loiter, descent, landing)",
+        "Class I take-off weight: [[W_TO = (W_P + b) / (M_ff - a)]], fuel W_F = (1 - M_ff) W_TO",
+        "Breguet for a jet: range [[W_4 / W_5 = exp(R g c_j / (V (L/D)))]], endurance [[W_8 / W_9 = exp(E g c_j / (L/D))]], with c_j in kg/(N s)",
+        "Breguet propeller endurance: W_8 / W_9 = exp(E V g c_p / (eta_p (L/D))), with c_p in kg/(W s)",
+        "[[Best L/D = 0.5 sqrt(pi A e / C_D0) at C_L = sqrt(pi A e C_D0)]]; minimum power uses 0.75 sqrt(pi A e / (3 C_D0))",
+        "Payload-range diagram: harmonic range at maximum payload, point C at maximum fuel, ferry range at zero payload"
+      ],
+      "do": [
+        "Regress operating empty mass against maximum take-off mass for a set of airliners",
+        "Find W_TO of a jet or propeller aircraft for a given mission, including cruise and loiter fractions from Breguet",
+        "Find the sensitivity of W_TO to +1 percent in L/D, c_j, cruise altitude or cruise speed: change one input, recompute W_TO, report the change",
+        "Find the number of passengers from MTOW, OEW and fuel weight, and draw the payload-range diagram from six missions"
+      ],
+      "pitfalls": [
+        "c_j in kg/(N s) needs g in the Breguet exponent, and ranges in km must become metres",
+        "For altitude or speed sensitivity recompute temperature, speed of sound, Mach and c_j (which depends on Mach) first"
+      ]
+    },
+    {
+      "name": "Aircraft wing loading and layout",
+      "lectures": [
+        "Aircraft tutorial I question 5 and tutorial II (student Excel sheets)",
+        "Drawing exam sheet (student Excel sheet)"
+      ],
+      "timeShare": 11,
+      "importance": "important",
+      "know": [
+        "Matching diagram: each requirement limits W/S or T/W (W/P for propeller aircraft); the design point satisfies all of them",
+        "Stall and landing give a maximum W/S; take-off, climb, cruise, ceiling and turns give a minimum T/W",
+        "Flaps and gear change C_Lmax, C_D0 and e per configuration; lapse with altitude is modelled by (rho_0 / rho)^0.75",
+        "[[Stall: W/S = rho V_s^2 C_Lmax / 2]]; landing distance W/S = C_Lmax,L rho S_L / (2 x 0.6 f) with f = W_L / W_TO",
+        "[[Take-off: T/W = (W/S) / (TOP C_L,TO sigma)]], with C_L,TO = C_Lmax,TO / 1.21 and sigma = rho / rho_0",
+        "Climb gradient at best C_L: C_L = sqrt(C_D0 pi A e), C_D = 2 C_D0, T/W = c/V + C_D / C_L",
+        "Layout order: fuselage and cabin, wing planform, engines, CG excursion and wing position, landing gear, empennage",
+        "[[Tail areas from volume coefficients: S_h = V_h S c_bar / l_h, S_v = V_v S b / l_v]], with V_h 0.8 to 1.05 and V_v 0.05 to 0.10"
+      ],
+      "do": [
+        "Find W/S from a stall speed and from a landing distance, and keep the smaller as the maximum",
+        "Find T/W from take-off parameter, climb gradient, cruise and a supersonic manoeuvre, each with its own C_Lmax, extra drag and speed factor",
+        "Work through the four-engine turboprop: W/P from climb, balked landing, one-engine-out climb and steady flight, multiplying by N/(N - 1) for one engine out",
+        "Lay out an aircraft: seats abreast, aisles and cabin length, fuselage diameters, sweep, taper, span, chords, MAC, gear placement and tail spans"
+      ],
+      "pitfalls": [
+        "Mixing knots, feet and pounds in the turboprop question is the main time sink",
+        "The student sheet warns that the fuselage inner-diameter method changed in 2017-2018: use the current official manual, as one early error carries through every later block",
+        "Using the troposphere density formula above 11 km, as the sheet's question 4 does"
+      ]
+    }
+  ],
+  "prerequisites": [
+    "Logarithms and exponentials, used in the rocket equation, reliability and the Breguet range formulas",
+    "Basic statistics: mean, standard deviation and linear regression, used in the budget estimates",
+    "Basic mechanics: force, torque and moment of inertia, used for structures and attitude control"
+  ],
+  "practical": "The sources list spacecraft tutorials I to IV, aircraft tutorials I and II and an aircraft drawing exam, with solution manuals and student-made Excel sheets for some. They do not say whether any of these is graded.",
+  "studyAdvice": [
+    "Master the rocket equation chain first. It drives propulsion (14 of the 84 workbook problems), the delta V budget and the whole launcher part (28 percent of the reader pages). Practise working backwards and forwards through a manoeuvre list.",
+    "Drill attitude control sizing: it is the largest workbook topic (17 of 84 problems). Learn the four disturbance torque formulas and the wheel, thruster and torque-rod steps.",
+    "Rebuild the aircraft Class I and payload-range sheet by hand, then make one table of C_Lmax, extra drag, extra e and speed factors per condition for the matching diagram, the hardest aircraft block.",
+    "Know which SSD multiple goes with which exceedance probability, and how mean, SSD, root-sum-square margins and reliability allocation are combined in the budget problems.",
+    "Learn the recall lists: 31 of the 84 workbook problems ask you to explain or list things such as mission elements, SMART, subsystem functions, attitude modes, sensors, actuators and propulsion types.",
+    "Run the drawing chain end to end until it fits one sitting, because an early error carries through every later block."
+  ]
+}

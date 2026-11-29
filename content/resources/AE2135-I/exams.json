@@ -1,0 +1,144 @@
+{
+  "course": "AE2135-I",
+  "title": "Structural Analysis & Design",
+  "available": true,
+  "summary": "Three tests during the course, each on its own block, and a final exam with a resit of the same form. A test has 2 or 3 questions worth 35 points and opens with a concept question; a final has 5 questions worth 100 points and mixes calculation with design reasoning. Buckling, energy methods and shear centre carry the most points, and the Test III block alone is 42 percent of all points.",
+  "basis": {
+    "papers": [
+      { "name": "Resit April 2019", "year": 2019, "kind": "resit", "questions": 5, "points": 100, "minutes": 180 },
+      { "name": "Exam January 2019", "year": 2019, "kind": "endterm", "questions": 5, "points": 100, "minutes": 180 },
+      { "name": "Test III January 2019", "year": 2019, "kind": "midterm", "questions": 3, "points": 50, "minutes": 90 },
+      { "name": "Test II December 2018", "year": 2018, "kind": "midterm", "questions": 2, "points": 35, "minutes": 90 },
+      { "name": "Test I November 2018", "year": 2018, "kind": "midterm", "questions": 2, "points": 35, "minutes": 90 },
+      { "name": "Resit April 2018", "year": 2018, "kind": "resit", "questions": 5, "points": 100, "minutes": 180 },
+      { "name": "Exam February 2018", "year": 2018, "kind": "endterm", "questions": 5, "points": 100, "minutes": 180 },
+      { "name": "Test III January 2018", "year": 2018, "kind": "midterm", "questions": 3, "points": 35, "minutes": 90 },
+      { "name": "Test II December 2017", "year": 2017, "kind": "midterm", "questions": 2, "points": 35, "minutes": 90 },
+      { "name": "Test I November 2017", "year": 2017, "kind": "midterm", "questions": 2, "points": 35, "minutes": 120 },
+      { "name": "Sample test IV", "year": null, "kind": "practice", "questions": null, "points": null, "minutes": null },
+      { "name": "Sample test III", "year": null, "kind": "practice", "questions": null, "points": null, "minutes": null },
+      { "name": "Sample test II", "year": null, "kind": "practice", "questions": null, "points": null, "minutes": null },
+      { "name": "Sample test I", "year": null, "kind": "practice", "questions": null, "points": null, "minutes": null }
+    ],
+    "note": "Shares are printed points over 625: six tests (225) and four finals (400), unweighted; whole questions count under one topic where sub-part points are not printed. Resit April 2018 prints 28 points for Question 2, whose parts add to 30. The four samples print no points and count only in appearsIn. The ten dated papers have handwritten official solutions. Question-type shares are our estimate from the tables of the two 2019 finals. The papers date from 2017 to 2019."
+  },
+  "format": {
+    "mode": "Written on paper, closed book, with your own hand-written formula sheet and a non-programmable calculator",
+    "duration": "Final and resit 3 hours; tests 1.5 hours (Test I November 2017: 2 hours)",
+    "structure": "Final and resit: 5 questions worth 100 points, with the minutes per question printed in February 2018, April 2018 and January 2019. Tests: 2 or 3 questions worth 35 points (Test III January 2019: 50 points). Every test opens with a concept question of 5 to 10 points and covers only its own block.",
+    "grading": "Material properties are printed in the papers, answers must be in SI units and neatness is graded. In load diagram questions only the final diagrams are graded. How the tests and the final combine into the course grade, and the pass mark, are not printed on the papers.",
+    "aids": "One A4 sheet, your own hand-written and double-sided formula sheet; non-programmable calculator"
+  },
+  "topicWeights": [
+    {
+      "topic": "Buckling, crippling and stiffened panels",
+      "share": 15,
+      "appearsIn": 7,
+      "asks": "Every Test III and every final: the crippling load of a stiffener from its flat elements, Euler or crippling for a given column, the best stiffener against Euler buckling, and the strength and weight of a stiffened panel with an effective-width iteration."
+    },
+    {
+      "topic": "Energy methods and deflections",
+      "share": 15,
+      "appearsIn": 5,
+      "asks": "Deflection of a truss node with Castigliano and a dummy load, a unit load integral over a frame with a curved member, and a design change so that two nodes stay aligned. Every Test III, April 2018 and January 2019."
+    },
+    {
+      "topic": "Shear flow and shear centre",
+      "share": 13,
+      "appearsIn": 6,
+      "asks": "Sketch the shear flow and the shear centre of an open section, then compute the shear centre exactly, often with parameters such as an angle or a thickness ratio, and find the largest shear stress or the direction of the flows."
+    },
+    {
+      "topic": "Structural idealization",
+      "share": 12,
+      "appearsIn": 5,
+      "asks": "Boom areas and section properties of an idealized fuselage or box, the stress in every boom under bending, the shear flows from an offset load including the torque part, and the neutral axis angle."
+    },
+    {
+      "topic": "Multicell sections",
+      "share": 12,
+      "appearsIn": 5,
+      "asks": "Shear flows and twist rate of a two-cell box under a torque, the largest allowable torque from an allowable shear stress, which of two weight-equal designs is stiffer, and the flows in a two-cell boom section under a shear load."
+    },
+    {
+      "topic": "Unsymmetric bending of thin-walled sections",
+      "share": 10,
+      "appearsIn": 5,
+      "asks": "Second moments of area of a section with inclined or unequal walls, the stress at every extreme point and its maximum, labelling two given values of I without computing, and finding a thickness from measured stresses."
+    },
+    {
+      "topic": "Cut-outs and stress concentration",
+      "share": 10,
+      "appearsIn": 3,
+      "asks": "Size holes in a shear web at the ultimate stress, work a framed cut-out by superposition with the stiffener force, and design a reinforced hole or find the largest inspection hole on a stress concentration chart."
+    },
+    {
+      "topic": "Torsion of open and closed sections",
+      "share": 7,
+      "appearsIn": 5,
+      "asks": "Rank four sections for torsional strength or stiffness, share a torque over the walls of an open section with two thicknesses, and size the wall thickness of closed tubes from a stress limit and a twist limit."
+    },
+    {
+      "topic": "Internal load diagrams",
+      "share": 6,
+      "appearsIn": 4,
+      "asks": "Question 1 of every final: six internal load diagrams along a cantilever fuselage or fin, with an axial force off the axis, a load off the shear centre or a load at an angle."
+    }
+  ],
+  "questionTypes": [
+    {
+      "type": "Numerical calculation",
+      "share": 51,
+      "description": "Compute section properties, stresses, shear flows, loads or deflections from given dimensions and material data, with the working shown and the answer in SI units."
+    },
+    {
+      "type": "Parametric derivation or proof",
+      "share": 18,
+      "description": "Derive a result in symbols, such as the shear centre as a function of an angle and a thickness, or prove member forces or a design formula."
+    },
+    {
+      "type": "Concept and choice",
+      "share": 11,
+      "description": "Rank sections, pick the stiffer or stronger design, or decide between Euler buckling and crippling, with a short reason."
+    },
+    {
+      "type": "Diagrams and sketches",
+      "share": 10,
+      "description": "Draw the six internal load diagrams with values at both ends, or sketch a shear flow and the position of the shear centre."
+    },
+    {
+      "type": "Design change",
+      "share": 10,
+      "description": "Propose a design change or size a reinforced hole, reading a stress concentration chart where the paper gives one."
+    }
+  ],
+  "recurring": [
+    "Every Test III and every final has a buckling, crippling or stiffened panel question of 5 to 25 points: split the stiffener into flat elements, cap each ratio at 1, take the area-weighted mean, then decide between Euler and crippling with [[(L_e / rho)* = sqrt(2 pi^2 E / sigma_cc)]].",
+    "Truss or frame deflection by energy methods appears in every Test III, April 2018 and January 2019, for 20 to 25 points: member forces by joints, a dummy load, the table, then P = 0.",
+    "The shear centre of an open thin-walled section appears in Test II December 2017, April 2018, January 2019 and April 2019, often with parameters: take moments about the corner where most flows pass and use [[S_y xi = sum of the integral of q p ds]].",
+    "An idealized boom section, with boom areas, stresses and shear flows, appears in every Test II, February 2018 and January 2019, for 10 to 25 points.",
+    "Multicell torsion or shear appears in Test III January 2019, February 2018, April 2018 and April 2019, usually with a question for the allowable torque: [[T = sum of 2 A_R q_R]] plus the equal-twist equations.",
+    "Unsymmetric bending of a thin-walled section appears in every Test I, April 2018 and April 2019, and torsion ranking or sizing in every Test I, April 2018 and January 2019.",
+    "Question 1 of every final is the set of internal load diagrams (6 to 10 points), and cut-outs took 20 to 43 points in February 2018 and April 2019."
+  ],
+  "trends": [
+    "Cut-outs carried 43 of 100 points in February 2018 and 20 of 100 in April 2019, and were not a topic of the other two finals.",
+    "In the four finals alone the Test III block is 44 percent of the points (175 of 400), the Test II block 22 percent, the Test I block 10 percent and the topics asked only in finals 25 percent."
+  ],
+  "strategy": [
+    "Master the crippling and panel template first: buckling is the largest topic. Practise the element split, the cap at 1 and the effective-width iteration until they take minutes.",
+    "Drill the Castigliano truss table: joints first, a dummy load, the table, then set P = 0. Add one unit-load integral over an arc.",
+    "Practise the shear centre with parametric sections, keeping I_xx symbolic until the last step, because it is the hardest recurring task.",
+    "Write the twist equations of multicell sections in a fixed pattern and check the cell areas twice; learn the superposition grid of a framed cut-out and the steps of the stress concentration chart.",
+    "Secure the easy points: load diagrams, concept questions and the standard formulas on your hand-written sheet. State the sign convention and give SI units, as neatness is graded.",
+    "A test covers only its own block, so practise the three blocks separately before working complete finals under time."
+  ],
+  "pitfalls": [
+    "Leaving out the sign convention or the magnitudes on the load diagrams: only the final diagrams are graded.",
+    "Not capping sigma_cc / sigma_y at 1, or including the corners in sigma_cc; the corner areas belong only in the load.",
+    "Taking the full instead of half of Delta q when cutting through a boom on the symmetry axis.",
+    "Using different cell areas in the torque and the twist equations, or assuming I_xy = 0 after an unsymmetric change.",
+    "Not checking the assumed buckling coefficient C after the effective-width iteration.",
+    "Sizing a fatigue-sensitive panel on the static net section, without the stress concentration."
+  ]
+}

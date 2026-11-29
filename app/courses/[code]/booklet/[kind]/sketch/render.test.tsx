@@ -69,7 +69,8 @@ describe.each(courses)("%s", (code) => {
     expect(html).not.toMatch(/\[\[|\]\]/);
     // One circle diagram; a bar of lecture time per topic, and one of exam points with papers.
     expect(count(html, 'aria-label="Circle diagram')).toBe(1);
-    expect(count(html, "of the lecture time&quot;") + count(html, 'of the lecture time"')).toBeGreaterThanOrEqual(
+    const time = knowledge.basis.lectures > 0 ? "lecture time" : "course material";
+    expect(count(html, `of the ${time}&quot;`) + count(html, `of the ${time}"`)).toBeGreaterThanOrEqual(
       knowledge.topics.length,
     );
     expect(count(html, "% of the exam points\"")).toBe(exams.available ? knowledge.topics.length : 0);
@@ -101,5 +102,62 @@ describe.each(courses)("%s", (code) => {
     expect(count(html, "<mark>")).toBe(
       marksIn([...exams.recurring, ...exams.trends, ...exams.strategy, ...exams.pitfalls]),
     );
+  });
+});
+
+// The wording follows basis.lectures: a booklet counted from lectures talks of lectures, one
+// counted from something else (tutorial sets, reader chapters) of course material.
+describe("wording of the booklet of what to know", () => {
+  const withLectures = courses.map(load).find((course) => course.knowledge.basis.lectures > 0 && course.exams.available);
+  const text = (html: string) => html.replace(/<!-- -->/g, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+
+  it("keeps the lecture wording where lectures were counted", () => {
+    expect(withLectures).toBeDefined();
+    const { knowledge, exams } = withLectures!;
+    const html = renderToStaticMarkup(<SketchKnowledge knowledge={knowledge} exams={exams} />);
+    const flat = text(html);
+    expect(flat).toContain(`This booklet covers ${knowledge.basis.lectures} lecture`);
+    expect(flat).toContain("of the lecture time");
+    expect(flat).toContain("Lecture time");
+    expect(html).toContain("<dt>Lectures</dt>");
+    expect(flat).not.toContain("course material");
+    expect(html).not.toContain("<dt>Material</dt>");
+  });
+
+  // The same booklet as if its shares had been counted from something else. Its own text
+  // (summary, topics, basis) still names lectures; the page's words, in the text and in the
+  // labels of the figures, must not.
+  const withoutLectures = () => {
+    const { knowledge } = withLectures!;
+    return { ...knowledge, basis: { ...knowledge.basis, lectures: 0 } };
+  };
+  const lecture = /lecture (time|material)|taught sessions|covers \d+ lectures?|<dt>Lectures/i;
+
+  it("says course material where basis.lectures is 0", () => {
+    const { knowledge, exams } = withLectures!;
+    const changed = withoutLectures();
+    const html = renderToStaticMarkup(<SketchKnowledge knowledge={changed} exams={exams} />);
+    const flat = text(html);
+    expect(flat).toContain(`This booklet covers ${knowledge.topics.length} topics`);
+    expect(flat).not.toMatch(/covers \d+ lectures? in/);
+    expect(flat).toContain("of the course material");
+    expect(flat).toContain("Course material");
+    expect(flat).toContain("its share of the course material");
+    expect(html).toContain("<dt>Material</dt>");
+    expect(html).not.toContain("<dt>Lectures</dt>");
+    expect(flat).toContain(`, and counts exam points from`);
+    expect(html).not.toMatch(lecture);
+  });
+
+  it("says course material without past papers too", () => {
+    const { knowledge, exams } = withLectures!;
+    const none = { ...exams, available: false };
+    const html = renderToStaticMarkup(<SketchKnowledge knowledge={withoutLectures()} exams={none} />);
+    const flat = text(html);
+    expect(flat).toContain(`This booklet covers ${knowledge.topics.length} topics.`);
+    expect(flat).toContain("Where the course material goes");
+    expect(flat).toContain("The circle shows each topic&#x27;s share of the course material.");
+    expect(flat).toContain("the shares say how the material is divided");
+    expect(html).not.toMatch(lecture);
   });
 });

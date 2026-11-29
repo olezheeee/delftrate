@@ -1,0 +1,29 @@
+{
+  "course": "AE1110-II",
+  "title": "Introduction to Aerospace Engineering-II",
+  "available": false,
+  "summary": "No past papers are available for this course, so there are no exam numbers here. The only material is the Structures and Materials reader (AE1102) with its exercises and answers section, and a materials preparation quiz. How the course is assessed is not stated in any of it.",
+  "basis": {
+    "papers": [],
+    "note": "The course folder holds no past exams, so nothing about the exam was counted. The booklet rests on the Structures and Materials reader (AE1102, October 2011) with its 2019 errata; check Brightspace for the present form and weight of the assessment."
+  },
+  "format": {
+    "mode": "Not known: the available material does not describe the assessment",
+    "duration": null,
+    "structure": "Not known. The reader ends every chapter with exercises, and the last pages give their answers, so the exercises are the nearest thing to exam practice that is available.",
+    "grading": null,
+    "aids": null
+  },
+  "topicWeights": [],
+  "questionTypes": [],
+  "recurring": [],
+  "trends": [],
+  "strategy": [
+    "Work through the exercises at the end of every chapter and check them against the answers section of the reader; they are the only practice material in the folder.",
+    "Know the basic relations of chapter 1 well, [[sigma = P / A, sigma = E epsilon and G = E / (2 (1 + nu))]], since the sizing chapters build on stress, strain and stiffness.",
+    "Practise the sizing calculations from the reader: pressure vessels, the spar with its web and caps, material indices for a tension bar and a buckling sheet, and a hole in a plate.",
+    "For the qualitative chapters (manufacturing, structures, loads, certification, joints) be ready to compare options and give the reason, for example why a closed box carries torsion or why bonding is never the only load path.",
+    "Use the materials preparation quiz as a first check of chapters 1 to 4."
+  ],
+  "pitfalls": []
+}
