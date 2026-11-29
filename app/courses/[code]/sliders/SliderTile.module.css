@@ -1,0 +1,210 @@
+/* One rating control: the name and hint on top, then the control, then the number and the word.
+   The tile spans three rows of the row it sits in (a subgrid), so the three tiles of a row line
+   up: their heads, their controls and their readouts each share one height. */
+.tile {
+  display: grid;
+  grid-row: 1 / span 3;
+  grid-template-rows: subgrid;
+  row-gap: var(--s-8);
+  min-width: 0;
+  padding: var(--s-12);
+  border: 1px solid var(--glass-edge-soft);
+  border-radius: var(--r-inner);
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
+  transition:
+    border-color 300ms var(--ease),
+    background-color 300ms var(--ease);
+}
+
+.tile:hover {
+  background: var(--glass-inner-hover);
+}
+
+/* After :hover, so a pressed tile that is also hovered keeps the tone of its value. */
+.pressed,
+.pressed:hover {
+  border-color: color-mix(in srgb, var(--tone, var(--accent)) 50%, transparent);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+/* It must fit the 73px content box of a tile on a 320px phone ("F · Stepper"); see the phone
+   rule below. If a font is wider than expected, it is cut rather than sticking out. */
+.tag {
+  align-self: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+  margin-bottom: var(--s-4);
+  padding: 1px 6px;
+  border-radius: 9999px;
+  border: 1px solid var(--glass-edge-soft);
+  background: var(--glass-track);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.02em;
+  color: hsl(var(--fg) / 0.7);
+  white-space: nowrap;
+}
+
+.label {
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: hsl(var(--fg));
+  /* No automatic hyphens: they break words that fit a line by themselves ("ma-terial"). Only a
+     word longer than the whole line is broken ("Approachability" on a 320px phone). */
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  font-size: 12px;
+  line-height: 16px;
+  color: hsl(var(--fg) / 0.5);
+  overflow-wrap: anywhere;
+}
+
+.slider {
+  grid-row: 2 / span 2;
+  display: grid;
+  grid-template-rows: subgrid;
+  row-gap: var(--s-8);
+  min-width: 0;
+  border-radius: 12px;
+  outline: none;
+}
+
+.slider:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Each style sets its own fixed height inside. */
+.control {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  transition: opacity 300ms var(--ease);
+}
+
+.unrated .control {
+  opacity: 0.7;
+}
+
+.readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.value {
+  font-family: var(--mono);
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 600;
+  color: hsl(var(--fg));
+  font-variant-numeric: tabular-nums;
+}
+
+.tile:not(.unrated) .value {
+  color: var(--tone, hsl(var(--fg)));
+}
+
+.pop {
+  animation: pop 300ms var(--ease) 1;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* All the captions share one grid cell, so the cell is as tall as the tallest and the tile
+   never changes height when the word does. */
+.captions {
+  display: grid;
+  width: 100%;
+  font-size: 12px;
+  line-height: 16px;
+  color: hsl(var(--fg) / 0.5);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.captions > * {
+  grid-area: 1 / 1;
+}
+
+.ghost {
+  visibility: hidden;
+}
+
+.caption {
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .tile {
+    padding: var(--s-8);
+  }
+
+  /* 11 characters at 9px mono (about 5.4px each) plus 8px of padding and the border: about 70px. */
+  .tag {
+    padding: 1px 4px;
+    font-size: 9px;
+    line-height: 13px;
+    letter-spacing: 0;
+  }
+
+  .label {
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .hint {
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  .value {
+    font-size: 20px;
+    line-height: 24px;
+  }
+
+  .captions {
+    font-size: 11px;
+    line-height: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    animation: none;
+  }
+
+  .tile,
+  .control {
+    transition: none;
+  }
+}
