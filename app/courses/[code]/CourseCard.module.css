@@ -589,6 +589,20 @@
   opacity: 1;
   transform: none;
 }
+/* On paper nothing scrolls into view, so bars and tips that were never seen would print empty:
+   both take their final state there, with no transition. The parent class (.track, .tips) makes
+   these rules win over the reduced-motion ones further down as well. */
+@media print {
+  .card[data-js] .track .fill {
+    transform: scaleX(var(--v));
+    transition: none;
+  }
+  .card[data-js] .tips .tip {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
 .tipNumber {
   color: var(--accent);
   font-weight: 500;
