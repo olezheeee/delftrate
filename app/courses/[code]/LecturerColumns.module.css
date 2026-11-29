@@ -117,3 +117,20 @@
     grid-auto-columns: calc(100cqw - var(--s-24, 24px));
   }
 }
+
+/* Pack 21 trial on AE2111-I: one row of three per lecturer, lecturers one under another, nothing scrolls sideways. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-16);
+  margin-top: var(--s-16);
+}
+.lecturerRow {
+  min-width: 0;
+}
+.rowName {
+  margin: var(--s-0) var(--s-4) var(--s-8);
+  font-weight: 500;
+  color: hsl(var(--fg));
+  overflow-wrap: anywhere;
+}

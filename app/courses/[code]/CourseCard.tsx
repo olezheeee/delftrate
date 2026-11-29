@@ -38,6 +38,8 @@ import {
 import { BeamDial } from "./BeamDial";
 import { Fireworks } from "./Fireworks";
 import { LecturerColumns } from "./LecturerColumns";
+import { TrialRow } from "./sliders/TrialRow";
+import { TrialSlider } from "./sliders/TrialSlider";
 import { CriterionChart } from "./CriterionChart";
 import { RatingDialog } from "./RatingDialog";
 import styles from "./CourseCard.module.css";
@@ -369,6 +371,7 @@ export function CourseCard({
   booklets,
   ranks,
   details = {},
+  trial,
 }: {
   course: CourseDetails;
   sheet: CourseSheet;
@@ -376,6 +379,8 @@ export function CourseCard({
   booklets: BookletSummary;
   ranks: CourseRanks;
   details?: CourseVoteDetails;
+  /** A design trial (Pack 21): rate with the six trial slider styles instead of the dials. */
+  trial?: "sliders";
 }) {
   const [professorId, setProfessorId] = useState(sheet.startProfessorId);
   const [rateOpen, setRateOpen] = useState(false);
@@ -653,10 +658,12 @@ export function CourseCard({
             noValidate
           >
             <h3 className={`${styles.group} ${styles.body2}`}>The subject</h3>
-            <div className={styles.dials}>
-              {SUBJECT_CRITERIA.map((criterion) => (
-                <div key={criterion.key} className={styles.dialCell}>
-                  <BeamDial
+            {trial === "sliders" ? (
+              <TrialRow>
+                {SUBJECT_CRITERIA.map((criterion) => (
+                  <TrialSlider
+                    key={criterion.key}
+                    criterion={criterion.key}
                     id={`rate-${criterion.key}`}
                     label={criterion.label}
                     hint={criterion.hint}
@@ -665,15 +672,32 @@ export function CourseCard({
                     scale={criterion.key === "interest" ? "quality" : "hardness"}
                     ends={{ low: criterion.low, high: criterion.high }}
                   />
-                </div>
-              ))}
-            </div>
+                ))}
+              </TrialRow>
+            ) : (
+              <div className={styles.dials}>
+                {SUBJECT_CRITERIA.map((criterion) => (
+                  <div key={criterion.key} className={styles.dialCell}>
+                    <BeamDial
+                      id={`rate-${criterion.key}`}
+                      label={criterion.label}
+                      hint={criterion.hint}
+                      value={rating[criterion.key] ?? null}
+                      onChange={set(criterion.key)}
+                      scale={criterion.key === "interest" ? "quality" : "hardness"}
+                      ends={{ low: criterion.low, high: criterion.high }}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
             <LecturerColumns
               lecturers={sheet.professors}
               chosen={chosen}
               onToggle={toggleLecturer}
               rating={rating}
               onRate={set}
+              trial={trial}
             />
             <div className={styles.formFoot}>
               <p role="status" className={`${styles.status} ${styles.body2}`}>

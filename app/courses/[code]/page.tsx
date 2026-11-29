@@ -30,6 +30,11 @@ export default function CoursePage({ params }: PageProps<"/courses/[code]">) {
   );
 }
 
+// A design trial (Pack 21): only this course page rates with the six trial slider styles.
+function trialFor(code: string): "sliders" | undefined {
+  return code === "AE2111-I" ? "sliders" : undefined;
+}
+
 async function Course({ params }: { params: PageProps<"/courses/[code]">["params"] }) {
   const { code: raw } = await params;
   // Signed-out visitors go to the login page first, whatever the address holds.
@@ -51,6 +56,7 @@ async function Course({ params }: { params: PageProps<"/courses/[code]">["params
       sheet={found.sheet}
       ranks={found.ranks}
       details={found.details}
+      trial={trialFor(found.course.code)}
       resources={material.resources}
       booklets={{
         knowledge: material.knowledge && {
