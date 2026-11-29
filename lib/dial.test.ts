@@ -5,6 +5,7 @@ import {
   angleForValue,
   band,
   bandFor,
+  captionFor,
   beamShape,
   classifyTouch,
   dialColour,
@@ -137,6 +138,31 @@ describe("bandFor", () => {
     expect(bandFor(5, "hardness")).toBe("Moderate");
     expect(bandFor(7, "hardness")).toBe("Hard");
     expect(bandFor(9.5, "hardness")).toBe("Very hard");
+  });
+});
+
+describe("captionFor", () => {
+  const ends = { low: "low line", high: "high line" };
+  it("uses the low line below 3 and the high line from 9, on both scales", () => {
+    for (const scale of ["quality", "hardness"] as const) {
+      expect(captionFor(0, scale, ends)).toBe("low line");
+      expect(captionFor(2.5, scale, ends)).toBe("low line");
+      expect(captionFor(3, scale, ends)).toBe(bandFor(3, scale));
+      expect(captionFor(8.5, scale, ends)).toBe(bandFor(8.5, scale));
+      expect(captionFor(9, scale, ends)).toBe("high line");
+      expect(captionFor(10, scale, ends)).toBe("high line");
+    }
+  });
+  it("keeps the words of the middle bands", () => {
+    expect(captionFor(4, "quality", ends)).toBe("Weak");
+    expect(captionFor(6, "quality", ends)).toBe("Fine");
+    expect(captionFor(7.5, "hardness", ends)).toBe("Hard");
+    expect(captionFor(5, "hardness", ends)).toBe("Moderate");
+  });
+  it("is bandFor without ends", () => {
+    for (const scale of ["quality", "hardness"] as const) {
+      for (let v = 0; v <= 10; v += 0.5) expect(captionFor(v, scale)).toBe(bandFor(v, scale));
+    }
   });
 });
 

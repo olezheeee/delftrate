@@ -7,6 +7,7 @@ import {
   MIN,
   angleForValue,
   bandFor,
+  captionFor,
   beamShape,
   dialColour,
   entersZone,
@@ -96,8 +97,10 @@ export function BeamDial(props: {
   onChange: (value: number | null) => void;
   /** Which words describe the value: "hardness" for difficulty and exam level. */
   scale?: Scale;
+  /** Own lines for the lowest and highest band; the screen-reader text keeps the plain word. */
+  ends?: { low: string; high: string };
 }) {
-  const { id, label, hint, value, onChange, scale = "quality" } = props;
+  const { id, label, hint, value, onChange, scale = "quality", ends } = props;
   const [pressed, setPressed] = useState(false);
   const [following, setFollowing] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -412,7 +415,7 @@ export function BeamDial(props: {
           <span key={value ?? "none"} className={rated ? `${styles.value} ${styles.pop}` : styles.value}>
             {value === null ? "–" : format(value)}
           </span>
-          <span className={styles.caption}>{value === null ? "Drag to rate" : bandFor(value, scale)}</span>
+          <span className={styles.caption}>{value === null ? "Drag to rate" : captionFor(value, scale, ends)}</span>
         </div>
       </div>
     </div>

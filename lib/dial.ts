@@ -72,22 +72,38 @@ export function keyStep(value: number | null, key: string): number | null {
   return snap(value + delta);
 }
 
+/** Below this a value is in the lowest band; from HIGH_FROM it is in the highest. */
+export const LOW_BELOW = 3;
+export const HIGH_FROM = 9;
+
 export function band(value: number): Band {
-  if (value < 3) return "Poor";
+  if (value < LOW_BELOW) return "Poor";
   if (value < 5) return "Weak";
   if (value < 7) return "Fine";
-  if (value < 9) return "Good";
+  if (value < HIGH_FROM) return "Good";
   return "Excellent";
 }
 
 /** The word under a dial. Difficulty and exam level are not good or bad, only hard or easy. */
 export function bandFor(value: number, scale: Scale): Band | HardnessBand {
   if (scale === "quality") return band(value);
-  if (value < 3) return "Very easy";
+  if (value < LOW_BELOW) return "Very easy";
   if (value < 5) return "Easy";
   if (value < 7) return "Moderate";
-  if (value < 9) return "Hard";
+  if (value < HIGH_FROM) return "Hard";
   return "Very hard";
+}
+
+/**
+ * The visible caption under a dial. The lowest and highest bands can have a line of their own
+ * (`ends`); the middle bands, and a dial without `ends`, keep the plain words of bandFor.
+ */
+export function captionFor(value: number, scale: Scale, ends?: { low: string; high: string }): string {
+  if (ends) {
+    if (value < LOW_BELOW) return ends.low;
+    if (value >= HIGH_FROM) return ends.high;
+  }
+  return bandFor(value, scale);
 }
 
 /** Outer wedge of the beam: wider and brighter for higher values. */
@@ -121,7 +137,8 @@ export function classifyTouch(dx: number, dy: number, slop: number): "undecided"
 
 /** The zone at the top of a dial: "extreme" for a hardness dial from 9 ("Very hard"), "top" for a quality dial from 9.5. */
 export type Zone = "extreme" | "top";
-export const EXTREME_FROM = 9;
+// The same boundary as the "Very hard" caption, so the red zone and the caption never part.
+export const EXTREME_FROM = HIGH_FROM;
 export const TOP_FROM = 9.5;
 /** A clear red for a very hard subject, and a green for the best ratings. */
 export const EXTREME_COLOUR = "rgb(244 98 88)";
