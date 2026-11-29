@@ -15,6 +15,13 @@ export interface Course {
   year: number;
   quarters: number[]; // sorted, unique, 1-4
   professors: string[]; // normalised, unique, in file order
+  parts: CoursePart[]; // [] when the file has no parts; otherwise in file order
+}
+
+export interface CoursePart {
+  name: string; // normalised
+  quarter: number; // 1-4, one of the course's quarters
+  professors: string[]; // normalised, unique, in file order, each also in the course's professors
 }
 
 export interface ValidationResult {
@@ -23,7 +30,8 @@ export interface ValidationResult {
 }
 
 const FILE_KEYS = ["programme", "academicYear", "courses"];
-const COURSE_KEYS = ["code", "name", "year", "quarters", "professors"];
+const COURSE_KEYS = ["code", "name", "year", "quarters", "professors", "parts"];
+const PART_KEYS = ["name", "quarter", "professors"];
 const CODE_PATTERN = /^[A-Z0-9][A-Z0-9-]*$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -101,6 +109,9 @@ function validateCourse(
     year = raw.year;
   }
 
+  // Whether the course's own quarters and professors are valid. When they are not, the
+  // parts are not compared with them, so one mistake is not reported again on every part.
+  const beforeQuarters = errors.length;
   let quarters: number[] = [];
   if (!Array.isArray(raw.quarters) || raw.quarters.length === 0) {
     fail("quarters must be a non-empty array of 1, 2, 3 or 4");
@@ -114,6 +125,9 @@ function validateCourse(
     quarters = [...(raw.quarters as number[])].sort((a, b) => a - b);
   }
 
+  const quartersOk = errors.length === beforeQuarters;
+
+  const beforeProfessors = errors.length;
   const professors: string[] = [];
   if (!Array.isArray(raw.professors) || raw.professors.length === 0) {
     fail("professors must be a non-empty array of names");
@@ -134,8 +148,106 @@ function validateCourse(
     });
   }
 
+  const courseProfessorsOk = errors.length === beforeProfessors;
+
+  const parts: CoursePart[] = [];
+  if (raw.parts !== undefined) {
+    if (!Array.isArray(raw.parts) || raw.parts.length < 2) {
+      fail(
+        "parts must be an array of at least 2 parts (a course with one part is just the course; leave parts out)",
+      );
+    } else {
+      const seenNames = new Set<string>();
+      raw.parts.forEach((rawPart: unknown, i: number) => {
+        const partLabel = `part #${i + 1}`;
+        if (!isRecord(rawPart)) {
+          errors.push(`${label}, ${partLabel}: must be an object`);
+          return;
+        }
+        let at = partLabel;
+        const partFail = (message: string) => errors.push(`${label}, ${at}: ${message}`);
+
+        let partName = "";
+        if (typeof rawPart.name !== "string" || rawPart.name.trim() === "") {
+          partFail("name must be a non-empty string");
+        } else {
+          partName = normalise(rawPart.name);
+          at = `${partLabel} ("${partName}")`;
+          const key = partName.toLowerCase();
+          if (seenNames.has(key)) {
+            partFail(
+              `name "${partName}" is used more than once in this course (names are compared without regard to capitals)`,
+            );
+            partName = "";
+          } else {
+            seenNames.add(key);
+          }
+        }
+
+        for (const key of Object.keys(rawPart)) {
+          if (!PART_KEYS.includes(key)) {
+            partFail(`unknown key "${key}" (allowed: ${PART_KEYS.join(", ")})`);
+          }
+        }
+
+        let partQuarter = 0;
+        if (
+          typeof rawPart.quarter !== "number" ||
+          !Number.isInteger(rawPart.quarter)
+        ) {
+          partFail("quarter must be an integer");
+        } else if (quartersOk && !quarters.includes(rawPart.quarter)) {
+          partFail(
+            `quarter must be one of the course's quarters (${quarters.join(", ")})`,
+          );
+        } else {
+          partQuarter = rawPart.quarter;
+        }
+
+        const partProfessors: string[] = [];
+        let professorsOk = true;
+        if (!Array.isArray(rawPart.professors) || rawPart.professors.length === 0) {
+          partFail("professors must be a non-empty array of names");
+          professorsOk = false;
+        } else {
+          const seen = new Set<string>();
+          rawPart.professors.forEach((p: unknown, j: number) => {
+            if (typeof p !== "string" || p.trim() === "") {
+              partFail(`professors[${j}] must be a non-empty string`);
+              professorsOk = false;
+              return;
+            }
+            const clean = normalise(p);
+            if (seen.has(clean)) {
+              partFail(`professor "${clean}" is listed more than once`);
+              professorsOk = false;
+              return;
+            }
+            seen.add(clean);
+            if (courseProfessorsOk && !professors.includes(clean)) {
+              partFail(
+                `professor "${clean}" is not in the course's professors; add them to the course's professors list too`,
+              );
+              professorsOk = false;
+              return;
+            }
+            partProfessors.push(clean);
+          });
+        }
+
+        if (partName !== "" && partQuarter !== 0 && professorsOk) {
+          parts.push({
+            name: partName,
+            quarter: partQuarter,
+            professors: partProfessors,
+          });
+        }
+      });
+    }
+  }
+
   if (errors.length > before || programme === null) return null;
-  return { code, name, programme, year, quarters, professors };
+  return { code, name, programme, year, quarters, professors, parts };
 }
 
 // Validate several already-parsed files together.
