@@ -113,11 +113,22 @@ export function beamShape(value: number): { halfWidth: number; opacity: number }
 }
 
 /**
+ * Whether a tap may rate. A finger put down to stop a page that is still scrolling goes down
+ * and up without moving, just like a tap, and must not rate. So a tap counts only if nothing
+ * scrolled in the `quiet` ms before it went down, or at any time after (`lastScrollAt` later
+ * than `downAt`). Times are in ms on one clock; `lastScrollAt` is -Infinity if nothing has
+ * scrolled yet.
+ */
+export function tapCounts(downAt: number, lastScrollAt: number, quiet: number): boolean {
+  return downAt - lastScrollAt >= quiet;
+}
+
+/**
  * What a touch that has moved (dx, dy) pixels since it landed is doing. Under `slop` it is still
  * undecided (it may yet be a tap); past it, a mostly sideways move is a drag along the arc and
  * anything else is a scroll of the page, which must not rate. The band allows only vertical
  * panning, so the browser does not scroll a mostly sideways swipe; should it scroll anyway, it
- * cancels the pointer, and the move that decided the drag has not rated anything yet.
+ * cancels the pointer, and the dial then puts back the value it had before the drag.
  */
 export function classifyTouch(dx: number, dy: number, slop: number): "undecided" | "drag" | "scroll" {
   if (Math.hypot(dx, dy) < slop) return "undecided";

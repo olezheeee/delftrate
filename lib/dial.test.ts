@@ -12,6 +12,7 @@ import {
   entersZone,
   keyStep,
   snap,
+  tapCounts,
   valueFromPoint,
   zoneFor,
 } from "./dial";
@@ -162,6 +163,26 @@ describe("captionFor", () => {
     for (const scale of ["quality", "hardness"] as const) {
       for (let v = 0; v <= 10; v += 0.5) expect(captionFor(v, scale)).toBe(bandFor(v, scale));
     }
+  });
+});
+
+describe("tapCounts", () => {
+  it("counts when nothing has scrolled yet", () => {
+    expect(tapCounts(1000, -Infinity, 150)).toBe(true);
+  });
+  it("counts a scroll long before", () => {
+    expect(tapCounts(1000, 500, 150)).toBe(true);
+  });
+  it("counts a scroll exactly quiet before", () => {
+    expect(tapCounts(1000, 850, 150)).toBe(true);
+  });
+  it("does not count a scroll just before", () => {
+    expect(tapCounts(1000, 900, 150)).toBe(false);
+    expect(tapCounts(1000, 999, 150)).toBe(false);
+  });
+  it("does not count a scroll at or after the down", () => {
+    expect(tapCounts(1000, 1000, 150)).toBe(false);
+    expect(tapCounts(1000, 1200, 150)).toBe(false);
   });
 });
 
