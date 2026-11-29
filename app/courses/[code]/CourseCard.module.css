@@ -176,6 +176,8 @@
 .title {
   margin: 0;
   text-wrap: balance;
+  /* A long word ("Telecommunication") breaks rather than run out of the card on a narrow phone. */
+  overflow-wrap: anywhere;
 }
 
 /* The professor switcher. */
@@ -574,20 +576,18 @@
   background: var(--glass-track);
   box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.45);
 }
-/* A neon fill in the colour of the calendar scale. The bar sets --tone and a plain background
-   inline, and inline wins over any class, so the gradient needs !important. The fill grows by
-   width, not by scale: a scaled fill would squash its glow and its round end. */
+/* A neon fill in the colour of the calendar scale, which the bar sets as --tone. The fill grows
+   by width, not by scale: a scaled fill would squash its glow and its round end. */
 .fill {
   display: block;
   width: calc(var(--v) * 100%);
   height: 100%;
   border-radius: 9999px;
   background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--tone) 45%, transparent),
-      color-mix(in srgb, var(--tone) 95%, transparent)
-    )
-    !important;
+    90deg,
+    color-mix(in srgb, var(--tone) 45%, transparent),
+    color-mix(in srgb, var(--tone) 95%, transparent)
+  );
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.4),
     0 0 8px color-mix(in srgb, var(--tone) 70%, transparent),
@@ -646,6 +646,21 @@
 .card[data-js] [data-seen] .tip {
   opacity: 1;
   transform: none;
+}
+/* On paper nothing scrolls into view, so bars and tips that were never seen would print empty:
+   both take their final state there, with no transition. The parent class (.track, .tips) makes
+   these rules win over the reduced-motion ones further down as well. */
+@media print {
+  .card[data-js] .track .fill {
+    width: calc(var(--v) * 100%);
+    opacity: 1;
+    transition: none;
+  }
+  .card[data-js] .tips .tip {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 .tipNumber {
   color: var(--accent);

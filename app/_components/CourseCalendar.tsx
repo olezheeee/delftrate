@@ -191,7 +191,7 @@ export function CourseCalendar({
       {layout && layout.rows > 0 && (scores ? (
         <p className={styles.legend}>
           <span className={styles.legendItem}>
-            Difficulty, from the easiest
+            Difficulty (the number and the glow), from the easiest
             <span
               className={styles.scale}
               style={{ background: `linear-gradient(to right, ${LOAD_SCALE.join(", ")})` }}
@@ -299,6 +299,10 @@ function CourseLink({
   className: string;
   style: CSSProperties;
 }) {
+  // A rated course glows in the colour of its difficulty number. The glow is only for the eye.
+  // A score that is not a finite number (a bad row) gets no glow instead of breaking the page.
+  const score = numbers?.score ?? null;
+  const glow = score !== null && Number.isFinite(score) ? score : null;
   return (
     // No prefetch: the course sheet needs an account, and for a signed-out visitor every
     // prefetch would only be answered with the login page.
@@ -306,7 +310,8 @@ function CourseLink({
       href={courseHref(course.code, signedIn)}
       prefetch={false}
       className={className}
-      style={style}
+      style={glow === null ? style : ({ ...style, "--glow": difficultyColour(glow) } as CSSProperties)}
+      data-glow={glow === null ? undefined : ""}
       aria-label={
         `${course.code} ${course.name}, ${quarterLabel(course.quarters).toLowerCase()}` +
         (numbers ? `, ${ratingText(numbers)}` : "")
