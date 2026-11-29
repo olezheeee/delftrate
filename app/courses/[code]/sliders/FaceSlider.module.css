@@ -25,6 +25,8 @@
   width: 100%;
   height: 100%;
   overflow: visible;
+  /* The stars at the best rating: one gold on every tone. */
+  --star: rgb(255 210 92);
 }
 
 .head {
@@ -96,6 +98,65 @@
   opacity: 0.35;
 }
 
+.starEyes,
+.sparkles {
+  fill: var(--star);
+  filter: drop-shadow(0 0 2px rgb(255 210 92 / 0.8));
+}
+
+.starEyes path,
+.sparkles path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.starEyes path {
+  animation: eyeIn 300ms var(--ease) both;
+}
+
+.sparkles path {
+  animation: sparkIn 420ms var(--ease) both;
+}
+
+/* Two classes, so the delay outranks the animation shorthand of ".sparkles path". */
+.sparkles .spark1 {
+  animation-delay: 60ms;
+}
+
+.sparkles .spark2 {
+  animation-delay: 140ms;
+}
+
+.sparkles .spark3 {
+  animation-delay: 220ms;
+}
+
+@keyframes eyeIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sparkIn {
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(-45deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.3) rotate(10deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
 /* The line under the face and its dot: it shows where the press landed, without being a bar. */
 .line {
   position: absolute;
@@ -136,5 +197,10 @@
   .pupil,
   .dot {
     transition: none;
+  }
+
+  .starEyes path,
+  .sparkles path {
+    animation: none;
   }
 }

@@ -1,7 +1,7 @@
 /**
- * The pointer rules of the rating dial as a state machine, so every slider style follows them
+ * The pointer rules of the rating control as a state machine, so the face slider follows them
  * and they can be tested without a browser. The comments say why each rule exists; they were
- * learned on the dial (BeamDial.tsx), which this file ports for one kind of input: a position across the control.
+ * learned on the old rating dial (removed in Pack 21), which this file ports for one kind of input: a position across the control.
  */
 import { classifyTouch, tapCounts } from "./dial";
 
@@ -183,7 +183,7 @@ function onRelease(state: GestureState, e: GestureEvent, resolver: Resolver, ctx
   const stoppedScroll =
     tapped && pending.pointer !== "mouse" && !tapCounts(pending.at, ctx.lastScrollAt, TAP_QUIET_MS);
   if (e.type === "up" && !stoppedScroll) {
-    // As on the dial, every tap and every drag that ends here focuses the control, also when it
+    // As on the old dial, every tap and every drag that ends here focuses the control, also when it
     // rates nothing (the resolver gave null).
     effects.focus = true;
     const value = resolver.at(e.x, e.y);

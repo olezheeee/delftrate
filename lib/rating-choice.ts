@@ -1,4 +1,4 @@
-// Which lecturers a student rates, and how many dials that leaves. Pure functions, so the
+// Which lecturers a student rates, and how many ratings that leaves. Pure functions, so the
 // counting can be tested without the dialog.
 import { PROFESSOR_CRITERIA, SUBJECT_CRITERIA } from "@/lib/course-sheet";
 
@@ -31,7 +31,7 @@ export function ratingProgress(
   const rated = keys.filter((key) => rating[key] !== undefined).length;
   const picked = lecturerIds.some((id) => chosen.has(id));
   // A course with lecturers needs at least one of them, or the rating says nothing about teaching.
-  // Until one is chosen, the three dials of one lecturer count as still to rate, so the strip
+  // Until one is chosen, the three criteria of one lecturer count as still to rate, so the strip
   // never looks full while the rating cannot be finished.
   const needsChoice = lecturerIds.length > 0 && !picked;
   const total = keys.length + (needsChoice ? PROFESSOR_CRITERIA.length : 0);

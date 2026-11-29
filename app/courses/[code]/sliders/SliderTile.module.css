@@ -34,36 +34,25 @@
   min-width: 0;
 }
 
-/* It must fit the 73px content box of a tile on a 320px phone ("A · Classic"); see the phone
-   rule below. If a font is wider than expected, it is cut rather than sticking out. */
-.tag {
-  align-self: flex-start;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  box-sizing: border-box;
-  margin-bottom: var(--s-4);
-  padding: 1px 6px;
-  border-radius: 9999px;
-  border: 1px solid var(--glass-edge-soft);
-  background: var(--glass-track);
-  font-family: var(--mono);
-  font-size: 10px;
-  line-height: 14px;
-  letter-spacing: 0.02em;
-  color: hsl(var(--fg) / 0.7);
-  white-space: nowrap;
-}
-
 .label {
   font-family: var(--sans);
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
   color: hsl(var(--fg));
-  /* No automatic hyphens: they break words that fit a line by themselves ("ma-terial"). Only a
-     word longer than the whole line is broken ("Approachability" on a 320px phone). */
+  /* No automatic hyphens: they break words that fit a line by themselves ("ma-terial"). The two
+     longest names carry soft hyphens (tileLabel), so on a 320px phone they break at a syllable
+     ("Approach-ability"); any other word longer than the whole line is still broken. */
   overflow-wrap: anywhere;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .hint {
@@ -88,7 +77,7 @@
   outline-offset: 2px;
 }
 
-/* Each style sets its own fixed height inside. */
+/* The face sets its own fixed height inside. */
 .control {
   position: relative;
   min-width: 0;
@@ -167,14 +156,6 @@
 @media (max-width: 520px) {
   .tile {
     padding: var(--s-8);
-  }
-
-  /* 11 characters at 9px mono (about 5.4px each) plus 8px of padding and the border: about 70px. */
-  .tag {
-    padding: 1px 4px;
-    font-size: 9px;
-    line-height: 13px;
-    letter-spacing: 0;
   }
 
   .label {

@@ -57,7 +57,7 @@ export type RatingGesture = {
   rated: boolean;
   zone: Zone | null; // zoneFor(value, scale)
   pressed: boolean; // a pointer is down on the control
-  following: boolean; // a drag is rating live: styles turn their position transitions off
+  following: boolean; // a drag is rating live: the face turns its position transitions off
   sliderProps: SliderElementProps;
   /** The pointer handlers for the input element. One pointer at a time. */
   bind: (spec: InputSpec) => InputHandlers;
@@ -67,8 +67,7 @@ export type RatingGesture = {
 // document in the capture phase sees scrolls of the page and of every element that scrolls on
 // its own (a dialog, later). It is installed when the module loads because it must already be
 // listening when the scroll happens, before any finger touches a control. One listener serves
-// every control. The guard is for the server render. The dial keeps a listener of its own; a
-// second one costs nothing.
+// every control. The guard is for the server render.
 let lastScrollAt = -Infinity;
 if (typeof document !== "undefined") {
   document.addEventListener(
@@ -86,17 +85,17 @@ function pointerKind(type: string): PointerKind {
 }
 
 /**
- * Everything the pointer and the keyboard do to a rating control, the same for every style: the
- * rules of the dial in lib/rating-gesture.ts, the keys, the zone effects and the aria values.
- * A style supplies only what it draws and where on it a pointer means which value.
+ * Everything the pointer and the keyboard do to a rating control: the pointer rules in
+ * lib/rating-gesture.ts, the keys, the zone effects and the aria values. The control
+ * (FaceSlider) supplies only what it draws and where on it a pointer means which value.
  *
- * `fx` is the style's own ref to the element the tremble and the bounce play on. It must be a
+ * `fx` is the control's own ref to the element the tremble and the bounce play on. It must be a
  * child of the input element, never the input element or an ancestor of it: pointer positions
  * are measured from the input element, which must not move.
  *
  * What this returns holds no ref, on purpose. The React compiler's lint treats an object as a
  * ref once any part of it is used as one (passed to `ref=`), and then flags every later read of
- * it during render (`g.rated`, `g.bind(…)`). So the style owns the fx ref and passes it in, and
+ * it during render (`g.rated`, `g.bind(…)`). So the control owns the fx ref and passes it in, and
  * the role="slider" element is found from the event (`closest`) instead of through a ref. The
  * refs this hook keeps (`stateRef`, `committed`, `fx`) are read only inside event handlers and
  * effects; `bind()` only creates the handlers.

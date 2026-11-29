@@ -2,23 +2,18 @@ import { describe, expect, it } from "vitest";
 import {
   EXTREME_COLOUR,
   TOP_COLOUR,
-  angleForValue,
   band,
   bandFor,
   captionFor,
-  beamShape,
   classifyTouch,
   dialColour,
   entersZone,
   keyStep,
   snap,
   tapCounts,
-  valueFromPoint,
   zoneFor,
 } from "./dial";
 import { loadColour, teachColour } from "./calendar";
-
-const c = { x: 100, y: 100 };
 
 describe("snap", () => {
   it("rounds to the nearest half", () => {
@@ -29,44 +24,6 @@ describe("snap", () => {
   it("clamps", () => {
     expect(snap(-3)).toBe(0);
     expect(snap(12)).toBe(10);
-  });
-});
-
-describe("angleForValue", () => {
-  it("maps the ends and the middle", () => {
-    expect(angleForValue(0)).toBe(180);
-    expect(angleForValue(5)).toBe(270);
-    expect(angleForValue(10)).toBe(360);
-    expect(angleForValue(2.5)).toBe(225);
-  });
-  it("stays within 180..360", () => {
-    expect(angleForValue(-1)).toBe(180);
-    expect(angleForValue(99)).toBe(360);
-  });
-});
-
-describe("valueFromPoint", () => {
-  it("reads the arc", () => {
-    expect(valueFromPoint(c, { x: 20, y: 100 })).toBe(0);
-    expect(valueFromPoint(c, { x: 100, y: 20 })).toBe(5);
-    expect(valueFromPoint(c, { x: 180, y: 100 })).toBe(10);
-    expect(valueFromPoint(c, { x: 100 - 50, y: 100 - 50 })).toBe(2.5);
-    expect(valueFromPoint(c, { x: 150, y: 50 })).toBe(7.5);
-  });
-  it("snaps", () => {
-    const a = (v: number) => (angleForValue(v) * Math.PI) / 180;
-    const p = (v: number) => ({ x: 100 + 50 * Math.cos(a(v)), y: 100 + 50 * Math.sin(a(v)) });
-    expect(valueFromPoint(c, p(4.74))).toBe(4.5);
-    expect(valueFromPoint(c, p(4.76))).toBe(5);
-  });
-  it("sends points below the centre line to the nearer end", () => {
-    expect(valueFromPoint(c, { x: 40, y: 140 })).toBe(0);
-    expect(valueFromPoint(c, { x: 160, y: 140 })).toBe(10);
-    expect(valueFromPoint(c, { x: 99, y: 101 })).toBe(0);
-    expect(valueFromPoint(c, { x: 101, y: 101 })).toBe(10);
-  });
-  it("returns null at the centre", () => {
-    expect(valueFromPoint(c, c)).toBeNull();
   });
 });
 
@@ -112,18 +69,6 @@ describe("band", () => {
     expect(band(8.5)).toBe("Good");
     expect(band(9)).toBe("Excellent");
     expect(band(10)).toBe("Excellent");
-  });
-});
-
-describe("beamShape", () => {
-  it("grows with the value", () => {
-    const lo = beamShape(0);
-    const hi = beamShape(10);
-    expect(lo.halfWidth).toBeCloseTo(6);
-    expect(lo.opacity).toBeCloseTo(0.1);
-    expect(hi.halfWidth).toBeCloseTo(14);
-    expect(hi.opacity).toBeCloseTo(0.28);
-    expect(beamShape(5).halfWidth).toBeCloseTo(10);
   });
 });
 

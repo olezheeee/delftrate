@@ -2,18 +2,13 @@ import { describe, expect, it } from "vitest";
 import { captionFor } from "./dial";
 import {
   FACE_INSET,
+  FACE_STARS,
+  tileLabel,
   UNRATED_CAPTION,
   allCaptions,
-  blobShape,
   faceShape,
-  fillLevelY,
   formatValue,
-  glossMouth,
-  lineFace,
-  moodStep,
-  mouthPath,
   round2,
-  rowFaces,
   starPath,
   valueFromTrack,
   valueText,
@@ -32,7 +27,7 @@ describe("valueText", () => {
   it("says not rated yet for null", () => {
     expect(valueText(null, "quality")).toBe("Not rated yet");
   });
-  it("gives the number and the plain band word, as BeamDial does", () => {
+  it("gives the number and the plain band word, as the caption does", () => {
     expect(valueText(7.5, "hardness")).toBe("7.5 out of 10, Hard");
     expect(valueText(8, "quality")).toBe("8 out of 10, Good");
     expect(valueText(0, "hardness")).toBe("0 out of 10, Very easy");
@@ -91,7 +86,7 @@ describe("valueFromTrack", () => {
 
 describe("faceShape", () => {
   it("sleeps when unrated", () => {
-    expect(faceShape(null, "quality")).toEqual({ asleep: true, mood: 0, look: 0, sweat: false, glow: false });
+    expect(faceShape(null, "quality")).toEqual({ asleep: true, mood: 0, look: 0, sweat: false, stars: false });
   });
   it("is happier the higher a quality value is", () => {
     expect(faceShape(9, "quality").mood).toBeGreaterThan(0);
@@ -112,10 +107,17 @@ describe("faceShape", () => {
     expect(faceShape(8.5, "hardness").sweat).toBe(false);
     expect(faceShape(10, "quality").sweat).toBe(false);
   });
-  it("glows only for quality from 9.5", () => {
-    expect(faceShape(9.5, "quality").glow).toBe(true);
-    expect(faceShape(9, "quality").glow).toBe(false);
-    expect(faceShape(10, "hardness").glow).toBe(false);
+  it("shows stars at the best end of each scale", () => {
+    expect(faceShape(9, "quality").stars).toBe(false);
+    expect(faceShape(9.5, "quality").stars).toBe(true);
+    expect(faceShape(10, "quality").stars).toBe(true);
+    expect(faceShape(0, "quality").stars).toBe(false);
+    expect(faceShape(0, "hardness").stars).toBe(true);
+    expect(faceShape(0.5, "hardness").stars).toBe(true);
+    expect(faceShape(1, "hardness").stars).toBe(false);
+    expect(faceShape(10, "hardness").stars).toBe(false);
+    expect(faceShape(10, "hardness").sweat).toBe(true);
+    expect(faceShape(null, "hardness").stars).toBe(false);
   });
   it("rounds to two decimals", () => {
     expect(faceShape(6.5, "quality").mood).toBe(0.3);
@@ -139,110 +141,51 @@ describe("FACE_INSET", () => {
   });
 });
 
-describe("moodStep", () => {
-  it("cuts the mood into five steps at 0.6, 0.2, -0.2 and -0.6", () => {
-    const cases: [number, number][] = [
-      [1, 2], [0.6, 2], [0.59, 1], [0.2, 1], [0.19, 0], [0, 0],
-      [-0.19, 0], [-0.2, -1], [-0.59, -1], [-0.6, -2], [-1, -2],
-    ];
-    for (const [mood, step] of cases) expect(moodStep(mood)).toBe(step);
-  });
-  it("gives the step of a face value", () => {
-    const step = (v: number, scale: "quality" | "hardness") => moodStep(faceShape(v, scale).mood);
-    expect([4, 5, 6].map((v) => step(v, "quality"))).toEqual([-1, 0, 1]);
-    expect([4, 5, 6].map((v) => step(v, "hardness"))).toEqual([1, 0, -1]);
-  });
-});
-
-describe("mouthPath", () => {
-  it("draws a smile and a frown", () => {
-    expect(mouthPath(50, 55, 14, 12)).toBe("M36 55 Q50 67 64 55");
-    expect(mouthPath(50, 46, 22, -18)).toBe("M28 46 Q50 28 72 46");
-  });
-});
-
-describe("blobShape", () => {
-  it("squashes up when happy and melts down when unhappy", () => {
-    expect(blobShape(0)).toEqual({ sx: 1, sy: 1, melt: 0 });
-    expect(blobShape(1)).toEqual({ sx: 0.92, sy: 1.12, melt: 0 });
-    expect(blobShape(-1)).toEqual({ sx: 1.3, sy: 0.58, melt: 1 });
-    expect(blobShape(-0.5)).toEqual({ sx: 1.15, sy: 0.79, melt: 0.5 });
-    expect(blobShape(0.33)).toEqual({ sx: 0.97, sy: 1.04, melt: 0 });
-  });
-});
-
-describe("lineFace", () => {
-  it("picks the eyes by mood step", () => {
-    expect([1, 0.4, 0, -0.4, -1].map((m) => lineFace(m).eyes)).toEqual(["arc", "dot", "dot", "worried", "squeeze"]);
-  });
-  it("sets the mouth from the mood", () => {
-    expect(lineFace(1)).toMatchObject({ bend: 18, halfWidth: 26 });
-    expect(lineFace(-0.5)).toMatchObject({ bend: -9, halfWidth: 20 });
-  });
-});
-
-describe("rowFaces", () => {
-  const lifts = (v: number | null) => rowFaces(v, "quality").map((f) => f.lift);
-  it("has five faces, the moods running with the scale", () => {
-    const quality = rowFaces(null, "quality");
-    expect(quality.map((f) => f.at)).toEqual([0, 0.25, 0.5, 0.75, 1]);
-    expect(quality.map((f) => f.mood)).toEqual([-1, -0.5, 0, 0.5, 1]);
-    expect(quality.every((f) => f.lift === 0)).toBe(true);
-    expect(rowFaces(null, "hardness").map((f) => f.mood)).toEqual([1, 0.5, 0, -0.5, -1]);
-  });
-  it("lifts the faces nearest the value", () => {
-    expect(lifts(5)).toEqual([0, 0, 1, 0, 0]);
-    expect(lifts(4)).toEqual([0, 0.4, 0.6, 0, 0]);
-    expect(lifts(6)).toEqual([0, 0, 0.6, 0.4, 0]);
-    expect(lifts(10)).toEqual([0, 0, 0, 0, 1]);
-    expect(lifts(0.5)).toEqual([0.8, 0.2, 0, 0, 0]);
-  });
-});
-
-describe("fillLevelY", () => {
-  it("shows no liquid when unrated, a little at 0 and runs to 8 (full) at 10", () => {
-    expect([null, 0, 5, 7.5, 10].map(fillLevelY)).toEqual([72, 64, 36, 22, 8]);
-  });
-  it("rounds to two decimals", () => {
-    expect(fillLevelY(0.5)).toBe(61.2);
-    expect(fillLevelY(9.5)).toBe(10.8);
-  });
-});
-
 describe("starPath", () => {
   it("draws a four-pointed star, the first tip straight up", () => {
     expect(starPath(0, 0, 10, 4, 4)).toBe("M0 -10 L2.83 -2.83 L10 0 L2.83 2.83 L0 10 L-2.83 2.83 L-10 0 L-2.83 -2.83 Z");
   });
 });
 
-describe("glossMouth", () => {
-  it("opens wide with a tongue at the top step", () => {
-    expect(glossMouth(1)).toEqual({
-      d: "M34 47 Q50 75 66 47 Z",
-      filled: true,
-      tongue: { cy: 61, rx: 9.6, ry: 8.4 },
-    });
+describe("FACE_STARS", () => {
+  it("draws the eyes and the sparkles", () => {
+    expect(FACE_STARS.eyes[0]).toBe(
+      "M38 28 L39.53 31.9 L43.71 32.15 L40.47 34.8 L41.53 38.85 L38 36.6 L34.47 38.85 L35.53 34.8 L32.29 32.15 L36.47 31.9 Z",
+    );
+    expect(FACE_STARS.eyes[1]).toBe(
+      "M62 28 L63.53 31.9 L67.71 32.15 L64.47 34.8 L65.53 38.85 L62 36.6 L58.47 38.85 L59.53 34.8 L56.29 32.15 L60.47 31.9 Z",
+    );
+    expect(FACE_STARS.sparkles[0]).toBe("M14 10 L15.27 14.73 L20 16 L15.27 17.27 L14 22 L12.73 17.27 L8 16 L12.73 14.73 Z");
+    expect(FACE_STARS.sparkles[1]).toBe("M87 15 L88.06 18.94 L92 20 L88.06 21.06 L87 25 L85.94 21.06 L82 20 L85.94 18.94 Z");
+    expect(FACE_STARS.sparkles[2]).toBe("M88 54 L88.85 57.15 L92 58 L88.85 58.85 L88 62 L87.15 58.85 L84 58 L87.15 57.15 Z");
   });
-  it("has no tongue one step lower", () => {
-    const m = glossMouth(0.4);
-    expect(m.tongue).toBeNull();
-    expect(m.filled).toBe(true);
-  });
-  it("is an open line when neutral", () => {
-    expect(glossMouth(0)).toEqual({ d: "M41 50 Q50 50 59 50", filled: false, tongue: null });
-  });
-  it("is a filled frown when unhappy", () => {
-    const m = glossMouth(-1);
-    expect(m.d).toBe("M38 56 Q50 36 62 56 Z");
-    expect(m.filled).toBe(true);
-  });
-  it("writes no -0 and no more than two decimals for any mood", () => {
-    for (let i = -10; i <= 10; i++) {
-      const m = glossMouth(i / 10);
-      const text = JSON.stringify(m);
-      expect(text).not.toContain("-0 ");
-      expect(text).not.toMatch(/-0[^.\d]/);
-      expect(text).not.toMatch(/\d\.\d{3,}/);
+  const points = (d: string) =>
+    [...d.matchAll(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
+  it("keeps every point inside the viewBox", () => {
+    for (const d of [...FACE_STARS.eyes, ...FACE_STARS.sparkles]) {
+      const pts = points(d);
+      expect(pts.length).toBeGreaterThan(0);
+      for (const [x, y] of pts) {
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(x).toBeLessThanOrEqual(100);
+        expect(y).toBeGreaterThanOrEqual(0);
+        expect(y).toBeLessThanOrEqual(80);
+      }
     }
+  });
+  it("keeps every sparkle point outside the head", () => {
+    for (const d of FACE_STARS.sparkles) {
+      for (const [x, y] of points(d)) expect(Math.hypot(x - 50, y - 40)).toBeGreaterThan(32);
+    }
+  });
+});
+
+describe("tileLabel", () => {
+  it("puts a soft hyphen at a syllable in the two longest criterion names", () => {
+    expect(tileLabel("Understanding")).toBe("Under\u00ADstanding");
+    expect(tileLabel("Approachability")).toBe("Approach\u00ADability");
+  });
+  it("leaves every other label as it is", () => {
+    for (const label of ["Difficulty", "Exam level", "Interest", "Engagement"]) expect(tileLabel(label)).toBe(label);
   });
 });
