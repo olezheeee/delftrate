@@ -41,6 +41,10 @@
   border-color: rgba(127, 208, 247, 0.5);
   box-shadow: inset 0 -3px 0 rgba(127, 208, 247, 0.6);
 }
+.value.unsaved {
+  border-style: dashed;
+  border-color: #ffd27f;
+}
 .value[aria-pressed="true"] {
   background: var(--accent);
   border-color: var(--accent);
@@ -92,4 +96,9 @@
   margin: 0;
   font-size: 13px;
   color: #ffc9c9;
+}
+.unsavedNote {
+  grid-column: 1 / -1;
+  font-size: 13px;
+  color: #ffd27f;
 }

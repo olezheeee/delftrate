@@ -1,4 +1,4 @@
--- DelftRate schema, part 10: what the admin panel needs to read.
+-- DelftRate schema, part 15: what the admin panel needs to read.
 --
 --   1. A log of who hid or showed a professor. Votes already have one (manual_vote_changes);
 --      hiding a professor changes what every student sees, so it gets one too.
@@ -40,6 +40,15 @@ begin
   return null;
 end;
 $$;
+
+-- A professor created hidden by an admin through the API is logged as hidden by that admin.
+-- One created visible is the normal case and writes nothing, and so do inserts without a
+-- signed-in user (the example data in seed.sql, the course import), which no admin made.
+create trigger professors_log_hidden_insert
+  after insert on public.professors
+  for each row
+  when (new.hidden and auth.uid() is not null)
+  execute function private.log_professor_visibility_change();
 
 -- Only a real change of the flag is logged: a rename, or saving the same value again,
 -- writes nothing.

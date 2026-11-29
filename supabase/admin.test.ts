@@ -89,6 +89,20 @@ describe("the professor visibility log", () => {
     expect(await log()).toHaveLength(1);
   });
 
+  it("logs a professor that an admin creates hidden, and shows it in the change log", async () => {
+    await rows(admin, "insert into public.professors (name, hidden) values ('Eve', true)");
+    await rows(admin, "insert into public.professors (name) values ('Visible')");
+    const eve = await one<string>("select id from public.professors where name = 'Eve'");
+    expect(await log()).toEqual([{ changed_by: admin, professor_id: eve, hidden: true }]);
+    const result = await rows(admin, "select kind, professor_name, hidden from public.admin_change_log()");
+    expect(result).toEqual([{ kind: "visibility", professor_name: "Eve", hidden: true }]);
+  });
+
+  it("does not log a hidden professor inserted without a signed-in user (seed, import)", async () => {
+    await db.query("insert into public.professors (name, hidden) values ('Seeded', true)");
+    expect(await log()).toEqual([]);
+  });
+
   it("keeps a line after the professor is removed", async () => {
     await setHidden(admin, bob, true);
     await rows(admin, "delete from public.professors where id = $1", [bob]);
@@ -117,7 +131,18 @@ describe("admin_activity() and admin_change_log()", () => {
     // Rating again replaces the rating, so it is still one.
     await rows(other, "select public.submit_rating($1, $2, 7, 7, 7, 7, 7, 7)", [cse, ada]);
 
-    const result = await rows(admin, "select * from public.admin_activity()");
+    // now() is fixed inside a transaction, so setting the time and reading "today" in one
+    // transaction cannot be split by midnight in Amsterdam.
+    const result = (
+      await db.transaction(async (tx) => {
+        await tx.query("update public.profiles set created_at = now() where id = $1", [student]);
+        await tx.exec("set local role authenticated");
+        await tx.query("select set_config('request.jwt.claims', $1, true)", [
+          JSON.stringify({ sub: admin, role: "authenticated" }),
+        ]);
+        return tx.query<Row>("select * from public.admin_activity()");
+      })
+    ).rows;
     expect(result).toEqual([
       {
         programme_id: "AE",
@@ -227,11 +252,24 @@ describe("admin_activity() and admin_change_log()", () => {
     it("shows nulls for an account, course and professor that are gone", async () => {
       await db.query("delete from auth.users where id = $1", [admin]);
       await db.query("delete from public.professors where id = $1", [bob]);
+      await db.query("delete from public.courses where id = $1", [cse]);
       // The admin is gone, so read it as another admin.
       const reader = await createUser(db, { programme: "CSE", admin: true });
       const result = await rows(reader, "select * from public.admin_change_log()");
-      expect(result).toHaveLength(4);
-      expect(result[0]).toMatchObject({ kind: "visibility", changed_by_email: null, professor_id: bob, professor_name: null });
+      // Deleting the course removed its manual votes, which logs two "to zero" lines (newest).
+      expect(result).toHaveLength(6);
+      expect(result.map((r) => r.kind)).toEqual(["votes", "votes", "visibility", "votes", "visibility", "votes"]);
+      // The course is gone: no vote line has a course code any more (an inner join would drop them).
+      const voteLines = result.filter((r) => r.kind === "votes");
+      expect(voteLines).toHaveLength(4);
+      for (const line of voteLines) {
+        expect(line.course_code).toBeNull();
+        expect(line.course_id).toBe(cse);
+        expect(line.changed_by_email).toBeNull();
+      }
+      expect(result[0]).toMatchObject({ criterion: "engagement", new_count: 0 });
+      expect(result[1]).toMatchObject({ criterion: "difficulty", new_count: 0 });
+      expect(result[2]).toMatchObject({ kind: "visibility", changed_by_email: null, professor_id: bob, professor_name: null });
     });
   });
 });

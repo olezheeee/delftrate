@@ -6,10 +6,6 @@ import type { ManualVoteRow } from "@/lib/admin/manual-votes";
 import type { ProfessorStatsRow, SubjectStatsRow } from "@/lib/score";
 import { createClient } from "@/lib/supabase/server";
 
-// The minimum number of votes before students see an average. The database's min_votes() is
-// the source of truth (enough_votes comes from it); this constant is only for the message.
-export const MIN_VOTES = 10;
-
 export type AdminCourse = {
   course: { id: string; code: string; name: string; programme: string; year: number };
   subject: SubjectStatsRow | null;
@@ -20,6 +16,8 @@ export type AdminCourse = {
     stats: ProfessorStatsRow | null;
   }>;
   manualVotes: ManualVoteRow[];
+  /** The votes needed before students see an average: the database's min_votes(). */
+  minVotes: number;
 };
 
 export type CriterionRow = {
@@ -68,13 +66,14 @@ export function professorCriteria(row: ProfessorStatsRow | null): CriterionRow[]
  */
 export function visibilityLabel(
   row: { enough_votes: boolean; votes: number } | null,
+  minVotes: number,
   hidden = false,
 ): { visible: boolean; text: string } {
   if (hidden) return { visible: false, text: "Hidden from students" };
   if (row?.enough_votes) return { visible: true, text: "Visible to students" };
   return {
     visible: false,
-    text: `Not visible to students yet — ${row?.votes ?? 0} of ${MIN_VOTES} votes`,
+    text: `Not visible to students yet — ${row?.votes ?? 0} of ${minVotes} votes`,
   };
 }
 
@@ -89,11 +88,12 @@ export async function getAdminCourse(code: string): Promise<AdminCourse | null> 
   if (error) throw new Error(`The course could not be read: ${error.message}`);
   if (!course) return null;
 
-  const [links, subject, professorStats, manual] = await Promise.all([
+  const [links, subject, professorStats, manual, minVotes] = await Promise.all([
     supabase.from("course_professors").select("professors (id, name, hidden)").eq("course_id", course.id),
     supabase.rpc("course_subject_stats", { p_course_id: course.id }),
     supabase.rpc("course_professor_stats", { p_course_id: course.id }),
     supabase.from("manual_votes").select("professor_id, criterion, value, count").eq("course_id", course.id),
+    supabase.rpc("min_votes"),
   ]);
   if (links.error) throw new Error(`The professors could not be read: ${links.error.message}`);
   if (subject.error) throw new Error(`The subject averages could not be read: ${subject.error.message}`);
@@ -101,6 +101,7 @@ export async function getAdminCourse(code: string): Promise<AdminCourse | null> 
     throw new Error(`The professor averages could not be read: ${professorStats.error.message}`);
   }
   if (manual.error) throw new Error(`The manual votes could not be read: ${manual.error.message}`);
+  if (minVotes.error) throw new Error(`The minimum votes could not be read: ${minVotes.error.message}`);
 
   const statsById = new Map((professorStats.data as ProfessorStatsRow[]).map((row) => [row.professor_id, row]));
   const professors = links.data
@@ -119,5 +120,6 @@ export async function getAdminCourse(code: string): Promise<AdminCourse | null> 
     subject: (subject.data[0] as SubjectStatsRow | undefined) ?? null,
     professors,
     manualVotes: manual.data,
+    minVotes: minVotes.data,
   };
 }

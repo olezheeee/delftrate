@@ -387,17 +387,17 @@ export type Database = {
         Args: { p_course_id?: string; p_limit?: number }
         Returns: {
           changed_at: string
-          changed_by_email: string
-          course_code: string
-          course_id: string
-          criterion: Database["public"]["Enums"]["criterion"]
-          hidden: boolean
+          changed_by_email: string | null
+          course_code: string | null
+          course_id: string | null
+          criterion: Database["public"]["Enums"]["criterion"] | null
+          hidden: boolean | null
           kind: string
-          new_count: number
-          old_count: number
-          professor_id: string
-          professor_name: string
-          value: number
+          new_count: number | null
+          old_count: number | null
+          professor_id: string | null
+          professor_name: string | null
+          value: number | null
         }[]
       }
       calendar_scores: {

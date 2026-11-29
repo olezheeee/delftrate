@@ -36,7 +36,7 @@ describe("describeChange", () => {
       ["engagement", "Engagement"],
       ["understanding", "Understanding"],
       ["approachability", "Approachability"],
-    ]) {
+    ] as const) {
       const d = describeChange({ ...base, criterion });
       expect(d.what.startsWith(`${label}, value 5`)).toBe(true);
       expect(d.where).toBe("CS4000 · Dr X");

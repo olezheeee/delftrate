@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { MAX_COUNT, MAX_VALUE, manualTotal } from "@/lib/admin/manual-votes";
+import { MAX_COUNT, MAX_VALUE, changedDrafts, manualTotal, startValue } from "@/lib/admin/manual-votes";
 import { setManualVotes } from "./actions";
 import styles from "./ManualVotes.module.css";
 
@@ -19,44 +19,64 @@ const VALUES = Array.from({ length: MAX_VALUE + 1 }, (_, i) => i);
 export function ManualVotes({ courseId, professorId, criterion, label, initial }: Props) {
   const id = useId();
   const [stored, setStored] = useState<Map<number, number>>(() => new Map(initial));
+  // One unsaved count per value. Switching to another value keeps all of them, and Save writes
+  // every one that differs from the stored count, so no slider position is lost.
+  const [drafts, setDrafts] = useState<Map<number, number>>(() => new Map());
   // The page is refreshed after every change, also one made by another admin in the meantime:
-  // the counts from the server then win over what this editor remembered.
+  // the counts from the server then win over what this editor remembered. Unsaved drafts stay,
+  // because a refresh also arrives between the values of a Save that writes several one by
+  // one; only a draft that now equals the stored count is dropped.
   const initialKey = JSON.stringify(initial);
   const [seen, setSeen] = useState(initialKey);
   if (initialKey !== seen) {
+    const fresh = new Map(initial);
     setSeen(initialKey);
-    setStored(new Map(initial));
+    setStored(fresh);
+    setDrafts((prev) => new Map([...prev].filter(([v, n]) => n !== (fresh.get(v) ?? 0))));
   }
-  const [value, setValue] = useState(5);
-  // The unsaved slider position for the selected value. Switching to another value drops it,
-  // so the slider always shows the stored count of a value it has just switched to.
-  const [draft, setDraft] = useState<number | null>(null);
+  const [value, setValue] = useState(() => startValue(stored));
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   const storedCount = stored.get(value) ?? 0;
-  const count = draft ?? storedCount;
-  const dirty = count !== storedCount;
+  const count = drafts.get(value) ?? storedCount;
+  const unsaved = changedDrafts(stored, drafts);
+
+  function setDraft(v: number, n: number) {
+    setDrafts((prev) => {
+      const next = new Map(prev);
+      if (n === (stored.get(v) ?? 0)) next.delete(v);
+      else next.set(v, n);
+      return next;
+    });
+  }
 
   function save() {
-    const saving = { value, count };
+    const saving = unsaved;
     setError(null);
     startTransition(async () => {
       // A thrown action (no network, the session ended) would otherwise replace the whole page
-      // with the error screen; the unsaved position stays so it can be saved again.
+      // with the error screen. Values are saved one by one, lowest first; on the first failure
+      // the rest stay as unsaved drafts so they can be saved again.
       try {
-        const result = await setManualVotes({
-          courseId,
-          professorId,
-          criterion,
-          value: saving.value,
-          count: saving.count,
-        });
-        if (result.ok) {
-          setStored((prev) => new Map(prev).set(saving.value, saving.count));
-          setDraft(null);
-        } else {
-          setError(result.error);
+        for (const [v, n] of saving) {
+          const result = await setManualVotes({
+            courseId,
+            professorId,
+            criterion,
+            value: v,
+            count: n,
+          });
+          if (!result.ok) {
+            setError(result.error);
+            return;
+          }
+          setStored((prev) => new Map(prev).set(v, n));
+          setDrafts((prev) => {
+            const next = new Map(prev);
+            next.delete(v);
+            return next;
+          });
         }
       } catch {
         setError("The votes could not be saved. Reload the page and try again.");
@@ -76,17 +96,18 @@ export function ManualVotes({ courseId, professorId, criterion, label, initial }
       <div className={styles.values} role="group" aria-label={`Value of the manual votes for ${label}`}>
         {VALUES.map((v) => {
           const has = (stored.get(v) ?? 0) > 0;
+          const draft = unsaved.find(([uv]) => uv === v)?.[1];
+          const base = has ? `${v}, has ${stored.get(v)} votes` : `${v}`;
           return (
             <button
               key={v}
               type="button"
-              className={`${styles.value} ${has ? styles.has : ""}`}
+              className={`${styles.value} ${has ? styles.has : ""} ${draft !== undefined ? styles.unsaved : ""}`}
               aria-pressed={v === value}
-              aria-label={has ? `${v}, has ${stored.get(v)} votes` : `${v}`}
+              aria-label={draft !== undefined ? `${base}, ${draft} not saved` : base}
               disabled={pending}
               onClick={() => {
                 setValue(v);
-                setDraft(null);
                 setError(null);
               }}
             >
@@ -106,14 +127,19 @@ export function ManualVotes({ courseId, professorId, criterion, label, initial }
           step={1}
           value={count}
           disabled={pending}
-          onChange={(e) => setDraft(Number(e.target.value))}
+          onChange={(e) => setDraft(value, Number(e.target.value))}
         />
         <output htmlFor={`${id}-count`} className={styles.number}>
           {count}
         </output>
-        <button type="button" className={styles.save} disabled={!dirty || pending} onClick={save}>
+        <button type="button" className={styles.save} disabled={unsaved.length === 0 || pending} onClick={save}>
           {pending ? "Saving…" : "Save"}
         </button>
+        {unsaved.length > 0 ? (
+          <span className={styles.unsavedNote}>
+            {unsaved.length} {unsaved.length === 1 ? "value" : "values"} not saved yet
+          </span>
+        ) : null}
       </div>
 
       {error ? (

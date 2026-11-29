@@ -115,3 +115,26 @@ export function manualTotal(counts: ReadonlyMap<number, number>): number {
   for (const n of counts.values()) total += n;
   return total;
 }
+
+/** The unsaved drafts that differ from what is stored, sorted by value. A missing stored count is 0. */
+export function changedDrafts(
+  stored: ReadonlyMap<number, number>,
+  drafts: ReadonlyMap<number, number>,
+): Array<[number, number]> {
+  return [...drafts.entries()]
+    .filter(([value, count]) => count !== (stored.get(value) ?? 0))
+    .sort((a, b) => a[0] - b[0]);
+}
+
+/** The value an editor opens on: the stored value with the most votes (the lowest on a tie), else 5. */
+export function startValue(stored: ReadonlyMap<number, number>): number {
+  let best: number | null = null;
+  let bestCount = 0;
+  for (const [value, count] of stored) {
+    if (count > bestCount || (count === bestCount && best !== null && count > 0 && value < best)) {
+      best = value;
+      bestCount = count;
+    }
+  }
+  return best ?? 5;
+}

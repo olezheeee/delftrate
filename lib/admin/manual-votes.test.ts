@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupManualVotes, manualTotal, parseHiddenInput, parseManualVoteInput, voteKey } from "./manual-votes";
+import { changedDrafts, groupManualVotes, manualTotal, parseHiddenInput, parseManualVoteInput, startValue, voteKey } from "./manual-votes";
 
 const C = "11111111-1111-4111-8111-111111111111";
 const P = "22222222-2222-4222-8222-222222222222";
@@ -75,5 +75,34 @@ describe("groupManualVotes and manualTotal", () => {
   it("sums counts", () => {
     expect(manualTotal(grouped.get(voteKey(null, "difficulty"))!)).toBe(32);
     expect(manualTotal(new Map())).toBe(0);
+  });
+});
+
+describe("changedDrafts", () => {
+  it("returns every changed value, so two drafts are both saved", () => {
+    const drafts = new Map([[8, 10], [5, 30]]);
+    expect(changedDrafts(new Map(), drafts)).toEqual([[5, 30], [8, 10]]);
+  });
+  it("ignores a draft equal to the stored count, and treats missing as 0", () => {
+    const stored = new Map([[5, 3]]);
+    expect(changedDrafts(stored, new Map([[5, 3], [7, 0]]))).toEqual([]);
+    expect(changedDrafts(stored, new Map([[5, 0], [7, 1]]))).toEqual([[5, 0], [7, 1]]);
+  });
+  it("returns nothing without drafts", () => {
+    expect(changedDrafts(new Map([[1, 1]]), new Map())).toEqual([]);
+  });
+});
+
+describe("startValue", () => {
+  it("is 5 without stored votes", () => {
+    expect(startValue(new Map())).toBe(5);
+    expect(startValue(new Map([[2, 0]]))).toBe(5);
+  });
+  it("is the value with the most votes", () => {
+    expect(startValue(new Map([[8, 4]]))).toBe(8);
+    expect(startValue(new Map([[3, 2], [9, 7], [6, 1]]))).toBe(9);
+  });
+  it("takes the lowest value on a tie", () => {
+    expect(startValue(new Map([[9, 4], [2, 4], [6, 1]]))).toBe(2);
   });
 });

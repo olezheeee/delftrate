@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ProfessorStatsRow, SubjectStatsRow } from "@/lib/score";
-import { formatAverage, MIN_VOTES, professorCriteria, subjectCriteria, visibilityLabel } from "./course";
+import { formatAverage, professorCriteria, subjectCriteria, visibilityLabel } from "./course";
 
 const subject: SubjectStatsRow = {
   course_id: "c",
@@ -61,18 +61,24 @@ describe("criteria", () => {
 
 describe("visibilityLabel", () => {
   it("says visible when there are enough votes", () => {
-    expect(visibilityLabel(professor)).toEqual({ visible: true, text: "Visible to students" });
+    expect(visibilityLabel(professor, 10)).toEqual({ visible: true, text: "Visible to students" });
   });
   it("says how many votes there are when there are too few", () => {
-    expect(visibilityLabel(subject)).toEqual({
+    expect(visibilityLabel(subject, 10)).toEqual({
       visible: false,
-      text: `Not visible to students yet — 3 of ${MIN_VOTES} votes`,
+      text: "Not visible to students yet — 3 of 10 votes",
     });
   });
+  it("uses the minimum it is given", () => {
+    expect(visibilityLabel({ enough_votes: false, votes: 4 }, 5).text).toBe(
+      "Not visible to students yet — 4 of 5 votes",
+    );
+    expect(visibilityLabel({ enough_votes: true, votes: 5 }, 5)).toEqual({ visible: true, text: "Visible to students" });
+  });
   it("says hidden for a hidden professor, even with enough votes", () => {
-    expect(visibilityLabel(professor, true)).toEqual({ visible: false, text: "Hidden from students" });
+    expect(visibilityLabel(professor, 10, true)).toEqual({ visible: false, text: "Hidden from students" });
   });
   it("handles no row", () => {
-    expect(visibilityLabel(null).text).toBe("Not visible to students yet — 0 of 10 votes");
+    expect(visibilityLabel(null, 10).text).toBe("Not visible to students yet — 0 of 10 votes");
   });
 });

@@ -4,7 +4,15 @@ import { useState, useTransition } from "react";
 import { setProfessorHidden } from "./actions";
 import styles from "./HideSwitch.module.css";
 
-export function HideSwitch({ professorId, hidden }: { professorId: string; hidden: boolean }) {
+export function HideSwitch({
+  professorId,
+  professorName,
+  hidden,
+}: {
+  professorId: string;
+  professorName: string;
+  hidden: boolean;
+}) {
   const [on, setOn] = useState(hidden);
   // The page is refreshed after every change, also one made by another admin in the meantime:
   // the stored state from the server then wins over what this switch remembered.
@@ -38,6 +46,7 @@ export function HideSwitch({ professorId, hidden }: { professorId: string; hidde
         type="button"
         role="switch"
         aria-checked={on}
+        aria-label={`Hide ${professorName} from students`}
         className={styles.switch}
         disabled={pending}
         onClick={toggle}
@@ -45,8 +54,11 @@ export function HideSwitch({ professorId, hidden }: { professorId: string; hidde
         <span className={styles.track} aria-hidden="true">
           <span className={styles.thumb} />
         </span>
-        <span>{pending ? "Saving…" : "Hidden from students"}</span>
+        <span aria-hidden="true">Hidden from students</span>
       </button>
+      <span role="status" className={styles.status}>
+        {pending ? "Saving…" : ""}
+      </span>
       {error ? (
         <span role="alert" className={styles.error}>
           {error}

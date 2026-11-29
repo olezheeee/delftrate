@@ -31,8 +31,8 @@ export default function AdminCoursePage({ params }: PageProps<"/admin/courses/[c
           Delft<em>Rate</em>
         </Link>
       </header>
-      {/* Reads the address and the session, so it is rendered per request. Everything that
-          names the panel sits inside it, so a student sees only the not-found page. */}
+      {/* Reads the address and the session, so it is rendered per request. The proxy has
+          already turned away anyone who is not an admin; requireAdmin() is the second gate. */}
       <Suspense fallback={<div className={styles.skeleton} aria-hidden="true" />}>
         <AdminCourse params={params} />
       </Suspense>
@@ -45,7 +45,7 @@ async function AdminCourse({ params }: { params: PageProps<"/admin/courses/[code
   await requireAdmin();
   const found = await getAdminCourse(decodeURIComponent(code));
   if (!found) notFound();
-  const { course, subject, professors, manualVotes } = found;
+  const { course, subject, professors, manualVotes, minVotes } = found;
   const grouped = groupManualVotes(manualVotes);
 
   return (
@@ -68,7 +68,8 @@ async function AdminCourse({ params }: { params: PageProps<"/admin/courses/[code
         professorId={null}
         grouped={grouped}
         title="Subject"
-        visibility={visibilityLabel(subject)}
+        headingLevel={2}
+        visibility={visibilityLabel(subject, minVotes)}
         criteria={subjectCriteria(subject)}
       />
 
@@ -84,7 +85,8 @@ async function AdminCourse({ params }: { params: PageProps<"/admin/courses/[code
             hidden={p.hidden}
             grouped={grouped}
             title={p.name}
-            visibility={visibilityLabel(p.stats, p.hidden)}
+            headingLevel={3}
+            visibility={visibilityLabel(p.stats, minVotes, p.hidden)}
             criteria={professorCriteria(p.stats)}
           />
         ))
@@ -105,6 +107,7 @@ function Block({
   hidden,
   grouped,
   title,
+  headingLevel,
   visibility,
   criteria,
 }: {
@@ -113,17 +116,19 @@ function Block({
   hidden?: boolean;
   grouped: Map<string, Map<number, number>>;
   title: string;
+  headingLevel: 2 | 3;
   visibility: { visible: boolean; text: string };
   criteria: CriterionRow[];
 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <section className={styles.block}>
       <div className={styles.blockHead}>
-        <h3 className={styles.blockTitle}>{title}</h3>
+        <Heading className={styles.blockTitle}>{title}</Heading>
         <span className={`${styles.badge} ${visibility.visible ? styles.badgeOk : styles.badgeWarn}`}>
           {visibility.text}
         </span>
-        {professorId ? <HideSwitch professorId={professorId} hidden={hidden ?? false} /> : null}
+        {professorId ? <HideSwitch professorId={professorId} professorName={title} hidden={hidden ?? false} /> : null}
       </div>
       <ul className={styles.criteria}>
         {criteria.map((c) => (

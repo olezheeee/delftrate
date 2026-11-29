@@ -19,11 +19,17 @@ function expireAfterChange() {
 }
 
 // A message the admin can act on. The database error itself goes to the server log only.
-function failure(what: string, error: { code?: string; message: string } | null): ActionResult {
+// `missing` is the message for a foreign-key error (23503), which means something else in each
+// action: the course, the professor, or the link between them.
+function failure(
+  what: string,
+  error: { code?: string; message: string } | null,
+  missing: string,
+): ActionResult {
   if (error) console.error(`Admin panel: ${what} failed:`, error.code, error.message);
   switch (error?.code) {
     case "23503":
-      return { ok: false, error: "This professor no longer teaches this course. Reload the page." };
+      return { ok: false, error: missing };
     case "23514":
       return { ok: false, error: "That number is outside what the database accepts." };
     case "42501":
@@ -49,7 +55,15 @@ export async function setManualVotes(input: unknown): Promise<ActionResult> {
     p_count: count,
     ...(professorId ? { p_professor_id: professorId } : {}),
   });
-  if (error) return failure("votes", error);
+  if (error) {
+    return failure(
+      "votes",
+      error,
+      professorId
+        ? "This course or this professor no longer exists, or the professor no longer teaches it. Reload the page."
+        : "This course no longer exists. Reload the page.",
+    );
+  }
 
   expireAfterChange();
   return { ok: true };
@@ -66,7 +80,9 @@ export async function setProfessorHidden(input: unknown): Promise<ActionResult> 
     .update({ hidden: parsed.data.hidden })
     .eq("id", parsed.data.professorId)
     .select("id");
-  if (error) return failure("change", error);
+  if (error) {
+    return failure("change", error, "This professor no longer exists. Reload the page.");
+  }
   // No row: the professor was removed in the meantime (an admin sees hidden ones too).
   if (!data || data.length !== 1) {
     return { ok: false, error: "This professor no longer exists. Reload the page." };

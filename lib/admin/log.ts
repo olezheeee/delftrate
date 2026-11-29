@@ -1,23 +1,11 @@
 // The admin change log: who changed which votes or hid which professor, and when.
 // Per request, with the signed-in admin's session (no "use cache").
 import { createClient } from "@/lib/supabase/server";
+import type { Database } from "@/lib/supabase/database.types";
 
-// The generated types say every column is non-null; the function returns nulls when an
-// account, course or professor is gone, and for the columns that do not apply to a kind.
-export type ChangeLogRow = {
-  kind: "votes" | "visibility";
-  changed_at: string;
-  changed_by_email: string | null;
-  course_id: string | null;
-  course_code: string | null;
-  professor_id: string | null;
-  professor_name: string | null;
-  criterion: string | null;
-  value: number | null;
-  old_count: number | null;
-  new_count: number | null;
-  hidden: boolean | null;
-};
+// One row of admin_change_log(). Columns that do not apply to a kind are null, and the e-mail,
+// course code and professor name are null when that account, course or professor is gone.
+export type ChangeLogRow = Database["public"]["Functions"]["admin_change_log"]["Returns"][number];
 
 export type ChangeDescription = { when: string; who: string; what: string; where: string | null };
 
@@ -54,7 +42,8 @@ export function describeChange(row: ChangeLogRow): ChangeDescription {
   }
   const criterion = row.criterion ? (CRITERIA[row.criterion] ?? null) : null;
   const label = criterion?.label ?? row.criterion ?? "A rating";
-  const what = `${label}, value ${row.value}: ${row.old_count} → ${row.new_count} votes`;
+  const counts = `${row.old_count ?? "?"} → ${row.new_count ?? "?"}`;
+  const what = `${label}, value ${row.value ?? "?"}: ${counts} votes`;
   let where = row.course_code ?? "A removed course";
   if (criterion?.professor) where += ` · ${row.professor_name ?? "a removed professor"}`;
   return { when, who, what, where };
@@ -70,5 +59,5 @@ export async function getChangeLog({
     ...(limit ? { p_limit: limit } : {}),
   });
   if (error) throw new Error(`The change log could not be read: ${error.message}`);
-  return (data ?? []) as unknown as ChangeLogRow[];
+  return data ?? [];
 }

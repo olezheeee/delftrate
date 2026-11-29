@@ -75,16 +75,36 @@ export async function getAdminActivity(): Promise<{ rows: ActivityRow[]; total: 
   return { rows, total: sumActivity(rows) };
 }
 
+export const COURSE_PAGE_SIZE = 1000;
+
+// Reads every row, page by page, so a list longer than the API row limit is read in full
+// instead of cut off. The project's row limit may be lower than the page size asked for, so a
+// short page does not mean the end: the next page starts after the rows actually received,
+// and only an empty page ends the list. `what` names the rows in the error message.
+export async function readAllPages<T>(
+  what: string,
+  fetchPage: (from: number, to: number) => Promise<{ data: T[] | null; error: { message: string } | null }>,
+  pageSize: number = COURSE_PAGE_SIZE,
+): Promise<T[]> {
+  const all: T[] = [];
+  for (;;) {
+    const from = all.length;
+    const { data, error } = await fetchPage(from, from + pageSize - 1);
+    if (error) throw new Error(`The ${what} could not be read: ${error.message}`);
+    const page = data ?? [];
+    if (page.length === 0) return all;
+    all.push(...page);
+  }
+}
+
 export async function getAdminCourses(): Promise<AdminCourse[]> {
   const supabase = await createClient();
-  const { data, error, count } = await supabase
-    .from("courses")
-    .select("id, code, name, programme_id, year", { count: "exact" })
-    .order("code");
-  if (error) throw new Error(`The courses could not be read: ${error.message}`);
-  // A list cut off by the API row limit would quietly miss courses, so that is an error.
-  if (count !== null && data.length < count) {
-    throw new Error(`Only ${data.length} of ${count} courses were read: the API row limit was reached.`);
-  }
-  return data;
+  return readAllPages<AdminCourse>("courses", async (from, to) =>
+    supabase
+      .from("courses")
+      .select("id, code, name, programme_id, year")
+      .order("code")
+      .order("id")
+      .range(from, to),
+  );
 }

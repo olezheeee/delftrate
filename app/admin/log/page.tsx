@@ -17,7 +17,8 @@ export default function AdminLogPage() {
         Delft<em>Rate</em>
       </Link>
       <main className={styles.main}>
-        {/* Everything that names the panel sits inside the boundary, as on the admin home. */}
+        {/* The proxy has already turned away anyone who is not an admin; requireAdmin()
+            below is the second gate. */}
         <Suspense fallback={<div className={styles.skeleton} />}>
           <WholeLog />
         </Suspense>

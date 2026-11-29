@@ -19,8 +19,9 @@ export default function AdminPage() {
         Delft<em>Rate</em>
       </Link>
       <main className={styles.main}>
-        {/* Reads the session, so it is rendered per request behind this boundary. Everything
-            that names the panel sits inside it, so a student sees only the not-found page. */}
+        {/* Reads the session, so it is rendered per request behind this boundary. The proxy has
+            already turned away anyone who is not an admin; requireAdmin() below is the
+            second gate. */}
         <Suspense fallback={<div className={styles.skeleton} />}>
           <AdminHome />
         </Suspense>
