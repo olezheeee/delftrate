@@ -105,3 +105,12 @@ export function buildCourseSheet(
     startProfessorId: best?.professor_id ?? sheetProfessors[0]?.id ?? null,
   };
 }
+
+// The sheet started on the professor the address asks for, as a leaderboard row for one
+// professor links to that professor. An id that is not one of the visible professors (an old
+// link, a hidden professor or a typo) is ignored and the usual start stays.
+export function withStartProfessor(sheet: CourseSheet, requested: string | string[] | undefined): CourseSheet {
+  const id = typeof requested === "string" ? requested : undefined;
+  if (id === undefined || !sheet.professors.some((professor) => professor.id === id)) return sheet;
+  return { ...sheet, startProfessorId: id };
+}
