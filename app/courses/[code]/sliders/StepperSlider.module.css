@@ -1,0 +1,124 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+  width: 100%;
+  height: 84px;
+}
+
+/* The three inputs share the same touch rules: a vertical swipe always scrolls the page. */
+.scrub,
+.pad {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.scrub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 40px;
+  border-radius: 10px;
+  cursor: ew-resize;
+}
+
+.number {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  font-size: 36px;
+  line-height: 40px;
+  color: var(--tone);
+}
+
+.numberUnrated {
+  color: hsl(var(--fg) / 0.6);
+}
+
+/* Faint arrows hint that the number can be dragged; the phone has no room for them. */
+.arrow {
+  flex: none;
+  width: 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 40px;
+  text-align: center;
+  color: hsl(var(--fg) / 0.25);
+}
+
+.pads {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-4);
+  height: 36px;
+}
+
+.pad {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  border: 1px solid var(--glass-edge-soft);
+  border-radius: 9999px;
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
+  color: hsl(var(--fg) / 0.8);
+  font-family: var(--sans);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 300ms var(--ease),
+    opacity 300ms var(--ease),
+    transform 300ms var(--ease);
+}
+
+.pad:hover {
+  border-color: var(--glass-edge);
+}
+
+.pad:active {
+  transform: scale(0.96);
+  border-color: var(--tone, var(--accent));
+}
+
+/* At the end of the range the pad still presses, it only looks spent. */
+.padEdge {
+  opacity: 0.4;
+}
+
+@media (max-width: 520px) {
+  .wrap {
+    height: 76px;
+  }
+
+  .scrub {
+    height: 36px;
+  }
+
+  .number {
+    font-size: 28px;
+    line-height: 36px;
+  }
+
+  .arrow {
+    display: none;
+  }
+
+  .pads {
+    height: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pad {
+    transition: none;
+  }
+
+  .pad:active {
+    transform: none;
+  }
+}

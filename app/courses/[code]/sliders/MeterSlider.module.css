@@ -1,0 +1,68 @@
+/* The element that takes the pointer. It never moves: the tremble and the bounce play on .fx. */
+.input {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 52px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+
+.fx {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.slot {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--h);
+  border-radius: 2px;
+  background: var(--glass-track);
+  transition:
+    background-color 200ms var(--ease),
+    opacity 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+
+/* Slot 0 is the floor: a short stub that shows a rating of 0. */
+.floor {
+  height: 4px;
+}
+
+.lit {
+  background: var(--tone);
+  opacity: 0.85;
+}
+
+/* The highest lit bar is the reading, so it is the brightest. */
+.peak {
+  opacity: 1;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--tone) 70%, transparent);
+}
+
+@media (max-width: 520px) {
+  .input {
+    height: 44px;
+  }
+
+  .fx {
+    gap: 1px;
+  }
+
+  .slot {
+    border-radius: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot {
+    transition: none;
+  }
+}
