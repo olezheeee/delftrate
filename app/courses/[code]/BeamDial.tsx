@@ -227,9 +227,12 @@ export function BeamDial(props: {
       if (e.pointerId !== dragging.current) return;
       setFollowing(true);
       const next = fromEvent(e);
-      // Marked only when the move really changes the value, so a cancel after moves that rated
-      // nothing new does not call onChange at all.
-      if (undo.current?.id === e.pointerId && next !== null && next !== value) undo.current.changed = true;
+      // Marked only when the move really rates, so a cancel after moves that rated nothing new
+      // does not call onChange at all. It compares with the value as last committed, the same
+      // test commit() makes: the prop can lag behind a fast drag whose updates have not rendered.
+      if (undo.current?.id === e.pointerId && next !== null && next !== committed.current) {
+        undo.current.changed = true;
+      }
       commit(next);
       return;
     }
@@ -269,9 +272,19 @@ export function BeamDial(props: {
       commit(fromEvent(e));
     }
     // A touch or pen drag that the browser cancelled to scroll puts back the value from before it.
-    // This calls onChange directly: commit() cannot pass null, and effects played in commit() must
-    // not play for a restore.
-    if (restore) onChange(restore.value);
+    // This calls onChange directly: commit() cannot pass null, and the zone effects played in
+    // commit() must not play for a restore. `committed` is set here too: if the cancel arrives
+    // before the last move's value has rendered, the prop ends where it already was, so the layout
+    // effect that syncs `committed` does not run, and it would keep the dragged value; the next tap
+    // at that same value would then be dropped as no change, and a zone entered again would not
+    // play its effect. A tremble or bounce from the drag that is still playing is stopped, so the
+    // dial does not shake while it shows the value it went back to. (Those animations hold no end
+    // state, so even unstopped they leave nothing behind.)
+    if (restore) {
+      committed.current = restore.value;
+      for (const animation of fxRef.current?.getAnimations?.() ?? []) animation.cancel();
+      onChange(restore.value);
+    }
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
