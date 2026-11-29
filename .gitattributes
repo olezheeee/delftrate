@@ -1,0 +1,51 @@
+# Git stores and checks out every text file with LF line endings, whatever system saved it.
+# Windows editors save with CRLF, which made every line show as changed in a diff.
+# This keeps the repository on LF for everyone, so nobody has to configure Git.
+* text=auto eol=lf
+
+# Windows batch files are the exception: cmd.exe misreads them with LF line endings.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files, which Git must never touch. Without these lines Git guesses from the
+# content, and a binary file it takes for text would have its bytes changed. Phones and
+# cameras often save upper-case extensions, and outside Windows the patterns are case
+# sensitive, so the common ones are listed in both cases.
+*.jpg binary
+*.JPG binary
+*.jpeg binary
+*.JPEG binary
+*.png binary
+*.PNG binary
+*.gif binary
+*.GIF binary
+*.webp binary
+*.avif binary
+*.heic binary
+*.HEIC binary
+*.ico binary
+*.bmp binary
+*.tif binary
+*.tiff binary
+*.svgz binary
+*.mp4 binary
+*.MP4 binary
+*.mov binary
+*.MOV binary
+*.webm binary
+*.m4v binary
+*.mp3 binary
+*.wav binary
+*.ogg binary
+*.m4a binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+*.pdf binary
+*.PDF binary
+*.zip binary
+*.gz binary
+*.tgz binary
+*.7z binary
