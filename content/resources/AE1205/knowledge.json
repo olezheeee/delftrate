@@ -189,7 +189,7 @@
         "Combine masks with [[* for and, + for or]]; the keywords and / or on arrays raise an error",
         "Vectorising replaces an if-then loop, for example temp = (h < 11)*tropo + (h >= 11)*strato",
         "2D arrays: A[:,2] is a column, A[1:,2:] a block, np.zeros((100,4)) a table of zeros",
-        "Linear algebra: np.dot, np.linalg.inv, np.linalg.solve and transpose; least squares is [[x = (A^T A)^(-1) A^T b]], or np.linalg.inv(A.T @ A) @ A.T @ b; SciPy has a polynomial fit"
+        "Linear algebra: np.dot, np.linalg.inv, np.linalg.solve and transpose; least squares is [[x = (A^T A)^-1 A^T b]], or np.linalg.inv(A.T @ A) @ A.T @ b; SciPy has a polynomial fit"
       ],
       "do": [
         "Write the arrays out, evaluate the condition per element and sum or print what the mask keeps",
@@ -212,9 +212,9 @@
       "importance": "essential",
       "know": [
         "Each time step: forces, then acceleration, then speed, then position (Euler integration)",
-        "The Euler step: [[a = F/m, v_new = v + a dt, x_new = x + v_new dt, t_new = t + dt]]",
+        "The Euler step: [[a = F/m, v_new = v + a Δt, x_new = x + v_new Δt, t_new = t + Δt]]",
         "Program structure (reader section 10.3): initialise, loop while the stop condition holds, update, store in tables, plot after the loop",
-        "Drag: [[D = CD 0.5 rho V^2 S]], acting opposite to the velocity; in 2D split it with atan2 or use the unit vector -v/V",
+        "Drag: [[D = C_D 0.5 ρ V^2 S]], acting opposite to the velocity; in 2D split it with atan2 or use the unit vector -v/V",
         "A bounce on the ground: if y < 0, set y = -y and vy = -vy",
         "Typical systems: a falling or thrown ball with drag, a bouncing ball, coconut trajectories, a satellite orbit, an aircraft take-off roll, the Lorenz equations, the volume of a vase by thin slices"
       ],

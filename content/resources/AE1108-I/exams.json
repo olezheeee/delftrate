@@ -52,7 +52,7 @@
       "topic": "Atomic structure: crystals, glasses, polymers",
       "share": 14,
       "appearsIn": 4,
-      "asks": "True/false statements and a question on every paper: bonding, unit cell against grain, glass against crystal, polymer classes with Tg, defects, rubber, and sketches of polymer and fibre structure."
+      "asks": "True/false statements and a question on every paper: bonding, unit cell against grain, glass against crystal, polymer classes with T_g, defects, rubber, and sketches of polymer and fibre structure."
     },
     {
       "topic": "Elastic properties, composites and foams",
@@ -70,7 +70,7 @@
       "topic": "Stress-strain, plasticity and testing",
       "share": 7,
       "appearsIn": 3,
-      "asks": "Read a tensile curve for E, the elongation at the proof stress, unloading and true stress; describe Charpy and Vickers tests; polymer behaviour around Tg."
+      "asks": "Read a tensile curve for E, the elongation at the proof stress, unloading and true stress; describe Charpy and Vickers tests; polymer behaviour around T_g."
     },
     {
       "topic": "Strengthening and heat treatment of metals",
@@ -150,7 +150,7 @@
   ],
   "strategy": [
     "Start with the true/false statements and test absolute words (only, all, always, inversely proportional) against one counterexample",
-    "Ask which level sets a property: [[bonding sets E, Tm and rho Cp; microstructure sets strength and ductility]]",
+    "Ask which level sets a property: [[bonding sets E, T_m and ρ C_p; microstructure sets strength and ductility]]",
     "Show every step: in 2013 an answer without the calculation earned 0 points, and a right formula with a wrong answer lost 1",
     "For an index question write the objective with the free dimension as a symbol, solve the constraint for it, substitute and invert so that the index is maximised; answer other factors with cost, corrosion, fabrication and toughness",
     "Collect the easy points of the short topics: corrosion, LOI, thermal properties and sustainability need only definitions and one-line reasons",

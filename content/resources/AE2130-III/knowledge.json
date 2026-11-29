@@ -17,26 +17,26 @@
       "timeShare": 8,
       "importance": "essential",
       "know": [
-        "Calorically perfect gas: h = cp T, [[cp = gamma R / (gamma - 1)]], and R = R0 / molar mass with R0 = 8314 J/(kmol K)",
-        "Gamma from the degrees of freedom, gamma = (n + 2) / n: 5/3 for a monatomic gas such as helium, 7/5 for a diatomic gas such as air",
-        "[[Energy equation: cp T + u^2/2 = cp T0]], or equivalently a^2/(gamma - 1) + u^2/2 = a0^2/(gamma - 1) = (gamma + 1)/(2 (gamma - 1)) a*^2",
-        "Isentropic ratios: [[T0/T = 1 + (gamma - 1)/2 M^2]], p0/p = (T0/T)^(gamma/(gamma - 1)) and rho0/rho = (T0/T)^(1/(gamma - 1))",
-        "Speed of sound a = sqrt(gamma R T), from a^2 = (dp/drho) at constant entropy; a Mach wave, the envelope of waves from a supersonic source, has [[mu = arcsin(1/M)]]",
-        "Critical state at M = 1 (the star values), with a* constant in adiabatic flow; for air T*/T0 = 0.833, p*/p0 = 0.528 and rho*/rho0 = 0.634",
-        "[[Limit velocity u_max = sqrt(2 cp T0)]], reached at M = infinity and T = 0, and the energy ellipse u^2/u_max^2 + a^2/a0^2 = 1",
-        "Characteristic Mach number M* = u/a*, with M*^2 = (gamma + 1) M^2 / (2 + (gamma - 1) M^2), which tends to 2.45 for air as M goes to infinity"
+        "Calorically perfect gas: h = c_p T, [[c_p = γ R / (γ - 1)]], and R = R_0 / molar mass with R_0 = 8314 J/(kmol K)",
+        "γ from the degrees of freedom, γ = (n + 2) / n: 5/3 for a monatomic gas such as helium, 7/5 for a diatomic gas such as air",
+        "[[Energy equation: c_p T + u^2/2 = c_p T_0]], or equivalently a^2/(γ - 1) + u^2/2 = a_0^2/(γ - 1) = (γ + 1)/(2 (γ - 1)) a*^2",
+        "Isentropic ratios: [[T_0/T = 1 + (γ - 1)/2 M^2]], p_0/p = (T_0/T)^{γ/(γ - 1)} and ρ_0/ρ = (T_0/T)^{1/(γ - 1)}",
+        "Speed of sound a = √(γ R T), from a^2 = (∂p/∂ρ) at constant entropy; a Mach wave, the envelope of waves from a supersonic source, has [[μ = arcsin(1/M)]]",
+        "Critical state at M = 1 (the star values), with a* constant in adiabatic flow; for air T*/T_0 = 0.833, p*/p_0 = 0.528 and ρ*/ρ_0 = 0.634",
+        "[[Limit velocity u_max = √(2 c_p T_0)]], reached at M = ∞ and T = 0, and the energy ellipse u^2/u_max^2 + a^2/a_0^2 = 1",
+        "Characteristic Mach number M* = u/a*, with M*^2 = (γ + 1) M^2 / (2 + (γ - 1) M^2), which tends to 2.45 for air as M → ∞"
       ],
       "do": [
         "Find the stagnation temperature and pressure of a flow from a static state and a Mach number",
-        "Compute the limit velocity of air and of helium from the same stagnation temperature, using the gamma and R of each gas",
-        "Derive p0/p as a function of M, M* as a function of M, and the speed of sound",
+        "Compute the limit velocity of air and of helium from the same stagnation temperature, using the γ and R of each gas",
+        "Derive p_0/p as a function of M, M* as a function of M, and the speed of sound",
         "Derive and discuss the energy ellipse: u = 0 is the stagnation state, a = 0 the limit velocity, u = a = a* the critical point",
         "Show that the envelope of the waves from a supersonic source is a Mach wave",
-        "Find the stagnation temperature of an entry probe in a gas mixture, and explain why vibration in a real gas lowers gamma and T0"
+        "Find the stagnation temperature of an entry probe in a gas mixture, and explain why vibration in a real gas lowers γ and T_0"
       ],
       "pitfalls": [
-        "Using the static temperature in the limit velocity: compute T0 first when a static state is given",
-        "Treating helium like air: its gamma differs, so the same Mach number and static temperature give another T0"
+        "Using the static temperature in the limit velocity: compute T_0 first when a static state is given",
+        "Treating helium like air: its γ differs, so the same Mach number and static temperature give another T_0"
       ]
     },
     {
@@ -47,13 +47,13 @@
       "timeShare": 5,
       "importance": "important",
       "know": [
-        "Across a normal shock M goes from above 1 to below 1 and p, rho, T and entropy rise, while [[T0 stays constant and p0 drops]]",
-        "[[Normal shock: p2/p1 = 1 + 2 gamma/(gamma + 1) (M1^2 - 1)]], with M2^2 = (1 + (gamma - 1)/2 M1^2) / (gamma M1^2 - (gamma - 1)/2)",
-        "Density ratio rho2/rho1 = u1/u2 = (gamma + 1) M1^2 / (2 + (gamma - 1) M1^2)",
-        "[[Prandtl relation u1 u2 = a*^2]], so that M2* = 1/M1*",
-        "Total pressure loss from the second law: s2 - s1 = -R ln(p02/p01) > 0 at constant T0, so p02 < p01",
-        "A subsonic Pitot tube reads p0; a supersonic one has a bow shock in front and reads p02 behind a normal shock, while the nose temperature is still T0",
-        "Rayleigh Pitot formula (formula sheet eq. 8.80) gives p02/p1 from M1; for gamma = 1.4 it is 5.64 at M1 = 2 and 12.06 at M1 = 3"
+        "Across a normal shock M goes from above 1 to below 1 and p, ρ, T and entropy rise, while [[T_0 stays constant and p_0 drops]]",
+        "[[Normal shock: p_2/p_1 = 1 + 2 γ/(γ + 1) (M_1^2 - 1)]], with M_2^2 = (1 + (γ - 1)/2 M_1^2) / (γ M_1^2 - (γ - 1)/2)",
+        "Density ratio ρ_2/ρ_1 = u_1/u_2 = (γ + 1) M_1^2 / (2 + (γ - 1) M_1^2)",
+        "[[Prandtl relation u_1 u_2 = a*^2]], so that M_2* = 1/M_1*",
+        "Total pressure loss from the second law: s_2 - s_1 = -R ln(p_{0,2}/p_{0,1}) > 0 at constant T_0, so p_{0,2} < p_{0,1}",
+        "A subsonic Pitot tube reads p_0; a supersonic one has a bow shock in front and reads p_{0,2} behind a normal shock, while the nose temperature is still T_0",
+        "Rayleigh Pitot formula (formula sheet eq. 8.80) gives p_{0,2}/p_1 from M_1; for γ = 1.4 it is 5.64 at M_1 = 2 and 12.06 at M_1 = 3"
       ],
       "do": [
         "Find the flight Mach number and speed from a Pitot pressure and the static pressure",
@@ -61,36 +61,36 @@
         "Derive the Rayleigh Pitot formula and prove that the total pressure drops across a shock"
       ],
       "pitfalls": [
-        "Using the isentropic p0/p on a supersonic Pitot reading: check first whether the flow is supersonic",
-        "Taking the stagnation-point pressure as p01 when it is the value behind the shock, p02"
+        "Using the isentropic p_0/p on a supersonic Pitot reading: check first whether the flow is supersonic",
+        "Taking the stagnation-point pressure as p_{0,1} when it is the value behind the shock, p_{0,2}"
       ]
     },
     {
-      "name": "Oblique shocks and the M-beta-theta chart",
+      "name": "Oblique shocks and the M-β-θ chart",
       "lectures": [
         "Anderson chapter 9"
       ],
       "timeShare": 8,
       "importance": "essential",
       "know": [
-        "Only the normal component Mn1 = M1 sin(beta) sees a normal shock; [[the tangential velocity w is unchanged]] across the shock",
-        "[[tan(theta) = 2 cot(beta) (M1^2 sin^2(beta) - 1) / (M1^2 (gamma + cos(2 beta)) + 2)]], the theta-beta-M relation",
-        "Behind the shock M2 = Mn2 / sin(beta - theta), and p2/p1 comes from the normal shock relation with Mn1",
-        "Across the shock T0, h0 and a* are constant; p, rho, T, h, entropy and the Mach angle rise; V, M, M*, kinetic energy, p0 and rho0 fall",
-        "Below theta_max there are two solutions: the weak branch (lower beta, usually supersonic behind) and the strong branch (subsonic); the M2 = 1 line lies just below theta_max",
-        "Limits: [[mu <= beta <= 90°]]; as theta goes to 0 the weak branch tends to the Mach angle and the strong branch to the normal shock; theta_max is about 14.7° at M = 1.6 and 23° at M = 2",
-        "For theta above theta_max the shock detaches into a curved bow shock"
+        "Only the normal component M_n1 = M_1 sin(β) sees a normal shock; [[the tangential velocity w is unchanged]] across the shock",
+        "[[tan(θ) = 2 cot(β) (M_1^2 sin^2(β) - 1) / (M_1^2 (γ + cos(2 β)) + 2)]], the θ-β-M relation",
+        "Behind the shock M_2 = M_n2 / sin(β - θ), and p_2/p_1 comes from the normal shock relation with M_n1",
+        "Across the shock T_0, h_0 and a* are constant; p, ρ, T, h, entropy and the Mach angle rise; V, M, M*, kinetic energy, p_0 and ρ_0 fall",
+        "Below θ_max there are two solutions: the weak branch (lower β, usually supersonic behind) and the strong branch (subsonic); the M_2 = 1 line lies just below θ_max",
+        "Limits: [[μ ≤ β ≤ 90°]]; as θ → 0 the weak branch tends to the Mach angle and the strong branch to the normal shock; θ_max is about 14.7° at M = 1.6 and 23° at M = 2",
+        "For θ above θ_max the shock detaches into a curved bow shock"
       ],
       "do": [
-        "Find beta, M2 and p2/p1 for a wedge or ramp, with the chart or the relation",
-        "Sketch theta against beta for two or three Mach numbers, with the weak and strong branches and the detachment limit",
+        "Find β, M_2 and p_2/p_1 for a wedge or ramp, with the chart or the relation",
+        "Sketch θ against β for two or three Mach numbers, with the weak and strong branches and the detachment limit",
         "State which quantities increase, decrease or stay constant across an oblique shock and justify each",
         "Find the smallest deflection that makes the flow behind the shock subsonic",
         "Explain why a spike inlet with an oblique shock and a weak normal shock loses less total pressure than one normal shock"
       ],
       "pitfalls": [
         "Saying the flow behind an oblique shock is subsonic: that is wrong for the weak branch",
-        "Answering a property question from memory: justify each answer from constant w and constant T0"
+        "Answering a property question from memory: justify each answer from constant w and constant T_0"
       ]
     },
     {
@@ -101,21 +101,21 @@
       "timeShare": 4,
       "importance": "useful",
       "know": [
-        "Regular reflection from a straight wall: [[the reflected shock turns the flow back parallel to the wall by the same theta]], at the lower Mach number M1, with reflection angle Phi = beta2 - theta",
-        "When theta is above theta_max(M1) behind the incident shock there is Mach reflection instead; a kink in the wall at the impingement point changes the turning needed",
-        "Slip line: [[equal pressure and equal flow direction on both sides (p3 = p4)]], with different V, T and entropy",
+        "Regular reflection from a straight wall: [[the reflected shock turns the flow back parallel to the wall by the same θ]], at the lower Mach number M_1, with reflection angle Φ = β_2 - θ",
+        "When θ is above θ_max(M_1) behind the incident shock there is Mach reflection instead; a kink in the wall at the impingement point changes the turning needed",
+        "Slip line: [[equal pressure and equal flow direction on both sides (p_3 = p_4)]], with different V, T and entropy",
         "A shock meeting a constant-pressure boundary, such as a free jet, reflects as an expansion",
         "Nature of a wave: if the pressure has to rise to match, it is a shock; if it has to drop, an expansion",
-        "Shocks in sequence: multiply the pressure ratios; pressure coefficient c_p = 2/(gamma M^2) (p/p_inf - 1)"
+        "Shocks in sequence: multiply the pressure ratios; pressure coefficient c_p = 2/(γ M^2) (p/p_{∞} - 1)"
       ],
       "do": [
         "Number the regions and find each turning angle from the wall directions",
-        "Find M, pressure, temperature, velocity and p0 behind an incident and a reflected shock on a wall",
-        "Find the limit of regular reflection by trying values of theta",
+        "Find M, pressure, temperature, velocity and p_0 behind an incident and a reflected shock on a wall",
+        "Find the limit of regular reflection by trying values of θ",
         "For two intersecting shocks, guess the slip-line angle and iterate until the pressures on both sides agree"
       ],
       "pitfalls": [
-        "Turning the flow by beta instead of theta at the reflected shock",
+        "Turning the flow by β instead of θ at the reflected shock",
         "Deciding between shock and expansion from the angles instead of from the pressures"
       ]
     },
@@ -127,22 +127,22 @@
       "timeShare": 11,
       "importance": "important",
       "know": [
-        "Prandtl-Meyer fan at a convex corner: isentropic, p0 and T0 constant, M rises and p drops, bounded by Mach lines at mu1 (front) and mu2 (rear)",
-        "Expansion over a turning angle theta: [[nu(M2) = nu(M1) + theta]], with nu the Prandtl-Meyer function; for gamma = 1.4, nu(2) = 26.38° and nu(3) = 49.76°",
-        "Pressure ratio over a fan from the two isentropic ratios: p2/p1 = (p0/p)1 / (p0/p)2",
+        "Prandtl-Meyer fan at a convex corner: isentropic, p_0 and T_0 constant, M rises and p drops, bounded by Mach lines at μ_1 (front) and μ_2 (rear)",
+        "Expansion over a turning angle θ: [[ν(M_2) = ν(M_1) + θ]], with ν the Prandtl-Meyer function; for γ = 1.4, ν(2) = 26.38° and ν(3) = 49.76°",
+        "Pressure ratio over a fan from the two isentropic ratios: p_2/p_1 = (p_0/p)_1 / (p_0/p)_2",
         "Shock-expansion theory: [[an oblique shock at every concave corner, a fan at every convex corner]], uniform pressure on each straight panel; exact in 2D while no reflected waves reach the surface",
         "At the trailing edge a shock and/or an expansion plus a slip line make pressure and direction match",
-        "Panel forces per unit span: cn = (1/c) integral of (cp_lower - cp_upper) dx, with [[cl = cn cos(alpha) - ca sin(alpha) and cd = cn sin(alpha) + ca cos(alpha)]]",
-        "Force from a coefficient: D = cd q l, with [[q = (1/2) rho V^2 = (gamma/2) p M^2]]"
+        "Panel forces per unit span: c_n = (1/c) ∫ (c_{p,lower} - c_{p,upper}) dx, with [[c_l = c_n cos(α) - c_a sin(α) and c_d = c_n sin(α) + c_a cos(α)]]",
+        "Force from a coefficient: D = c_d q l, with [[q = (1/2) ρ V^2 = (γ/2) p M^2]]"
       ],
       "do": [
-        "Find cp for each panel, and cl and cd, of a flat plate with a flap, a double wedge, a diamond or a kinked airfoil",
+        "Find c_p for each panel, and c_l and c_d, of a flat plate with a flap, a double wedge, a diamond or a kinked airfoil",
         "Find the drag force per unit span of a wall bump",
         "Compare shock-expansion with linear theory: the gap grows with the turning angle",
         "Follow the flow through an expansion corner followed by a compression corner"
       ],
       "pitfalls": [
-        "Using p0/p ratios across a shock: p0 is constant through a fan but drops through a shock",
+        "Using p_0/p ratios across a shock: p_0 is constant through a fan but drops through a shock",
         "Taking one slope as the turning angle at a convex corner: it is the change in direction, so both slopes add"
       ]
     },
@@ -155,18 +155,18 @@
       "importance": "essential",
       "know": [
         "Area-velocity relation: subsonic flow accelerates in a convergent duct and supersonic flow in a divergent duct; [[M = 1 only at the throat]]",
-        "[[(A/A*)^2 = (1/M^2) [2/(gamma + 1) (1 + (gamma - 1)/2 M^2)]^((gamma + 1)/(gamma - 1))]], with a subsonic and a supersonic root",
-        "Choked flow: M = 1 at the throat and the mass flow is fixed by p0, T0 and A*, whatever the back pressure; for air [[mdot = 0.0404 p0 A* / sqrt(T0)]]",
-        "Regimes from high to low back pressure: fully subsonic, shock in the divergent part, overexpanded (pe < pa, oblique shocks outside), design, underexpanded (pe > pa, expansion fans outside)",
-        "Critical ratios r = pa/p0: r1 from the subsonic root, r3 from the supersonic root, and [[r2 = r3 times the normal shock p2/p1 at the exit Mach number]]",
-        "The flow in the nozzle is isentropic except with a shock in the divergent part, where p0 A* = p0e Ae* links the throat to the exit",
-        "[[Rocket thrust F = mdot Ve + (pe - pa) Ae]], with Ve = Me sqrt(gamma R Te)"
+        "[[(A/A*)^2 = (1/M^2) [2/(γ + 1) (1 + (γ - 1)/2 M^2)]^{(γ + 1)/(γ - 1)}]], with a subsonic and a supersonic root",
+        "Choked flow: M = 1 at the throat and the mass flow is fixed by p_0, T_0 and A*, whatever the back pressure; for air [[ṁ = 0.0404 p_0 A* / √(T_0)]]",
+        "Regimes from high to low back pressure: fully subsonic, shock in the divergent part, overexpanded (p_e < p_a, oblique shocks outside), design, underexpanded (p_e > p_a, expansion fans outside)",
+        "Critical ratios r = p_a/p_0: r_1 from the subsonic root, r_3 from the supersonic root, and [[r_2 = r_3 times the normal shock p_2/p_1 at the exit Mach number]]",
+        "The flow in the nozzle is isentropic except with a shock in the divergent part, where p_0 A* = p_{0,e} A_e* links the throat to the exit",
+        "[[Rocket thrust F = ṁ V_e + (p_e - p_a) A_e]], with V_e = M_e √(γ R T_e)"
       ],
       "do": [
-        "Find Ae/A* from the geometry, or from the design pe/p0 through the area-Mach relation",
-        "Give the ranges of back pressure or p0 for each regime, asked in 10 of 16 papers",
-        "Locate a shock inside the nozzle: Me from mass conservation, p0e from pe, then the shock Mach number and As/A*",
-        "For an unchoked nozzle, find the exit Mach number from pe/p0 and the throat Mach number from the subsonic root",
+        "Find A_e/A* from the geometry, or from the design p_e/p_0 through the area-Mach relation",
+        "Give the ranges of back pressure or p_0 for each regime, asked in 10 of 16 papers",
+        "Locate a shock inside the nozzle: M_e from mass conservation, p_{0,e} from p_e, then the shock Mach number and A_s/A*",
+        "For an unchoked nozzle, find the exit Mach number from p_e/p_0 and the throat Mach number from the subsonic root",
         "Find mass flow, exit velocity and thrust of a rocket engine, such as the Saturn V F-1 or the SSME with LOX/LH2"
       ],
       "pitfalls": [
@@ -183,9 +183,9 @@
       "importance": "important",
       "know": [
         "Layout: a nozzle (first throat), the test section and a diffuser (second throat)",
-        "Starting: a normal shock passes through the test section, so the second throat must pass the flow at the lower p0: [[A2*/A1* = p01/p02 at the test Mach number]]",
-        "Minimum p0: [[no shock at the exit p0 = pa (p0/p)(M)]]; with a normal shock at the exit divide by p2/p1(M), which is the cheaper and so the minimum case",
-        "First throat A1* = Atest / (A/A*) at the test Mach number, and the mass flow follows from the choked flow formula",
+        "Starting: a normal shock passes through the test section, so the second throat must pass the flow at the lower p_0: [[A_2*/A_1* = p_{0,1}/p_{0,2} at the test Mach number]]",
+        "Minimum p_0: [[no shock at the exit p_0 = p_a (p_0/p)(M)]]; with a normal shock at the exit divide by p_2/p_1(M), which is the cheaper and so the minimum case",
+        "First throat A_1* = A_test / (A/A*) at the test Mach number, and the mass flow follows from the choked flow formula",
         "Without a diffuser the cheapest operation is a normal shock at the end of the test section",
         "A blow-down tunnel is limited by the reservoir pressure and the maximum mass flow"
       ],
@@ -193,10 +193,10 @@
         "Find the test-section Mach number from a Pitot reading and the static pressure",
         "Find the minimum reservoir pressure with and without a shock at the exit",
         "Find the smallest diffuser throat area that lets the tunnel start",
-        "Design the largest test section for a given compressor: raise M until the minimum p0 reaches the available p0, then find A* from the maximum mass flow"
+        "Design the largest test section for a given compressor: raise M until the minimum p_0 reaches the available p_0, then find A* from the maximum mass flow"
       ],
       "pitfalls": [
-        "Giving the diffuser a throat smaller than the first one: using p02/p01 instead of its inverse gives a tunnel that never starts"
+        "Giving the diffuser a throat smaller than the first one: using p_{0,2}/p_{0,1} instead of its inverse gives a tunnel that never starts"
       ]
     },
     {
@@ -207,15 +207,15 @@
       "timeShare": 6,
       "importance": "useful",
       "know": [
-        "Perturbation potential phi: u = V_inf + u', v = v', with u' = d phi/dx and v' = d phi/dy",
-        "The potential equation for subsonic flow is linear: [[(1 - M_inf^2) phi_xx + phi_yy = 0]]",
-        "Valid for slender bodies, small alpha, and a free-stream Mach number neither near 1 nor hypersonic",
-        "Boundary conditions: [[perturbations vanish at infinity and d phi/dy = V_inf df/dx at the surface y = f(x)]]",
-        "Local state from the energy equation: V = sqrt((V_inf + u')^2 + v'^2), T = T_inf + (V_inf^2 - V^2)/(2 cp), M = V / sqrt(gamma R T)",
-        "Pressure coefficient, linearised cp = -2 u' / V_inf, or from the isentropic pressure ratio cp = 2/(gamma M_inf^2) ((T/T_inf)^(gamma/(gamma - 1)) - 1)"
+        "Perturbation potential φ: u = V_{∞} + u', v = v', with u' = ∂φ/∂x and v' = ∂φ/∂y",
+        "The potential equation for subsonic flow is linear: [[(1 - M_{∞}^2) φ_xx + φ_yy = 0]]",
+        "Valid for slender bodies, small α, and a free-stream Mach number neither near 1 nor hypersonic",
+        "Boundary conditions: [[perturbations vanish at infinity and ∂φ/∂y = V_{∞} df/dx at the surface y = f(x)]]",
+        "Local state from the energy equation: V = √((V_{∞} + u')^2 + v'^2), T = T_{∞} + (V_{∞}^2 - V^2)/(2 c_p), M = V / √(γ R T)",
+        "Pressure coefficient, linearised c_p = -2 u' / V_{∞}, or from the isentropic pressure ratio c_p = 2/(γ M_{∞}^2) ((T/T_{∞})^{γ/(γ - 1)} - 1)"
       ],
       "do": [
-        "Find the local V, T, M and cp at a point from a given phi(x, y)",
+        "Find the local V, T, M and c_p at a point from a given φ(x, y)",
         "State the boundary conditions of the potential equation"
       ],
       "pitfalls": []
@@ -228,24 +228,24 @@
       "timeShare": 14,
       "importance": "important",
       "know": [
-        "[[Prandtl-Glauert rule: cp = cp0 / sqrt(1 - M_inf^2)]], and the same for cl and cm; an affine transformation turns the subsonic potential equation into Laplace's equation",
-        "Critical Mach number: the free-stream Mach number at which the local Mach number first reaches 1; found where the Prandtl-Glauert curve of cp_min meets the curve cp_cr(M)",
-        "[[cp_cr = 2/(gamma M^2) (((2 + (gamma - 1) M^2)/(gamma + 1))^(gamma/(gamma - 1)) - 1)]]; for gamma = 1.4, cp_cr(0.8) = -0.43",
-        "A thicker airfoil has a more negative cp_min and so a lower critical Mach number",
-        "Drag divergence: cd is flat up to Mcr, rises steeply just above it (shocks, separation), peaks near M = 1 and then falls as 1/sqrt(M^2 - 1)",
-        "Local pressure and Mach number from cp: p/p_inf = 1 + (gamma/2) M^2 cp, then p0/p gives M"
+        "[[Prandtl-Glauert rule: c_p = c_{p,0} / √(1 - M_{∞}^2)]], and the same for c_l and c_m; an affine transformation turns the subsonic potential equation into Laplace's equation",
+        "Critical Mach number: the free-stream Mach number at which the local Mach number first reaches 1; found where the Prandtl-Glauert curve of c_{p,min} meets the curve c_{p,cr}(M)",
+        "[[c_{p,cr} = 2/(γ M^2) (((2 + (γ - 1) M^2)/(γ + 1))^{γ/(γ - 1)} - 1)]]; for γ = 1.4, c_{p,cr}(0.8) = -0.43",
+        "A thicker airfoil has a more negative c_{p,min} and so a lower critical Mach number",
+        "Drag divergence: c_d is flat up to M_cr, rises steeply just above it (shocks, separation), peaks near M = 1 and then falls as 1/√(M^2 - 1)",
+        "Local pressure and Mach number from c_p: p/p_{∞} = 1 + (γ/2) M^2 c_p, then p_0/p gives M"
       ],
       "do": [
-        "Find cp_min at another Mach number: go back to cp0 first",
-        "Decide whether an airfoil is above Mcr by comparing its cp with cp_cr at that Mach number",
+        "Find c_{p,min} at another Mach number: go back to c_{p,0} first",
+        "Decide whether an airfoil is above M_cr by comparing its c_p with c_{p,cr} at that Mach number",
         "Find the local pressure, Mach number and velocity at the minimum-pressure point",
-        "Correct cl = 2 pi alpha to M = 0.7, and compare with the supersonic cl = 4 alpha / sqrt(M^2 - 1)",
-        "Sketch and discuss cd as a function of M"
+        "Correct c_l = 2 π α to M = 0.7, and compare with the supersonic c_l = 4 α / √(M^2 - 1)",
+        "Sketch and discuss c_d as a function of M"
       ],
       "pitfalls": [
-        "Scaling from one Mach number to another without going through cp0",
-        "Reading Mcr as a local Mach number: it is a free-stream value",
-        "Using (gamma - 1)/2 instead of gamma/2 in p/p_inf = 1 + (gamma/2) M^2 cp, as the handwritten January 2017 solution does"
+        "Scaling from one Mach number to another without going through c_{p,0}",
+        "Reading M_cr as a local Mach number: it is a free-stream value",
+        "Using (γ - 1)/2 instead of γ/2 in p/p_{∞} = 1 + (γ/2) M^2 c_p, as the handwritten January 2017 solution does"
       ]
     },
     {
@@ -256,41 +256,41 @@
       "timeShare": 19,
       "importance": "essential",
       "know": [
-        "Assumptions: thin airfoil, small alpha and small slopes so that all waves are weak, and a Mach number supersonic but not transonic or hypersonic (roughly 1.2 to 5)",
-        "All Mach lines run at the free-stream angle mu_inf; shocks and fans become single Mach lines",
-        "[[cp = 2 theta / sqrt(M^2 - 1)]], with theta in radians and positive when the flow is turned into itself; theta_u = dy_u/dx - alpha and theta_l = alpha - dy_l/dx",
-        "[[cl = 4 alpha / sqrt(M^2 - 1)]], independent of the shape",
-        "With B = sqrt(M^2 - 1): [[cd = 4 alpha^2/B + (2/B)(1/c) integral of ((dy_u/dx)^2 + (dy_l/dx)^2) dx]]",
+        "Assumptions: thin airfoil, small α and small slopes so that all waves are weak, and a Mach number supersonic but not transonic or hypersonic (roughly 1.2 to 5)",
+        "All Mach lines run at the free-stream angle μ_{∞}; shocks and fans become single Mach lines",
+        "[[c_p = 2 θ / √(M^2 - 1)]], with θ in radians and positive when the flow is turned into itself; θ_u = dy_u/dx - α and θ_l = α - dy_l/dx",
+        "[[c_l = 4 α / √(M^2 - 1)]], independent of the shape",
+        "With B = √(M^2 - 1): [[c_d = 4 α^2/B + (2/B)(1/c) ∫ ((dy_u/dx)^2 + (dy_l/dx)^2) dx]]",
         "Wave drag is drag due to lift plus drag due to thickness and camber; there is no drag in 2D subsonic inviscid flow",
-        "Straight panels turn the integral into a sum of slope^2 times panel length over c; curved profiles use standard integrals such as the integral of cos^2(pi x/c) dx from 0 to c, which is c/2"
+        "Straight panels turn the integral into a sum of slope^2 times panel length over c; curved profiles use standard integrals such as ∫_0^c cos^2(π x/c) dx, which is c/2"
       ],
       "do": [
-        "Find cp of the upper and lower side as a function of x, plot it and find where cp = 0",
-        "Find cl and cd of a flat plate with a flap, a double wedge, a diamond, and parabolic or sine profiles",
+        "Find c_p of the upper and lower side as a function of x, plot it and find where c_p = 0",
+        "Find c_l and c_d of a flat plate with a flap, a double wedge, a diamond, and parabolic or sine profiles",
         "Find the flap angle for zero lift",
         "Sketch the waves: shocks at the leading edge and concave corners, fans at convex corners, a slip line at the trailing edge, all Mach lines in linear theory",
-        "Find Mach lines, cp(x) and the drag force of a wall bump"
+        "Find Mach lines, c_p(x) and the drag force of a wall bump"
       ],
       "pitfalls": [
-        "Leaving alpha in degrees inside the cp formula",
-        "A wrong sign of theta on the upper or lower side: decide it by asking whether the flow is compressed",
-        "Trusting linear theory at large turning: in the January 2016 kinked airfoil p2/p_inf is 0.374 by shock-expansion but 0.102 by linear theory"
+        "Leaving α in degrees inside the c_p formula",
+        "A wrong sign of θ on the upper or lower side: decide it by asking whether the flow is compressed",
+        "Trusting linear theory at large turning: in the January 2016 kinked airfoil p_2/p_{∞} is 0.374 by shock-expansion but 0.102 by linear theory"
       ]
     }
   ],
   "prerequisites": [
     "Thermodynamics of a perfect gas: the gas constant, specific heats, entropy and the isentropic relations",
     "Conservation of mass, momentum and energy for steady flow",
-    "Incompressible airfoil aerodynamics: the pressure coefficient and the lift slope cl = 2 pi alpha, from which the Prandtl-Glauert questions start",
+    "Incompressible airfoil aerodynamics: the pressure coefficient and the lift slope c_l = 2 π α, from which the Prandtl-Glauert questions start",
     "Trigonometry with angles in radians, and integrals of simple profile shapes for the drag formula"
   ],
   "practical": null,
   "studyAdvice": [
-    "Start with supersonic linear theory: 19 percent of the points and in 12 of 16 papers. Practise panel airfoils and one curved profile until the sign of theta and the cd integral come without thought.",
+    "Start with supersonic linear theory: 19 percent of the points and in 12 of 16 papers. Practise panel airfoils and one curved profile until the sign of θ and the c_d integral come without thought.",
     "Nozzle regimes carry 17 percent of the points and are rated hard, and a nozzle or wind-tunnel problem is in 15 of 16 papers. Learn [[the three critical pressure ratios]] and the chain for the shock position by heart.",
-    "Prandtl-Glauert and the critical Mach number take 14 percent and were in 4 of the last 6 papers. Know the route from cp to the local Mach number, and [[cp_cr(0.8) = -0.43]].",
-    "Be fast with the M-beta-theta chart, the normal shock relations and the Prandtl-Meyer function, so that shock-expansion pressures per region take little time.",
-    "Secure the theory points: the total-pressure proof, the Rayleigh Pitot formula, M*, the energy ellipse, the Mach angle and the M-beta-theta discussion give 10 to 20 easy points per paper.",
+    "Prandtl-Glauert and the critical Mach number take 14 percent and were in 4 of the last 6 papers. Know the route from c_p to the local Mach number, and [[c_{p,cr}(0.8) = -0.43]].",
+    "Be fast with the M-β-θ chart, the normal shock relations and the Prandtl-Meyer function, so that shock-expansion pressures per region take little time.",
+    "Secure the theory points: the total-pressure proof, the Rayleigh Pitot formula, M*, the energy ellipse, the Mach angle and the M-β-θ discussion give 10 to 20 easy points per paper.",
     "Do shock reflection and the perturbation potential once each: they are rare, but worth up to 22 points when they appear."
   ]
 }

@@ -21,11 +21,11 @@
       "know": [
         "Thin walls (t much smaller than L) are treated as lines and the t^3 terms are dropped; the centroid shifts toward the thicker or larger walls, so choose datums first and take area moments about them",
         "[[I_xy = 0 when x or y is an axis of symmetry]]; any unsymmetric change, such as one thicker wall or one inclined flange, makes I_xy non-zero",
-        "I_xx = integral of y^2 dA is larger when the area lies far from the x-axis, which lets you label two given values without computing them",
-        "General bending stress: [[sigma_z = (M_x I_yy - M_y I_xy) y / (I_xx I_yy - I_xy^2) + (M_y I_xx - M_x I_xy) x / (I_xx I_yy - I_xy^2)]]; with I_xy = 0 it reduces to M_x y / I_xx + M_y x / I_yy",
-        "Neutral axis: the line through the centroid where sigma_z = 0, at [[tan(alpha) = -(M_y I_xx - M_x I_xy) / (M_x I_yy - M_y I_xy)]] from the x-axis; the maximum stress is at the point farthest from it",
+        "I_xx = ∫ y^2 dA is larger when the area lies far from the x-axis, which lets you label two given values without computing them",
+        "General bending stress: [[σ_z = (M_x I_yy - M_y I_xy) y / (I_xx I_yy - I_xy^2) + (M_y I_xx - M_x I_xy) x / (I_xx I_yy - I_xy^2)]]; with I_xy = 0 it reduces to M_x y / I_xx + M_y x / I_yy",
+        "Neutral axis: the line through the centroid where σ_z = 0, at [[tan(α) = -(M_y I_xx - M_x I_xy) / (M_x I_yy - M_y I_xy)]] from the x-axis; the maximum stress is at the point farthest from it",
         "Parallel axis for a wall: [[I_xx = I_xx0 + A y^2, I_yy = I_yy0 + A x^2, I_xy = I_xy0 + A x y]], with x and y the offsets of the wall's own centroid",
-        "Thin plate of length a at angle theta to the x-axis, about its own centroid: [[I_xx0 = t a^3 sin^2(theta) / 12]], I_yy0 = t a^3 cos^2(theta) / 12 and I_xy0 = t a^3 sin(theta) cos(theta) / 12"
+        "Thin plate of length a at angle θ to the x-axis, about its own centroid: [[I_xx0 = t a^3 sin^2(θ) / 12]], I_yy0 = t a^3 cos^2(θ) / 12 and I_xy0 = t a^3 sin(θ) cos(θ) / 12"
       ],
       "do": [
         "Find the centroid, then I_xx, I_yy and I_xy wall by wall, each as its own term plus the parallel-axis (Steiner) term",
@@ -49,13 +49,13 @@
       "timeShare": 7,
       "importance": "important",
       "know": [
-        "Closed section (Bredt-Batho): the shear flow q is constant round the cell, [[q = T / (2 A) and tau = T / (2 A t)]], with A the enclosed area",
-        "Closed twist rate: [[d theta / dz = T / (4 A^2 G) times the closed integral of ds / t]], so J = 4 A^2 / (closed integral of ds / t), which is 4 A^2 t / s for constant t",
-        "Open thin-walled section: [[J = (1/3) sum of s_i t_i^3]], d theta / dz = T / (G J) and tau_max = T t_max / J; the shear stress varies linearly through the thickness and is zero at the mid-line",
-        "One open wall, used part by part: d theta / dz = 3 T / (G s t^3) and tau_max = 3 T / (s t^2)",
-        "Open strength is proportional to s t^2 and open stiffness to s t^3, so thickness beats length; closed stiffness is proportional to A^2 / closed integral of ds / t, so the enclosed area dominates",
+        "Closed section (Bredt-Batho): the shear flow q is constant round the cell, [[q = T / (2 A) and τ = T / (2 A t)]], with A the enclosed area",
+        "Closed twist rate: [[dθ / dz = T / (4 A^2 G) · ∮ ds / t]], so J = 4 A^2 / (∮ ds / t), which is 4 A^2 t / s for constant t",
+        "Open thin-walled section: [[J = (1/3) Σ s_i t_i^3]], dθ / dz = T / (G J) and τ_max = T t_max / J; the shear stress varies linearly through the thickness and is zero at the mid-line",
+        "One open wall, used part by part: dθ / dz = 3 T / (G s t^3) and τ_max = 3 T / (s t^2)",
+        "Open strength is proportional to s t^2 and open stiffness to s t^3, so thickness beats length; closed stiffness is proportional to A^2 / (∮ ds / t), so the enclosed area dominates",
         "A slit turns a closed tube into an open one, and the stiffness drops by orders of magnitude",
-        "Twist of a shaft with segments: [[theta = sum of (d theta / dz)_i L_i]]"
+        "Twist of a shaft with segments: [[θ = Σ (dθ / dz)_i L_i]]"
       ],
       "do": [
         "Rank sections for strength and stiffness: closed before open, then compare A, t and the perimeter",
@@ -79,13 +79,13 @@
       "timeShare": 13,
       "importance": "essential",
       "know": [
-        "Shear flow q = tau t in N/mm; in an open section it starts at zero at a free edge",
-        "Open section symmetric about x with only S_y: [[q_s - q_0 = -(S_y / I_xx) times the integral of t y ds]]; the general form adds the I_xy and S_x terms",
+        "Shear flow q = τ t in N/mm; in an open section it starts at zero at a free edge",
+        "Open section symmetric about x with only S_y: [[q_s - q_0 = -(S_y / I_xx) ∫ t y ds]]; the general form adds the I_xy and S_x terms",
         "Shear centre: the point where a shear load causes no twist; it is a section property, independent of the load",
         "It lies on every axis of symmetry; for walls meeting in one point (angle, T and V shapes) it is [[at that point]], and for a C-channel it lies outside, on the web side away from the flanges",
-        "Shear centre from moments about a chosen point: [[S_y xi = sum of the integral of q p ds]], with p the perpendicular distance of each wall's line of action",
+        "Shear centre from moments about a chosen point: [[S_y ξ = Σ ∫ q p ds]], with p the perpendicular distance of each wall's line of action",
         "Closed single cell: cut it, then add the constant flow, [[q_s = q_b + q_s0]], with q_s0 from moment equilibrium or, for the shear centre, from zero twist",
-        "The largest q is at the neutral axis, where the accumulated integral of t y ds peaks; a load off the shear centre equals the shear at the centre plus a torque"
+        "The largest q is at the neutral axis, where the accumulated ∫ t y ds peaks; a load off the shear centre equals the shear at the centre plus a torque"
       ],
       "do": [
         "Find I_xx (and I_xy if the section is not symmetric), then integrate q(s) wall by wall from a free edge, carrying the end value into the next wall",
@@ -110,11 +110,11 @@
       "importance": "important",
       "know": [
         "Booms carry all direct stress; skins and webs carry only shear flow, which is constant between booms",
-        "Boom area: [[B_1 = A_cap + (t_D b / 6)(2 + sigma_2 / sigma_1)]] for each adjacent panel of thickness t_D and width b, summed over all adjacent panels",
-        "The panel contribution depends on the load case: for pure M_x the stress ratio sigma_2 / sigma_1 equals the y ratio y_2 / y_1",
+        "Boom area: [[B_1 = A_cap + (t_D b / 6)(2 + σ_2 / σ_1)]] for each adjacent panel of thickness t_D and width b, summed over all adjacent panels",
+        "The panel contribution depends on the load case: for pure M_x the stress ratio σ_2 / σ_1 equals the y ratio y_2 / y_1",
         "A boom on the neutral axis gets a ratio of -1 from a symmetric panel, and skin on the axis adds nothing to I_xx",
-        "Section properties: [[I_xx = sum of B_i y_i^2 and I_yy = sum of B_i x_i^2]], and sigma_i = M_x y_i / I_xx + M_y x_i / I_yy for I_xy = 0",
-        "Shear flow jump at boom r (I_xy = 0): [[Delta q = -(S_y / I_xx) B_r y_r - (S_x / I_yy) B_r x_r]]; q changes only at booms",
+        "Section properties: [[I_xx = Σ B_i y_i^2 and I_yy = Σ B_i x_i^2]], and σ_i = M_x y_i / I_xx + M_y x_i / I_yy for I_xy = 0",
+        "Shear flow jump at boom r (I_xy = 0): [[Δq = -(S_y / I_xx) B_r y_r - (S_x / I_yy) B_r x_r]]; q changes only at booms",
         "Torque from an offset load: [[T = S e and q_T = T / (2 A)]]",
         "The idealized shear flow is not conservative for the real skin, so also check the skin shear stress and buckling"
       ],
@@ -125,7 +125,7 @@
         "Find the maximum shear stress as max(q / t), checking the thinnest wall"
       ],
       "pitfalls": [
-        "Cutting through a boom on the symmetry axis: use half of its Delta q, not the full value",
+        "Cutting through a boom on the symmetry axis: use half of its Δq, not the full value",
         "Thickening two opposite inclined walls breaks the symmetry, so I_xy is no longer zero (Test II December 2018)",
         "Leaving out the contribution of one of the adjacent panels to a boom area"
       ]
@@ -141,17 +141,17 @@
       "importance": "important",
       "know": [
         "N cells give N unknown constant flows: one torque equation plus N - 1 equal-twist equations",
-        "Torque equilibrium: [[T = sum of 2 A_R q_R]]",
-        "Twist rate of cell R with neighbours R-1 and R+1: [[d theta / dz = (1 / (2 A_R G)) (q_R times the closed integral of ds / t - q_(R-1) times the shared-wall integral - q_(R+1) times the shared-wall integral)]]",
+        "Torque equilibrium: [[T = Σ 2 A_R q_R]]",
+        "Twist rate of cell R with neighbours R-1 and R+1: [[dθ / dz = (1 / (2 A_R G)) (q_R ∮_R ds / t - q_{R-1} ∫_{R-1,R} ds / t - q_{R+1} ∫_{R,R+1} ds / t)]], with ∫_{R-1,R} and ∫_{R,R+1} over the walls shared with each neighbour",
         "In an unrestrained section [[all cells twist at the same rate]], which gives the compatibility equations",
         "A shared spar carries the difference of the two cell flows, with its own thickness",
-        "Allowable flow per wall: [[q_max = tau_allow t]]; the highest q / t governs, often in the thin cell",
+        "Allowable flow per wall: [[q_max = τ_allow t]]; the highest q / t governs, often in the thin cell",
         "Torsional stiffness grows with the enclosed area: at equal weight, thicker outer cell walls beat a thicker shared spar (April 2019)"
       ],
       "do": [
-        "Find the cell areas and the integral of ds / t of every wall, and mark which walls are shared",
+        "Find the cell areas and the ∫ ds / t of every wall, and mark which walls are shared",
         "Write the torque and twist equations in a fixed pattern, solve them and obtain the twist rate",
-        "Find the allowable torque: write each q as a multiple of T, then compare it with tau_allow t per cell",
+        "Find the allowable torque: write each q as a multiple of T, then compare it with τ_allow t per cell",
         "Handle a shear load on a multicell boom section: q_b in each cut cell, then q_s0 per cell from moments and equal twist"
       ],
       "pitfalls": [
@@ -170,17 +170,17 @@
       "timeShare": 15,
       "importance": "essential",
       "know": [
-        "Complementary energy has a stationary value; for a truss [[C = sum of F_j^2 L_j / (2 E_j A_j)]]",
-        "Castigliano's second theorem: [[the deflection at a load is the derivative of the complementary energy with respect to that load, Delta_i = dC / dP_i]]",
+        "Complementary energy has a stationary value; for a truss [[C = Σ F_j^2 L_j / (2 E_j A_j)]]",
+        "Castigliano's second theorem: [[the deflection at a load is the derivative of the complementary energy with respect to that load, Δ_i = ∂C / ∂P_i]]",
         "With no load at the wanted point, add a dummy load P in the wanted direction and set it to 0 after differentiating",
-        "Truss deflection: [[Delta = sum of (F_j L_j / (E_j A_j)) (dF_j / dP) at P = 0]]",
-        "Unit load method (virtual work): [[1 times Delta = integral of M_A m / (E I) ds]] for beams and frames, and the sum of F_A f_j L_j / (E_j A_j) for trusses",
+        "Truss deflection: [[Δ = Σ (F_j L_j / (E_j A_j)) (∂F_j / ∂P) at P = 0]]",
+        "Unit load method (virtual work): [[1 · Δ = ∫ M_A m / (E I) ds]] for beams and frames, and Σ F_A f_j L_j / (E_j A_j) for trusses",
         "Shear and normal-force energy are usually neglected in beams and frames",
-        "For a curved member ds = R d(alpha), and the integral often needs [[cos^2(alpha) = (1 + cos(2 alpha)) / 2]]"
+        "For a curved member ds = R dα, and the integral often needs [[cos^2(α) = (1 + cos(2α)) / 2]]"
       ],
       "do": [
         "Find the member forces of a truss by the method of joints and check them with the third equilibrium equation",
-        "Fill the table with F_i, dF_i / dP, L_i and F_i L_i / (E_i A_i) times dF_i / dP; sum the last column and set P = 0",
+        "Fill the table with F_i, ∂F_i / ∂P, L_i and F_i L_i / (E_i A_i) · ∂F_i / ∂P; sum the last column and set P = 0",
         "Set up a frame with the unit load method: unit load at the point, M and m per member, integrate and add",
         "Find the relative displacement of two nodes by comparing their deflections, and fix a mismatch by changing EA of the members that cause it"
       ],
@@ -200,25 +200,25 @@
       "timeShare": 15,
       "importance": "essential",
       "know": [
-        "Euler column: [[P_cr = pi^2 E I / L_e^2 and sigma_cr = pi^2 E / (L_e / rho)^2]], with rho = sqrt(I / A); pinned ends have L_e = L",
+        "Euler column: [[P_cr = π^2 E I / L_e^2 and σ_cr = π^2 E / (L_e / ρ)^2]], with ρ = √(I / A); pinned ends have L_e = L",
         "Euler governs long columns and crippling (local buckling of the stiffener walls) governs short ones; in the Johnson-Euler diagram the Johnson parabola lies below the transition slenderness and Euler above it",
-        "Johnson parabola: [[sigma = sigma_cc (1 - sigma_cc (L_e / rho)^2 / (4 pi^2 E))]]; transition slenderness [[(L_e / rho)* = sqrt(2 pi^2 E / sigma_cc)]]",
-        "Plate buckling: [[sigma_cr = C pi^2 E / (12 (1 - nu^2)) (t / b)^2]], with C from the edge conditions (S simply supported, F free, C clamped); the exam chart gives SSSS 4.00 and SSFS 0.425 for long plates",
-        "Crippling per element: [[sigma_cc / sigma_y = alpha (C / sigma_y times pi^2 E / (12 (1 - nu^2)) (t / b)^2)^(1-n) <= 1]], with alpha = 0.8 and n = 0.6 given; the stiffener value is the area-weighted mean",
-        "Effective width: the skin next to a stiffener keeps carrying load after the skin between it buckles, over [[2 w_e = t sqrt(C pi^2 / (12 (1 - nu^2))) sqrt(E / sigma_cc)]]; C = 4 for b/t up to 40, 6.98 from 110, linear in between",
-        "Stiffened panel (pitch b, skin t): [[sigma_panel = (sigma_cc (A_st + 2 w_e t) + sigma_cr,skin t (b - 2 w_e)) / (A_st + b t)]]",
-        "Stiffener choice: at equal area a higher I about the skin-parallel axis resists Euler buckling and closed profiles add torsional stiffness; a thin-walled cylinder has I = pi t d^3 / 8 and A = pi d t"
+        "Johnson parabola: [[σ = σ_cc (1 - σ_cc (L_e / ρ)^2 / (4 π^2 E))]]; transition slenderness [[(L_e / ρ)^{*} = √(2 π^2 E / σ_cc)]]",
+        "Plate buckling: [[σ_cr = C π^2 E / (12 (1 - ν^2)) (t / b)^2]], with C from the edge conditions (S simply supported, F free, C clamped); the exam chart gives SSSS 4.00 and SSFS 0.425 for long plates",
+        "Crippling per element: [[σ_cc / σ_y = α (C / σ_y · π^2 E / (12 (1 - ν^2)) (t / b)^2)^{1-n} ≤ 1]], with α = 0.8 and n = 0.6 given; the stiffener value is the area-weighted mean",
+        "Effective width: the skin next to a stiffener keeps carrying load after the skin between it buckles, over [[2 w_e = t √(C π^2 / (12 (1 - ν^2))) √(E / σ_cc)]]; C = 4 for b/t up to 40, 6.98 from 110, linear in between",
+        "Stiffened panel (pitch b, skin t): [[σ_panel = (σ_cc (A_st + 2 w_e t) + σ_{cr,skin} t (b - 2 w_e)) / (A_st + b t)]]",
+        "Stiffener choice: at equal area a higher I about the skin-parallel axis resists Euler buckling and closed profiles add torsional stiffness; a thin-walled cylinder has I = π t d^3 / 8 and A = π d t"
       ],
       "do": [
         "Split a stiffener into flat elements with the corners left out: a free edge is SSFS, an element joined at both edges is SSSS",
-        "Compute sigma_cc / sigma_y per element, cap values above 1 at 1, take the area-weighted mean and find P_cc = sigma_cc A with the corner areas included",
-        "Decide between Euler and crippling by comparing L_e / rho with the transition slenderness",
+        "Compute σ_cc / σ_y per element, cap values above 1 at 1, take the area-weighted mean and find P_cc = σ_cc A with the corner areas included",
+        "Decide between Euler and crippling by comparing L_e / ρ with the transition slenderness",
         "Find the panel stress from 2 w_e and the skin buckling stress, iterating when the skin thickness is unknown"
       ],
       "pitfalls": [
-        "Not capping sigma_cc / sigma_y at 1 (in January 2019 two elements gave 1.417 and 2.046), or including the corners in sigma_cc",
+        "Not capping σ_cc / σ_y at 1 (in January 2019 two elements gave 1.417 and 2.046), or including the corners in σ_cc",
         "Not checking the assumed buckling coefficient C after the effective-width iteration",
-        "A thin-walled cylinder whose Euler stress is above sigma_y yields instead, as in April 2018: Euler buckling is then not the limit"
+        "A thin-walled cylinder whose Euler stress is above σ_y yields instead, as in April 2018: Euler buckling is then not the limit"
       ]
     },
     {
@@ -256,18 +256,18 @@
       "know": [
         "Small, lightly loaded holes under static load: plasticity redistributes the load and the net sections carry everything",
         "Under fatigue loading plasticity does not help, so the stress concentration factor K_t is used",
-        "Web with holes of diameter D, height h and spacing b, static: [[tau_1 = q h / (t (h - D)) <= tau_ult and tau_2 = q b / (t (b - D)) <= tau_ult]]",
-        "Hole in a tension panel of width H with hole d: [[sigma = F / (H t), sigma_net = sigma H / (H - d) and K_tn = sigma_max / sigma_net]]",
+        "Web with holes of diameter D, height h and spacing b, static: [[τ_1 = q h / (t (h - D)) ≤ τ_ult and τ_2 = q b / (t (b - D)) ≤ τ_ult]]",
+        "Hole in a tension panel of width H with hole d: [[σ = F / (H t), σ_net = σ H / (H - d) and K_tn = σ_max / σ_net]]",
         "Large, heavily loaded framed cut-out: superpose the undisturbed panel and the reversed shear flow of the removed panel; the disturbance stays in the neighbouring bay and stiffener forces are zero at its ends",
         "Extra flow round a cut-out of width w_c with neighbours w_1 and w_2 (horizontal cut): [[q_s (w_1 + w_2) = q w_c]]",
-        "Weight-neutral ring (outer diameter D, thickness h_r, skin h): [[D / d = sqrt(1 / (h_r / h - 1) + 1)]]; the material removed from the hole is put back as a ring",
+        "Weight-neutral ring (outer diameter D, thickness h_r, skin h): [[D / d = √(1 / (h_r / h - 1) + 1)]]; the material removed from the hole is put back as a ring",
         "A cut-out in a torsion box removes a cell wall, so the box is locally open and ribs and booms redistribute the load"
       ],
       "do": [
         "Size the holes in a shear web by setting both net-section shear stresses equal to the ultimate shear stress",
         "Work a framed cut-out: uniform q, reversed q on the hole, horizontal and vertical cuts for q_s, q_H and q_c, then superpose and size the panels by t_i / t = q_i / q",
         "Find a stiffener force as the difference of the flows on both sides times the panel length",
-        "Use the stress concentration chart: d / H picks the curve, the required K_tn is sigma_allow / sigma_net, read the feasible h_r / h and then D / d"
+        "Use the stress concentration chart: d / H picks the curve, the required K_tn is σ_allow / σ_net, read the feasible h_r / h and then D / d"
       ],
       "pitfalls": [
         "Static net-section sizing where the panel is fatigue sensitive: the stress concentration must then be included",
@@ -284,7 +284,7 @@
   "studyAdvice": [
     "Buckling is the largest topic, 96 of the 625 points, and appears in every Test III and every final. Practise the element split, the cap at 1 and the effective-width iteration until they take minutes.",
     "Drill the Castigliano truss table: energy methods carry 90 of the 625 points, 20 to 25 points each time. Joints first, then the dummy load, the table, and finally set P = 0. Also practise one unit-load integral over an arc.",
-    "Practise the shear centre of open sections. It is the hardest recurring task, up to 17 points in one sub-question. Use parametric sections (an angle theta, unequal thickness) with a symbolic I_xx.",
+    "Practise the shear centre of open sections. It is the hardest recurring task, up to 17 points in one sub-question. Use parametric sections (an angle θ, unequal thickness) with a symbolic I_xx.",
     "Boom idealization and multicell sections together carry 24 percent of the points. Write the twist equations in a fixed pattern and check the cell areas twice.",
     "Cut-outs appeared in only two finals, but for 43 points in February 2018 and 20 points in April 2019. Learn the superposition grid and the steps of the stress concentration chart.",
     "Secure the easy points: the internal load diagrams (Question 1 of every final), the bending stress formula and the torsion formulas belong on your hand-written formula sheet. Give units and the sign convention."

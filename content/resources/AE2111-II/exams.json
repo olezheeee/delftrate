@@ -92,13 +92,13 @@
       "topic": "Link budget, dB & antennas",
       "share": 10,
       "appearsIn": 6,
-      "asks": "Multiple choice only: dB and watt conversions, an altitude from a space-loss ratio, flux density from EIRP, frequency from antenna gain, and the power needed for a higher Eb/N0."
+      "asks": "Multiple choice only: dB and watt conversions, an altitude from a space-loss ratio, flux density from EIRP, frequency from antenna gain, and the power needed for a higher E_b/N_0."
     },
     {
-      "topic": "Design CL, Mach scaling & lift slope",
+      "topic": "Design C_L, Mach scaling & lift slope",
       "share": 8,
       "appearsIn": 6,
-      "asks": "The cruise CL of the wing as the first open item in three papers, the design weight from a given CL, Cl at M = 0 for the same angle of attack by Prandtl-Glauert, and statements on aspect ratio."
+      "asks": "The cruise C_L of the wing as the first open item in three papers, the design weight from a given C_L, C_l at M = 0 for the same angle of attack by Prandtl-Glauert, and statements on aspect ratio."
     },
     {
       "topic": "Requirements, frames & attitude dynamics",
@@ -110,19 +110,19 @@
       "topic": "Airfoil characteristics",
       "share": 7,
       "appearsIn": 6,
-      "asks": "Decode a NACA 6-series code, read polar figures for Reynolds number, camber and thickness effects, judge stability from a Cm-alpha curve, and in the open question pick the design Cl or suggest a 6-series airfoil from a required Cl and t/c."
+      "asks": "Decode a NACA 6-series code, read polar figures for Reynolds number, camber and thickness effects, judge stability from a C_m-α curve, and in the open question pick the design C_l or suggest a 6-series airfoil from a required C_l and t/c."
     },
     {
       "topic": "Transonic flow & drag divergence",
       "share": 7,
       "appearsIn": 5,
-      "asks": "Maximum cruise Mach from an airfoil M_crit, the t/c needed for a drag divergence Mach number with the Korn equation (a hard 10-point part in January 2016), and the maximum suction Cp without supersonic flow."
+      "asks": "Maximum cruise Mach from an airfoil M_crit, the t/c needed for a drag divergence Mach number with the Korn equation (a hard 10-point part in January 2016), and the maximum suction C_p without supersonic flow."
     },
     {
       "topic": "Stall, pitch-up & high-lift devices",
       "share": 7,
       "appearsIn": 5,
-      "asks": "A pitch-up check against a planform boundary, the clean and landing CL-alpha curves, the CL,max increase of a flapped inboard wing, the shift of the aerodynamic centre when the outer span stalls, and statements on leading-edge devices."
+      "asks": "A pitch-up check against a planform boundary, the clean and landing C_L-α curves, the C_{L,max} increase of a flapped inboard wing, the shift of the aerodynamic centre when the outer span stalls, and statements on leading-edge devices."
     },
     {
       "topic": "Noise, BER & data rates",
@@ -145,7 +145,7 @@
     {
       "type": "Open: aircraft wing chain",
       "share": 20,
-      "description": "Cruise CL, then sweep, Korn t/c or drag divergence Mach number, and an airfoil Cl or a wing weight, in several steps."
+      "description": "Cruise C_L, then sweep, Korn t/c or drag divergence Mach number, and an airfoil C_l or a wing weight, in several steps."
     },
     {
       "type": "Multiple choice: short calculation",
@@ -154,8 +154,8 @@
     }
   ],
   "recurring": [
-    "Every paper has an open spacecraft sizing chain: [[T_slew = 4 I theta / t^2]], wheel radius from the inertia, storage per orbit, then dumping with thrusters or a magnetorquer.",
-    "Every paper asks for the wing lift coefficient, as the first item of the open aircraft question or as multiple choice: [[C_L = 1.1 W g / (0.5 rho V^2 S)]], reversed for the design weight or wing area.",
+    "Every paper has an open spacecraft sizing chain: [[T_slew = 4 I θ / t^2]], wheel radius from the inertia, storage per orbit, then dumping with thrusters or a magnetorquer.",
+    "Every paper asks for the wing lift coefficient, as the first item of the open aircraft question or as multiple choice: [[C_L = 1.1 W g / (0.5 ρ V^2 S)]], reversed for the design weight or wing area.",
     "A drag divergence or critical Mach item appears in five of six papers, from a simple M_crit to a 10-point Korn t/c question in January 2016.",
     "Planform geometry (MAC, sweep conversion, equivalent wing, fuel volume) appears in every paper, in figure-based multiple choice or in A1.",
     "Wheel sizing and thruster or magnetorquer dumping appear in every paper, as items of the open question and as multiple choice.",
@@ -172,12 +172,12 @@
     "Master the wheel sizing chain first: it is the largest topic and the core of every open spacecraft question. Practise the November 2015 and January 2016 ones end to end.",
     "Secure the dumping and thruster items, one or two in every open spacecraft question, and always use the pair formula [[h = 2 F_T t L]].",
     "Drill the telecommunications multiple choice: dB ratios, noise sums and BER frames come back every year.",
-    "Practise the open aircraft chain from cruise CL through sweep and Korn to the airfoil Cl; the Korn step was 10 of 20 points in January 2016.",
+    "Practise the open aircraft chain from cruise C_L through sweep and Korn to the airfoil C_l; the Korn step was 10 of 20 points in January 2016.",
     "Spend the time on the items that need only one standard method: in the two latest papers the easy questions alone give 39 to 44 points each.",
     "For the aircraft concept statements (30 points per paper) check doubts against the course material, since the sources hold no answer key for them."
   ],
   "pitfalls": [
-    "Leaving out the factor 1.1 in the design CL or the design weight.",
+    "Leaving out the factor 1.1 in the design C_L or the design weight.",
     "Copying the one-thruster formulas from the sheet when the question has a pair, or using the full nozzle distance as L.",
     "Using rpm instead of rad/s, or degrees instead of radians, in the wheel and slew formulas, and mixing t with t/2 for rest-to-rest slews.",
     "Using the leading-edge sweep in the Korn equation, or the normal t/c instead of the streamwise one.",

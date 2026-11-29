@@ -15,19 +15,19 @@
       "timeShare": 10,
       "importance": "essential",
       "know": [
-        "Stress and strain take the geometry out of load and elongation data; [[engineering stress is the load over the original section, sigma = P / A]]",
+        "Stress and strain take the geometry out of load and elongation data; [[engineering stress is the load over the original section, σ = P / A]]",
         "Yield strength is read from the 0.2 percent offset line, drawn parallel to the elastic slope",
         "Stiff versus flexible (slope E), rigid versus soft (yield), strong versus weak (ultimate), ductile versus brittle (plastic strain at fracture) and strain hardening",
         "Strength is not stiffness: wing flexibility is a question of stiffness, final failure one of strength",
         "Toughness is the area under the stress-strain curve (J/m^3); impact toughness and fracture toughness are different quantities",
-        "Isotropic relations: [[Hooke sigma = E epsilon, transverse strain = -nu times longitudinal strain, G = E / (2 (1 + nu))]]",
-        "Biaxial Hooke's law by superposition, and the apparent stiffness [[E* = E / (1 - nu^2)]] when the contraction is prevented",
-        "A quasi-isotropic laminate has plies in several directions; [[first estimate E_lam = sum of (fibre fraction times E) over the directions]]"
+        "Isotropic relations: [[Hooke σ = E ε, transverse strain = -ν times longitudinal strain, G = E / (2 (1 + ν))]]",
+        "Biaxial Hooke's law by superposition, and the apparent stiffness [[E* = E / (1 - ν^2)]] when the contraction is prevented",
+        "A quasi-isotropic laminate has plies in several directions; [[first estimate E_lam = Σ (fibre fraction times E) over the directions]]"
       ],
       "do": [
         "Read yield and ultimate strength, stiffness and ductility off a stress-strain curve",
         "Compute the strains of a sheet loaded in two directions with the biaxial form of Hooke's law",
-        "Estimate the stiffness of a laminate from its 0, plus-minus 45 and 90 degree fractions, as in the tail and fuselage lay-ups",
+        "Estimate the stiffness of a laminate from its 0°, ±45° and 90° fractions, as in the tail and fuselage lay-ups",
         "Work out the permanent elongation of a sheet that is loaded past its yield strain"
       ],
       "pitfalls": [
@@ -48,7 +48,7 @@
         "Humidity: metals corrode, composites absorb moisture; in fibre metal laminates it enters only at edges and holes",
         "Space environment: radiation, atomic oxygen and outgassing in vacuum",
         "[[Galvanic corrosion needs two materials with a potential difference and an electrolyte]]; remedy by isolating them or with sacrificial zinc",
-        "Thermal expansion coefficient [[alpha = (1/V) dV/dT]], and thermal mismatch that leaves residual stress after curing"
+        "Thermal expansion coefficient [[α = (1/V) dV/dT]], and thermal mismatch that leaves residual stress after curing"
       ],
       "do": [
         "Decide which layer of a bonded pair ends in tension after cooling from the cure temperature",
@@ -69,7 +69,7 @@
         "Alloying changes strength and ductility, not E or density",
         "Thermoplastics melt, are reversible, recyclable and weldable; thermosets cure irreversibly",
         "A composite combines two or more distinct, complementary substances; the fibres carry the load, the matrix supports them and transfers load in shear",
-        "Rule of mixtures: [[density = v_f rho_f + v_m rho_m and E_UD = v_f E_f + v_m E_m, with v_f + v_m = 1]]",
+        "Rule of mixtures: [[density = v_f ρ_f + v_m ρ_m and E_UD = v_f E_f + v_m E_m, with v_f + v_m = 1]]",
         "The rule holds for density and E, not for strength or failure strain; ply failure strain is set by the fibres",
         "Symmetric cross-ply: [[E_CP = (v_f / 2) E_f + (1 - v_f / 2) E_m]], since half the fibres act as matrix"
       ],
@@ -93,7 +93,7 @@
         "Spring back is the elastic part of the deformation and is larger for a higher yield strength",
         "Forging leaves residual stresses, so it is followed by careful, symmetric machining",
         "Composites place fibres dry, wet or pre-impregnated (prepreg); lay-up is manual or automated, with a vacuum bag and autoclave for prepreg",
-        "Filament winding suits closed cylindrical shapes only; pultrusion needs continuous 0 degree fibres and a thermoset matrix",
+        "Filament winding suits closed cylindrical shapes only; pultrusion needs continuous 0° fibres and a thermoset matrix",
         "Resin injection (RTM, VARTM, vacuum infusion) works for thermosets only; [[the pressure differential is above 1 bar for RTM and VARTM and about 1 bar for vacuum infusion]]",
         "Thermoplastic composites need a melt step at high temperature and pressure, and viscosity limits their size"
       ],
@@ -160,14 +160,14 @@
       "timeShare": 9,
       "importance": "essential",
       "know": [
-        "Thin-walled cylinder: [[sigma_circ = delta p R / t and sigma_long = delta p R / (2 t)]], so the hoop stress is twice the longitudinal stress",
-        "Sphere: [[sigma_sphere = delta p R / (2 t)]]",
-        "Strains follow from the biaxial Hooke's law; for a metal with nu = 0.3 the hoop strain is about 4.25 times the longitudinal strain",
-        "At a cylinder to hemisphere joint, match the circumferential strains: [[t_sphere / t_cyl = (1 - nu) / (2 - nu) times R_sphere / R_cyl]]",
+        "Thin-walled cylinder: [[σ_circ = Δp R / t and σ_long = Δp R / (2 t)]], so the hoop stress is twice the longitudinal stress",
+        "Sphere: [[σ_sphere = Δp R / (2 t)]]",
+        "Strains follow from the biaxial Hooke's law; for a metal with ν = 0.3 the hoop strain is about 4.25 times the longitudinal strain",
+        "At a cylinder to hemisphere joint, match the circumferential strains: [[t_sphere / t_cyl = (1 - ν) / (2 - ν) times R_sphere / R_cyl]]",
         "Frames restrain the fuselage skin from expanding (pillowing); pressurisation occurs every flight, so a factor 2 is applied instead of a limit load",
-        "Closed thin wall in torsion: [[M_T = 2 q A, so tau = M_T / (2 A t)]], with a constant shear flow that depends only on the enclosed area",
+        "Closed thin wall in torsion: [[M_T = 2 q A, so τ = M_T / (2 A t)]], with a constant shear flow that depends only on the enclosed area",
         "Spar: webs turn transverse forces into shear flow, caps turn shear flow into normal forces; [[q = D / h, N = M / h and dM/dx = -D]]",
-        "Web shear stress tau = D / (h t) and cap stress sigma = M / (h A); shear buckling of webs is elastic, not failure"
+        "Web shear stress τ = D / (h t) and cap stress σ = M / (h A); shear buckling of webs is elastic, not failure"
       ],
       "do": [
         "Size the wall of a pressure vessel from the pressure difference, radius and allowable stress",
@@ -188,10 +188,10 @@
       "know": [
         "The goal is low structural weight, not low material density; performance depends on material and geometry together",
         "A specific property is the property divided by the density, and the right index depends on the load case and geometry",
-        "Hanging bar: [[sigma = rho g L, and breaking length L_ult = sigma_ult / (rho g)]]",
-        "Tension bar of given load and length: [[W = rho A L = F L / (sigma / rho)]], so maximise sigma/rho for strength or E/rho for stiffness",
-        "Thin-walled compression is governed by buckling: [[sigma_cr is proportional to E t^2 / (L b)]], so a low-density material with a thicker sheet wins",
-        "Indices: E/gamma for specific modulus (fuselage skin under pressure), sqrt(E)/gamma for column stability, E^(1/3) / gamma for sheet stability (upper wing skin)",
+        "Hanging bar: [[σ = ρ g L, and breaking length L_ult = σ_ult / (ρ g)]]",
+        "Tension bar of given load and length: [[W = ρ A L = F L / (σ / ρ)]], so maximise σ/ρ for strength or E/ρ for stiffness",
+        "Thin-walled compression is governed by buckling: [[σ_cr ∝ E t^2 / (L b)]], so a low-density material with a thicker sheet wins",
+        "Indices: E/γ for specific modulus (fuselage skin under pressure), √E/γ for column stability, E^{1/3} / γ for sheet stability (upper wing skin)",
         "Compare materials at design-relevant strength: yield for aluminium, about 0.35 percent strain for composites"
       ],
       "do": [
@@ -237,8 +237,8 @@
         "A launcher has a fairing, stages (tanks load-bearing or not), a conical thrust structure and an adaptor",
         "Sizing order: first the lowest natural frequency above the required minimum, then the quasi-static loads",
         "Clamped beam with tip mass: [[k_x = E A / L and k_y = 3 E I / L^3]]",
-        "Natural frequency [[f_n = (1 / (2 pi)) sqrt(k / m)]], which gives the requirements on E A and E I",
-        "Check [[sigma_tot = m g_x / A + M y / I against the allowable]] and the Euler load pi^2 E I / (4 L^2) for a clamped-free column"
+        "Natural frequency [[f_n = (1 / (2 π)) √(k / m)]], which gives the requirements on E A and E I",
+        "Check [[σ_tot = m g_x / A + M y / I against the allowable]] and the Euler load π^2 E I / (4 L^2) for a clamped-free column"
       ],
       "do": [
         "Size a thin-walled cylinder that carries a point mass for a minimum axial and lateral frequency",
@@ -254,14 +254,14 @@
       "timeShare": 10,
       "importance": "essential",
       "know": [
-        "A notch makes the load lines bypass it and gives a peak stress at its root: [[K_t = sigma_peak / sigma_nom]]",
+        "A notch makes the load lines bypass it and gives a peak stress at its root: [[K_t = σ_peak / σ_nom]]",
         "[[K_t of a circular hole in an infinite sheet is 3, independent of the diameter]]; an elliptical hole gives K_t = 1 + 2 a / b",
         "Linear elastic materials such as CFRP fail when the peak stress reaches the ultimate; ductile metals redistribute by yielding and fail at about 0.9 times the ultimate on the net section",
         "Saint-Venant: a disturbance stays local, so global and local analysis can be separated",
         "Reinforcing can weaken: doublers and patches attract load",
         "Fatigue: many cycles below the ultimate cause permanent loss of capacity; the amplitude is decisive, and a lower mean stress raises the S-N curve",
-        "Miner rule: [[damage D_i = n_i / N_i, failure when the sum of n_i / N_i is 1]]",
-        "Crack: [[K = S sqrt(pi a), with critical value K_Ic (fracture toughness), and a_crit = (1/pi) (K_Ic / S_crit)^2]]"
+        "Miner rule: [[damage D_i = n_i / N_i, failure when Σ n_i / N_i is 1]]",
+        "Crack: [[K = S √(π a), with critical value K_Ic (fracture toughness), and a_crit = (1/π) (K_Ic / S_crit)^2]]"
       ],
       "do": [
         "Find the nominal stress and the failure load of a strip with a hole, for a metal and for a composite",
@@ -286,7 +286,7 @@
         "Welding (laser or friction stir) gives an integral structure with no crack barrier; composites are welded only if thermoplastic",
         "Bonding avoids holes and gives much longer fatigue lives, but is not inspectable, so it is never the single load path in primary structure",
         "A bonded lap has shear peaks at its ends, and peel stresses are the most critical",
-        "Rivet strength: [[shear F = (pi/4) D^2 tau_f, net section F = (W - D) t sigma_f, bearing F = D t p_b]]",
+        "Rivet strength: [[shear F = (π/4) D^2 τ_f, net section F = (W - D) t σ_f, bearing F = D t p_b]]",
         "Joint strength is [[the smallest of rivet shear, net section, bearing and shear-out loads]]"
       ],
       "do": [

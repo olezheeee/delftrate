@@ -20,12 +20,12 @@
       "know": [
         "Free body diagram of every member, with all reactions drawn and named before any equation is written",
         "Supports: pin (2 forces), roller (1 force), clamp (2 forces and a moment), and an internal hinge that gives [[M = 0]] at that point",
-        "Internal loads by the method of sections: normal force N, shear V, bending moment M and torque T; a 3D member has six, N, Vx, Vy, T, Mx and My",
-        "Equilibrium: [[sum of F = 0 and sum of M = 0]] in every direction, three equations in 2D and six in 3D",
+        "Internal loads by the method of sections: normal force N, shear V, bending moment M and torque T; a 3D member has six, N, V_x, V_y, T, M_x and M_y",
+        "Equilibrium: [[ΣF = 0 and ΣM = 0]] in every direction, three equations in 2D and six in 3D",
         "Load, shear and moment: [[dV/dz = -w(z) and dM/dz = V]], with signs that follow the chosen convention, which must be stated on the diagram",
         "Shape of the diagrams: with no load V is constant and M linear; with a uniform load V is linear and M quadratic; M has a local extreme where V = 0",
-        "A point force P gives a jump of P in V, and a point moment M0 gives a jump of M0 in M",
-        "Resultants: a uniform load w over length a is w a at a/2; a triangular load with peak w0 is (1/2) w0 a at a/3 from the large end"
+        "A point force P gives a jump of P in V, and a point moment M_0 gives a jump of M_0 in M",
+        "Resultants: a uniform load w over length a is w a at a/2; a triangular load with peak w_0 is (1/2) w_0 a at a/3 from the large end"
       ],
       "do": [
         "Draw the shear and moment diagrams of cantilever and simply supported beams with uniform loads, point loads and point moments",
@@ -45,12 +45,12 @@
       "timeShare": 7,
       "importance": "useful",
       "know": [
-        "Hooke's law with Young's modulus: [[sigma = N / A, epsilon = delta / L and sigma = E epsilon]]",
-        "Elongation of a bar: [[delta = sum of N L / (E A)]] for constant pieces, or the integral of N(z) / (E A(z)) dz over L when N or A varies",
-        "Thermal elongation [[delta_T = alpha dT L]]; the total elongation is the mechanical part plus the thermal part, and cooling shortens",
+        "Hooke's law with Young's modulus: [[σ = N / A, ε = δ / L and σ = E ε]]",
+        "Elongation of a bar: [[δ = Σ N L / (E A)]] for constant pieces, or ∫ N(z) / (E A(z)) dz over L when N or A varies",
+        "Thermal elongation [[δ_T = α ΔT L]]; the total elongation is the mechanical part plus the thermal part, and cooling shortens",
         "A statically determinate bar that is free to expand has no thermal stress",
-        "Axial stiffness [[k = E A / L]]; springs in series add as [[1/k_eq = sum of 1/k_i]] and springs in parallel as [[k_eq = sum of k_i]]",
-        "A rigid bar that turns through a small angle theta about a pivot, with a spring at arm a: F = k a theta and M = k a^2 theta"
+        "Axial stiffness [[k = E A / L]]; springs in series add as [[1/k_eq = Σ 1/k_i]] and springs in parallel as [[k_eq = Σ k_i]]",
+        "A rigid bar that turns through a small angle θ about a pivot, with a spring at arm a: F = k a θ and M = k a^2 θ"
       ],
       "do": [
         "Find the stress and the elongation of stepped or tapered bars and of members with a distributed axial load, such as a turbine blade",
@@ -75,13 +75,13 @@
         "Bar between two walls: [[the total elongation is zero]], or equal to the gap that is left",
         "Parallel members, such as a pipe around a rod or two cables on a rigid beam, have the same elongation or elongations linked by the geometry",
         "A fabrication error (misfit) gives residual forces after assembly",
-        "Bar fixed at both ends and heated by dT with no load: [[sigma = -E alpha dT]], compressive when heated",
-        "Gap g that closes: [[delta_free - delta_reaction = g]]",
-        "Rigid beam pinned at A with cables at distances a and b: [[delta_1 / a = delta_2 / b]] for small rotations"
+        "Bar fixed at both ends and heated by ΔT with no load: [[σ = -E α ΔT]], compressive when heated",
+        "Gap g that closes: [[δ_free - δ_reaction = g]]",
+        "Rigid beam pinned at A with cables at distances a and b: [[δ_1 / a = δ_2 / b]] for small rotations"
       ],
       "do": [
         "Solve by the method: FBD and equilibrium, count the degree of indeterminacy, remove one support and find its free displacement from load and temperature, apply the redundant force and require the support condition, then find the stress in each segment",
-        "Find the force in each of two parallel members from equal elongation (load plus temperature) and F1 + F2 = P",
+        "Find the force in each of two parallel members from equal elongation (load plus temperature) and F_1 + F_2 = P",
         "Find the force that keeps a cooled bar at its original length"
       ],
       "pitfalls": [
@@ -96,12 +96,12 @@
       "timeShare": 13,
       "importance": "essential",
       "know": [
-        "Shear stress grows linearly with the radius and is largest at the outer surface: [[tau = T rho / J]]",
-        "Polar moment: [[J = (pi/2) c^4 for a solid shaft and J = (pi/2)(c_o^4 - c_i^4) for a hollow one]]",
-        "Angle of twist: [[phi = sum of T L / (G J)]] per segment, or the integral of T(z) / (G J(z)) dz over L for a tapered shaft; the direction follows the right-hand rule",
-        "Power: [[P = T omega with omega = 2 pi f]], and omega = 2 pi n / 60 when n is in rpm",
-        "Closed thin-walled section, A_m the area inside the wall midline: [[q = tau t = T / (2 A_m)]] and phi = T L / (4 A_m^2 G) times the integral of ds / t",
-        "Indeterminate shafts need compatibility: [[phi_AB + phi_BC = 0]] with both ends fixed, [[r_B phi_B = r_E phi_E]] for gears, [[phi_1 = phi_2 and T_1 + T_2 = T]] for parts joined rigidly",
+        "Shear stress grows linearly with the radius and is largest at the outer surface: [[τ = T ρ / J]]",
+        "Polar moment: [[J = (π/2) c^4 for a solid shaft and J = (π/2)(c_o^4 - c_i^4) for a hollow one]]",
+        "Angle of twist: [[φ = Σ T L / (G J)]] per segment, or ∫ T(z) / (G J(z)) dz over L for a tapered shaft; the direction follows the right-hand rule",
+        "Power: [[P = T ω with ω = 2 π f]], and ω = 2 π n / 60 when n is in rpm",
+        "Closed thin-walled section, A_m the area inside the wall midline: [[q = τ t = T / (2 A_m)]] and φ = T L / (4 A_m^2 G) times ∮ ds / t",
+        "Indeterminate shafts need compatibility: [[φ_AB + φ_BC = 0]] with both ends fixed, [[r_B φ_B = r_E φ_E]] for gears, [[φ_1 = φ_2 and T_1 + T_2 = T]] for parts joined rigidly",
         "The internal torque diagram along the shaft is drawn like an axial-force diagram"
       ],
       "do": [
@@ -109,7 +109,7 @@
         "Find the minimum wall thickness of a thin-walled wing box for a stress and a twist limit",
         "Find the thickness of a square tube that reinforces a shaft to cut the twist by a given percentage",
         "Find the reaction torques and the rotation of two geared shafts, with direction",
-        "Find the twist of a tapered shaft with an integral of dz / J(z)"
+        "Find the twist of a tapered shaft with ∫ dz / J(z)"
       ],
       "pitfalls": [
         "Directions of twist not stated: use the right-hand rule and say so",
@@ -126,12 +126,12 @@
       "timeShare": 6,
       "importance": "essential",
       "know": [
-        "The neutral axis passes through the centroid and the stress is linear in the distance y: [[sigma = -M y / I]]",
-        "Biaxial bending: [[sigma = -M_z y / I_z + M_y z / I_y]]; check the signs by sketching the tension and compression sides",
-        "Centroid of a built-up section: [[y_bar = sum of y_i A_i / sum of A_i]]",
-        "[[Parallel-axis theorem: I = sum of (I_i + A_i d_i^2)]], with I = b h^3 / 12 for a rectangle about its own centroid",
-        "Thin-walled I-beam with flanges b, web height h and thickness t: I is approximately 2 b t (h/2)^2 + t h^3 / 12, neglecting the b t^3 / 12 terms of the thin parts",
-        "Thin-walled circular tube of radius r and thickness t: [[I = pi r^3 t and J = 2 pi r^3 t]] approximately",
+        "The neutral axis passes through the centroid and the stress is linear in the distance y: [[σ = -M y / I]]",
+        "Biaxial bending: [[σ = -M_z y / I_z + M_y z / I_y]]; check the signs by sketching the tension and compression sides",
+        "Centroid of a built-up section: [[ȳ = Σ y_i A_i / Σ A_i]]",
+        "[[Parallel-axis theorem: I = Σ (I_i + A_i d_i^2)]], with I = b h^3 / 12 for a rectangle about its own centroid",
+        "Thin-walled I-beam with flanges b, web height h and thickness t: I ≈ 2 b t (h/2)^2 + t h^3 / 12, neglecting the b t^3 / 12 terms of the thin parts",
+        "Thin-walled circular tube of radius r and thickness t: [[I ≈ π r^3 t and J ≈ 2 π r^3 t]]",
         "The maximum stress sits at the extreme fibre of the section with the largest |M|; for an unsymmetric section check both top and bottom fibre"
       ],
       "do": [
@@ -152,12 +152,12 @@
       "timeShare": 9,
       "importance": "important",
       "know": [
-        "Shear formula and shear flow: [[tau = V Q / (I t) and q = V Q / I]], with Q the first moment of the area beyond the cut about the neutral axis",
-        "Transverse shear stress is zero at free edges and largest at the neutral axis for common sections; [[a rectangle has tau_max = 3 V / (2 A)]]",
+        "Shear formula and shear flow: [[τ = V Q / (I t) and q = V Q / I]], with Q the first moment of the area beyond the cut about the neutral axis",
+        "Transverse shear stress is zero at free edges and largest at the neutral axis for common sections; [[a rectangle has τ_max = 3 V / (2 A)]]",
         "Shear flow q (force per length) is what nails, bolts, welds or adhesive carry between parts",
-        "Fastener spacing, with n fasteners per row and allowable force F each: [[q s <= n F, so s_max = n F / q]]",
+        "Fastener spacing, with n fasteners per row and allowable force F each: [[q s ≤ n F, so s_max = n F / q]]",
         "In thin-walled sections the shear flow follows the wall, into and out of the web; narrowing a flange changes where the maximum sits",
-        "Closed section with shear force and torque: [[q = q_V +/- T / (2 A_m)]], adding where the two flows have the same direction"
+        "Closed section with shear force and torque: [[q = q_V ± T / (2 A_m)]], adding where the two flows have the same direction"
       ],
       "do": [
         "Find the maximum nail or bolt spacing for an allowable force per fastener, or the cheapest nail from a table",
@@ -180,15 +180,15 @@
       "importance": "essential",
       "know": [
         "Superpose the stress of every internal load at one point of the critical section, usually the clamp",
-        "Normal stress at a point: [[sigma = N / A +/- M_x y / I_x +/- M_y x / I_y]]",
-        "Shear stress at a point: [[tau = T c / J +/- V Q / (I t)]] for a circular section, [[tau = T / (2 A_m t) +/- V Q / (I t)]] for a closed thin-walled section",
+        "Normal stress at a point: [[σ = N / A ± M_x y / I_x ± M_y x / I_y]]",
+        "Shear stress at a point: [[τ = T c / J ± V Q / (I t)]] for a circular section, [[τ = T / (2 A_m t) ± V Q / (I t)]] for a closed thin-walled section",
         "At the top or bottom of a tube Q = 0, so transverse shear drops out; at the sides it is largest",
-        "Thin-walled pressure vessel such as a fuselage, radius r and thickness t: [[sigma_hoop = p r / t and sigma_axial = p r / (2 t)]]",
+        "Thin-walled pressure vessel such as a fuselage, radius r and thickness t: [[σ_hoop = p r / t and σ_axial = p r / (2 t)]]",
         "For a circular tube J = 2 I"
       ],
       "do": [
         "Follow the method: internal loads at the section (six in 3D), section properties A, I, J and Q, the stress of each load with sign and direction, then the stress element and Mohr's circle",
-        "Find sigma and tau at a given point of a pipe, hollow shaft or road sign under axial force, bending and torque",
+        "Find σ and τ at a given point of a pipe, hollow shaft or road sign under axial force, bending and torque",
         "Find the hoop and axial stress of a pressurised fuselage"
       ],
       "pitfalls": [
@@ -205,23 +205,23 @@
       "importance": "essential",
       "know": [
         "Plane stress transformation: principal stresses and planes, and the maximum in-plane shear",
-        "Centre and radius: [[sigma_avg = (sigma_x + sigma_y) / 2 and R = sqrt(((sigma_x - sigma_y)/2)^2 + tau_xy^2)]]",
-        "Principal stresses [[sigma_1,2 = sigma_avg +/- R]] with [[tan 2 theta_p = 2 tau_xy / (sigma_x - sigma_y)]]",
-        "A rotation theta of the element is 2 theta on the circle, in the same sense",
-        "Stress on a plane rotated by theta: sigma_x' = sigma_avg + (sigma_x - sigma_y)/2 cos 2 theta + tau_xy sin 2 theta",
-        "In plane stress sigma_3 = 0: [[the absolute maximum shear is R when sigma_1 and sigma_2 have opposite signs, and max(|sigma_1|, |sigma_2|) / 2 when they have the same sign]]",
-        "Tresca for ductile materials: [[sigma_Y >= 2 tau_abs]]; von Mises in plane stress: [[sigma_Y >= sqrt(sigma_1^2 - sigma_1 sigma_2 + sigma_2^2)]]"
+        "Centre and radius: [[σ_avg = (σ_x + σ_y) / 2 and R = √(((σ_x - σ_y)/2)^2 + τ_xy^2)]]",
+        "Principal stresses [[σ_{1,2} = σ_avg ± R]] with [[tan 2 θ_p = 2 τ_xy / (σ_x - σ_y)]]",
+        "A rotation θ of the element is 2 θ on the circle, in the same sense",
+        "Stress on a plane rotated by θ: σ_{x'} = σ_avg + (σ_x - σ_y)/2 cos 2 θ + τ_xy sin 2 θ",
+        "In plane stress σ_3 = 0: [[the absolute maximum shear is R when σ_1 and σ_2 have opposite signs, and max(|σ_1|, |σ_2|) / 2 when they have the same sign]]",
+        "Tresca for ductile materials: [[σ_Y ≥ 2 τ_abs]]; von Mises in plane stress: [[σ_Y ≥ √(σ_1^2 - σ_1 σ_2 + σ_2^2)]]"
       ],
       "do": [
         "Find the minimum yield stress so that a shaft, pipe or weld does not yield",
         "Rank several stress states by severity",
         "Find the strain-gauge direction for the maximum principal stress, or the normal stress a gauge at a given angle reads",
         "Find the orientation of the critical failure plane",
-        "Draw three Mohr's circles when sigma_1 and sigma_2 have the same sign"
+        "Draw three Mohr's circles when σ_1 and σ_2 have the same sign"
       ],
       "pitfalls": [
-        "Using tau_abs instead of 2 tau_abs for Tresca",
-        "Missing the circle through sigma_3 = 0 when sigma_1 and sigma_2 have the same sign, as in a pressurised fuselage (April 2019 question 2)"
+        "Using τ_abs instead of 2 τ_abs for Tresca",
+        "Missing the circle through σ_3 = 0 when σ_1 and σ_2 have the same sign, as in a pressurised fuselage (April 2019 question 2)"
       ]
     },
     {
@@ -233,11 +233,11 @@
       "importance": "essential",
       "know": [
         "Elastic curve from the moment-curvature relation: [[E I d^2v/dz^2 = -M(z)]] integrated twice, or [[E I d^4v/dz^4 = w(z)]] integrated four times; the sign depends on the axes, so state them",
-        "Macaulay (discontinuity) functions give one M(z) for the whole beam; a term is zero when its bracket is negative, and [[the integral of <z - a>^n is <z - a>^(n+1) / (n+1)]]",
+        "Macaulay (discontinuity) functions give one M(z) for the whole beam; a term is zero when its bracket is negative, and [[∫<z - a>^n dz is <z - a>^{n+1} / (n+1)]]",
         "A uniform load that stops at z = b needs a cancelling load: w/2 <z - a>^2 - w/2 <z - b>^2",
         "Boundary conditions: [[clamp v = 0 and v' = 0; pin or roller v = 0]]; free end M = 0 and V = 0 when integrating from the load",
-        "Cantilever tip values: [[tip load P gives v = P L^3 / (3 E I) and theta = P L^2 / (2 E I)]]; uniform load w gives v = w L^4 / (8 E I) and theta = w L^3 / (6 E I)",
-        "Cantilever with a tip moment M: v = M L^2 / (2 E I) and theta = M L / (E I); with load P at distance a from the clamp: v_tip = P a^3 / (3 E I) + P a^2 (L - a) / (2 E I)",
+        "Cantilever tip values: [[tip load P gives v = P L^3 / (3 E I) and θ = P L^2 / (2 E I)]]; uniform load w gives v = w L^4 / (8 E I) and θ = w L^3 / (6 E I)",
+        "Cantilever with a tip moment M: v = M L^2 / (2 E I) and θ = M L / (E I); with load P at distance a from the clamp: v_tip = P a^3 / (3 E I) + P a^2 (L - a) / (2 E I)",
         "Simply supported beam at midspan: [[central load P gives v = P L^3 / (48 E I); uniform load w gives v = 5 w L^4 / (384 E I)]]",
         "Superposition of the standard cases from the table at the back of the book"
       ],
@@ -286,7 +286,7 @@
   ],
   "practical": null,
   "studyAdvice": [
-    "Combined loading and Mohr's circle together are 21 percent of all points and every paper has at least one of them. Drill the whole chain: internal loads at a clamp in 3D, section properties, the stress element, the circle and [[Tresca: sigma_Y >= 2 tau_abs]].",
+    "Combined loading and Mohr's circle together are 21 percent of all points and every paper has at least one of them. Drill the whole chain: internal loads at a clamp in 3D, section properties, the stress element, the circle and [[Tresca: σ_Y ≥ 2 τ_abs]].",
     "Deflection and indeterminate beams are 24 percent of the points. Put the standard cantilever and simply supported cases on your formula sheet and practise Macaulay functions with both choices of axis.",
     "Torsion is the largest single topic and a full 25-point problem in three of the last four papers: gears, both ends fixed, misfit, compound and thin-walled sections.",
     "Make shear and moment diagrams automatic. They are in every paper and are the input for every stress and deflection part that follows.",

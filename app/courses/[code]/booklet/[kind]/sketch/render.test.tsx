@@ -18,14 +18,15 @@ vi.mock("next/link", () => ({
 }));
 
 const ROOT = join(import.meta.dirname, "../../../../../../content/resources");
-// A page needs both booklets. A folder that holds only one of them is refused by the test
-// in content/resources, in words; here it is left out.
-const courses = readdirSync(ROOT).filter(
-  (name) =>
-    statSync(join(ROOT, name)).isDirectory() &&
-    existsSync(join(ROOT, name, "knowledge.json")) &&
-    existsSync(join(ROOT, name, "exams.json")),
+// A page needs the knowledge booklet. A folder with exams.json but no knowledge.json is
+// refused by the test in content/resources, in words; here it is left out. A course with
+// only knowledge.json (no past papers were uploaded) is drawn without an exam booklet.
+const withKnowledge = readdirSync(ROOT).filter(
+  (name) => statSync(join(ROOT, name)).isDirectory() && existsSync(join(ROOT, name, "knowledge.json")),
 );
+// The courses that have both booklets, and those that have no exam booklet.
+const courses = withKnowledge.filter((name) => existsSync(join(ROOT, name, "exams.json")));
+const without = withKnowledge.filter((name) => !existsSync(join(ROOT, name, "exams.json")));
 
 function load(code: string) {
   const read = (file: string) => JSON.parse(readFileSync(join(ROOT, code, file), "utf8"));
@@ -105,6 +106,45 @@ describe.each(courses)("%s", (code) => {
   });
 });
 
+// A course with no exams.json: the booklet of what to know behaves as without past papers,
+// links to no other booklet, and says why there is none.
+describe("a course with no exam booklet", () => {
+  const text = (html: string) => html.replace(/<!-- -->/g, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+  const other = courses.map(load)[0];
+
+  it("finds the courses without an exam booklet", () => {
+    expect(without.length).toBeGreaterThan(0);
+  });
+
+  describe.each(without)("%s", (code) => {
+    const knowledge = parseKnowledgeBooklet(JSON.parse(readFileSync(join(ROOT, code, "knowledge.json"), "utf8")));
+    const html = renderToStaticMarkup(<SketchKnowledge knowledge={knowledge} exams={null} />);
+
+    it(`${code}: draws shares only, with no hours and no exam points`, () => {
+      expect(strays(html, knowledge)).toEqual([]);
+      expect(count(html, 'aria-label="Circle diagram')).toBe(1);
+      expect(count(html, "% of the exam points\"")).toBe(0);
+      expect(html).not.toMatch(/<span>about \d+ h<\/span>|, about \d+ hours? of study/);
+      expect(text(html)).not.toContain("counts exam points");
+    });
+
+    it(`${code}: links to no other booklet and says why there is none`, () => {
+      expect(html).not.toContain("/booklet/exams");
+      expect(html).not.toMatch(/The (exam|assessment) booklet/);
+      expect(text(html)).toContain(
+        "There is no exam booklet for this course because no past papers were uploaded",
+      );
+    });
+  });
+
+  it("keeps the link across and the old note where there is an exam booklet", () => {
+    const { knowledge, exams } = other;
+    const html = renderToStaticMarkup(<SketchKnowledge knowledge={knowledge} exams={exams} />);
+    expect(html).toContain("/booklet/exams");
+    expect(text(html)).not.toContain("no past papers were uploaded");
+  });
+});
+
 // The wording follows basis.lectures: a booklet counted from lectures talks of lectures, one
 // counted from something else (tutorial sets, reader chapters) of course material.
 describe("wording of the booklet of what to know", () => {
@@ -159,5 +199,62 @@ describe("wording of the booklet of what to know", () => {
     expect(flat).toContain("The circle shows each topic&#x27;s share of the course material.");
     expect(flat).toContain("the shares say how the material is divided");
     expect(html).not.toMatch(lecture);
+  });
+});
+
+// Formulas in the text of a booklet: _ and ^ are drawn as a subscript and a superscript,
+// in a line of a list, inside the highlighter, and in a text under a bar; text without them
+// comes out as it did.
+describe("formulas in the booklets", () => {
+  const { knowledge, exams } = load(courses[0]);
+  const topic = knowledge.topics[0];
+  const knowing = {
+    ...knowledge,
+    topics: [
+      {
+        ...topic,
+        know: ["The moment is M_0 and the load q L^2", "Taylor: [[the coefficient of x^n is f^(n)(0)/n!]]", "A plain line"],
+      },
+      ...knowledge.topics.slice(1),
+    ],
+  };
+
+  it("draws a subscript and a superscript in a line of a list", () => {
+    const html = renderToStaticMarkup(<SketchKnowledge knowledge={knowing} exams={exams} />);
+    expect(html).toContain("The moment is M<sub>0</sub> and the load q L<sup>2</sup>");
+    expect(html).not.toContain("M_0");
+  });
+
+  it("draws them inside a mark", () => {
+    const html = renderToStaticMarkup(<SketchKnowledge knowledge={knowing} exams={exams} />);
+    expect(html).toContain("<mark>the coefficient of x<sup>n</sup> is f<sup>(n)</sup>(0)/n!</mark>");
+  });
+
+  it("leaves text without _ or ^ as it was, and the attributes plain", () => {
+    const html = renderToStaticMarkup(<SketchKnowledge knowledge={knowing} exams={exams} />);
+    expect(html).toContain("<li>A plain line</li>");
+    expect(html).not.toMatch(/(aria-label|title)="[^"]*<su[bp]>/);
+  });
+
+  it("draws them in an asks text and a description under a bar", () => {
+    const withPapers = courses.map(load).find((course) => course.exams.available)!;
+    const changed = {
+      ...withPapers.exams,
+      topicWeights: withPapers.exams.topicWeights.map((weight, index) =>
+        index === 0 ? { ...weight, asks: "Find σ_max and e^{-x^2}" } : weight,
+      ),
+      questionTypes: withPapers.exams.questionTypes.map((type, index) =>
+        index === 0 ? { ...type, description: "Use A^T and F_{A,y}" } : type,
+      ),
+    };
+    const html = renderToStaticMarkup(<SketchExam exams={changed} knowledge={withPapers.knowledge} />);
+    expect(html).toContain("Find σ<sub>max</sub> and e<sup>-x<sup>2</sup></sup>");
+    expect(html).toContain("Use A<sup>T</sup> and F<sub>A,y</sub>");
+  });
+
+  it("draws nothing extra for text without them", () => {
+    const plain = { ...knowledge, summary: "No formulas, just words: x and y." };
+    const html = renderToStaticMarkup(<SketchKnowledge knowledge={plain} exams={exams} />);
+    expect(html).toContain("No formulas, just words: x and y.</p>");
   });
 });

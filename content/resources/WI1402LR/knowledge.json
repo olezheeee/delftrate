@@ -17,11 +17,11 @@
       "timeShare": 9,
       "importance": "essential",
       "know": [
-        "A curve C is parametrised as r(t) = <x(t), y(t), z(t)> for a <= t <= b, and a piecewise smooth curve is split into pieces whose integrals are added",
-        "The integral of f over C is taken with respect to arc length: [[integral of f ds = integral from a to b of f(r(t)) |r'(t)| dt]]",
-        "The speed in 3D is [[|r'(t)| = sqrt(x'(t)^2 + y'(t)^2 + z'(t)^2)]]",
+        "A curve C is parametrised as r(t) = <x(t), y(t), z(t)> for a ≤ t ≤ b, and a piecewise smooth curve is split into pieces whose integrals are added",
+        "The integral of f over C is taken with respect to arc length: [[∫_C f ds = ∫_a^b f(r(t)) |r'(t)| dt]]",
+        "The speed in 3D is [[|r'(t)| = √(x'(t)^2 + y'(t)^2 + z'(t)^2)]]",
         "The result does not depend on the direction in which C is traversed",
-        "Standard parametrisations: a segment is [[r(t) = (1 - t) r_0 + t r_1 for 0 <= t <= 1]] and a circle of radius R is [[r(t) = <R cos t, R sin t> for 0 <= t <= 2 pi]]"
+        "Standard parametrisations: a segment is [[r(t) = (1 - t) r_0 + t r_1 for 0 ≤ t ≤ 1]] and a circle of radius R is [[r(t) = <R cos t, R sin t> for 0 ≤ t ≤ 2π]]"
       ],
       "do": [
         "Parametrise a segment, a circle or another given curve and write the integral in t",
@@ -41,8 +41,8 @@
       "importance": "essential",
       "know": [
         "The integrand is a vector field F, and only the component along the curve counts",
-        "The work formula: [[integral of F . dr = integral from a to b of F(r(t)) . r'(t) dt]]",
-        "In component form with F = <P, Q, R>: [[integral of P dx + Q dy + R dz]]",
+        "The work formula: [[∫_C F · dr = ∫_a^b F(r(t)) · r'(t) dt]]",
+        "In component form with F = <P, Q, R>: [[∫_C P dx + Q dy + R dz]]",
         "Orientation matters: [[reversing C flips the sign of the integral]]",
         "Circulation is the line integral around a closed curve"
       ],
@@ -63,10 +63,10 @@
       "importance": "essential",
       "know": [
         "A surface S is parametrised as r(u, v) over a domain D in the (u, v)-plane, which may be a rectangle or a region such as a triangle",
-        "Scalar surface integral over a parametrised surface: [[integral over S of f dS = double integral over D of f(r(u, v)) |r_u x r_v| dA]]",
-        "|r_u x r_v| is the area scale factor between D and S, and dA is an area element in the (u, v)-plane, so the right-hand side is an ordinary double integral",
-        "For a graph z = g(x, y): [[dS = sqrt(1 + g_x^2 + g_y^2) dA]]",
-        "For a sphere of radius a, with phi the angle from the z-axis: [[|r_phi x r_theta| = a^2 sin(phi)]]"
+        "Scalar surface integral over a parametrised surface: [[∬_S f dS = ∬_D f(r(u, v)) |r_u × r_v| dA]]",
+        "|r_u × r_v| is the area scale factor between D and S, and dA is an area element in the (u, v)-plane, so the right-hand side is an ordinary double integral",
+        "For a graph z = g(x, y): [[dS = √(1 + g_x^2 + g_y^2) dA]]",
+        "For a sphere of radius a, with φ the angle from the z-axis: [[|r_φ × r_θ| = a^2 sin(φ)]]"
       ],
       "do": [
         "Find the mass of a curved sheet with variable density f",
@@ -85,10 +85,10 @@
       "timeShare": 11,
       "importance": "essential",
       "know": [
-        "The surface integral of a vector field integrates the normal component F . n, so the surface must be oriented by choosing a side",
-        "Flux through a parametrised surface: [[integral over S of F . dS = double integral over D of F(r(u, v)) . (r_u x r_v) dA]]",
-        "The unit normal from the parametrisation is [[n = (r_u x r_v) / |r_u x r_v|]]",
-        "For a graph z = g(x, y) with upward normal: [[double integral over D of (-P g_x - Q g_y + R) dA]]",
+        "The surface integral of a vector field integrates the normal component F · n, so the surface must be oriented by choosing a side",
+        "Flux through a parametrised surface: [[∬_S F · dS = ∬_D F(r(u, v)) · (r_u × r_v) dA]]",
+        "The unit normal from the parametrisation is [[n = (r_u × r_v) / |r_u × r_v|]]",
+        "For a graph z = g(x, y) with upward normal: [[∬_D (-P g_x - Q g_y + R) dA]]",
         "A closed surface is oriented with the outward normal"
       ],
       "do": [
@@ -96,7 +96,7 @@
         "Compute the flux of a field through a given surface, using the outward normal when the surface is closed"
       ],
       "pitfalls": [
-        "Leaving the sign unchecked when r_u x r_v points opposite to the required side"
+        "Leaving the sign unchecked when r_u × r_v points opposite to the required side"
       ]
     },
     {
@@ -107,10 +107,10 @@
       "timeShare": 14,
       "importance": "essential",
       "know": [
-        "F is conservative if [[F = grad f for a potential function f]]",
-        "Fundamental theorem for line integrals: [[integral over C of grad f . dr = f(r(b)) - f(r(a))]], for a smooth or piecewise smooth curve C with grad f continuous on C",
+        "F is conservative if [[F = ∇f for a potential function f]]",
+        "Fundamental theorem for line integrals: [[∫_C ∇f · dr = f(r(b)) - f(r(a))]], for a smooth or piecewise smooth curve C with ∇f continuous on C",
         "In a conservative field the line integral is independent of path, and [[the integral over any closed path is 0]]",
-        "2D test on a simply connected region: [[dP/dy = dQ/dx means F = <P, Q> is conservative]]",
+        "2D test on a simply connected region: [[∂P/∂y = ∂Q/∂x means F = <P, Q> is conservative]]",
         "Method for a potential: integrate P with respect to x and add g(y, z), differentiate with respect to y and match Q to find g, repeat for z"
       ],
       "do": [
@@ -131,10 +131,10 @@
       "importance": "important",
       "know": [
         "Green's theorem links a line integral around a closed plane curve C to a double integral over the enclosed region D",
-        "Green's theorem: [[closed integral of P dx + Q dy = double integral over D of (dQ/dx - dP/dy) dA]]",
+        "Green's theorem: [[∮_C P dx + Q dy = ∬_D (∂Q/∂x - ∂P/∂y) dA]]",
         "C is positively oriented, so D stays on the left, which means counter-clockwise; for a clockwise curve change the sign",
         "P and Q need continuous partial derivatives on an open region containing D",
-        "Area of D: [[A = closed integral of x dy = - closed integral of y dx = 1/2 closed integral of (x dy - y dx)]]"
+        "Area of D: [[A = ∮_C x dy = - ∮_C y dx = 1/2 ∮_C (x dy - y dx)]]"
       ],
       "do": [
         "Replace a hard line integral over several curve pieces by one double integral",
@@ -153,9 +153,9 @@
       "importance": "essential",
       "know": [
         "curl F is a vector field and div F is a scalar field",
-        "[[curl F = <R_y - Q_z, P_z - R_x, Q_x - P_y>]] for F = <P, Q, R>, written as nabla x F",
-        "The divergence, written as nabla . F: [[div F = P_x + Q_y + R_z]]",
-        "[[curl(grad f) = 0 and div(curl F) = 0]], for continuous second partial derivatives",
+        "[[curl F = <R_y - Q_z, P_z - R_x, Q_x - P_y>]] for F = <P, Q, R>, written as ∇ × F",
+        "The divergence, written as ∇ · F: [[div F = P_x + Q_y + R_z]]",
+        "[[curl(∇f) = 0 and div(curl F) = 0]], for continuous second partial derivatives",
         "Conservative means curl F = 0, so a non-zero curl means not conservative; the other way round holds only on all of R^3 or a simply connected domain with continuous partials",
         "div F = 0 means incompressible, and div F not zero means F is not the curl of any field"
       ],
@@ -175,7 +175,7 @@
       "timeShare": 10,
       "importance": "important",
       "know": [
-        "Stokes' theorem: [[closed integral over C of F . dr = double integral over S of curl F . dS]], for a smooth oriented surface S bounded by a smooth closed curve C",
+        "Stokes' theorem: [[∮_C F · dr = ∬_S curl F · dS]], for a smooth oriented surface S bounded by a smooth closed curve C",
         "Positive orientation: walking along C with your head along n, S stays on your left",
         "F needs continuous partial derivatives on a region containing S",
         "Green's theorem is Stokes' theorem for a flat surface in the xy-plane",
@@ -197,10 +197,10 @@
       "timeShare": 5,
       "importance": "important",
       "know": [
-        "Divergence theorem: [[integral over S of F . dS = triple integral over E of div F dV]], for a simple solid region E with closed boundary surface S oriented outwards",
+        "Divergence theorem: [[∬_S F · dS = ∭_E div F dV]], for a simple solid region E with closed boundary surface S oriented outwards",
         "F needs continuous partial derivatives on a region containing E",
         "The flux out of a closed surface equals the total divergence inside",
-        "For an open surface S closed by a lid L, both oriented outwards: [[flux through S = triple integral of div F dV - flux through L]]"
+        "For an open surface S closed by a lid L, both oriented outwards: [[flux through S = ∭_E div F dV - flux through L]]"
       ],
       "do": [
         "Find the flux through a closed surface such as a sphere, cylinder or box with one triple integral",
@@ -216,7 +216,7 @@
   ],
   "practical": null,
   "studyAdvice": [
-    "Learn the formulas that turn each integral into an ordinary one: the parametrised line integrals, the scale factors |r'(t)| and |r_u x r_v|, and the flux formula.",
+    "Learn the formulas that turn each integral into an ordinary one: the parametrised line integrals, the scale factors |r'(t)| and |r_u × r_v|, and the flux formula.",
     "Practise the choice between the theorems: ask first whether the field is conservative, then whether Green, Stokes or Gauss turns the integral into an easier one.",
     "Check orientation every time: direction of the curve, side of the surface, outward for a closed surface.",
     "The summary does not cover double and triple integrals or polar, cylindrical and spherical coordinates. Study those from other material, because the theorems end in such integrals.",

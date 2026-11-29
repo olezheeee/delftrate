@@ -202,7 +202,7 @@
       "topic": "Linear transformations",
       "share": 9,
       "appearsIn": 19,
-      "asks": "The matrix of a composite of rotation, reflection, shear and projection; linearity of a map such as T(x) = (u . x) v, one-to-one and onto; in older papers polynomial maps and reflection in a plane."
+      "asks": "The matrix of a composite of rotation, reflection, shear and projection; linearity of a map such as T(x) = (u · x) v, one-to-one and onto; in older papers polynomial maps and reflection in a plane."
     },
     {
       "topic": "Matrix algebra and inverses",
@@ -226,7 +226,7 @@
       "topic": "Orthogonality and projections",
       "share": 8,
       "appearsIn": 17,
-      "asks": "Projection onto a plane (with Gram-Schmidt when the spanning vectors are not orthogonal), a projection matrix onto a line, a basis of W^perp, a reflection in W, and Pythagoras-type true/false items."
+      "asks": "Projection onto a plane (with Gram-Schmidt when the spanning vectors are not orthogonal), a projection matrix onto a line, a basis of W^{⊥}, a reflection in W, and Pythagoras-type true/false items."
     },
     {
       "topic": "Least squares and linear models",
@@ -238,7 +238,7 @@
       "topic": "Eigenvalues and diagonalisation",
       "share": 12,
       "appearsIn": 22,
-      "asks": "Diagonalise a 2 x 2 or 3 x 3 matrix, multiplicity puzzles, a parameter that makes 0 an eigenvalue; before 2010 also discrete systems and Markov chains."
+      "asks": "Diagonalise a 2 × 2 or 3 × 3 matrix, multiplicity puzzles, a parameter that makes 0 an eigenvalue; before 2010 also discrete systems and Markov chains."
     },
     {
       "topic": "Systems of differential equations",
@@ -250,7 +250,7 @@
       "topic": "Symmetric matrices and quadratic forms",
       "share": 13,
       "appearsIn": 22,
-      "asks": "One open question: the missing eigenspace of a symmetric 3 x 3 matrix, Q without cross terms with an orthogonal P, sometimes A = P D P^T or the case of a single eigenvalue, and the type of Q."
+      "asks": "One open question: the missing eigenspace of a symmetric 3 × 3 matrix, Q without cross terms with an orthogonal P, sometimes A = P D P^T or the case of a single eigenvalue, and the type of Q."
     }
   ],
   "questionTypes": [
@@ -286,7 +286,7 @@
     }
   ],
   "recurring": [
-    "A linear system with parameters alpha and beta appears in 19 of 22 papers, as a short-answer item or part of a larger question; the last row of the echelon form decides every case.",
+    "A linear system with parameters α and β appears in 19 of 22 papers, as a short-answer item or part of a larger question; the last row of the echelon form decides every case.",
     "Bases of Col A and Nul A appear in 17 of 22 papers, and least-squares model fitting in 18 of 22, often as sub-items of larger questions.",
     "The system x' = Ax (solution, phase portrait, attractor, saddle or spiral) appears in 21 of 22 papers as an open question, and the symmetric matrix with a quadratic form in all 22.",
     "Every paper has true/false proofs and definitions: 64 true/false items and 22 definitions in all, with [[linear transformation, orthogonal matrix and similar matrices five times each]].",
@@ -303,7 +303,7 @@
   "strategy": [
     "Learn the fixed procedures for the differential-equations and symmetric-matrix questions first: 34 percent of the points in 2013 to 2015.",
     "Secure the short answers: in 2015 a 5.5 (45 points) needs question 1 plus 20 of the 65 reasoned points.",
-    "For a true/false statement, write [[a 2 to 3 line proof from a definition or theorem if it is true, one concrete counterexample if it is false]], often a 2 x 2 matrix.",
+    "For a true/false statement, write [[a 2 to 3 line proof from a definition or theorem if it is true, one concrete counterexample if it is false]], often a 2 × 2 matrix.",
     "Learn the definitions word for word: linear transformation, orthogonal matrix, similar matrices, linear independence, basis, diagonalisable and null space.",
     "Practise least squares and projections together, with Gram-Schmidt inside a projection and unusual design matrices.",
     "Read through the older-only topics once, since they carried full questions before 2010."
@@ -313,7 +313,7 @@
     "Leaving the columns of P unnormalised: every official solution of the symmetric-matrix question warns about it.",
     "Using the projection formula with a non-orthogonal basis: [[the formula needs an orthogonal basis]], so apply Gram-Schmidt first.",
     "Reading answers off an unfinished echelon form, or giving the pivot columns of the echelon form as a basis of Col A.",
-    "Using the discrete-system criteria (comparing |lambda| with 1) for x' = Ax.",
+    "Using the discrete-system criteria (comparing |λ| with 1) for x' = Ax.",
     "Giving an example as the proof of a true statement, or writing u^2 or uv for vectors, which the 2013 August solutions do not accept."
   ]
 }

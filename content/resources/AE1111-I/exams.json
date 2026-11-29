@@ -98,8 +98,8 @@
   "recurring": [
     "Battery range and endurance on Mars with efficiency included, in two questions.",
     "Questions on a power diagram: excess power, speed for best climb, maximum speed and the tangent for [[maximum range at minimum drag]].",
-    "Lift and stall: a lift coefficient from the slope, then [[V_min = sqrt(2 W / (rho S C_L,max))]] for landing or stall speed.",
-    "Induced and compressible drag: aspect ratio, then [[C_D,i = C_L^2 / (pi e AR)]] and Prandtl-Glauert.",
+    "Lift and stall: a lift coefficient from the slope, then [[V_min = √(2 W / (ρ S C_{L,max}))]] for landing or stall speed.",
+    "Induced and compressible drag: aspect ratio, then [[C_{D,i} = C_L^2 / (π e AR)]] and Prandtl-Glauert.",
     "Solar sizing with the cosine rule and the flux falling with distance squared, once as a true or false question.",
     "Flying wing stability in four questions: [[CG ahead of the aerodynamic centre and C_m above 0]].",
     "Mars orbit and data link: contact time from the period and arc, and bits against bit rate times contact time."

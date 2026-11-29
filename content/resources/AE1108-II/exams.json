@@ -219,7 +219,7 @@
     }
   ],
   "recurring": [
-    "Stress at a point, then Mohr's circle, then [[Tresca: sigma_Y >= 2 tau_abs]]: combined loading is in 11 of 13 papers and Mohr's circle in 12 of 13, often as a full 25-point problem.",
+    "Stress at a point, then Mohr's circle, then [[Tresca: σ_Y ≥ 2 τ_abs]]: combined loading is in 11 of 13 papers and Mohr's circle in 12 of 13, often as a full 25-point problem.",
     "Free body diagram, shear diagram and moment diagram are in all 13 papers, worth 3 to 9 points per part.",
     "Deflection of a cantilever by integration or Macaulay functions is in 12 of 13 papers, 10 points per part in 2018 and 2019.",
     "A beam held by a spring, a strut or a second beam, solved by compatibility, is in 10 of 13 papers and worth 10 to 17 points.",
@@ -243,8 +243,8 @@
     "When sizing a section, check both the bending limit and the shear limit and take the larger thickness."
   ],
   "pitfalls": [
-    "Using tau_abs instead of 2 tau_abs for Tresca.",
-    "Missing the circle through sigma_3 = 0 when sigma_1 and sigma_2 have the same sign.",
+    "Using τ_abs instead of 2 τ_abs for Tresca.",
+    "Missing the circle through σ_3 = 0 when σ_1 and σ_2 have the same sign.",
     "Directions of twist or deflection not stated.",
     "Boundary conditions at the wrong end in Macaulay functions.",
     "Mixing N·mm and N·m, or solid and thin-walled J.",

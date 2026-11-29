@@ -12,7 +12,7 @@ import {
 import { materialWords } from "../../../material";
 import { pencil } from "./colours";
 import { Badge, Bar, Pie, Swatch, scaleMax } from "./figures";
-import { Lines, Rests, Section, Sheet, courseHref, plural } from "./parts";
+import { Formula, Lines, Rests, Section, Sheet, courseHref, plural } from "./parts";
 import styles from "./Sketch.module.css";
 
 const IMPORTANCE: Record<Importance, string> = {
@@ -21,19 +21,20 @@ const IMPORTANCE: Record<Importance, string> = {
   useful: "Useful",
 };
 
-export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBooklet; exams: ExamBooklet }) {
+export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBooklet; exams: ExamBooklet | null }) {
   // With past papers a topic has a share of the exam points and a suggested number of
   // hours. Without them (a project) there is only the lecture time (or course material).
-  const counted = exams.available;
+  // A course with no exams.json (no past papers were uploaded) behaves as without past papers.
+  const counted = exams?.available === true;
   const word = materialWords(knowledge.basis.lectures);
   const statistics = topicStatistics(knowledge, exams).map((row) => ({
     ...row,
     examShare: row.examShare ?? 0,
     hours: row.hours ?? 0,
   }));
-  const papers = exams.basis.papers.length;
+  const papers = exams?.basis.papers.length ?? 0;
   const hours = knowledge.ects * HOURS_PER_ECTS;
-  const outside = exams.topicWeights.some((weight) => weight.topic === OTHER_TOPIC);
+  const outside = exams?.topicWeights.some((weight) => weight.topic === OTHER_TOPIC) ?? false;
   const max = scaleMax(statistics.flatMap((row) => [row.timeShare, row.examShare]));
 
   return (
@@ -41,18 +42,22 @@ export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBook
       code={knowledge.course}
       title={knowledge.title}
       about="what to know"
-      other={{
-        href: `${courseHref(knowledge.course)}/booklet/exams`,
-        label: counted ? "The exam booklet" : "The assessment booklet",
-      }}
+      other={
+        exams
+          ? {
+              href: `${courseHref(knowledge.course)}/booklet/exams`,
+              label: counted ? "The exam booklet" : "The assessment booklet",
+            }
+          : undefined
+      }
       intro={
         <>
-          <p className={styles.lead}>{knowledge.summary}</p>
+          <p className={styles.lead}><Formula text={knowledge.summary} /></p>
           <p>
             {knowledge.ects} EC is about {hours} hours of study. This booklet covers{" "}
             {knowledge.basis.lectures > 0 && <>{plural(knowledge.basis.lectures, "lecture", "lectures")} in </>}
             {plural(knowledge.topics.length, "topic", "topics")}
-            {counted && `, and counts exam points from ${papers} ${papersNoun(exams)}`}.
+            {counted && exams && `, and counts exam points from ${papers} ${papersNoun(exams)}`}.
           </p>
         </>
       }
@@ -93,7 +98,9 @@ export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBook
                   <Badge sign={String(index + 1)} pencil={pencil(index)} label={`Topic ${index + 1}`} />
                   <div>
                     <div className={styles.rowHead}>
-                      <a href={`#topic-${index + 1}`}>{row.name}</a>
+                      <a href={`#topic-${index + 1}`}>
+                        <Formula text={row.name} />
+                      </a>
                       {counted && <span>about {row.hours} h</span>}
                     </div>
                     <dl className={styles.bars}>
@@ -134,8 +141,14 @@ export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBook
           <p className={styles.note}>
             The circle divides the {hours} hours ({knowledge.ects} EC of {HOURS_PER_ECTS} hours) over the topics. A
             topic&apos;s part is the mean of two shares: its share of the {word.share}, and its share of the points
-            in {papers} {papersNoun(exams)}
+            in {papers} {exams && papersNoun(exams)}
             {outside ? ", leaving out the exam points that belong to no topic" : ""}. Take it as a starting point.
+          </p>
+        ) : !exams ? (
+          <p className={styles.note}>
+            The circle shows each topic&apos;s share of the {word.share}. There is no exam booklet for this course
+            because no past papers were uploaded, so no exam points are counted and no study time is suggested: the
+            shares say how the {word.divided} divided, not where the hours of the course go.
           </p>
         ) : (
           <p className={styles.note}>
@@ -154,7 +167,9 @@ export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBook
               <li key={topic.name} className={styles.topic} id={`topic-${index + 1}`}>
                 <div className={styles.topicHead}>
                   <Badge sign={String(index + 1)} pencil={pencil(index)} label={`Topic ${index + 1}`} />
-                  <h3>{topic.name}</h3>
+                  <h3>
+                    <Formula text={topic.name} />
+                  </h3>
                 </div>
                 <p className={styles.meta}>
                   {IMPORTANCE[topic.importance]}. {topic.timeShare}% of the {word.time}
@@ -162,7 +177,7 @@ export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBook
                     `, ${row.examShare}% of the exam points, about ${plural(row.hours, "hour", "hours")} of study`}
                   .
                 </p>
-                {topic.lectures.length > 0 && <p className={styles.meta}>{topic.lectures.join("; ")}</p>}
+                {topic.lectures.length > 0 && <p className={styles.meta}><Formula text={topic.lectures.join("; ")} /></p>}
                 <div className={styles.columns}>
                   <div>
                     <h4>Know</h4>
@@ -193,7 +208,9 @@ export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBook
 
       {knowledge.practical && (
         <Section title="Practical work">
-          <p>{knowledge.practical}</p>
+          <p>
+            <Formula text={knowledge.practical} />
+          </p>
         </Section>
       )}
 
@@ -202,8 +219,14 @@ export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBook
       </Section>
 
       <Rests>
-        <p>{knowledge.basis.description}</p>
-        {knowledge.basis.caveat && <p>{knowledge.basis.caveat}</p>}
+        <p>
+          <Formula text={knowledge.basis.description} />
+        </p>
+        {knowledge.basis.caveat && (
+          <p>
+            <Formula text={knowledge.basis.caveat} />
+          </p>
+        )}
         <p>
           Written for DelftRate as a study aid. It is not an official TU Delft document: the study guide and your
           lecturers decide what the course covers and what is examined.

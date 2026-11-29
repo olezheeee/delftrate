@@ -200,7 +200,7 @@
     "For trusses, find the reactions, remove the zero-force members, cut through the asked members and take moments about the point where two cut members meet.",
     "For frames, split at every load change, corner and support, write N(x), V(x) and M(x) per segment and check [[dM/dx = V]] before drawing.",
     "For 3D problems, set the coordinates and unit vectors first and take moments about the ball joint, so the joint reactions drop out.",
-    "For virtual work, release the constraint you want, draw the kinematic diagram, write the work of each load along its own displacement and cancel delta theta.",
+    "For virtual work, release the constraint you want, draw the kinematic diagram, write the work of each load along its own displacement and cancel δθ.",
     "Show all working, give SI units and write answers inside the answer box."
   ],
   "pitfalls": [

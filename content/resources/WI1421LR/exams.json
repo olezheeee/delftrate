@@ -252,7 +252,7 @@
       "topic": "Vectors and complex numbers",
       "share": 11,
       "appearsIn": 15,
-      "asks": "Q1 is a vector task in every paper: the area of a triangle from three points, a parallelepiped volume with an unknown, or true-false rules for the products. Q9 is a complex quotient of high powers such as (sqrt(3) - i)^7 / (1 + i sqrt(3))^6; roots of z^3 = 8 and expressions with the conjugate came once each."
+      "asks": "Q1 is a vector task in every paper: the area of a triangle from three points, a parallelepiped volume with an unknown, or true-false rules for the products. Q9 is a complex quotient of high powers such as (√3 - i)^7 / (1 + i √3)^6; roots of z^3 = 8 and expressions with the conjugate came once each."
     },
     {
       "topic": "Inverse trig and hyperbolic functions",
@@ -270,7 +270,7 @@
       "topic": "Substitution and integration by parts",
       "share": 10,
       "appearsIn": 14,
-      "asks": "One or two integrals per paper to evaluate: a substitution that changes the limits, parts, or both after t = sqrt(x). Values repeat across years: the integral of ln x / x^2 from 1 to e came in three papers."
+      "asks": "One or two integrals per paper to evaluate: a substitution that changes the limits, parts, or both after t = √x. Values repeat across years: ∫_1^e ln x / x^2 dx came in three papers."
     },
     {
       "topic": "Improper integrals",
@@ -306,7 +306,7 @@
       "topic": "Maclaurin series and sums of series",
       "share": 13,
       "appearsIn": 13,
-      "asks": "Binomial series in guided steps (write the next coefficient, called gamma) in 13 papers, and sums of numeric series by differentiating the geometric series in 12. The series of arctan or arccos is derived in a few papers."
+      "asks": "Binomial series in guided steps (write the next coefficient, called γ) in 13 papers, and sums of numeric series by differentiating the geometric series in 12. The series of arctan or arccos is derived in a few papers."
     },
     {
       "topic": "Taylor series for integrals and limits",
@@ -349,11 +349,11 @@
     }
   ],
   "recurring": [
-    "Part A: Q1 is vectors and Q9 is a complex quotient of high powers in all 15 papers; [[convert each base to polar form, subtract arguments when dividing and reduce the argument modulo 2 pi]].",
+    "Part A: Q1 is vectors and Q9 is a complex quotient of high powers in all 15 papers; [[convert each base to polar form, subtract arguments when dividing and reduce the argument modulo 2 π]].",
     "Part A: the slope or tangent line of an implicitly defined curve in every paper, usually Q3 to Q5.",
     "Part A: at least one improper integral in every paper, often three integrals whose convergence is read from an answer grid.",
     "Part A: a mixing problem in 12 papers, usually Q7 or Q8, with a changing volume in about half of them.",
-    "Part A: cos(2 arctan x) came in three papers, and the integral of ln x / x^2 from 1 to e also came in three.",
+    "Part A: cos(2 arctan x) came in three papers, and ∫_1^e ln x / x^2 dx also came in three.",
     "Part B: undetermined coefficients in all 14 papers, worth 4 to 8 points each time.",
     "Part B: a binomial series question followed by an integral approximation in guided steps, in 13 papers, often with a limit by series as a further part.",
     "Part B: an interval of convergence with end points in every paper since 2018, and one short tangent-plane or two-variable-limit question in every paper."
@@ -374,7 +374,7 @@
   ],
   "pitfalls": [
     "Part A: giving the parallelogram area instead of the triangle area, or the wrong quadrant for a complex argument; the answer options always include these wrong values.",
-    "Part A: a wrong sign of a root in an inverse trig simplification, or a missing factor 2 or unchanged limits after t = sqrt(x).",
+    "Part A: a wrong sign of a root in an inverse trig simplification, or a missing factor 2 or unchanged limits after t = √x.",
     "Part A: using the starting volume in a mixing problem when inflow and outflow differ, comparing an improper integral in the wrong direction or missing a singularity inside the interval.",
     "Part B: missing the extra x (or x^2) when a trial overlaps y_h, or applying the initial conditions to y_h before adding y_p.",
     "Part B: end points of an interval of convergence not checked or no test named, or a wrong power of x or start index in a derived series.",

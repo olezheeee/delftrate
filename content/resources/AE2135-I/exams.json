@@ -113,11 +113,11 @@
     }
   ],
   "recurring": [
-    "Every Test III and every final has a buckling, crippling or stiffened panel question of 5 to 25 points: split the stiffener into flat elements, cap each ratio at 1, take the area-weighted mean, then decide between Euler and crippling with [[(L_e / rho)* = sqrt(2 pi^2 E / sigma_cc)]].",
+    "Every Test III and every final has a buckling, crippling or stiffened panel question of 5 to 25 points: split the stiffener into flat elements, cap each ratio at 1, take the area-weighted mean, then decide between Euler and crippling with [[(L_e / ρ)^{*} = √(2 π^2 E / σ_cc)]].",
     "Truss or frame deflection by energy methods appears in every Test III, April 2018 and January 2019, for 20 to 25 points: member forces by joints, a dummy load, the table, then P = 0.",
-    "The shear centre of an open thin-walled section appears in Test II December 2017, April 2018, January 2019 and April 2019, often with parameters: take moments about the corner where most flows pass and use [[S_y xi = sum of the integral of q p ds]].",
+    "The shear centre of an open thin-walled section appears in Test II December 2017, April 2018, January 2019 and April 2019, often with parameters: take moments about the corner where most flows pass and use [[S_y ξ = Σ ∫ q p ds]].",
     "An idealized boom section, with boom areas, stresses and shear flows, appears in every Test II, February 2018 and January 2019, for 10 to 25 points.",
-    "Multicell torsion or shear appears in Test III January 2019, February 2018, April 2018 and April 2019, usually with a question for the allowable torque: [[T = sum of 2 A_R q_R]] plus the equal-twist equations.",
+    "Multicell torsion or shear appears in Test III January 2019, February 2018, April 2018 and April 2019, usually with a question for the allowable torque: [[T = Σ 2 A_R q_R]] plus the equal-twist equations.",
     "Unsymmetric bending of a thin-walled section appears in every Test I, April 2018 and April 2019, and torsion ranking or sizing in every Test I, April 2018 and January 2019.",
     "Question 1 of every final is the set of internal load diagrams (6 to 10 points), and cut-outs took 20 to 43 points in February 2018 and April 2019."
   ],
@@ -135,8 +135,8 @@
   ],
   "pitfalls": [
     "Leaving out the sign convention or the magnitudes on the load diagrams: only the final diagrams are graded.",
-    "Not capping sigma_cc / sigma_y at 1, or including the corners in sigma_cc; the corner areas belong only in the load.",
-    "Taking the full instead of half of Delta q when cutting through a boom on the symmetry axis.",
+    "Not capping σ_cc / σ_y at 1, or including the corners in σ_cc; the corner areas belong only in the load.",
+    "Taking the full instead of half of Δq when cutting through a boom on the symmetry axis.",
     "Using different cell areas in the torque and the twist equations, or assuming I_xy = 0 after an unsymmetric change.",
     "Not checking the assumed buckling coefficient C after the effective-width iteration.",
     "Sizing a fatigue-sensitive panel on the static net section, without the stress concentration."

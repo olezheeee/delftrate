@@ -128,7 +128,7 @@
       "topic": "Hypothesis testing",
       "share": 7,
       "appearsIn": 6,
-      "asks": "Type I and type II errors and p-values for a normal mean, one exponential observation or a minimum, and statements about alpha."
+      "asks": "Type I and type II errors and p-values for a normal mean, one exponential observation or a minimum, and statements about α."
     },
     {
       "topic": "Linear regression",
@@ -180,9 +180,9 @@
     "Go for the easy questions first: they were 14 of 25 in the January 2016 paper and 10 of 25 in the October 2015 paper, and 15 correct answers give a 6.0."
   ],
   "pitfalls": [
-    "Mixing up the rate and the mean of an exponential: mean 700 hours is [[lambda = 1/700]].",
-    "Reading the second parameter of N(mu, sigma^2) as the standard deviation, and forgetting 2 Cov for correlated variables.",
-    "Reporting E[T] instead of the bias [[E[T] - theta]].",
+    "Mixing up the rate and the mean of an exponential: mean 700 hours is [[λ = 1/700]].",
+    "Reading the second parameter of N(μ, σ^2) as the standard deviation, and forgetting 2 Cov for correlated variables.",
+    "Reporting E[T] instead of the bias [[E[T] - θ]].",
     "Using z instead of t, or n instead of [[n - 1 degrees of freedom]].",
     "Computing a type II error or a p-value in the wrong tail or under H_0.",
     "Leaving the version letter off the answer sheet."

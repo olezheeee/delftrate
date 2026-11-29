@@ -315,12 +315,12 @@
     }
   ],
   "recurring": [
-    "Entropy of a process is in both Thermodynamics papers: melting ice, mixing, a bath or an ideal gas, with [[Delta S = Q / T at constant temperature]] and [[m c ln(T2 / T1)]] for heating.",
-    "A Carnot-cycle net work question, [[W = n R (T_H - T_L) ln(Vb/Va)]], is in both Thermodynamics papers, next to COP questions on fridges, air conditioners and heat pumps.",
+    "Entropy of a process is in both Thermodynamics papers: melting ice, mixing, a bath or an ideal gas, with [[ΔS = Q / T at constant temperature]] and [[m c ln(T_2 / T_1)]] for heating.",
+    "A Carnot-cycle net work question, [[W = n R (T_H - T_L) ln(V_b/V_a)]], is in both Thermodynamics papers, next to COP questions on fridges, air conditioners and heat pumps.",
     "The charge in a cube from a given non-uniform field appears in 9 of 24 Waves and Electromagnetism papers; only the field components that change across the cube count.",
-    "Finding E from a given V(x,y,z) with [[E = -grad V]] appears in 11 papers, always with a sign-flipped vector among the options.",
-    "A notch filter frequency, [[f0 = 1 / (2 pi sqrt(LC))]], is asked in 5 papers, and the C, 2C, 3C capacitor chain, the damping coefficient and a wire-and-loop field that cancels each come back in 4.",
-    "The hanging rope pulse, with round trip [[t = 4 sqrt(L/g)]], is in the April 2019 Thermodynamics paper, the 2018 first partial and a 2015 paper; decibel questions on several equal engines or mowers also repeat.",
+    "Finding E from a given V(x,y,z) with [[E = -∇V]] appears in 11 papers, always with a sign-flipped vector among the options.",
+    "A notch filter frequency, [[f_0 = 1 / (2 π √(LC))]], is asked in 5 papers, and the C, 2C, 3C capacitor chain, the damping coefficient and a wire-and-loop field that cancels each come back in 4.",
+    "The hanging rope pulse, with round trip [[t = 4 √(L/g)]], is in the April 2019 Thermodynamics paper, the 2018 first partial and a 2015 paper; decibel questions on several equal engines or mowers also repeat.",
     "Questions on RL current, transformer line loss and EM wave intensity or range come back in the third partial exams and are quick points once the formulas are known."
   ],
   "trends": [
@@ -332,17 +332,17 @@
   "strategy": [
     "Work through the past papers with keys, 14 of the 24 second-half papers have one; questions come back almost word for word.",
     "Start with the largest topics: entropy and engines in Thermodynamics, and circuits in Waves and Electromagnetism, where the same methods return.",
-    "Learn the formulas without a sheet and practise the arithmetic on a plain calculator, in radians for sin(kx) and sin(omega t).",
-    "Convert every temperature to kelvin first in COP, efficiency and entropy questions, and write down the sign convention of Delta E_int = Q - W before the first law ones.",
+    "Learn the formulas without a sheet and practise the arithmetic on a plain calculator, in radians for sin(kx) and sin(ω t).",
+    "Convert every temperature to kelvin first in COP, efficiency and entropy questions, and write down the sign convention of ΔE_int = Q - W before the first law ones.",
     "Use the four options: wrong options are the slips (C_P for C_V, Celsius, a lost sign), so a result that equals one of them is a warning.",
     "Drill chapters 14 to 16 on the first partial exams, because the 2019 Thermodynamics papers did not cover decibels, Doppler or pipes."
   ],
   "pitfalls": [
     "Celsius instead of kelvin in COP, efficiency or entropy",
     "Fridge COP used for a heat pump, or the other way round",
-    "C_P instead of C_V for the internal energy change ([[Delta E_int = n C_V Delta T]]), and the wrong sign for work done on the system",
+    "C_P instead of C_V for the internal energy change ([[ΔE_int = n C_V ΔT]]), and the wrong sign for work done on the system",
     "Missing the bath, environment or calorimeter cup term, or the radiation from the surroundings",
-    "Sign of E = -grad V, battery removed versus connected with a dielectric, and the angle to the field versus the angle to the normal in torque",
-    "[[tau = L/R]] for RL against [[tau = RC]] for RC, rms against amplitude in EM intensity, and the echo that shifts twice"
+    "Sign of E = -∇V, battery removed versus connected with a dielectric, and the angle to the field versus the angle to the normal in torque",
+    "[[τ = L/R]] for RL against [[τ = RC]] for RC, rms against amplitude in EM intensity, and the echo that shifts twice"
   ]
 }

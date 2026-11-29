@@ -1,4 +1,4 @@
-// The "Resources" block of the course card: the two booklets and the study material the
+// The "Resources" block of the course card: the booklets (the second one only where it exists) and the study material the
 // student-run archives hold for the course (Lightspace for Computer Science, the AE student
 // Drive and the Treasure cave for Aerospace), as links. No state: it only shows what it gets.
 import Link from "next/link";
@@ -55,7 +55,7 @@ export function Resources({
         {total > 0 && <span className={styles.count}>{plural(total, "item", "items")}</span>}
       </div>
 
-      {booklets.knowledge && booklets.exams && (
+      {booklets.knowledge && (
         <div className={styles.booklets}>
           <Link href={`${base}/knowledge`} className={styles.booklet}>
             <span className="mono">Booklet 1</span>
@@ -63,18 +63,27 @@ export function Resources({
             <small>
               {plural(booklets.knowledge.topics, "topic", "topics")}, with the{" "}
               {materialWords(booklets.knowledge.lectures).time}
-              {booklets.exams.papers > 0 ? " and exam weight" : ""} of each
+              {booklets.exams && booklets.exams.papers > 0 ? " and exam weight" : ""} of each
             </small>
           </Link>
-          <Link href={`${base}/exams`} className={styles.booklet}>
-            <span className="mono">Booklet 2</span>
-            <b>{booklets.exams.papers > 0 ? "The exam" : "The assessment"}</b>
-            <small>
-              {booklets.exams.papers > 0
-                ? `What ${booklets.exams.papers} ${booklets.exams.noun} ${booklets.exams.papers === 1 ? "shows" : "show"}, and how to prepare`
-                : "How the course is assessed, and how to prepare"}
-            </small>
-          </Link>
+          {booklets.exams ? (
+            <Link href={`${base}/exams`} className={styles.booklet}>
+              <span className="mono">Booklet 2</span>
+              <b>{booklets.exams.papers > 0 ? "The exam" : "The assessment"}</b>
+              <small>
+                {booklets.exams.papers > 0
+                  ? `What ${booklets.exams.papers} ${booklets.exams.noun} ${booklets.exams.papers === 1 ? "shows" : "show"}, and how to prepare`
+                  : "How the course is assessed, and how to prepare"}
+              </small>
+            </Link>
+          ) : (
+            // No exams.json: nothing was known about the assessment, so there is no booklet to link to.
+            <div className={`${styles.booklet} ${styles.missing}`}>
+              <span className="mono">Booklet 2</span>
+              <b>No exam booklet</b>
+              <small>No past papers were uploaded for this course.</small>
+            </div>
+          )}
         </div>
       )}
 

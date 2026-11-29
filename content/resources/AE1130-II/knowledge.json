@@ -18,13 +18,13 @@
         "Kinematics describes only the geometry of motion, kinetics the forces that cause it; a particle has mass but negligible size and shape",
         "Straight-line motion: [[v = ds/dt, a = dv/dt, a ds = v dv]], with position, velocity and acceleration as signed scalars",
         "Velocity is always tangent to the path and speed is its magnitude; acceleration is generally not tangent to the path",
-        "Constant acceleration only: [[v = v0 + a t, s = s0 + v0 t + (1/2) a t^2, v^2 = v0^2 + 2 a (s - s0)]]",
+        "Constant acceleration only: [[v = v_0 + a t, s = s_0 + v_0 t + (1/2) a t^2, v^2 = v_0^2 + 2 a (s - s_0)]]",
         "Cartesian vectors: r = x i + y j + z k, with v and a the first and second time derivatives of its components",
         "Projectile motion with no air resistance: [[a_x = 0 and a_y = -g, with g = 9.81 m/s^2]], and the two directions share the same time"
       ],
       "do": [
         "Read velocity and acceleration off graphs: the slope of s-t is v, the slope of v-t is a, the area under v-t is the change in s",
-        "Use a v-s graph with a = v (dv/ds), and an a-s graph through the area equal to (1/2)(v1^2 - v0^2)",
+        "Use a v-s graph with a = v (dv/ds), and an a-s graph through the area equal to (1/2)(v_1^2 - v_0^2)",
         "Split a projectile into a horizontal and a vertical motion and solve for time, range and speed"
       ],
       "pitfalls": [
@@ -41,7 +41,7 @@
         "Dependent motion: particles joined by inextensible cords over pulleys have coordinates that are linked",
         "Measure every position coordinate from a fixed datum and write the total cord length in those coordinates",
         "Cord lengths wrapped over pulleys are constant, so they vanish when you differentiate",
-        "Relative motion with translating axes: [[r_B = r_A + r_B/A, v_B = v_A + v_B/A, a_B = a_A + a_B/A]]",
+        "Relative motion with translating axes: [[r_B = r_A + r_{B/A}, v_B = v_A + v_{B/A}, a_B = a_A + a_{B/A}]]",
         "A cord looped once through a movable pulley gives a length equation such as 2 s_A + s_B = l, so 2 v_A + v_B = 0"
       ],
       "do": [
@@ -58,22 +58,22 @@
       "timeShare": 14,
       "importance": "essential",
       "know": [
-        "Newton's second law is a vector equation, applied per axis: [[sum F_x = m a_x, sum F_y = m a_y, sum F_z = m a_z]]",
-        "For a system of particles the internal forces cancel and sum F = m a_G",
-        "Gravitation: [[F = G m1 m2 / r^2, with G = 66.73 * 10^-12 m^3/(kg s^2)]], and the weight on Earth is W = m g",
-        "Normal and tangential axes move with the particle: [[a_t = dv/dt, a_n = v^2 / rho, a = sqrt(a_t^2 + a_n^2)]]",
-        "In n-t axes: sum F_t = m a_t, sum F_n = m a_n and sum F_b = 0, since the acceleration along the binormal is zero",
-        "Radius of curvature of y = f(x): rho = (1 + (dy/dx)^2)^(3/2) / |d^2y/dx^2|; for a circle it is the radius",
-        "Polar coordinates, with ' a time derivative: [[a_r = r'' - r theta'^2 and a_theta = r theta'' + 2 r' theta']], with v_r = r' and v_theta = r theta'",
-        "The angle psi between the extended radial line and the tangent follows from tan(psi) = r / (dr/dtheta)"
+        "Newton's second law is a vector equation, applied per axis: [[Σ F_x = m a_x, Σ F_y = m a_y, Σ F_z = m a_z]]",
+        "For a system of particles the internal forces cancel and Σ F = m a_G",
+        "Gravitation: [[F = G m_1 m_2 / r^2, with G = 66.73 · 10^-12 m^3/(kg s^2)]], and the weight on Earth is W = m g",
+        "Normal and tangential axes move with the particle: [[a_t = dv/dt, a_n = v^2 / ρ, a = √(a_t^2 + a_n^2)]]",
+        "In n-t axes: Σ F_t = m a_t, Σ F_n = m a_n and Σ F_b = 0, since the acceleration along the binormal is zero",
+        "Radius of curvature of y = f(x): ρ = (1 + (dy/dx)^2)^{3/2} / |d^2y/dx^2|; for a circle it is the radius",
+        "Polar coordinates, with ' a time derivative: [[a_r = r'' - r θ'^2 and a_θ = r θ'' + 2 r' θ']], with v_r = r' and v_θ = r θ'",
+        "The angle ψ between the extended radial line and the tangent follows from tan(ψ) = r / (dr/dθ)"
       ],
       "do": [
         "Choose the axes that make the forces and accelerations easy: n-t for curves and loops, polar for slots and rotating rods",
         "Write the equations of motion in n-t axes for a car in a curve or a particle on a path y = f(x)",
-        "Relate the n-t and polar frames with the angle psi when forces are drawn in one and accelerations are easier in the other"
+        "Relate the n-t and polar frames with the angle ψ when forces are drawn in one and accelerations are easier in the other"
       ],
       "pitfalls": [
-        "Inventing a separate centripetal force: sum F_n is just the real forces that point to the centre, such as gravity on a satellite"
+        "Inventing a separate centripetal force: Σ F_n is just the real forces that point to the centre, such as gravity on a satellite"
       ]
     },
     {
@@ -83,11 +83,11 @@
       "importance": "essential",
       "know": [
         "Work is a scalar: only the force component along the displacement works, and it is negative when it opposes the motion",
-        "[[U = integral of F cos(theta) ds]], and for a constant force U = F cos(theta) (s2 - s1)",
-        "Work of a weight is -W times the rise, and of a spring -((1/2) k s2^2 - (1/2) k s1^2), with s the stretch from the free length",
-        "[[Principle of work and energy: T1 + sum U = T2, with T = (1/2) m v^2]]; kinetic energy is always positive",
-        "Power is [[P = F . v]] and efficiency is power out divided by power in, which is below 1 in practice",
-        "[[Conservation of energy: T1 + V1 = T2 + V2, with V_g = W y and V_e = (1/2) k s^2]], valid only when conservative forces do the work",
+        "[[U = ∫ F cos(θ) ds]], and for a constant force U = F cos(θ) (s_2 - s_1)",
+        "Work of a weight is -W times the rise, and of a spring -((1/2) k s_2^2 - (1/2) k s_1^2), with s the stretch from the free length",
+        "[[Principle of work and energy: T_1 + Σ U = T_2, with T = (1/2) m v^2]]; kinetic energy is always positive",
+        "Power is [[P = F · v]] and efficiency is power out divided by power in, which is below 1 in practice",
+        "[[Conservation of energy: T_1 + V_1 = T_2 + V_2, with V_g = W y and V_e = (1/2) k s^2]], valid only when conservative forces do the work",
         "Friction is non-conservative; internal forces of a system do equal and opposite work that need not cancel"
       ],
       "do": [
@@ -105,13 +105,13 @@
       "timeShare": 14,
       "importance": "essential",
       "know": [
-        "Linear momentum is m v and linear impulse is the integral of F dt; [[m v1 + integral of sum F dt = m v2]]",
+        "Linear momentum is m v and linear impulse is ∫ F dt; [[m v_1 + ∫ Σ F dt = m v_2]]",
         "Momentum is conserved when the external impulse is zero; collision forces between the bodies are internal",
         "Non-impulsive forces, such as weight during a short impact, may be neglected",
-        "Central impact: [[e = ((v_B)2 - (v_A)2) / ((v_A)1 - (v_B)1)]], with e = 1 elastic and e = 0 plastic",
+        "Central impact: [[e = ((v_B)_2 - (v_A)_2) / ((v_A)_1 - (v_B)_1)]], with e = 1 elastic and e = 0 plastic",
         "In oblique impact, apply momentum and e along the line of impact; momentum perpendicular to it is conserved for each body",
-        "Angular momentum [[H_O = r x m v]], with [[sum M_O = dH_O/dt]]; it is conserved when no force has a moment about O",
-        "Steady fluid stream on a control volume: [[sum F = (dm/dt)(v_B - v_A), with dm/dt = rho v A]]"
+        "Angular momentum [[H_O = r × m v]], with [[Σ M_O = dH_O/dt]]; it is conserved when no force has a moment about O",
+        "Steady fluid stream on a control volume: [[Σ F = (dm/dt)(v_B - v_A), with dm/dt = ρ v A]]"
       ],
       "do": [
         "Solve a two-body collision for the two final velocities from momentum and the restitution coefficient",
@@ -132,18 +132,18 @@
       "importance": "important",
       "know": [
         "A rigid body does not deform; in pure translation every point has the same v and a",
-        "Rotation about a fixed axis: angle theta, [[omega = d(theta)/dt, alpha = d(omega)/dt, alpha d(theta) = omega d(omega)]]",
-        "Constant angular acceleration only: [[omega = omega0 + alpha t, theta = theta0 + omega0 t + (1/2) alpha t^2]]",
-        "A point at distance r from the axis moves on a circle: [[v = omega r, a_t = alpha r, a_n = omega^2 r]]",
-        "Vector form: a = alpha x r - omega^2 r, for r in the plane of motion"
+        "Rotation about a fixed axis: angle θ, [[ω = dθ/dt, α = dω/dt, α dθ = ω dω]]",
+        "Constant angular acceleration only: [[ω = ω_0 + α t, θ = θ_0 + ω_0 t + (1/2) α t^2]]",
+        "A point at distance r from the axis moves on a circle: [[v = ω r, a_t = α r, a_n = ω^2 r]]",
+        "Vector form: a = α × r - ω^2 r, for r in the plane of motion"
       ],
       "do": [
-        "Relate gears and belt drives through equal contact speed: omega_A r_A = omega_B r_B",
+        "Relate gears and belt drives through equal contact speed: ω_A r_A = ω_B r_B",
         "Find the speed and acceleration of a point on a spinning disk or flywheel",
-        "Integrate alpha(theta) or alpha(t) to get the angular motion"
+        "Integrate α(θ) or α(t) to get the angular motion"
       ],
       "pitfalls": [
-        "Using the constant-alpha formulas when alpha changes"
+        "Using the constant-α formulas when α changes"
       ]
     },
     {
@@ -153,17 +153,17 @@
       "importance": "essential",
       "know": [
         "General plane motion is translation of a base point A plus rotation about A",
-        "Relative velocity on one rigid body: [[v_B = v_A + omega x r_B/A]]",
-        "Relative acceleration: [[a_B = a_A + alpha x r_B/A - omega^2 r_B/A]]",
+        "Relative velocity on one rigid body: [[v_B = v_A + ω × r_{B/A}]]",
+        "Relative acceleration: [[a_B = a_A + α × r_{B/A} - ω^2 r_{B/A}]]",
         "The instantaneous centre of zero velocity has v = 0 at that instant only; its acceleration is not zero",
-        "From the instantaneous centre: [[v_B = omega r_B/IC]]; rolling without slipping makes the contact point the centre",
-        "Disk of radius r rolling without slipping: v_G = omega r and a_G = alpha r",
-        "Rotating axes add the Coriolis term 2 Omega x (v_B/A)_xyz to the acceleration of a point sliding along a moving body"
+        "From the instantaneous centre: [[v_B = ω r_{B/IC}]]; rolling without slipping makes the contact point the centre",
+        "Disk of radius r rolling without slipping: v_G = ω r and a_G = α r",
+        "Rotating axes add the Coriolis term 2 Ω × (v_{B/A})_xyz to the acceleration of a point sliding along a moving body"
       ],
       "do": [
-        "Locate the instantaneous centre from one velocity and omega, from two non-parallel velocity directions, or with similar triangles",
+        "Locate the instantaneous centre from one velocity and ω, from two non-parallel velocity directions, or with similar triangles",
         "Analyse a linkage link by link, using the output speed of one link as the input of the next",
-        "Express a position coordinate in theta and differentiate in time (absolute motion analysis)"
+        "Express a position coordinate in θ and differentiate in time (absolute motion analysis)"
       ],
       "pitfalls": [
         "Assuming the acceleration of the instantaneous centre is zero"
@@ -178,17 +178,17 @@
         "Mass moment of inertia I, in kg m^2, resists angular acceleration as mass resists linear acceleration",
         "[[Parallel-axis theorem: I = I_G + m d^2]], radius of gyration I = m k^2; for composite bodies, add the parts",
         "Standard bodies about G: rod [[m l^2 / 12]] (about an end m l^2 / 3), disk m r^2 / 2, ring m r^2",
-        "The three planar equations: [[sum F_x = m (a_G)x, sum F_y = m (a_G)y, sum M_G = I_G alpha]]",
-        "About a fixed pivot O: sum M_O = I_O alpha, with (a_G)t = alpha r_G and (a_G)n = omega^2 r_G",
-        "In pure translation alpha = 0, so sum M_G = 0"
+        "The three planar equations: [[Σ F_x = m (a_G)_x, Σ F_y = m (a_G)_y, Σ M_G = I_G α]]",
+        "About a fixed pivot O: Σ M_O = I_O α, with (a_G)_t = α r_G and (a_G)_n = ω^2 r_G",
+        "In pure translation α = 0, so Σ M_G = 0"
       ],
       "do": [
         "Solve pinned rods and pendulums with the moment equation about the pivot, then n-t force equations for the pin reaction",
-        "Analyse rolling wheels and cylinders and check the no-slip condition F <= mu_s N",
-        "Find when a rod slips: friction needed reaches mu N, as in the worked rod problem 18-35 where tan(theta) = mu / 2"
+        "Analyse rolling wheels and cylinders and check the no-slip condition F ≤ μ_s N",
+        "Find when a rod slips: friction needed reaches μ N, as in the worked rod problem 18-35 where tan(θ) = μ / 2"
       ],
       "pitfalls": [
-        "Using sum M_IC = I_IC alpha in general: Hibbeler allows it for a disk rolling without slipping",
+        "Using Σ M_IC = I_IC α in general: Hibbeler allows it for a disk rolling without slipping",
         "Taking moments about a point other than G or a fixed pivot without using the full kinetic-moment form"
       ]
     },
@@ -198,15 +198,15 @@
       "timeShare": 6,
       "importance": "important",
       "know": [
-        "Kinetic energy is translation of G plus rotation about G: [[T = (1/2) m v_G^2 + (1/2) I_G omega^2]]",
-        "About a fixed pivot or the instantaneous centre, only the rotation term remains: T = (1/2) I_O omega^2",
-        "A couple does work through an angle: [[U_M = integral of M d(theta)]], and M (theta2 - theta1) for a constant M",
-        "The principle is the same as for particles: [[T1 + V1 + sum U = T2 + V2]]"
+        "Kinetic energy is translation of G plus rotation about G: [[T = (1/2) m v_G^2 + (1/2) I_G ω^2]]",
+        "About a fixed pivot or the instantaneous centre, only the rotation term remains: T = (1/2) I_O ω^2",
+        "A couple does work through an angle: [[U_M = ∫ M dθ]], and M (θ_2 - θ_1) for a constant M",
+        "The principle is the same as for particles: [[T_1 + V_1 + Σ U = T_2 + V_2]]"
       ],
       "do": [
-        "Set coordinates and datum lines, find V and T at the start and end, and link v_G to omega through kinematics",
+        "Set coordinates and datum lines, find V and T at the start and end, and link v_G to ω through kinematics",
         "Add the work of external forces and moments, then apply the energy equation",
-        "Find the angular speed of a rod released at rest from a pivot, as in problem 18-34 where omega = sqrt(3 g sin(theta) / l)"
+        "Find the angular speed of a rod released at rest from a pivot, as in problem 18-34 where ω = √(3 g sin(θ) / l)"
       ],
       "pitfalls": []
     },
@@ -216,14 +216,14 @@
       "timeShare": 6,
       "importance": "important",
       "know": [
-        "Momentum of a rigid body is linear m v_G plus angular [[H_G = I_G omega]]",
-        "About another point A: H_A = I_G omega + d (m v_G), which equals I_A omega for rotation about a fixed A",
-        "Impulse and momentum in the plane: [[m (v_G)1 + integral of F dt = m (v_G)2]] and [[I_G omega1 + integral of M_G dt = I_G omega2]]",
+        "Momentum of a rigid body is linear m v_G plus angular [[H_G = I_G ω]]",
+        "About another point A: H_A = I_G ω + d (m v_G), which equals I_A ω for rotation about a fixed A",
+        "Impulse and momentum in the plane: [[m (v_G)_1 + ∫ F dt = m (v_G)_2]] and [[I_G ω_1 + ∫ M_G dt = I_G ω_2]]",
         "Three scalar equations in the plane: linear impulse in x and y, and angular impulse",
         "Linear and angular momentum can be conserved separately, when the matching external impulse is zero"
       ],
       "do": [
-        "Explain a diver or skater: gravity acts through G, so H_G is conserved and tucking in lowers I_G and raises omega",
+        "Explain a diver or skater: gravity acts through G, so H_G is conserved and tucking in lowers I_G and raises ω",
         "Bring a spinning body to rest with a couple or friction over a time t",
         "Solve bodies that become coupled, such as a disk dropped on another disk or a mass caught by a rotating arm"
       ],
@@ -236,7 +236,7 @@
     "Differentiation and integration: the definitions v = ds/dt and a ds = v dv are solved by integrating",
     "Vector algebra, including the cross product and its determinant form, used for angular momentum and rigid-body kinematics",
     "Free-body diagrams and the sum of forces and moments, which the kinetics chapters build on",
-    "Basic trigonometry for resolving vectors and for the angle psi in polar coordinates"
+    "Basic trigonometry for resolving vectors and for the angle ψ in polar coordinates"
   ],
   "practical": "The Drive folder holds a 2017 robot arm assignment (a Word brief with CATIA parts and an error calculation). The sources do not say how it counts towards the grade or whether it is still set.",
   "studyAdvice": [

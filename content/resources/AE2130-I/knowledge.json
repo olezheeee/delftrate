@@ -18,22 +18,22 @@
       "timeShare": 10,
       "importance": "important",
       "know": [
-        "Incompressible continuity: [[divergence of V = 0]], and what to do when one velocity component is missing: integrate continuity and apply the wall condition",
+        "Incompressible continuity: [[∇·V = 0]], and what to do when one velocity component is missing: integrate continuity and apply the wall condition",
         "Streamlines are tangent to the velocity, pathlines are the track of one particle, and the two are identical in steady flow",
-        "[[Vorticity = curl of V, twice the angular velocity of a fluid element]]; irrotational flow has a velocity potential phi, and any 2D incompressible flow has a stream function psi",
-        "Velocities from psi and phi in Cartesian and polar form, for example u_r = (1/r) dpsi/dtheta and u_theta = -dpsi/dr",
-        "Stokes: [[circulation = minus the closed line integral of V.ds = minus the surface integral of vorticity]]"
+        "[[Vorticity = ∇×V, twice the angular velocity of a fluid element]]; irrotational flow has a velocity potential φ, and any 2D incompressible flow has a stream function ψ",
+        "Velocities from ψ and φ in Cartesian and polar form, for example u_r = (1/r) ∂ψ/∂θ and u_θ = -∂ψ/∂r",
+        "Stokes: [[circulation = -∮ V·ds = -∬ vorticity dS]]"
       ],
       "do": [
         "Find a streamline with dy/dx = v/u and mark its direction",
         "Integrate dx/dt = u and dy/dt = v for a particle path",
-        "Find the missing velocity component from continuity, then psi and vorticity",
+        "Find the missing velocity component from continuity, then ψ and vorticity",
         "Compute the circulation of a solid-body rotation by line integral and by Stokes",
         "Convert Cartesian velocity components to polar ones"
       ],
       "pitfalls": [
         "Using Bernoulli across streamlines in a rotational flow",
-        "Dropping the minus sign in the circulation: in the convention the solutions use, [[Gamma = minus the line integral of V.ds around a counterclockwise contour]]"
+        "Dropping the minus sign in the circulation: in the convention the solutions use, [[Γ = -∮ V·ds around a counterclockwise contour]]"
       ]
     },
     {
@@ -46,17 +46,17 @@
       "importance": "useful",
       "know": [
         "The Euler equation links each pressure gradient component to the acceleration of the fluid",
-        "[[Bernoulli: p + 1/2 rho V^2 = constant along a streamline]] in steady, inviscid, incompressible flow",
+        "[[Bernoulli: p + 1/2 ρ V^2 = constant along a streamline]] in steady, inviscid, incompressible flow",
         "Bernoulli between any two points needs the flow to be [[irrotational as well]]",
-        "Pressure coefficient (incompressible): [[Cp = (p - p_inf)/q_inf = 1 - (V/V_inf)^2]]"
+        "Pressure coefficient (incompressible): [[C_p = (p - p_{∞})/q_{∞} = 1 - (V/V_{∞})^2]]"
       ],
       "do": [
         "Find p(x,y,z) by integrating the three Euler components from a known p at the origin",
         "Compute the curl of V first to decide whether Bernoulli may be used everywhere",
-        "Find the pressure field of a point vortex, p = C - 1/2 rho c^2 / r^2"
+        "Find the pressure field of a point vortex, p = C - 1/2 ρ c^2 / r^2"
       ],
       "pitfalls": [
-        "Applying Bernoulli between streamlines of a rotational flow: in one paper the flow is rotational but the speed is constant along every streamline, so p equals p_inf everywhere"
+        "Applying Bernoulli between streamlines of a rotational flow: in one paper the flow is rotational but the speed is constant along every streamline, so p equals p_{∞} everywhere"
       ]
     },
     {
@@ -69,9 +69,9 @@
       "importance": "useful",
       "know": [
         "Control volume: [[net momentum flux out = sum of the forces on the fluid]], and the force on the body is equal and opposite",
-        "Steady integral form of mass and momentum: the surface integral of rho V.dS is 0, and F = minus the integral of (rho V.dS) V minus the integral of p dS",
+        "Steady integral form of mass and momentum: ∬ ρ V·dS is 0, and F = -∬ (ρ V·dS) V - ∬ p dS",
         "Fully developed channel flow: momentum flux in equals out, so only the pressure difference remains",
-        "A wake survey gives the 2D drag from the velocity deficit: [[D' = rho times the integral of u (V_inf - u) dy]]"
+        "A wake survey gives the 2D drag from the velocity deficit: [[D' = ρ ∫ u (V_{∞} - u) dy]]"
       ],
       "do": [
         "Find the drag per unit length of a channel flow with a given pressure gradient",
@@ -92,21 +92,21 @@
       "timeShare": 11,
       "importance": "important",
       "know": [
-        "[[phi and psi satisfy Laplace's equation]], so elementary flows can be superposed: uniform flow, source or sink, doublet, vortex",
-        "Stream functions: [[uniform psi = V_inf r sin(theta), source psi = (Lambda/2pi) theta, vortex psi = (Gamma/2pi) ln r]]",
-        "The non-lifting cylinder is uniform flow plus a doublet: psi = V_inf r sin(theta)(1 - R^2/r^2), with R^2 = kappa/(2 pi V_inf)",
-        "On the non-lifting cylinder surface: [[u_theta = -2 V_inf sin(theta) and Cp = 1 - 4 sin^2(theta)]]",
-        "Any streamline can be replaced by a solid wall; the body is the psi line through the stagnation points, where u_r = u_theta = 0"
+        "[[φ and ψ satisfy Laplace's equation]], so elementary flows can be superposed: uniform flow, source or sink, doublet, vortex",
+        "Stream functions: [[uniform ψ = V_{∞} r sin(θ), source ψ = (Λ/2π) θ, vortex ψ = (Γ/2π) ln r]]",
+        "The non-lifting cylinder is uniform flow plus a doublet: ψ = V_{∞} r sin(θ)(1 - R^2/r^2), with R^2 = κ/(2 π V_{∞})",
+        "On the non-lifting cylinder surface: [[u_θ = -2 V_{∞} sin(θ) and C_p = 1 - 4 sin^2(θ)]]",
+        "Any streamline can be replaced by a solid wall; the body is the ψ line through the stagnation points, where u_r = u_θ = 0"
       ],
       "do": [
-        "Recognise the building blocks from the terms of a given psi or phi",
+        "Recognise the building blocks from the terms of a given ψ or φ",
         "Find the stagnation points and the body shape of uniform flow plus a source",
-        "Find Cp along a surface and the force on an arc by integrating minus p n R dtheta",
+        "Find C_p along a surface and the force on an arc by integrating -p n R dθ",
         "Show that a flow is not a potential flow, as for a cylinder in a shear flow"
       ],
       "pitfalls": [
-        "Taking V_inf as 1 along the positive x axis instead of reading it from the far field",
-        "Assuming separation never happens: in corner flow Cp goes to minus infinity at the corner, so a viscous flow separates there"
+        "Taking V_{∞} as 1 along the positive x axis instead of reading it from the far field",
+        "Assuming separation never happens: in corner flow C_p → -∞ at the corner, so a viscous flow separates there"
       ]
     },
     {
@@ -118,23 +118,23 @@
       "timeShare": 16,
       "importance": "essential",
       "know": [
-        "Doublet plus uniform flow plus vortex gives a cylinder with circulation: [[psi = V_inf r sin(theta)(1 - R^2/r^2) + (Gamma/2pi) ln(r/R)]]",
-        "Surface velocity u_theta = -2 V_inf sin(theta) - Gamma/(2 pi R), so [[the stagnation points satisfy sin(theta_s) = -Gamma/(4 pi R V_inf)]]",
-        "Two stagnation points on the cylinder if |Gamma| is below 4 pi R V_inf, one if equal, none on the body if above",
-        "[[Kutta-Joukowski: L' = rho V_inf Gamma]] for any 2D body, with c_l = Gamma/(R V_inf) for the cylinder",
+        "Doublet plus uniform flow plus vortex gives a cylinder with circulation: [[ψ = V_{∞} r sin(θ)(1 - R^2/r^2) + (Γ/2π) ln(r/R)]]",
+        "Surface velocity u_θ = -2 V_{∞} sin(θ) - Γ/(2 π R), so [[the stagnation points satisfy sin(θ_s) = -Γ/(4 π R V_{∞})]]",
+        "Two stagnation points on the cylinder if |Γ| is below 4 π R V_{∞}, one if equal, none on the body if above",
+        "[[Kutta-Joukowski: L' = ρ V_{∞} Γ]] for any 2D body, with c_l = Γ/(R V_{∞}) for the cylinder",
         "D'Alembert: zero drag in inviscid flow",
-        "Surface pressure from Bernoulli with the far field: Cp = 1 - (2 sin(theta) + Gamma/(2 pi R V_inf))^2"
+        "Surface pressure from Bernoulli with the far field: C_p = 1 - (2 sin(θ) + Γ/(2 π R V_{∞}))^2"
       ],
       "do": [
-        "Read V_inf and its direction from the far field of a given phi or psi",
-        "Convert shifted coordinates first, then find the radius and centre of the cylinder from psi = 0",
+        "Read V_{∞} and its direction from the far field of a given φ or ψ",
+        "Convert shifted coordinates first, then find the radius and centre of the cylinder from ψ = 0",
         "Find the stagnation points and the circulation, then lift and c_l",
-        "Check the lift by integrating minus p sin(theta) R dtheta around the cylinder",
+        "Check the lift by integrating -p sin(θ) R dθ around the cylinder",
         "Find the minimum density for a given lift with the stagnation points on the body"
       ],
       "pitfalls": [
-        "Sign of Gamma and the meaning of alpha change between papers, so derive them from the given function",
-        "Assuming two stagnation points exist without checking the size of Gamma"
+        "Sign of Γ and the meaning of α change between papers, so derive them from the given function",
+        "Assuming two stagnation points exist without checking the size of Γ"
       ]
     },
     {
@@ -146,22 +146,22 @@
       "timeShare": 12,
       "importance": "essential",
       "know": [
-        "The camber line is replaced by a vortex sheet on the chord, with flow tangency on the camber line and [[the Kutta condition: gamma = 0 at the trailing edge]]",
-        "Transformation [[x = (c/2)(1 - cos(theta)), theta = 0 at the leading edge and pi at the trailing edge]]",
-        "Coefficients: A0 = alpha - (1/pi) times the integral of dz/dx dtheta, and An = (2/pi) times the integral of dz/dx cos(n theta) dtheta",
-        "[[c_l = pi(2 A0 + A1) and c_m,le = -(pi/2)(A0 + A1 - A2/2)]], with x_cp/c = -c_m,le / c_l",
-        "Symmetric airfoil: c_l = 2 pi alpha and the centre of pressure and aerodynamic centre are at c/4",
-        "Design condition: A0 = 0, so the loading at the leading edge is zero and the design c_l = pi A1"
+        "The camber line is replaced by a vortex sheet on the chord, with flow tangency on the camber line and [[the Kutta condition: γ = 0 at the trailing edge]]",
+        "Transformation [[x = (c/2)(1 - cos(θ)), θ = 0 at the leading edge and π at the trailing edge]]",
+        "Coefficients: A_0 = α - (1/π) ∫ dz/dx dθ, and A_n = (2/π) ∫ dz/dx cos(n θ) dθ",
+        "[[c_l = π(2 A_0 + A_1) and c_{m,le} = -(π/2)(A_0 + A_1 - A_2/2)]], with x_cp/c = -c_{m,le} / c_l",
+        "Symmetric airfoil: c_l = 2 π α and the centre of pressure and aerodynamic centre are at c/4",
+        "Design condition: A_0 = 0, so the loading at the leading edge is zero and the design c_l = π A_1"
       ],
       "do": [
-        "Find A0, A1 and A2 of a parabolic camber line, where the slope is a multiple of cos(theta)",
-        "Find the zero-lift angle, c_l(alpha) and the centre of pressure",
+        "Find A_0, A_1 and A_2 of a parabolic camber line, where the slope is a multiple of cos(θ)",
+        "Find the zero-lift angle, c_l(α) and the centre of pressure",
         "Find the design angle for zero leading-edge loading",
         "Explain why a trailing-edge flap is more effective than a leading-edge flap"
       ],
       "pitfalls": [
         "Computing x_cp from the moment about c/4 instead of the leading edge, or dropping the minus sign",
-        "Putting a constant term of the slope into A1: it changes A0"
+        "Putting a constant term of the slope into A_1: it changes A_0"
       ]
     },
     {
@@ -174,11 +174,11 @@
       "timeShare": 13,
       "importance": "essential",
       "know": [
-        "Lumped vortex: [[one vortex Gamma at c/4 and the flow tangency condition at 3c/4]], which reproduces c_l = 2 pi alpha",
+        "Lumped vortex: [[one vortex Γ at c/4 and the flow tangency condition at 3c/4]], which reproduces c_l = 2 π α",
         "For several airfoils or panels, each gets a vortex and a control point, giving a linear system for the strengths",
-        "Flow tangency at a control point: V_inf (alpha - dz/dx) = induced downwash, with [[w = Gamma/(2 pi d) from a vortex at distance d]]",
-        "A vortex upstream of a point induces downwash there, one downstream induces upwash (clockwise Gamma)",
-        "Kelvin: a starting vortex of strength -Gamma is shed at the trailing edge"
+        "Flow tangency at a control point: V_{∞} (α - dz/dx) = induced downwash, with [[w = Γ/(2 π d) from a vortex at distance d]]",
+        "A vortex upstream of a point induces downwash there, one downstream induces upwash (clockwise Γ)",
+        "Kelvin: a starting vortex of strength -Γ is shed at the trailing edge"
       ],
       "do": [
         "Set up a tandem, biplane or canard and wing, with a vortex at a quarter and a control point at three quarters of each chord",
@@ -203,10 +203,10 @@
       "know": [
         "Helmholtz: [[a vortex filament has constant strength and cannot end in the fluid]]",
         "A trailing vortex leaves the wing at every jump in the bound circulation, with strength equal to the jump, and the strengths sum to zero",
-        "Biot-Savart for a straight segment: [[V = Gamma/(4 pi h) (cos(phi_A) + cos(phi_B))]]; infinite vortex Gamma/(2 pi h), semi-infinite at its end plane Gamma/(4 pi h)",
-        "Lift from circulation: [[L' = rho V_inf Gamma]], and L = rho V_inf times the sum of Gamma_i Delta y_i for stepwise loading",
-        "Induced angle alpha_i = -w/V_inf, and a single horseshoe vortex has constant loading and infinite downwash at the tips",
-        "Aspect ratio A = b^2/S; for a horseshoe the downwash far behind is w = -2 Gamma/(pi b)"
+        "Biot-Savart for a straight segment: [[V = Γ/(4 π h) (cos(φ_A) + cos(φ_B))]]; infinite vortex Γ/(2 π h), semi-infinite at its end plane Γ/(4 π h)",
+        "Lift from circulation: [[L' = ρ V_{∞} Γ]], and L = ρ V_{∞} Σ Γ_i Δy_i for stepwise loading",
+        "Induced angle α_i = -w/V_{∞}, and a single horseshoe vortex has constant loading and infinite downwash at the tips",
+        "Aspect ratio A = b^2/S; for a horseshoe the downwash far behind is w = -2 Γ/(π b)"
       ],
       "do": [
         "Sketch the vortex model of a stepwise circulation with a trailing vortex at every jump",
@@ -229,23 +229,23 @@
       "timeShare": 13,
       "importance": "essential",
       "know": [
-        "Prandtl lifting line: [[alpha_eff = alpha - alpha_i]], and the section lift follows from alpha_eff",
-        "Spanwise coordinate y = -(b/2) cos(theta); Fourier circulation Gamma = 2 b V_inf times the sum of An sin(n theta), and only A1 gives lift",
-        "[[C_L = pi A A1 and C_Di = pi A times the sum of n An^2]], with the induced angle alpha_i = sum of n An sin(n theta)/sin(theta)",
-        "Span efficiency: [[C_Di = C_L^2/(pi A e), e = 1/(1 + delta), delta = sum over n>=2 of n (An/A1)^2]]",
-        "Elliptic loading: constant alpha_i = C_L/(pi A), minimum induced drag and e = 1",
-        "Local values: c_l(y) = 2 Gamma/(V_inf c), alpha_eff = c_l/a0 + alpha_L=0 and alpha_geo = alpha_eff + alpha_i"
+        "Prandtl lifting line: [[α_eff = α - α_i]], and the section lift follows from α_eff",
+        "Spanwise coordinate y = -(b/2) cos(θ); Fourier circulation Γ = 2 b V_{∞} Σ A_n sin(n θ), and only A_1 gives lift",
+        "[[C_L = π A A_1 and C_{D,i} = π A Σ n A_n^2]], with the induced angle α_i = Σ n A_n sin(n θ)/sin(θ)",
+        "Span efficiency: [[C_{D,i} = C_L^2/(π A e), e = 1/(1 + δ), δ = Σ_{n≥2} n (A_n/A_1)^2]]",
+        "Elliptic loading: constant α_i = C_L/(π A), minimum induced drag and e = 1",
+        "Local values: c_l(y) = 2 Γ/(V_{∞} c), α_eff = c_l/a_0 + α_{L=0} and α_geo = α_eff + α_i"
       ],
       "do": [
-        "Find C_L, alpha_i(y), C_Di and e for a given Gamma(theta) from the definitions",
+        "Find C_L, α_i(y), C_{D,i} and e for a given Γ(θ) from the definitions",
         "Apply the printed Glauert integral term by term",
-        "Minimise C_Di over alpha when a coefficient depends on alpha",
-        "Find S, A, Gamma_0, local c_l and the angles of a tapered wing with elliptic loading"
+        "Minimise C_{D,i} over α when a coefficient depends on α",
+        "Find S, A, Γ_0, local c_l and the angles of a tapered wing with elliptic loading"
       ],
       "pitfalls": [
-        "Using C_L^2/(pi A e) when the question asks for C_Di from its definition",
-        "Taking the limit of sin(3 theta)/sin(theta) at the tip as 0: it is 3",
-        "Assuming elliptic loading on a tapered wing means constant c_l: the chord changes, and at the tip alpha_geo equals alpha_i, not 0"
+        "Using C_L^2/(π A e) when the question asks for C_{D,i} from its definition",
+        "Taking the limit of sin(3 θ)/sin(θ) at the tip as 0: it is 3",
+        "Assuming elliptic loading on a tapered wing means constant c_l: the chord changes, and at the tip α_geo equals α_i, not 0"
       ]
     }
   ],
@@ -258,9 +258,9 @@
   "practical": null,
   "studyAdvice": [
     "The cylinder with circulation takes 16 percent of the exam points and appears in 9 of 14 papers, with problems reused almost unchanged. Know its stream function, the surface velocity, the stagnation condition and the lift formula by heart.",
-    "Each paper has one finite-wing problem, so practise stepwise circulation with semi-infinite vortices and Fourier circulation with the printed integrals until C_L, alpha_i, C_Di and e take only minutes.",
-    "Thin airfoil coefficients appear in 7 papers, mostly with parabolic camber lines; learn c_l, c_m,le, x_cp and the design condition.",
+    "Each paper has one finite-wing problem, so practise stepwise circulation with semi-infinite vortices and Fourier circulation with the printed integrals until C_L, α_i, C_{D,i} and e take only minutes.",
+    "Thin airfoil coefficients appear in 7 papers, mostly with parabolic camber lines; learn c_l, c_{m,le}, x_cp and the design condition.",
     "Discrete-vortex set-ups are rated hard: most of the work is in the sketch and the signs, so drill tandem, biplane, canard and flap cases.",
-    "No notes are allowed from March 2008, so learn the formulas that the paper does not print: elementary flows, polar derivatives, Bernoulli, Cp and Kutta-Joukowski."
+    "No notes are allowed from March 2008, so learn the formulas that the paper does not print: elementary flows, polar derivatives, Bernoulli, C_p and Kutta-Joukowski."
   ]
 }

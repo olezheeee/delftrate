@@ -8,7 +8,7 @@ only some of the files, simply shows less.
 | --- | --- | --- |
 | `resources.json` | The study material of the course, as titles and links | `scripts/import_lightspace.py` (Computer Science); written by hand from the two archives' file lists (Aerospace) |
 | `knowledge.json` | Booklet 1, "What to know": topics, lecture time, importance | written per course |
-| `exams.json` | Booklet 2, "The exam": what the past papers show | written per course |
+| `exams.json` | Booklet 2, "The exam": what the past papers show. Absent for a course with no past papers and no described assessment | written per course |
 
 The format of all three is defined and checked in `lib/resources.ts`. A file that does
 not pass is not shown, and `content/resources/content.test.ts` (part of `npm test`) fails.
@@ -36,8 +36,13 @@ only, books by title only (and no solution manuals of textbooks), booklets in ou
   It never repeats a slide, an exam question or a model answer.
 - **Only what was counted.** Every share, number of questions, points and minutes comes
   from the material. `basis` says what a booklet rests on and where it had to estimate.
-  A course without past papers has `available: false`, no numbers and no `recurring` lines.
+  A course whose sources describe the assessment but hold no past papers (the projects) has
+  `available: false`, no numbers and no `recurring` lines.
 - **Plain text.** No Markdown, LaTeX or links in a booklet: the page shows the text as it is.
+  Formulas use real symbols (`θ`, `∫`, `Σ`, `√`, `≤`, `→`), and a subscript or superscript is
+  written with `_` or `^`: `F_x`, `x^2`, `A^-1`, and braces for a longer group, `x_{n+1}`,
+  `e^{-x^2}`. The page draws them as a real subscript and superscript. Names of programs
+  (`my_list`) are left alone.
 - **One mark: what to know by heart.** In a line of a list (what to know, what to be able
   to do, the pitfalls, the exam lists) the bit a student has to memorise stands between
   `[[` and `]]`: `"Taylor coefficients: [[the coefficient of x^n is f^(n)(0)/n!]]"`. The
@@ -47,7 +52,11 @@ only, books by title only (and no solution manuals of textbooks), booklets in ou
   booklet: a highlighter used on everything says nothing. Nowhere else (names, lecture
   names, summaries) may a mark stand. Two brackets together always mean a mark, so brackets
   that only meet get a space between them: `w[v[i] ]` and `[ [1, 2], [3, 4] ]`.
-- The two booklets come as a pair, carry the same `title`, and the exam booklet weighs the
+- **A course whose archive holds no past papers** and whose assessment the sources do not
+  describe has no `exams.json`, only `knowledge.json`. The page says there is no exam
+  booklet because no past papers were uploaded. `exams.json` without `knowledge.json` is an
+  error.
+- Where both booklets exist they carry the same `title`, and the exam booklet weighs the
   topics of the knowledge booklet (or `Other`).
 
 ## How the numbers are made

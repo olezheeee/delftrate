@@ -156,25 +156,25 @@
       "topic": "Equations of motion and level flight",
       "share": 19,
       "appearsIn": 16,
-      "asks": "Draw the free-body and kinematic diagrams and write both equations of motion with the assumptions named, then find the optimum CL for max rate of climb, min sink or min glide angle and compute V, power or angle. Cruise CL, drag and speed limits come back as well."
+      "asks": "Draw the free-body and kinematic diagrams and write both equations of motion with the assumptions named, then find the optimum C_L for max rate of climb, min sink or min glide angle and compute V, power or angle. Cruise C_L, drag and speed limits come back as well."
     },
     {
       "topic": "Climb, glide, range and endurance",
       "share": 13,
       "appearsIn": 15,
-      "asks": "Rate of climb and climb angle at given thrust or power, glide angle and distance, a climb with a quadratic in CL, effect of lower weight or flaps, and absolute and service ceiling. A jet range optimum was asked once, in October 2014."
+      "asks": "Rate of climb and climb angle at given thrust or power, glide angle and distance, a climb with a quadratic in C_L, effect of lower weight or flaps, and absolute and service ceiling. A jet range optimum was asked once, in October 2014."
     },
     {
       "topic": "Compressible flow and nozzles",
       "share": 11,
       "appearsIn": 16,
-      "asks": "A supersonic wind tunnel (reservoir pressure and temperature, throat speed, area ratio), a rocket nozzle with its own gamma and R, and the speed from a stagnation or measured temperature. The Mach 3 tunnel came back three times with the same numbers."
+      "asks": "A supersonic wind tunnel (reservoir pressure and temperature, throat speed, area ratio), a rocket nozzle with its own γ and R, and the speed from a stagnation or measured temperature. The Mach 3 tunnel came back three times with the same numbers."
     },
     {
       "topic": "Stability and control",
       "share": 11,
       "appearsIn": 11,
-      "asks": "Derive Cm_alpha and the neutral point from a force and moment diagram, compute the neutral point and static margin, find the minimum tail area for a cg range, and explain the result to a pilot. The canard version appeared in January 2019."
+      "asks": "Derive C_{m,α} and the neutral point from a force and moment diagram, compute the neutral point and static margin, find the minimum tail area for a cg range, and explain the result to a pilot. The canard version appeared in January 2019."
     },
     {
       "topic": "Structures",
@@ -186,7 +186,7 @@
       "topic": "Airfoils and finite wings",
       "share": 9,
       "appearsIn": 12,
-      "asks": "Airfoil lift slope from two points, Prandtl-Glauert on an airfoil, critical Mach number from Cp,min, then the move to a finite wing: induced angle, wing lift slope, CL, wing CD and CL/CD with a profile polar. The hardest aerodynamics question."
+      "asks": "Airfoil lift slope from two points, Prandtl-Glauert on an airfoil, critical Mach number from C_{p,min}, then the move to a finite wing: induced angle, wing lift slope, C_L, wing C_D and C_L/C_D with a profile polar. The hardest aerodynamics question."
     },
     {
       "topic": "Materials and weight",
@@ -198,13 +198,13 @@
       "topic": "Atmosphere (ISA) and airspeeds",
       "share": 7,
       "appearsIn": 13,
-      "asks": "Density and pressure at a flight level or the flight level from a given pressure or density, then TAS and EAS from Mach, and stall speed and CL,max with the right density. It opens the introductory problem."
+      "asks": "Density and pressure at a flight level or the flight level from a given pressure or density, then TAS and EAS from Mach, and stall speed and C_{L,max} with the right density. It opens the introductory problem."
     },
     {
       "topic": "Flow equations and viscous flow",
       "share": 7,
       "appearsIn": 12,
-      "asks": "Euler to Bernoulli with assumptions, Cp = 1 at the stagnation point, local speed and pressure from Cp, test-section Reynolds number and contraction ratio of a wind tunnel, and where the boundary layer becomes turbulent."
+      "asks": "Euler to Bernoulli with assumptions, C_p = 1 at the stagnation point, local speed and pressure from C_p, test-section Reynolds number and contraction ratio of a wind tunnel, and where the boundary layer becomes turbulent."
     },
     {
       "topic": "Propulsion",
@@ -223,12 +223,12 @@
     {
       "type": "Numerical calculation from given data",
       "share": 55,
-      "description": "Chains such as ISA to TAS to CL to thrust to efficiency, a tunnel or nozzle, a climb or a panel thickness; usually in three significant digits."
+      "description": "Chains such as ISA to TAS to C_L to thrust to efficiency, a tunnel or nozzle, a climb or a panel thickness; usually in three significant digits."
     },
     {
       "type": "Derivation or proof from a template",
       "share": 20,
-      "description": "Euler to Bernoulli, the equations of motion, the optimum CL, Cm_alpha and the neutral point; assumptions must be named."
+      "description": "Euler to Bernoulli, the equations of motion, the optimum C_L, C_{m,α} and the neutral point; assumptions must be named."
     },
     {
       "type": "Short explanation or definition",
@@ -242,13 +242,13 @@
     }
   ],
   "recurring": [
-    "The introductory problem chains the atmosphere, TAS and EAS, cruise [[CL = W / (1/2 rho V^2 S)]], drag, thrust per engine, inlet mass flow and propulsive efficiency; the atmosphere part appeared in 13 of 17 papers, the cruise part in 10.",
+    "The introductory problem chains the atmosphere, TAS and EAS, cruise [[C_L = W / (1/2 ρ V^2 S)]], drag, thrust per engine, inlet mass flow and propulsive efficiency; the atmosphere part appeared in 13 of 17 papers, the cruise part in 10.",
     "A flight mechanics problem asks for the free-body and kinematic diagrams, both equations of motion and the named assumptions in 16 of 17 papers.",
-    "An optimum-CL derivation recurs: max rate of climb or min sink at [[max CL^3/CD^2]], min glide angle at max CL/CD, jet range at max CL^(1/2)/CD.",
-    "The stability derivation of Cm_alpha, the neutral point and the static margin appeared in 11 papers, with the canard version in January 2019.",
+    "An optimum-C_L derivation recurs: max rate of climb or min sink at [[max C_L^3/C_D^2]], min glide angle at max C_L/C_D, jet range at max C_L^{1/2}/C_D.",
+    "The stability derivation of C_{m,α}, the neutral point and the static margin appeared in 11 papers, with the canard version in January 2019.",
     "A compressible-flow question appeared in 16 of 17 papers: a supersonic tunnel, a rocket nozzle or the speed from a temperature, solved with the energy equation.",
     "Every paper has a materials and structures problem: rule of mixtures, hoop stress and panel thickness, truss forces, fail safe against safe life.",
-    "The aerodynamics problem mixes easy Cp work with a hard finite-wing chain from airfoil slope to wing CL/CD."
+    "The aerodynamics problem mixes easy C_p work with a hard finite-wing chain from airfoil slope to wing C_L/C_D."
   ],
   "trends": [
     "Papers moved from five problems (2010 to 2015) to four problems of 100 points from January 2016, with materials and structures a full problem every paper since; Resit January 2017 still had five.",
@@ -256,15 +256,15 @@
     "Since 2018 every problem has its own answer sheet and lecturer, and Problem 1 answers are demanded in three significant digits."
   ],
   "strategy": [
-    "Master the equations of motion and performance first: flight mechanics is about 31 percent of the points. Practise diagrams, assumptions and the three optimum-CL derivations until automatic.",
+    "Master the equations of motion and performance first: flight mechanics is about 31 percent of the points. Practise diagrams, assumptions and the three optimum-C_L derivations until automatic.",
     "Drill the introductory chain as one sequence from flight level to propulsive efficiency, since it supplies the first 30 or so points of every recent paper.",
     "Learn the stability derivation by heart for tail and canard: 11 percent of the points from 4 percent of the course.",
     "Secure materials and structures, about 19 percent of the points for short formulas, and the compressible-flow toolkit (energy equation, isentropic ratios, throat conditions).",
-    "In the aerodynamics problem take the easy Cp parts first and leave the finite-wing chain for last.",
+    "In the aerodynamics problem take the easy C_p parts first and leave the finite-wing chain for last.",
     "Of the last four papers, the easy and about half the medium rows give roughly 250 of 400 points: secure those before the hard rows."
   ],
   "pitfalls": [
-    "Using the local density with a stall speed given in IAS or EAS: [[that speed goes with rho0]].",
+    "Using the local density with a stall speed given in IAS or EAS: [[that speed goes with ρ_0]].",
     "Forgetting conversions from feet, knots and pounds, or leaving out g when the mass is in pounds.",
     "Giving total instead of per-engine thrust or power, or using the jet speed for the inlet mass flow.",
     "Missing assumptions in the equations of motion (steady, straight, thrust angle zero); all must be named for full points.",
