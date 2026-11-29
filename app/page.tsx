@@ -7,6 +7,7 @@ import { getCalendarCourses } from "@/lib/courses";
 import { BackgroundVideo } from "./_components/BackgroundVideo";
 import { CourseCalendar } from "./_components/CourseCalendar";
 import calendarStyles from "./_components/CourseCalendar.module.css";
+import { SiteFooter } from "./_components/SiteFooter";
 import { TopBar } from "./_components/TopBar";
 import styles from "./page.module.css";
 
@@ -23,6 +24,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
             <Calendar searchParams={searchParams} />
           </Suspense>
         </main>
+        <SiteFooter />
       </div>
     </>
   );

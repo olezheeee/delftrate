@@ -250,7 +250,7 @@ describe("confirming an email address", () => {
         "insert into auth.users (encrypted_password) values ('chosen-by-a-lead') returning id",
       );
       const id = made.rows[0].id;
-      await tx.query("update auth.users set email = 'lead-made@example.com' where id = $1", [id]);
+      await tx.query("update auth.users set email = 'lead-made@student.tudelft.nl' where id = $1", [id]);
       await tx.query("update auth.users set email_confirmed_at = now() where id = $1", [id]);
       return id;
     });
@@ -303,14 +303,14 @@ describe("confirming an email address", () => {
   it("leaves the password alone before and after the confirmation", async () => {
     const id = await unconfirmed();
     // Not confirmed yet: other changes to the account do not touch the password.
-    await db.query("update auth.users set email = 'someone@example.com' where id = $1", [id]);
+    await db.query("update auth.users set email = 'someone@student.tudelft.nl' where id = $1", [id]);
     expect(await password(id)).toBe("set-by-a-stranger");
 
     // Confirmed, then the owner saves a password: it stays through every later change.
     await db.query("update auth.users set email_confirmed_at = now() where id = $1", [id]);
     await db.query("update auth.users set encrypted_password = 'chosen-by-the-owner' where id = $1", [id]);
     await db.query(
-      "update auth.users set email_confirmed_at = now() + interval '1 day', email = 'other@example.com' where id = $1",
+      "update auth.users set email_confirmed_at = now() + interval '1 day', email = 'other@student.tudelft.nl' where id = $1",
       [id],
     );
     expect(await password(id)).toBe("chosen-by-the-owner");
@@ -1629,5 +1629,65 @@ describe("the seed data", () => {
     const before = (await count()).rows;
     await seeded.exec(readFileSync(join(import.meta.dirname, "seed.sql"), "utf8"));
     expect((await count()).rows).toEqual(before);
+  });
+});
+
+describe("student addresses only", () => {
+  const insert = (email: string) =>
+    one<string>("insert into auth.users (email) values ($1) returning id", [email]);
+
+  it("lets an account with a student address in", async () => {
+    await expect(insert("s.student@student.tudelft.nl")).resolves.toBeTypeOf("string");
+  });
+
+  it("does not care about capitals", async () => {
+    await expect(insert("S.Student@Student.TUDelft.nl")).resolves.toBeTypeOf("string");
+  });
+
+  it("lets an account without an address in", async () => {
+    await expect(
+      one<string>("insert into auth.users (encrypted_password) values ('x') returning id"),
+    ).resolves.toBeTypeOf("string");
+  });
+
+  it("refuses other addresses, subdomains and look-alikes", async () => {
+    for (const email of [
+      "someone@gmail.com",
+      "someone@tudelft.nl",
+      "someone@x.student.tudelft.nl",
+      "someone@student.tudelft.nl.evil.com",
+      "someone@studenttudelft.nl",
+      "someone@evil.com@student.tudelft.nl",
+    ]) {
+      await expect(insert(email), email).rejects.toThrow(/student addresses/);
+    }
+  });
+
+  it("refuses changing the address of an account to another one", async () => {
+    const id = await insert("change-me@student.tudelft.nl");
+    await expect(
+      db.query("update auth.users set email = 'change-me@gmail.com' where id = $1", [id]),
+    ).rejects.toThrow(/student addresses/);
+    expect(await one<string>("select email from auth.users where id = $1", [id])).toBe("change-me@student.tudelft.nl");
+  });
+
+  it("refuses asking for a change to another address, before any email is sent", async () => {
+    const id = await insert("moving@student.tudelft.nl");
+    await expect(
+      db.query("update auth.users set email_change = 'moving@gmail.com' where id = $1", [id]),
+    ).rejects.toThrow(/student addresses/);
+    await db.query("update auth.users set email_change = 'moved@student.tudelft.nl' where id = $1", [id]);
+    await db.query("update auth.users set email_change = '' where id = $1", [id]);
+    expect(await one<string>("select email from auth.users where id = $1", [id])).toBe("moving@student.tudelft.nl");
+  });
+
+  it("does not look at the address when another column changes", async () => {
+    // An account from before the rule, with another address, must keep working.
+    const id = await one<string>("insert into auth.users (encrypted_password) values ('x') returning id");
+    await db.query("alter table auth.users disable trigger student_addresses_only");
+    await db.query("update auth.users set email = 'old@example.com' where id = $1", [id]);
+    await db.query("alter table auth.users enable trigger student_addresses_only");
+    await db.query("update auth.users set encrypted_password = 'y', email_confirmed_at = now() where id = $1", [id]);
+    expect(await one<string>("select email from auth.users where id = $1", [id])).toBe("old@example.com");
   });
 });

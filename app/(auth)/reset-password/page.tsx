@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import styles from "@/app/ui/form.module.css";
+import { PENDING_EMAIL_COOKIE, readPendingEmail } from "@/lib/auth/pending-email";
 import { ResetPasswordForm } from "../forms";
 
 export const metadata: Metadata = { title: "Choose a new password — DelftRate" };
+
+// Reading the cookie is only possible per request, so this runs inside the Suspense below.
+async function ResetPasswordFormWithEmail() {
+  const jar = await cookies();
+  return <ResetPasswordForm initialEmail={readPendingEmail(jar.get(PENDING_EMAIL_COOKIE)?.value)} />;
+}
 
 export default function ResetPasswordPage() {
   return (
@@ -17,9 +25,9 @@ export default function ResetPasswordPage() {
         If there is an account with that email address, we sent it a code. Enter the code and
         your new password. The code works for one hour.
       </p>
-      {/* The form reads the email address from the page address, which is only known per request. */}
+      {/* The address comes from a cookie, which is only known per request. */}
       <Suspense fallback={<div className={styles.skeleton} />}>
-        <ResetPasswordForm />
+        <ResetPasswordFormWithEmail />
       </Suspense>
       <p className={styles.footer}>
         <Link href="/login">Back to log in</Link>

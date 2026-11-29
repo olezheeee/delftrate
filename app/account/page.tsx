@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { logout } from "@/app/(auth)/actions";
+import { SiteFooter } from "@/app/_components/SiteFooter";
 import styles from "@/app/ui/form.module.css";
 import { programmeName } from "@/lib/auth/programmes";
 import { getProfile, requireUser } from "@/lib/auth/session";
@@ -22,6 +23,7 @@ export default function AccountPage() {
           <Account />
         </Suspense>
       </main>
+      <SiteFooter />
     </div>
   );
 }
