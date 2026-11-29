@@ -64,7 +64,7 @@
   -webkit-user-select: none;
   /* The same as on the band inside. Safari may not read touch-action from an element inside
      an svg, so the rule is repeated here, where it does. */
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 
 .tick {
@@ -186,8 +186,9 @@
 .band {
   stroke: transparent;
   pointer-events: stroke;
-  /* Up and down scroll the page; sideways drags and taps rate (see BeamDial.tsx). */
-  touch-action: pan-y;
+  /* Up and down scroll the page and a pinch zooms it; sideways drags and taps rate (see
+     BeamDial.tsx). A pinch cancels the first finger, which puts back what it rated. */
+  touch-action: pan-y pinch-zoom;
   cursor: pointer;
 }
 
