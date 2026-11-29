@@ -191,13 +191,9 @@ function Averages({
                 <span className={`${styles.hint} ${styles.caption}`}>{criterion.hint}</span>
                 <span className={styles.barLine}>
                   <span className={styles.track} aria-hidden="true">
-                    {/* --tone is the same colour, from which the glass fill builds its gradient and glow. */}
-                    <span
-                      className={styles.fill}
-                      style={
-                        { "--v": average / 10, "--tone": tone, background: tone } as CSSProperties
-                      }
-                    />
+                    {/* --tone is the colour of the calendar scale, from which the fill builds its
+                        gradient and glow. */}
+                    <span className={styles.fill} style={{ "--v": average / 10, "--tone": tone } as CSSProperties} />
                   </span>
                   <b className={`${styles.mono} ${styles.body2}`}>{one(average)}</b>
                   {/* Always takes its space, so the bars of rows with and without a chart line up. */}
