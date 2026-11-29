@@ -2,9 +2,10 @@
 .block {
   margin-top: var(--s-24);
   padding: var(--s-12);
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-edge-soft);
   border-radius: var(--r-block);
-  background: var(--card-2);
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
 }
 .head {
   display: flex;
@@ -42,9 +43,10 @@
   flex-direction: column;
   gap: 6px;
   padding: 16px 16px 18px;
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--glass-edge-soft);
   border-radius: var(--r-inner);
-  background: var(--card);
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
   transition:
     border-color 0.2s var(--ease),
     background 0.2s var(--ease),
@@ -52,8 +54,8 @@
 }
 .booklet:hover,
 .booklet:focus-visible {
-  border-color: var(--accent);
-  background: hsl(200 60% 12%);
+  border-color: rgb(127 208 247 / 0.6);
+  background: linear-gradient(180deg, rgb(127 208 247 / 0.18), rgb(127 208 247 / 0.06));
   transform: translateY(-2px);
 }
 .booklet b {

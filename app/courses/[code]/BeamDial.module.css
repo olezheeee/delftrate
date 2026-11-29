@@ -3,18 +3,21 @@
   flex-direction: column;
   min-width: 0;
   padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--card-2);
+  border: 1px solid var(--glass-edge-soft);
+  border-radius: 22px;
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
   transition:
     background-color 300ms var(--ease),
     border-color 300ms var(--ease);
 }
 
 .tile:hover {
-  background: hsl(210 12% 11%);
+  background: var(--glass-inner-hover);
 }
 
+/* After the tile rules, so a dial that is being dragged keeps its coloured edge (.pressed is
+   set only while a pointer is down). */
 .pressed,
 .pressed:hover {
   border-color: color-mix(in srgb, var(--tone, var(--accent)) 50%, transparent);

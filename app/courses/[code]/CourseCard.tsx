@@ -180,6 +180,7 @@ function Averages({
           {criteria.map((criterion) => {
             const average = averages[criterion.key];
             const scale = scaleFor(criterion.key);
+            const tone = scaleColour(average, scale);
             const found = detailsFor(details, block, criterion.key);
             const row = `${block}:${criterion.key}`;
             const open = found !== null && openRow === row;
@@ -190,10 +191,9 @@ function Averages({
                 <span className={`${styles.hint} ${styles.caption}`}>{criterion.hint}</span>
                 <span className={styles.barLine}>
                   <span className={styles.track} aria-hidden="true">
-                    <span
-                      className={styles.fill}
-                      style={{ "--v": average / 10, background: scaleColour(average, scale) } as CSSProperties}
-                    />
+                    {/* --tone is the colour of the calendar scale, from which the fill builds its
+                        gradient and glow. */}
+                    <span className={styles.fill} style={{ "--v": average / 10, "--tone": tone } as CSSProperties} />
                   </span>
                   <b className={`${styles.mono} ${styles.body2}`}>{one(average)}</b>
                   {/* Always takes its space, so the bars of rows with and without a chart line up. */}
@@ -430,273 +430,277 @@ export function CourseCard({
   const [tipsRef, tipsSeen] = useInViewOnce<HTMLDivElement>();
 
   return (
-    <main ref={card} className={styles.card}>
+    <>
+      {/* Outside the card: the glass card's backdrop filter would hold the full-screen canvas to
+          the card's own box and clip it. */}
       <Fireworks burst={burst} />
+      <main ref={card} className={styles.card}>
 
-      <header className={styles.head}>
-        <Link href={`/?programme=${course.programme}&year=${course.year}`} className={`${styles.back} ${styles.body2}`}>
-          ← Calendar
-        </Link>
-        <p className={`${styles.meta} ${styles.caption}`}>
-          {course.code} · {programmeName(course.programme)} · Year {course.year}
-          {course.quarters.length > 0 && ` · ${quartersText(course.quarters)}`}
-        </p>
-        <h1 className={`${styles.title} ${styles.heading1}`}>{course.name}</h1>
-      </header>
-
-      <section className={styles.score} aria-label="Overall difficulty">
-        {/* Always in the page, and the only part of this section a screen reader reads: the
-            visible label, number, verdict and "waiting" paragraph are hidden from it, so the score
-            and the verdict are heard once, in this order. The text names the professor, so
-            switching between two professors with the same score is still announced. */}
-        <span className={styles.srOnly} aria-live="polite">
-          {combined && professor
-            ? `Difficulty with ${professor.name}: ${one(combined.score)} out of 10, higher is harder. ${VERDICT_LABELS[combined.verdict]}.`
-            : professor
-              ? `No difficulty score yet with ${professor.name}. It appears once the subject and a professor each have enough votes.`
-              : "No difficulty score yet. It appears once the subject and a professor each have enough votes."}
-        </span>
-        {combined ? (
-          <>
-            <p className={`${styles.scoreLabel} ${styles.mono} ${styles.caption}`} aria-hidden="true">
-              Difficulty · higher is harder
-            </p>
-            <p className={styles.number} aria-hidden="true">
-              <b className={`${styles.mono} ${styles.display}`} style={{ color: difficultyColour(combined.score) }}>
-                <CountUp target={combined.score} />
-              </b>
-              <small className={`${styles.mono} ${styles.title2}`}>/ 10</small>
-            </p>
-            <span className={`${styles.verdict} ${styles.body2}`} aria-hidden="true">
-              <i
-                className={styles.dot}
-                style={{ background: VERDICT_COLOURS[combined.verdict] }}
-                aria-hidden="true"
-              />
-              {VERDICT_LABELS[combined.verdict]}
-            </span>
-          </>
-        ) : (
-          <p className={`${styles.waiting} ${styles.body2}`} aria-hidden="true">
-            No difficulty score yet. It appears once the subject and a professor each have
-            enough votes.
+        <header className={styles.head}>
+          <Link href={`/?programme=${course.programme}&year=${course.year}`} className={`${styles.back} ${styles.body2}`}>
+            ← Calendar
+          </Link>
+          <p className={`${styles.meta} ${styles.caption}`}>
+            {course.code} · {programmeName(course.programme)} · Year {course.year}
+            {course.quarters.length > 0 && ` · ${quartersText(course.quarters)}`}
           </p>
-        )}
-        <button
-          type="button"
-          className={styles.rate}
-          aria-label="Rate this course"
-          aria-haspopup="dialog"
-          onClick={() => setRateOpen(true)}
-        >
-          Rate
-        </button>
-        {/* Posting closes the dialog, so the confirmation is said here, on the card. Always in
-            the page, so the change of text is announced. */}
-        <p role="status" className={`${styles.rateStatus} ${styles.caption}`}>
-          {submitted ? "Your rating is ready. Posting opens soon, so it is not saved yet." : ""}
-        </p>
-      </section>
+          <h1 className={`${styles.title} ${styles.heading1}`}>{course.name}</h1>
+        </header>
 
-      {/* When the ranks could not be read (the call to course_ranks() failed), the tiles are
-          left out rather than showing a wrong reason. */}
-      {ranks.available && (
-      <ul className={styles.tiles} aria-label="Ranks">
-        {rankTile(
-          professor ? ranks.score[professor.id] : undefined,
-          "Difficulty rank · #1 is the hardest",
-          professor ? undefined : NO_PROFESSOR_NOTE,
-        )}
-        <Tile
-          value={ranks.lighterLoad}
-          caption="Of rated courses have a lighter load"
-          note={sheet.subject.averages ? "No other rated courses yet" : MIN_VOTES_NOTE}
-        />
-        {rankTile(
-          professor ? ranks.professor[professor.id] : undefined,
-          "Professor teaching rank",
-          professor ? undefined : NO_PROFESSOR_NOTE,
-        )}
-      </ul>
-      )}
-
-      <section className={styles.block} aria-labelledby="subject-title">
-        <div className={styles.blockHead}>
-          <h2 className={`${styles.mono} ${styles.caption} ${styles.label}`} id="subject-title">
-            The subject
-          </h2>
-          {sheet.subject.load !== null && (
-            <b className={`${styles.mono} ${styles.title1}`} style={{ color: loadColour(sheet.subject.load) }}>
-              <small className={styles.caption}>Load</small>
-              {one(sheet.subject.load)}
-            </b>
-          )}
-        </div>
-        <Averages
-          block={SUBJECT_BLOCK}
-          criteria={SUBJECT_CRITERIA}
-          averages={sheet.subject.averages}
-          votes={sheet.subject.votes}
-          details={details}
-          openRow={openRow}
-          onToggle={toggleRow}
-        />
-      </section>
-
-      {professor && (
-        <div className={styles.pickRow}>
-          {sheet.professors.length > 1 ? (
-            <Switcher professors={sheet.professors} selected={professor.id} onSelect={pickProfessor} />
+        <section className={styles.score} aria-label="Overall difficulty">
+          {/* Always in the page, and the only part of this section a screen reader reads: the
+              visible label, number, verdict and "waiting" paragraph are hidden from it, so the
+              score and the verdict are heard once, in this order. The text names the professor, so
+              switching between two professors with the same score is still announced. */}
+          <span className={styles.srOnly} aria-live="polite">
+            {combined && professor
+              ? `Difficulty with ${professor.name}: ${one(combined.score)} out of 10, higher is harder. ${VERDICT_LABELS[combined.verdict]}.`
+              : professor
+                ? `No difficulty score yet with ${professor.name}. It appears once the subject and a professor each have enough votes.`
+                : "No difficulty score yet. It appears once the subject and a professor each have enough votes."}
+          </span>
+          {combined ? (
+            <>
+              <p className={`${styles.scoreLabel} ${styles.mono} ${styles.caption}`} aria-hidden="true">
+                Difficulty · higher is harder
+              </p>
+              <p className={styles.number} aria-hidden="true">
+                <b className={`${styles.mono} ${styles.display}`} style={{ color: difficultyColour(combined.score) }}>
+                  <CountUp target={combined.score} />
+                </b>
+                <small className={`${styles.mono} ${styles.title2}`}>/ 10</small>
+              </p>
+              <span className={`${styles.verdict} ${styles.body2}`} aria-hidden="true">
+                <i
+                  className={styles.dot}
+                  style={{ background: VERDICT_COLOURS[combined.verdict] }}
+                  aria-hidden="true"
+                />
+                {VERDICT_LABELS[combined.verdict]}
+              </span>
+            </>
           ) : (
-            <p className={`${styles.single} ${styles.body2}`}>
-              <span className={styles.caption}>Taught by</span> {professor.name}
+            <p className={`${styles.waiting} ${styles.body2}`} aria-hidden="true">
+              No difficulty score yet. It appears once the subject and a professor each have
+              enough votes.
             </p>
           )}
-        </div>
-      )}
+          <button
+            type="button"
+            className={styles.rate}
+            aria-label="Rate this course"
+            aria-haspopup="dialog"
+            onClick={() => setRateOpen(true)}
+          >
+            Rate
+          </button>
+          {/* Posting closes the dialog, so the confirmation is said here, on the card. Always in
+              the page, so the change of text is announced. */}
+          <p role="status" className={`${styles.rateStatus} ${styles.caption}`}>
+            {submitted ? "Your rating is ready. Posting opens soon, so it is not saved yet." : ""}
+          </p>
+        </section>
 
-      <section className={styles.block} aria-labelledby="professor-title">
-        <div className={styles.blockHead}>
-          <h2 className={`${styles.mono} ${styles.caption} ${styles.label}`} id="professor-title">
-            The professor{professor ? ` · ${professor.name}` : ""}
-          </h2>
-          {professor && professor.teach !== null && (
-            <b className={`${styles.mono} ${styles.title1}`} style={{ color: teachColour(professor.teach) }}>
-              <small className={styles.caption}>Teaching</small>
-              {one(professor.teach)}
-            </b>
+        {/* When the ranks could not be read (the call to course_ranks() failed), the tiles are
+            left out rather than showing a wrong reason. */}
+        {ranks.available && (
+        <ul className={styles.tiles} aria-label="Ranks">
+          {rankTile(
+            professor ? ranks.score[professor.id] : undefined,
+            "Difficulty rank · #1 is the hardest",
+            professor ? undefined : NO_PROFESSOR_NOTE,
           )}
-        </div>
-        {professor ? (
+          <Tile
+            value={ranks.lighterLoad}
+            caption="Of rated courses have a lighter load"
+            note={sheet.subject.averages ? "No other rated courses yet" : MIN_VOTES_NOTE}
+          />
+          {rankTile(
+            professor ? ranks.professor[professor.id] : undefined,
+            "Professor teaching rank",
+            professor ? undefined : NO_PROFESSOR_NOTE,
+          )}
+        </ul>
+        )}
+
+        <section className={styles.block} aria-labelledby="subject-title">
+          <div className={styles.blockHead}>
+            <h2 className={`${styles.mono} ${styles.caption} ${styles.label}`} id="subject-title">
+              The subject
+            </h2>
+            {sheet.subject.load !== null && (
+              <b className={`${styles.mono} ${styles.title1}`} style={{ color: loadColour(sheet.subject.load) }}>
+                <small className={styles.caption}>Load</small>
+                {one(sheet.subject.load)}
+              </b>
+            )}
+          </div>
           <Averages
-            block={professor.id}
-            criteria={PROFESSOR_CRITERIA}
-            averages={professor.averages}
-            votes={professor.votes}
+            block={SUBJECT_BLOCK}
+            criteria={SUBJECT_CRITERIA}
+            averages={sheet.subject.averages}
+            votes={sheet.subject.votes}
             details={details}
             openRow={openRow}
             onToggle={toggleRow}
           />
-        ) : (
-          <p className={`${styles.waiting} ${styles.body2}`}>No professor is listed for this course yet.</p>
-        )}
-      </section>
-
-      {plan && (
-        <section className={styles.block} aria-labelledby="plan-title">
-          <div className={styles.blockHead}>
-            <h2 className={`${styles.mono} ${styles.caption} ${styles.label}`} id="plan-title">
-              How to study this
-            </h2>
-          </div>
-          <p className={`${styles.planLine} ${styles.title2}`}>{plan.line}</p>
-          <div ref={tipsRef} data-seen={tipsSeen ? "" : undefined}>
-            <ol className={styles.tips}>
-              {plan.tips.map((tip, i) => (
-                <li
-                  key={tip}
-                  className={`${styles.tip} ${styles.target}`}
-                  style={{ "--delay": `${Math.min(i * 60, 400)}ms` } as CSSProperties}
-                >
-                  <span className={`${styles.tipNumber} ${styles.mono} ${styles.body2}`}>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className={styles.body1}>{tip}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
         </section>
-      )}
 
-      <Resources code={course.code} resources={resources} booklets={booklets} />
-
-      <RatingDialog
-        open={rateOpen}
-        onClose={() => setRateOpen(false)}
-        title={`Rate ${course.code}`}
-        subtitle={course.name}
-      >
-        <p className={`${styles.legend} ${styles.caption}`}>
-          0 to 10 in steps of 0.5 · posting opens soon, nothing is saved yet
-        </p>
-        <div className={styles.strip} data-complete={complete ? "" : undefined}>
-          <span className={`${styles.stripText} ${styles.body2}`}>
-            {rated} of {total} rated
-          </span>
-          <span className={styles.segments} aria-hidden="true">
-            {Array.from({ length: total }, (_, i) => (
-              <span key={i} className={styles.segment} data-on={i < rated ? "" : undefined} />
-            ))}
-          </span>
-        </div>
-        {/* Nothing is saved yet. Posting goes through submit_rating() (Pack 5). Until then the Post
-            button stays disabled; the onSubmit and the fireworks are kept so Pack 5 only has to
-            enable posting. */}
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!complete) return;
-            // The dialog closes first: it sits in the top layer, above everything else on the
-            // page, so the fireworks would otherwise play behind it.
-            setRateOpen(false);
-            setBurst((current) => current + 1);
-            setSubmittedFor(professor?.id ?? "");
-          }}
-          noValidate
-        >
-          <h3 className={`${styles.group} ${styles.body2}`}>The subject</h3>
-          <div className={styles.dials}>
-            {SUBJECT_CRITERIA.map((criterion) => (
-              <div key={criterion.key} className={styles.dialCell}>
-                <BeamDial
-                  id={`rate-${criterion.key}`}
-                  label={criterion.label}
-                  hint={criterion.hint}
-                  value={rating[criterion.key] ?? null}
-                  onChange={set(criterion.key)}
-                  scale={criterion.key === "interest" ? "quality" : "hardness"}
-                />
-              </div>
-            ))}
+        {professor && (
+          <div className={styles.pickRow}>
+            {sheet.professors.length > 1 ? (
+              <Switcher professors={sheet.professors} selected={professor.id} onSelect={pickProfessor} />
+            ) : (
+              <p className={`${styles.single} ${styles.body2}`}>
+                <span className={styles.caption}>Taught by</span> {professor.name}
+              </p>
+            )}
           </div>
-          {professor && (
-            <>
-              {sheet.professors.length > 1 && (
-                <div className={styles.dialogPick}>
-                  <Switcher professors={sheet.professors} selected={professor.id} onSelect={pickProfessor} />
-                </div>
-              )}
-              <h3 className={`${styles.group} ${styles.body2}`}>{professor.name}</h3>
-              <div className={styles.dials}>
-                {PROFESSOR_CRITERIA.map((criterion) => (
-                  <div key={professorKey(criterion)} className={styles.dialCell}>
-                    <BeamDial
-                      id={`rate-${professor.id}-${criterion.key}`}
-                      label={criterion.label}
-                      hint={criterion.hint}
-                      value={rating[professorKey(criterion)] ?? null}
-                      onChange={set(professorKey(criterion))}
-                    />
-                  </div>
-                ))}
-              </div>
-            </>
+        )}
+
+        <section className={styles.block} aria-labelledby="professor-title">
+          <div className={styles.blockHead}>
+            <h2 className={`${styles.mono} ${styles.caption} ${styles.label}`} id="professor-title">
+              The professor{professor ? ` · ${professor.name}` : ""}
+            </h2>
+            {professor && professor.teach !== null && (
+              <b className={`${styles.mono} ${styles.title1}`} style={{ color: teachColour(professor.teach) }}>
+                <small className={styles.caption}>Teaching</small>
+                {one(professor.teach)}
+              </b>
+            )}
+          </div>
+          {professor ? (
+            <Averages
+              block={professor.id}
+              criteria={PROFESSOR_CRITERIA}
+              averages={professor.averages}
+              votes={professor.votes}
+              details={details}
+              openRow={openRow}
+              onToggle={toggleRow}
+            />
+          ) : (
+            <p className={`${styles.waiting} ${styles.body2}`}>No professor is listed for this course yet.</p>
           )}
-          <div className={styles.formFoot}>
-            <p role="status" className={`${styles.status} ${styles.body2}`}>
-              {!complete
-                ? `${left} left to rate.`
-                : submitted
-                  ? "Your rating is ready. Posting opens soon, so it is not saved yet."
-                  : "Posting ratings is not open yet."}
-            </p>
-            <button type="submit" className={`${styles.post} ${styles.body2}`} disabled>
-              Post rating
-            </button>
+        </section>
+
+        {plan && (
+          <section className={styles.block} aria-labelledby="plan-title">
+            <div className={styles.blockHead}>
+              <h2 className={`${styles.mono} ${styles.caption} ${styles.label}`} id="plan-title">
+                How to study this
+              </h2>
+            </div>
+            <p className={`${styles.planLine} ${styles.title2}`}>{plan.line}</p>
+            <div ref={tipsRef} data-seen={tipsSeen ? "" : undefined}>
+              <ol className={styles.tips}>
+                {plan.tips.map((tip, i) => (
+                  <li
+                    key={tip}
+                    className={`${styles.tip} ${styles.target}`}
+                    style={{ "--delay": `${Math.min(i * 60, 400)}ms` } as CSSProperties}
+                  >
+                    <span className={`${styles.tipNumber} ${styles.mono} ${styles.body2}`}>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className={styles.body1}>{tip}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        )}
+
+        <Resources code={course.code} resources={resources} booklets={booklets} />
+
+        <RatingDialog
+          open={rateOpen}
+          onClose={() => setRateOpen(false)}
+          title={`Rate ${course.code}`}
+          subtitle={course.name}
+        >
+          <p className={`${styles.legend} ${styles.caption}`}>
+            0 to 10 in steps of 0.5 · posting opens soon, nothing is saved yet
+          </p>
+          <div className={styles.strip} data-complete={complete ? "" : undefined}>
+            <span className={`${styles.stripText} ${styles.body2}`}>
+              {rated} of {total} rated
+            </span>
+            <span className={styles.segments} aria-hidden="true">
+              {Array.from({ length: total }, (_, i) => (
+                <span key={i} className={styles.segment} data-on={i < rated ? "" : undefined} />
+              ))}
+            </span>
           </div>
-        </form>
-      </RatingDialog>
-    </main>
+          {/* Nothing is saved yet. Posting goes through submit_rating() (Pack 5). Until then the Post
+              button stays disabled; the onSubmit and the fireworks are kept so Pack 5 only has to
+              enable posting. */}
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!complete) return;
+              // The dialog closes first: it sits in the top layer, above everything else on the
+              // page, so the fireworks would otherwise play behind it.
+              setRateOpen(false);
+              setBurst((current) => current + 1);
+              setSubmittedFor(professor?.id ?? "");
+            }}
+            noValidate
+          >
+            <h3 className={`${styles.group} ${styles.body2}`}>The subject</h3>
+            <div className={styles.dials}>
+              {SUBJECT_CRITERIA.map((criterion) => (
+                <div key={criterion.key} className={styles.dialCell}>
+                  <BeamDial
+                    id={`rate-${criterion.key}`}
+                    label={criterion.label}
+                    hint={criterion.hint}
+                    value={rating[criterion.key] ?? null}
+                    onChange={set(criterion.key)}
+                    scale={criterion.key === "interest" ? "quality" : "hardness"}
+                  />
+                </div>
+              ))}
+            </div>
+            {professor && (
+              <>
+                {sheet.professors.length > 1 && (
+                  <div className={styles.dialogPick}>
+                    <Switcher professors={sheet.professors} selected={professor.id} onSelect={pickProfessor} />
+                  </div>
+                )}
+                <h3 className={`${styles.group} ${styles.body2}`}>{professor.name}</h3>
+                <div className={styles.dials}>
+                  {PROFESSOR_CRITERIA.map((criterion) => (
+                    <div key={professorKey(criterion)} className={styles.dialCell}>
+                      <BeamDial
+                        id={`rate-${professor.id}-${criterion.key}`}
+                        label={criterion.label}
+                        hint={criterion.hint}
+                        value={rating[professorKey(criterion)] ?? null}
+                        onChange={set(professorKey(criterion))}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+            <div className={styles.formFoot}>
+              <p role="status" className={`${styles.status} ${styles.body2}`}>
+                {!complete
+                  ? `${left} left to rate.`
+                  : submitted
+                    ? "Your rating is ready. Posting opens soon, so it is not saved yet."
+                    : "Posting ratings is not open yet."}
+              </p>
+              <button type="submit" className={`${styles.post} ${styles.body2}`} disabled>
+                Post rating
+              </button>
+            </div>
+          </form>
+        </RatingDialog>
+      </main>
+    </>
   );
 }

@@ -96,9 +96,10 @@
   transform: translateX(-50%);
   display: none;
   padding: 6px 8px;
-  border: 1px solid var(--line-2);
-  border-radius: 6px;
-  background: var(--card);
+  border: 1px solid var(--glass-edge);
+  border-radius: 12px;
+  background: var(--glass-tip); /* mostly dark: a tooltip lies over the bars and the numbers */
+  box-shadow: var(--glass-hi-inner);
   font-family: var(--mono);
   font-size: 12px;
   line-height: 16px;

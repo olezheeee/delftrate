@@ -7,9 +7,15 @@
   margin: auto;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--line-2);
-  border-radius: 24px;
-  background: var(--card);
+  border: 1px solid var(--glass-edge);
+  border-radius: 32px;
+  background: var(--glass-panel);
+  -webkit-backdrop-filter: var(--glass-blur-panel);
+  backdrop-filter: var(--glass-blur-panel);
+  box-shadow:
+    var(--glass-hi),
+    var(--glass-glow),
+    0 24px 64px rgb(0 0 0 / 0.5);
   color: hsl(var(--fg));
   font-family: var(--sans);
   overscroll-behavior: contain;
@@ -38,7 +44,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 20px 20px 12px 24px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--glass-edge-soft);
 }
 .titles {
   min-width: 0;
@@ -60,9 +66,10 @@
   flex: none;
   width: 40px;
   height: 40px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-edge-soft);
   border-radius: 9999px;
-  background: var(--card-2);
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
   color: hsl(var(--fg) / 0.8);
   font-size: 14px;
   cursor: pointer;
@@ -73,7 +80,7 @@
 }
 .close:hover {
   color: hsl(var(--fg));
-  background: hsl(210 12% 14%);
+  background: var(--glass-inner-hover);
 }
 .close:active {
   transform: scale(0.96);
@@ -124,7 +131,7 @@
     max-height: 92dvh;
     margin: auto 0 0;
     border-width: 1px 0 0;
-    border-radius: 24px 24px 0 0;
+    border-radius: 32px 32px 0 0;
   }
   .dialog[open] {
     animation: slide 350ms var(--ease);

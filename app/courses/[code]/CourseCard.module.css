@@ -1,5 +1,10 @@
-/* The course card. Flat dark surfaces, Geist and Geist Mono, spacing and radius from fixed
-   scales, and motion only on transform and opacity (plus colour). */
+/* The course card, in dark glass after iOS 26's Liquid Glass: translucent surfaces with a bright
+   top edge, over the photo of the page (GlassPhoto). Geist and Geist Mono, spacing and radius
+   from fixed scales, and motion only on transform and opacity (plus colour).
+
+   Only the card and the dialog panel blur what is behind them. The boxes inside sit on the
+   blurred card and stay plain translucent fills, which keeps phones fast. The colours and blurs
+   are tokens in globals.css, where the fallbacks for reduced transparency also live. */
 
 /* The page around the card (page.tsx uses .shell, .top, .brand and .skeleton). */
 .shell {
@@ -41,8 +46,8 @@
   --s-64: 64px;
   --s-80: 80px;
   --s-96: 96px;
-  --r-block: 16px; /* card 24 minus padding 32 is not below 32 away, so a 16 radius */
-  --r-inner: 4px; /* block 16 minus padding 12 */
+  --r-block: 24px;
+  --r-inner: 20px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --blue: var(--accent);
   --pad: var(--s-32);
@@ -51,9 +56,12 @@
   width: 100%;
   max-width: 720px;
   padding: var(--pad);
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  background: var(--card);
+  border: 1px solid var(--glass-edge);
+  border-radius: 32px;
+  background: var(--glass-card);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-hi), var(--glass-glow), var(--glass-shadow);
   font-family: var(--sans);
   font-style: normal;
   font-weight: 400;
@@ -155,7 +163,7 @@
 }
 .back:hover {
   color: hsl(var(--fg));
-  background: hsl(210 12% 11%);
+  background: rgb(255 255 255 / 0.08);
 }
 .back:active {
   transform: scale(0.98);
@@ -189,9 +197,10 @@
   margin: 0 auto; /* centred when it fits */
   gap: var(--s-0);
   padding: var(--s-4);
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-edge-soft);
   border-radius: 9999px;
-  background: var(--card-2);
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
 }
 .highlight {
   position: absolute;
@@ -199,7 +208,8 @@
   left: 0;
   border: 1px solid rgb(127 208 247 / 0.5);
   border-radius: 9999px;
-  background: hsl(210 12% 14%);
+  background: var(--glass-pick);
+  box-shadow: var(--glass-hi-inner);
   transform: translateX(0);
   transform-origin: left;
 }
@@ -288,9 +298,10 @@
   gap: var(--s-8);
   margin-bottom: var(--s-8);
   padding: var(--s-4) var(--s-12);
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-edge-soft);
   border-radius: 9999px;
-  background: var(--card-2);
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
   font-weight: 500;
 }
 .dot {
@@ -303,18 +314,22 @@
   color: hsl(var(--fg) / 0.6);
 }
 
-/* The Rate button: the one thing on the card that asks to be pressed. Filled with the accent,
-   with a glow that pulses a few times after load and then stays steady. */
+/* The Rate button: the one thing on the card that asks to be pressed. Glass tinted with the
+   accent, with a blue neon glow like the bars that pulses a few times after load and then stays
+   steady. A rounded rectangle, taller and wider than a pill. No blur of its own: inside the
+   blurred card it would only see the card itself, and it would cost a blur pass on every frame
+   of the pulse. */
 .rate {
   align-self: center;
   margin-left: auto;
-  min-width: 144px;
-  min-height: 56px;
-  padding: var(--s-12) var(--s-32);
-  border: 0;
-  border-radius: 9999px;
-  background: var(--accent);
-  color: #04141c;
+  min-width: 200px;
+  min-height: 72px;
+  padding: var(--s-12) var(--s-48);
+  border: 1px solid var(--glass-accent-edge);
+  border-radius: 20px;
+  background: var(--glass-accent);
+  color: #fff;
+  text-shadow: var(--glass-accent-text-glow);
   font-family: var(--sans);
   font-size: 20px;
   line-height: 28px;
@@ -322,7 +337,7 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
-  box-shadow: 0 0 22px 2px rgb(127 208 247 / 0.4);
+  box-shadow: var(--glass-accent-glow);
   animation: ratePulse 2.4s ease-in-out 4;
   transition:
     background-color 300ms var(--ease),
@@ -332,10 +347,14 @@
 @keyframes ratePulse {
   0%,
   100% {
-    box-shadow: 0 0 22px 2px rgb(127 208 247 / 0.4);
+    box-shadow: var(--glass-accent-glow);
   }
   50% {
-    box-shadow: 0 0 44px 8px rgb(127 208 247 / 0.7);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      inset 0 0 26px rgb(127 208 247 / 0.3),
+      0 0 12px rgb(127 208 247 / 0.8),
+      0 0 38px rgb(127 208 247 / 0.5);
   }
 }
 /* Under the score and the Rate button, on a line of its own; empty until a rating is posted. */
@@ -356,13 +375,20 @@
 }
 .rate:hover {
   animation: none;
-  background: #a6e0fb;
-  box-shadow: 0 0 48px 10px rgb(127 208 247 / 0.75);
+  background: linear-gradient(180deg, rgb(127 208 247 / 0.62), rgb(127 208 247 / 0.26));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    inset 0 0 28px rgb(127 208 247 / 0.35),
+    0 0 14px rgb(127 208 247 / 0.9),
+    0 0 44px rgb(127 208 247 / 0.55);
 }
 .rate:active {
   animation: none;
-  background: var(--accent);
-  box-shadow: 0 0 16px 0 rgb(127 208 247 / 0.5);
+  background: linear-gradient(180deg, rgb(127 208 247 / 0.36), rgb(127 208 247 / 0.14));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    inset 0 2px 8px rgb(0 0 0 / 0.25),
+    0 0 8px rgb(127 208 247 / 0.5);
   transform: scale(0.97);
 }
 .rate:focus-visible {
@@ -384,11 +410,14 @@
   flex-direction: column;
   gap: var(--s-4);
   padding: var(--s-12);
-  border-color: var(--line);
+  border-color: var(--glass-edge-soft);
   border-radius: var(--r-block);
-  background: var(--card-2);
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
 }
 .tile:hover {
+  border-color: var(--glass-edge);
+  background: var(--glass-inner-hover);
   transform: translateY(calc(var(--s-2) * -1));
 }
 .tileValue small {
@@ -403,9 +432,10 @@
 .block {
   margin-top: var(--s-24);
   padding: var(--s-12);
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-edge-soft);
   border-radius: var(--r-block);
-  background: var(--card-2);
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
 }
 .blockHead {
   display: flex;
@@ -452,6 +482,7 @@
   align-items: center;
   column-gap: var(--s-12);
   padding: var(--s-8) var(--s-12);
+  border-radius: 16px; /* the row shows its box on hover, so it needs a deeper corner */
 }
 /* A bar with a chart is a button over the whole row: reset the button, keep the row look. */
 .barButton {
@@ -516,6 +547,12 @@
    panel to hide its overflow, which would cut off the tooltips of the chart, whose bars sit
    right under the panel's top edge. */
 .panel {
+  /* Under its row, a little apart from it. */
+  margin-top: var(--s-4);
+  border: 1px solid var(--glass-edge-soft);
+  border-radius: var(--r-inner);
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
   animation: panelIn 250ms var(--ease);
 }
 .panelInner {
@@ -532,28 +569,43 @@
   }
 }
 .track {
-  height: var(--s-8);
-  overflow: hidden;
+  height: var(--s-12);
+  overflow: visible; /* the fill's glow reaches out of the track */
+  border: 1px solid rgb(255 255 255 / 0.08);
   border-radius: 9999px;
-  background: hsl(210 12% 14%);
+  background: var(--glass-track);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.45);
 }
-/* The fill is full width, scaled from the left: width never animates. */
+/* A neon fill in the colour of the calendar scale, which the bar sets as --tone. The fill grows
+   by width, not by scale: a scaled fill would squash its glow and its round end. */
 .fill {
   display: block;
-  width: 100%;
+  width: calc(var(--v) * 100%);
   height: 100%;
   border-radius: 9999px;
-  background: var(--accent); /* the bar sets its own colour from the calendar scales */
-  transform: scaleX(var(--v));
-  transform-origin: left;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--tone) 45%, transparent),
+    color-mix(in srgb, var(--tone) 95%, transparent)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 0 8px color-mix(in srgb, var(--tone) 70%, transparent),
+    0 0 18px color-mix(in srgb, var(--tone) 40%, transparent);
 }
 /* The hidden start states apply only with JavaScript (the card gets data-js on mount). */
 .card[data-js] .fill {
-  transform: scaleX(0);
-  transition: transform 500ms var(--ease);
+  width: 0;
+  /* The track no longer clips, so an empty fill would still show its glow: it fades in with
+     the bar. */
+  opacity: 0;
+  transition:
+    width 500ms var(--ease),
+    opacity 300ms var(--ease);
 }
 .card[data-js] [data-seen] .fill {
-  transform: scaleX(var(--v));
+  width: calc(var(--v) * 100%);
+  opacity: 1;
 }
 
 /* Study plan. */
@@ -573,8 +625,14 @@
   align-items: baseline;
   gap: var(--s-8);
   padding: var(--s-12);
-  border-color: var(--line);
-  background: var(--card);
+  border-color: var(--glass-edge-soft);
+  border-radius: var(--r-inner);
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
+}
+.tip:hover {
+  border-color: var(--glass-edge);
+  background: var(--glass-inner-hover);
 }
 .card[data-js] .tip {
   opacity: 0;
@@ -594,7 +652,8 @@
    these rules win over the reduced-motion ones further down as well. */
 @media print {
   .card[data-js] .track .fill {
-    transform: scaleX(var(--v));
+    width: calc(var(--v) * 100%);
+    opacity: 1;
     transition: none;
   }
   .card[data-js] .tips .tip {
@@ -616,9 +675,10 @@
   gap: var(--s-12);
   margin-bottom: var(--s-12);
   padding: var(--s-8) var(--s-12);
-  border: 1px solid var(--line);
+  border: 1px solid var(--glass-edge-soft);
   border-radius: var(--r-inner);
-  background: var(--card);
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
   transition:
     border-color 300ms var(--ease),
     color 300ms var(--ease);
@@ -639,11 +699,13 @@
 .segment {
   height: var(--s-8);
   border-radius: 9999px;
-  background: hsl(210 12% 14%);
+  background: var(--glass-track);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.4);
   transition: background-color 300ms var(--ease);
 }
 .segment[data-on] {
   background: var(--accent);
+  box-shadow: 0 0 8px rgb(127 208 247 / 0.6);
 }
 .strip[data-complete] {
   border-color: var(--accent);
@@ -704,7 +766,7 @@
   transform: scale(0.98);
 }
 .post:disabled {
-  background: hsl(210 12% 14%);
+  background: rgb(255 255 255 / 0.08);
   color: hsl(var(--fg));
   opacity: 0.5;
   cursor: not-allowed;
@@ -715,8 +777,15 @@
   .card,
   .skeleton {
     --pad: var(--s-16);
-    --r-block: 8px;
-    --r-inner: 2px;
+    --r-block: 20px;
+    --r-inner: 16px;
+  }
+  .card,
+  .skeleton {
+    border-radius: 28px;
+  }
+  .bar {
+    border-radius: 14px;
   }
   .rate {
     flex-basis: 100%;
@@ -799,13 +868,14 @@
   .highlight[data-ready] {
     transition-property: color, background-color, border-color, opacity;
   }
-  .highlight[data-ready],
-  .card[data-js] .fill {
+  .highlight[data-ready] {
     transition: none;
   }
   .card[data-js] .fill,
   .card[data-js] [data-seen] .fill {
-    transform: scaleX(var(--v));
+    width: calc(var(--v) * 100%);
+    opacity: 1;
+    transition: none;
   }
   .tile:hover,
   .back:active,

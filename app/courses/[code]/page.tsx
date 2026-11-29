@@ -7,6 +7,7 @@ import { getCourseSheet } from "@/lib/course-sheet-data";
 import { papersNoun } from "@/lib/resources";
 import { getCourseMaterial } from "@/lib/resources-data";
 import { CourseCard } from "./CourseCard";
+import { GlassPhoto } from "@/app/_components/GlassPhoto";
 import styles from "./CourseCard.module.css";
 
 export const metadata: Metadata = { title: "Course — DelftRate" };
@@ -14,6 +15,8 @@ export const metadata: Metadata = { title: "Course — DelftRate" };
 export default function CoursePage({ params }: PageProps<"/courses/[code]">) {
   return (
     <div className={styles.shell}>
+      {/* Needs no data, so it is drawn at once. */}
+      <GlassPhoto />
       <header className={styles.top}>
         <Link href="/" className={styles.brand}>
           Delft<em>Rate</em>
@@ -28,9 +31,9 @@ export default function CoursePage({ params }: PageProps<"/courses/[code]">) {
 }
 
 async function Course({ params }: { params: PageProps<"/courses/[code]">["params"] }) {
-  const { code } = await params;
+  const code = decodeURIComponent((await params).code);
   await requireUser();
-  const found = await getCourseSheet(decodeURIComponent(code));
+  const found = await getCourseSheet(code);
   if (!found) notFound();
   // The study material is keyed by the course code as the database spells it.
   const material = await getCourseMaterial(found.course.code);
