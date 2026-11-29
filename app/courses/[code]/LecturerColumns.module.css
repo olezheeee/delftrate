@@ -1,4 +1,4 @@
-/* The lecturer choice and the columns of dials in the rating dialog. */
+/* The lecturer choice and a row of three face sliders per lecturer. */
 .body2 {
   font-size: 14px;
   line-height: 20px;
@@ -58,67 +58,7 @@
   color: hsl(var(--fg) / 0.6);
 }
 
-/* About three columns fit the dialog; more scroll sideways inside it. */
-.scroll {
-  --gap: var(--s-12);
-  container-type: inline-size;
-  margin-top: var(--s-16);
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  overscroll-behavior-x: contain;
-  padding-bottom: var(--s-8);
-}
-.columns {
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: auto repeat(3, auto);
-  grid-auto-columns: calc((100cqw - 2 * var(--gap)) / 3);
-  gap: var(--s-0) var(--gap);
-  width: max-content;
-  /* One or two columns sit in the middle rather than against the left edge. */
-  margin-inline: auto;
-}
-/* More than three: the columns are a little narrower, so a sliver of the next one shows and
-   it is clear that the row scrolls. */
-.columns[data-more] {
-  grid-auto-columns: calc((100cqw - 3 * var(--gap)) / 3.25);
-}
-/* A subgrid of the four rows: the name and each criterion sit on the same line in every column. */
-.column {
-  display: grid;
-  grid-row: 1 / span 4;
-  grid-template-rows: subgrid;
-  row-gap: var(--s-12);
-  min-width: 0;
-  padding: var(--s-12);
-  border: 1px solid var(--glass-edge-soft);
-  border-radius: var(--r-block);
-  background: var(--glass-inner);
-  box-shadow: var(--glass-hi-inner);
-  scroll-snap-align: start;
-}
-.name {
-  margin: var(--s-0);
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-.cell {
-  min-width: 0;
-  overflow-wrap: anywhere; /* a long label wraps inside the tile instead of crossing its border */
-}
-
-/* Phones: about one column per screen width, with a sliver of the next one as a hint. */
-@media (max-width: 640px) {
-  .scroll {
-    scroll-snap-type: x mandatory;
-  }
-  .columns,
-  .columns[data-more] {
-    grid-auto-columns: calc(100cqw - var(--s-24, 24px));
-  }
-}
-
-/* Pack 21 trial on AE2111-I: one row of three per lecturer, lecturers one under another, nothing scrolls sideways. */
+/* One row of three per lecturer, lecturers one under another, nothing scrolls sideways. */
 .rows {
   display: flex;
   flex-direction: column;

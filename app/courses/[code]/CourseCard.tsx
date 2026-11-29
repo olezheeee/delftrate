@@ -2,7 +2,7 @@
 
 // The card of one course: the combined score that counts up with the Rate button beside it, the
 // rank tiles, the professor switcher, the subject and professor bars (a bar with votes opens a
-// chart under it), the study plan and Resources. The rating game (rating dials and a progress
+// chart under it), the study plan and Resources. The rating game (a face slider per criterion and a progress
 // strip) lives in a dialog that the Rate button opens (RatingDialog.tsx), with fireworks when the
 // rating is posted.
 //
@@ -35,11 +35,10 @@ import {
   scaleFor,
   type CourseVoteDetails,
 } from "@/lib/vote-details";
-import { BeamDial } from "./BeamDial";
 import { Fireworks } from "./Fireworks";
 import { LecturerColumns } from "./LecturerColumns";
-import { TrialRow } from "./sliders/TrialRow";
-import { TrialSlider } from "./sliders/TrialSlider";
+import { FaceSlider } from "./sliders/FaceSlider";
+import { TileRow } from "./sliders/TileRow";
 import { CriterionChart } from "./CriterionChart";
 import { RatingDialog } from "./RatingDialog";
 import styles from "./CourseCard.module.css";
@@ -112,7 +111,7 @@ function useCountUp(target: number | null): number {
 }
 
 // The big number while it counts. A component of its own, so only this number renders again on
-// every frame of the count, not the whole card with its six dials.
+// every frame of the count, not the whole card with its rating controls.
 function CountUp({ target }: { target: number }) {
   return <>{one(useCountUp(target))}</>;
 }
@@ -371,7 +370,6 @@ export function CourseCard({
   booklets,
   ranks,
   details = {},
-  trial,
 }: {
   course: CourseDetails;
   sheet: CourseSheet;
@@ -379,8 +377,6 @@ export function CourseCard({
   booklets: BookletSummary;
   ranks: CourseRanks;
   details?: CourseVoteDetails;
-  /** A design trial (Pack 21): rate with the six trial slider styles instead of the dials. */
-  trial?: "sliders";
 }) {
   const [professorId, setProfessorId] = useState(sheet.startProfessorId);
   const [rateOpen, setRateOpen] = useState(false);
@@ -423,8 +419,8 @@ export function CourseCard({
   const submitted = submittedFor !== null && submittedFor === signature;
   const set = (key: string) => (value: number | null) => {
     setSubmittedFor(null);
-    // null comes from a dial whose touch drag the browser cancelled to scroll, and puts that
-    // dial back to not rated.
+    // null comes from a rating control whose touch drag the browser cancelled to scroll, and puts
+    // that control back to not rated.
     setRating((current) => {
       if (value !== null) return { ...current, [key]: value };
       const next = { ...current };
@@ -658,46 +654,26 @@ export function CourseCard({
             noValidate
           >
             <h3 className={`${styles.group} ${styles.body2}`}>The subject</h3>
-            {trial === "sliders" ? (
-              <TrialRow>
-                {SUBJECT_CRITERIA.map((criterion) => (
-                  <TrialSlider
-                    key={criterion.key}
-                    criterion={criterion.key}
-                    id={`rate-${criterion.key}`}
-                    label={criterion.label}
-                    hint={criterion.hint}
-                    value={rating[criterion.key] ?? null}
-                    onChange={set(criterion.key)}
-                    scale={criterion.key === "interest" ? "quality" : "hardness"}
-                    ends={{ low: criterion.low, high: criterion.high }}
-                  />
-                ))}
-              </TrialRow>
-            ) : (
-              <div className={styles.dials}>
-                {SUBJECT_CRITERIA.map((criterion) => (
-                  <div key={criterion.key} className={styles.dialCell}>
-                    <BeamDial
-                      id={`rate-${criterion.key}`}
-                      label={criterion.label}
-                      hint={criterion.hint}
-                      value={rating[criterion.key] ?? null}
-                      onChange={set(criterion.key)}
-                      scale={criterion.key === "interest" ? "quality" : "hardness"}
-                      ends={{ low: criterion.low, high: criterion.high }}
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
+            <TileRow>
+              {SUBJECT_CRITERIA.map((criterion) => (
+                <FaceSlider
+                  key={criterion.key}
+                  id={`rate-${criterion.key}`}
+                  label={criterion.label}
+                  hint={criterion.hint}
+                  value={rating[criterion.key] ?? null}
+                  onChange={set(criterion.key)}
+                  scale={criterion.key === "interest" ? "quality" : "hardness"}
+                  ends={{ low: criterion.low, high: criterion.high }}
+                />
+              ))}
+            </TileRow>
             <LecturerColumns
               lecturers={sheet.professors}
               chosen={chosen}
               onToggle={toggleLecturer}
               rating={rating}
               onRate={set}
-              trial={trial}
             />
             <div className={styles.formFoot}>
               <p role="status" className={`${styles.status} ${styles.body2}`}>

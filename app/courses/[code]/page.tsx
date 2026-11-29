@@ -31,11 +31,6 @@ export default function CoursePage({ params, searchParams }: PageProps<"/courses
   );
 }
 
-// A design trial (Pack 21): only this course page rates with the six trial face sliders.
-function trialFor(code: string): "sliders" | undefined {
-  return code === "AE2111-I" ? "sliders" : undefined;
-}
-
 async function Course({
   params,
   searchParams,
@@ -66,7 +61,6 @@ async function Course({
       sheet={withStartProfessor(found.sheet, professor)}
       ranks={found.ranks}
       details={found.details}
-      trial={trialFor(found.course.code)}
       resources={material.resources}
       booklets={{
         knowledge: material.knowledge && {
