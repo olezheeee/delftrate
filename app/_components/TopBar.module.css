@@ -95,9 +95,19 @@
 .narrow {
   display: none;
 }
-/* The word for the leaderboards link: the short one on phones, so the bar fits. */
+/* The word for the leaderboards link: the short one below 1100px. With the full word the
+   three links of a signed-in user are wider than the name, so the right column grows and the
+   numbers are no longer in the middle; on phones they would not fit at all. */
 .boardsShort {
   display: none;
+}
+@media (max-width: 1100px) {
+  .boardsFull {
+    display: none;
+  }
+  .boardsShort {
+    display: inline;
+  }
 }
 .profile {
   display: grid;
@@ -119,10 +129,11 @@
   height: 20px;
 }
 
-/* Too narrow for one row: the numbers move to a row of their own under the name. The bar
-   is two rows high then, too much of a phone screen to keep in view: it scrolls away with
-   the page. */
-@media (max-width: 860px) {
+/* Too narrow for one row: the numbers move to a row of their own under the name. Below
+   about 940px the links on the right are wider than half of what the numbers leave, and the
+   numbers would slide off the middle. The bar is two rows high then, too much of a phone
+   screen to keep in view: it scrolls away with the page. */
+@media (max-width: 960px) {
   .bar {
     position: relative;
     top: auto;
@@ -157,12 +168,6 @@
   /* Three links in a row: no room for a gap between them. */
   .signedIn {
     gap: 0;
-  }
-  .boardsFull {
-    display: none;
-  }
-  .boardsShort {
-    display: inline;
   }
   .totals li {
     gap: 6px;

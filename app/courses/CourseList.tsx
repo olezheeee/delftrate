@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { programmeName } from "@/lib/auth/programmes";
 import {
+  courseHref,
   filterCourses,
+  matchedProfessor,
   programmeCounts,
   sortCourses,
   type CourseListEntry,
@@ -109,20 +111,23 @@ export function CourseList({ entries }: { entries: CourseListEntry[] }) {
             </button>
           </div>
         ) : (
-          shown.map((entry) => <Card key={entry.code} entry={entry} />)
+          shown.map((entry) => <Card key={entry.code} entry={entry} query={query} />)
         )}
       </div>
     </section>
   );
 }
 
-function Card({ entry }: { entry: CourseListEntry }) {
+function Card({ entry, query }: { entry: CourseListEntry; query: string }) {
   const { verdict, score } = entry;
+  // A search can find the course through a professor the card does not name. That professor
+  // is named too, and the course opens on them.
+  const matched = matchedProfessor(entry, query);
   return (
     <Link
-      href={`/courses/${encodeURIComponent(entry.code)}`}
+      href={courseHref(entry.code, matched?.id)}
       className={styles.card}
-      aria-label={cardLabel(entry)}
+      aria-label={cardLabel(entry, matched)}
     >
       <span className={styles.top}>
         {verdict ? (
@@ -140,12 +145,15 @@ function Card({ entry }: { entry: CourseListEntry }) {
       <span className={styles.name}>{entry.name}</span>
       <span className={styles.prof}>
         {entry.code} · {entry.professor?.name ?? "No professor listed"}
+        {matched && <span className={styles.match}>Also taught by {matched.name}</span>}
       </span>
       <span className={styles.bottom}>
         <span className={styles.score}>
           <svg className={styles.ring} viewBox="0 0 58 58" aria-hidden="true">
             <circle className={styles.track} cx="29" cy="29" r={RING_RADIUS} />
-            <circle className={styles.value} cx="29" cy="29" r={RING_RADIUS} strokeDasharray={ringDash(score)} />
+            {score !== null && (
+              <circle className={styles.value} cx="29" cy="29" r={RING_RADIUS} strokeDasharray={ringDash(score)} />
+            )}
           </svg>
           <span>
             {score === null ? (

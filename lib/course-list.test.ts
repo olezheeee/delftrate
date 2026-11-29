@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   buildCourseList,
+  courseHref,
   filterCourses,
+  matchedProfessor,
   matchesQuery,
   programmeCounts,
   sortCourses,
@@ -141,6 +143,29 @@ describe("searching", () => {
   it("matches everything for an empty query", () => {
     expect(ENTRIES.every((e) => matchesQuery(e, ""))).toBe(true);
     expect(ENTRIES.every((e) => matchesQuery(e, "  \t "))).toBe(true);
+  });
+});
+
+describe("course links", () => {
+  it("builds the address with and without a professor", () => {
+    expect(courseHref("CSE 1100")).toBe("/courses/CSE%201100");
+    expect(courseHref("A/1", "abc-123")).toBe("/courses/A%2F1?professor=abc-123");
+  });
+});
+
+describe("the professor a search found", () => {
+  it("names another professor of the course when the search found that one", () => {
+    expect(entry("AE2").professor?.name).toBe("Cleo Bakker");
+    expect(matchedProfessor(entry("AE2"), "jansen")?.id).toBe("p2");
+    expect(matchedProfessor(entry("AE2"), "dynamics JANSEN")?.id).toBe("p2");
+  });
+  it("names nobody when the search found the start professor, no professor or nothing", () => {
+    expect(matchedProfessor(entry("AE2"), "bakker")).toBeNull();
+    // "b" is in both names; the card already shows one of them.
+    expect(matchedProfessor(entry("AE2"), "b")).toBeNull();
+    expect(matchedProfessor(entry("AE2"), "dynamics")).toBeNull();
+    expect(matchedProfessor(entry("AE2"), "  ")).toBeNull();
+    expect(matchedProfessor(entry("AE2"), "hidden")).toBeNull();
   });
 });
 

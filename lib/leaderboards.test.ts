@@ -90,6 +90,20 @@ describe("buildBoards", () => {
     ]);
   });
 
+  it("links a professor row to the course page opened on that professor", () => {
+    const rows = board(
+      [course("A/1", { professors: [prof("p 1", "Prof One", 7, 8), prof("p2", "Prof Two", 6, 9)] })],
+      "best-professors",
+    ).rows;
+    expect(rows.map((r) => [r.title, r.href])).toEqual([
+      ["Prof Two", "/courses/A%2F1?professor=p2"],
+      ["Prof One", "/courses/A%2F1?professor=p%201"],
+    ]);
+    expect(board([course("A", { professors: [prof("p", "P", 6, 6)] })], "most-approachable").rows[0].href).toBe(
+      "/courses/A?professor=p",
+    );
+  });
+
   it("picks exam level, interest and approachability", () => {
     const entries = [
       course("A", { exam: 9, interest: 3, professors: [prof("p", "P", 6, 6)] }),

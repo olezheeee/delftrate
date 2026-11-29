@@ -1,7 +1,7 @@
 // The leaderboards: six boards built from the course list. No React and no database here.
 // A course or professor is on a board only when the value the board ranks by is not null;
 // null means the database found too few votes, and the votes are never counted again here.
-import type { CourseListEntry } from "./course-list";
+import { courseHref, type CourseListEntry } from "./course-list";
 import { tidy } from "./score";
 
 export type BoardRow = {
@@ -23,8 +23,6 @@ export type Board = {
 };
 
 type Candidate = Omit<BoardRow, "rank">;
-
-const courseHref = (code: string) => `/courses/${encodeURIComponent(code)}`;
 
 function rank(candidates: Candidate[], size: number): BoardRow[] {
   const text = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
@@ -57,7 +55,9 @@ function perProfessor(
     entry.sheet.professors.flatMap((professor) => {
       const v = value(professor);
       if (v === null || v === undefined) return [];
-      return [{ title: professor.name, subtitle: subtitle(entry), value: v, href: courseHref(entry.code) }];
+      // With the professor in the link, so the course page opens on this professor and not on
+      // the best rated one.
+      return [{ title: professor.name, subtitle: subtitle(entry), value: v, href: courseHref(entry.code, professor.id) }];
     }),
   );
 }

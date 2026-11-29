@@ -1,5 +1,6 @@
 // The small pieces of text and maths on a course card, kept apart so they are tested.
 import type { CourseListEntry } from "@/lib/course-list";
+import type { SheetProfessor } from "@/lib/course-sheet";
 import { VERDICT_LABELS, type Verdict } from "@/lib/score";
 
 export const RING_RADIUS = 26;
@@ -21,9 +22,11 @@ export function votesText(votes: number): string {
   return `${votes} ${votes === 1 ? "vote" : "votes"}`;
 }
 
-// The filled part of the ring: score/10 of the circle, kept between empty and full.
-export function ringDash(score: number | null): string {
-  const share = score === null ? 0 : Math.min(Math.max(score / 10, 0), 1);
+// The filled part of the ring: score/10 of the circle, kept between empty and full. Only for
+// a score: without one the value circle is left out, as a round line cap would draw a dot
+// even for a dash of length 0.
+export function ringDash(score: number): string {
+  const share = Math.min(Math.max(score / 10, 0), 1);
   return `${(share * RING_LENGTH).toFixed(1)} ${RING_LENGTH.toFixed(1)}`;
 }
 
@@ -34,15 +37,30 @@ export function scoreNote(entry: CourseListEntry): string {
 }
 
 // The name a screen reader gives the card. It replaces what the card shows, so it carries
-// the same facts: the verdict and the number of votes as well as the score.
-export function cardLabel(entry: CourseListEntry): string {
+// the same facts: the code, the verdict, the number of votes, the subject load and the
+// professor's score as well as the score, and the professor a search found if the card
+// names one.
+export function cardLabel(entry: CourseListEntry, matched: SheetProfessor | null = null): string {
   const professor = entry.professor?.name ?? "no professor listed";
   const rating =
     entry.score === null
       ? scoreNote(entry).toLowerCase()
       : `difficulty ${entry.score.toFixed(1)} out of 10` +
         (entry.verdict ? `, ${VERDICT_LABELS[entry.verdict].toLowerCase()}` : "");
-  return `${entry.name}, ${entry.programme} year ${entry.year}, ${professor}, ${rating}, ${votesText(entry.votes)}`;
+  const parts = [
+    entry.name,
+    entry.code,
+    `${entry.programme} year ${entry.year}`,
+    professor,
+    ...(matched ? [`also taught by ${matched.name}`] : []),
+    rating,
+    votesText(entry.votes),
+  ];
+  const load = entry.sheet.subject.load;
+  if (load !== null) parts.push(`subject load ${load.toFixed(1)}`);
+  const teach = entry.professor?.teach;
+  if (teach !== null && teach !== undefined) parts.push(`professor ${teach.toFixed(1)}`);
+  return parts.join(", ");
 }
 
 export function countText(count: number): string {

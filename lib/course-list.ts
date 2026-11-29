@@ -38,6 +38,12 @@ export type ProfessorLinkRow = {
   professors: { id: string; name: string; hidden: boolean } | null;
 };
 
+// The address of a course page. With a professor, the page opens on that professor.
+export function courseHref(code: string, professorId?: string): string {
+  const path = `/courses/${encodeURIComponent(code)}`;
+  return professorId === undefined ? path : `${path}?professor=${encodeURIComponent(professorId)}`;
+}
+
 function groupBy<T>(rows: readonly T[], key: (row: T) => string): Map<string, T[]> {
   const groups = new Map<string, T[]>();
   for (const row of rows) {
@@ -109,6 +115,31 @@ export function matchesQuery(entry: CourseListEntry, query: string): boolean {
     ...entry.sheet.professors.map((professor) => professor.name),
   ].map(fold);
   return words.every((word) => haystack.some((text) => text.includes(word)));
+}
+
+// The professor a search found when it is not the one the card shows: "jansen" finds a course
+// through any of its visible professors, but the card names only the start professor, so it
+// names this one as well. Null when the search names no professor or names the start
+// professor. With several, the one whose name holds the most words of the query, then the
+// first in the sheet.
+export function matchedProfessor(entry: CourseListEntry, query: string): SheetProfessor | null {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return null;
+  const hits = (professor: SheetProfessor) => {
+    const name = fold(professor.name);
+    return words.filter((word) => name.includes(word)).length;
+  };
+  if (entry.professor && hits(entry.professor) > 0) return null;
+  let best: SheetProfessor | null = null;
+  let bestHits = 0;
+  for (const professor of entry.sheet.professors) {
+    const count = hits(professor);
+    if (count > bestHits) {
+      best = professor;
+      bestHits = count;
+    }
+  }
+  return best;
 }
 
 export function filterCourses(

@@ -76,7 +76,8 @@
   border-radius: 999px;
   border: 1px solid var(--line-2);
   background: hsl(0 0% 100% / 0.04);
-  font-size: 15px;
+  /* 16px or more, or Safari on an iPhone zooms in when the field gets focus. */
+  font-size: 16px;
   transition: border-color 0.2s var(--ease);
 }
 .search input::placeholder {
@@ -250,6 +251,12 @@
 .prof {
   font-size: 14px;
   color: hsl(var(--fg) / 0.55);
+}
+.match {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: hsl(var(--fg) / 0.8);
 }
 .bottom {
   margin-top: auto;

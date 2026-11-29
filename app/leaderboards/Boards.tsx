@@ -29,7 +29,7 @@ export function Boards({ boards }: { boards: Board[] }) {
                   <Link
                     href={row.href}
                     className={styles.row}
-                    aria-label={`Number ${row.rank}: ${row.title}, ${row.value.toFixed(1)} out of 10`}
+                    aria-label={`Number ${row.rank}: ${row.title}, ${row.subtitle}, ${row.value.toFixed(1)} out of 10`}
                   >
                     <span className={styles.rank}>{String(row.rank).padStart(2, "0")}</span>
                     <span className={styles.name}>

@@ -103,7 +103,6 @@
   display: inline-flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
 }
 .share {
   flex: none;
@@ -135,8 +134,10 @@
   line-height: 1.3;
   color: var(--accent);
 }
-.message:empty {
-  display: none;
+/* The live region stays rendered while empty, or a screen reader may miss the first message.
+   The space above it is a margin on a message with text, so an empty one takes no room. */
+.message:not(:empty) {
+  margin-top: 6px;
 }
 .board ol {
   list-style: none;

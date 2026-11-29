@@ -88,7 +88,7 @@ async function Account() {
           </Link>
           <Link href="/leaderboards" className={styles.login}>
             <span className={styles.boardsFull}>Leaderboards</span>
-            {/* Phones have no room for the full word next to the other two links. */}
+            {/* Narrower screens have no room for the full word next to the other two links. */}
             <span className={styles.boardsShort}>Boards</span>
           </Link>
           <Link href="/account" className={styles.profile} aria-label="Your account" title="Your account">
