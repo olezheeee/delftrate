@@ -445,19 +445,20 @@ export function CourseCard({
       </header>
 
       <section className={styles.score} aria-label="Overall difficulty">
-        {/* Always in the page. The text names the professor, so switching between two professors
-            with the same score is still announced. The visible "waiting" paragraph is hidden from
-            screen readers, so this text is read only once. */}
+        {/* Always in the page, and the only part of this section a screen reader reads: the
+            visible label, number, verdict and "waiting" paragraph are hidden from it, so the score
+            and the verdict are heard once, in this order. The text names the professor, so
+            switching between two professors with the same score is still announced. */}
         <span className={styles.srOnly} aria-live="polite">
           {combined && professor
-            ? `Difficulty with ${professor.name}: ${one(combined.score)} out of 10, ${VERDICT_LABELS[combined.verdict]}`
+            ? `Difficulty with ${professor.name}: ${one(combined.score)} out of 10, higher is harder. ${VERDICT_LABELS[combined.verdict]}.`
             : professor
               ? `No difficulty score yet with ${professor.name}. It appears once the subject and a professor each have enough votes.`
               : "No difficulty score yet. It appears once the subject and a professor each have enough votes."}
         </span>
         {combined ? (
           <>
-            <p className={`${styles.scoreLabel} ${styles.mono} ${styles.caption}`}>
+            <p className={`${styles.scoreLabel} ${styles.mono} ${styles.caption}`} aria-hidden="true">
               Difficulty · higher is harder
             </p>
             <p className={styles.number} aria-hidden="true">
@@ -466,7 +467,7 @@ export function CourseCard({
               </b>
               <small className={`${styles.mono} ${styles.title2}`}>/ 10</small>
             </p>
-            <span className={`${styles.verdict} ${styles.body2}`}>
+            <span className={`${styles.verdict} ${styles.body2}`} aria-hidden="true">
               <i
                 className={styles.dot}
                 style={{ background: VERDICT_COLOURS[combined.verdict] }}
