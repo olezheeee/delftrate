@@ -413,9 +413,16 @@ export function CourseCard({
   const complete = total > 0 && left === 0;
   // "" stands for a course without a professor, so its rating can be submitted too.
   const submitted = submittedFor !== null && submittedFor === (professor?.id ?? "");
-  const set = (key: string) => (value: number) => {
+  const set = (key: string) => (value: number | null) => {
     setSubmittedFor(null);
-    setRating((current) => ({ ...current, [key]: value }));
+    // null comes from a dial whose touch drag the browser cancelled to scroll, and puts that
+    // dial back to not rated.
+    setRating((current) => {
+      if (value !== null) return { ...current, [key]: value };
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
   };
 
   const plan =
@@ -438,12 +445,15 @@ export function CourseCard({
       </header>
 
       <section className={styles.score} aria-label="Overall difficulty">
-        {/* Always in the page, so a change of text is announced when the professor changes. The
-            count is for the eyes; screen readers hear the final score once. */}
+        {/* Always in the page. The text names the professor, so switching between two professors
+            with the same score is still announced. The visible "waiting" paragraph is hidden from
+            screen readers, so this text is read only once. */}
         <span className={styles.srOnly} aria-live="polite">
-          {combined
-            ? `Difficulty ${one(combined.score)} out of 10, ${VERDICT_LABELS[combined.verdict]}`
-            : "No difficulty score yet"}
+          {combined && professor
+            ? `Difficulty with ${professor.name}: ${one(combined.score)} out of 10, ${VERDICT_LABELS[combined.verdict]}`
+            : professor
+              ? `No difficulty score yet with ${professor.name}. It appears once the subject and a professor each have enough votes.`
+              : "No difficulty score yet. It appears once the subject and a professor each have enough votes."}
         </span>
         {combined ? (
           <>
@@ -466,7 +476,7 @@ export function CourseCard({
             </span>
           </>
         ) : (
-          <p className={`${styles.waiting} ${styles.body2}`}>
+          <p className={`${styles.waiting} ${styles.body2}`} aria-hidden="true">
             No difficulty score yet. It appears once the subject and a professor each have
             enough votes.
           </p>
@@ -487,8 +497,8 @@ export function CourseCard({
         </p>
       </section>
 
-      {/* Without the averages of all courses there are no ranks, so the tiles are left out
-          rather than showing a wrong reason. */}
+      {/* When the ranks could not be read (the call to course_ranks() failed), the tiles are
+          left out rather than showing a wrong reason. */}
       {ranks.available && (
       <ul className={styles.tiles} aria-label="Ranks">
         {rankTile(
