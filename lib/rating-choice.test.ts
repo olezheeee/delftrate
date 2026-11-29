@@ -47,6 +47,19 @@ describe("rating choice", () => {
     expect(ratingProgress(["a", "b"], new Set(["a", "b"]), rating)).toMatchObject({ rated: 6, total: 9 });
   });
 
+  it("counts a lecturer dial that was put back as not rated", () => {
+    // A dial put back to not rated loses its key, as the card's setter does on null.
+    const rating: Record<string, number> = { ...subject, ...lecturer("a"), ...lecturer("b") };
+    delete rating["b:understanding"];
+    expect(ratingProgress(["a", "b"], new Set(["a", "b"]), rating)).toEqual({
+      rated: 8,
+      total: 9,
+      left: 1,
+      complete: false,
+      needsChoice: false,
+    });
+  });
+
   it("gives the same signature whatever order the choice was made in", () => {
     const ids = ["b", "a", "c"];
     expect(choiceSignature(ids, new Set(["c", "a"]))).toBe(choiceSignature(ids, new Set(["a", "c"])));
