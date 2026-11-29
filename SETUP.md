@@ -104,6 +104,8 @@ npm install
 
 The project is now in `Documents\delftrate`. `npm install` downloads the libraries the app needs; it takes a minute. After it, `npm run dev` starts the app at http://localhost:3000.
 
+Git keeps every file of the project with LF line endings (see `.gitattributes`), so there is nothing to configure: a file your editor saves with Windows line endings (CRLF) is stored with LF.
+
 ## 9. Start Claude Code
 
 Always start it from inside the project folder:
