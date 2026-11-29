@@ -1383,7 +1383,9 @@ describe("the counts of student vote changes", () => {
   });
 
   it("backfills the ratings that exist when the migration runs, in the month they were given", async () => {
-    // Ratings from before the counts: written with the triggers off, given in March 2026.
+    // Ratings from before the counts: written with the triggers off, given at half past midnight
+    // on 1 April 2026 in Amsterdam, which is still 31 March in UTC. So they count in April only if
+    // the backfill takes the month in Amsterdam time.
     await db.exec(`
       alter table public.subject_ratings disable trigger subject_ratings_log_change;
       alter table public.professor_ratings disable trigger professor_ratings_log_change;
@@ -1391,8 +1393,8 @@ describe("the counts of student vote changes", () => {
     await rate(student, cse, ada, [5, 6, 7, 8, 9, 10]);
     await rate(other, cse, ada, [5, 2, 3, 8, 5, 6]);
     await db.exec(`
-      update public.subject_ratings set created_at = '2026-03-10 12:00:00+00';
-      update public.professor_ratings set created_at = '2026-03-10 12:00:00+00';
+      update public.subject_ratings set created_at = '2026-03-31 22:30:00+00';
+      update public.professor_ratings set created_at = '2026-03-31 22:30:00+00';
       alter table public.subject_ratings enable trigger subject_ratings_log_change;
       alter table public.professor_ratings enable trigger professor_ratings_log_change;
     `);
@@ -1401,7 +1403,7 @@ describe("the counts of student vote changes", () => {
     const migration = readFileSync(join(import.meta.dirname, "migrations", "20261128000006_rating_counts.sql"), "utf8");
     await db.exec(migration.slice(migration.lastIndexOf("insert into private.rating_counts")));
     await expectCountsMatchRatings();
-    expect(await one("select string_agg(distinct month::text, ',') from private.rating_counts")).toBe("2026-03-01");
+    expect(await one("select string_agg(distinct month::text, ',') from private.rating_counts")).toBe("2026-04-01");
     // Both students gave difficulty 5: one count of two.
     const difficulty = (await counts()).filter((c) => c.criterion === "difficulty");
     expect(difficulty).toEqual([{ professor_id: null, criterion: "difficulty", value: 5, votes_in: 2, votes_out: 0 }]);

@@ -15,6 +15,7 @@ import {
   type Zone,
   classifyTouch,
   keyStep,
+  tapCounts,
   valueFromPoint,
 } from "@/lib/dial";
 import styles from "./BeamDial.module.css";
@@ -64,6 +65,24 @@ const LABELS = [
   { text: "10", x: 191, y: 104 },
 ];
 
+// Ms after a scroll in which a tap does not rate. A fling sends a scroll event about every
+// frame, so its last one is always well inside this.
+const TAP_QUIET_MS = 150;
+let lastScrollAt = -Infinity;
+// Scroll events do not bubble, so one listener on the document in the capture phase sees scrolls
+// of the page and of every element that scrolls on its own (a dialog, later). It is installed
+// when the module loads because it must already be listening when the scroll happens, before any
+// finger touches a dial. One listener serves every dial. The guard is for the server render.
+if (typeof document !== "undefined") {
+  document.addEventListener(
+    "scroll",
+    () => {
+      lastScrollAt = performance.now();
+    },
+    { capture: true, passive: true },
+  );
+}
+
 function format(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
 }
@@ -73,7 +92,8 @@ export function BeamDial(props: {
   label: string;
   hint: string;
   value: number | null;
-  onChange: (value: number) => void;
+  /** Null only when a cancelled touch or pen drag puts the dial back to not rated. */
+  onChange: (value: number | null) => void;
   /** Which words describe the value: "hardness" for difficulty and exam level. */
   scale?: Scale;
 }) {
@@ -158,18 +178,24 @@ export function BeamDial(props: {
   // sideways drag rates, and an upward or downward swipe is left to the browser to scroll
   // (the band allows vertical panning). A pen pans the page like a finger, so it follows the
   // same rules. A mouse rates at once.
-  const touchStart = useRef<{ id: number; x: number; y: number } | null>(null);
+  const touchStart = useRef<{ id: number; x: number; y: number; at: number } | null>(null);
   // The pointer of the drag along the arc that is under way, or null. We keep our own record
   // because hasPointerCapture is no use here: browsers capture touch pointers implicitly on
   // pointer down, so it is already true on the first move of a scroll swipe. It is tied to one
   // pointer, so a second finger on the band never moves the dial.
   const dragging = useRef<number | null>(null);
+  // The value a touch or pen drag started from, so that if the browser takes the gesture over to
+  // scroll (it can still do so after we classed it as a drag) the dial can be put back exactly as
+  // it was, unrated included. `changed` is set once a move of this drag has rated.
+  const undo = useRef<{ id: number; value: number | null; changed: boolean } | null>(null);
 
   // A mouse rates where it presses. A touch or pen drag rates only from its next move on: the
   // move that decided it was a drag might still turn into a scroll of the page, and a scroll
-  // must leave the dial as it was.
+  // must leave the dial as it was. So a touch or pen drag rates live from its next move, and if
+  // the browser cancels it to scroll, `release` puts back the value from before the drag.
   function startDrag(e: PointerEvent<SVGPathElement>, rateNow: boolean) {
     dragging.current = e.pointerId;
+    undo.current = rateNow ? null : { id: e.pointerId, value, changed: false };
     e.currentTarget.setPointerCapture(e.pointerId);
     wrapRef.current?.focus({ preventScroll: true });
     setPressed(true);
@@ -177,7 +203,9 @@ export function BeamDial(props: {
   }
 
   function onPointerDown(e: PointerEvent<SVGPathElement>) {
-    if (e.pointerType === "mouse" && e.button !== 0) return;
+    // Only the main button rates: not the right mouse button, nor a pen's barrel button (2) or
+    // eraser (5). A finger has no buttons to tell apart.
+    if (e.pointerType !== "touch" && e.button !== 0) return;
     // A second pointer (another finger, or the mouse of a touchscreen laptop), while one drags
     // or is still being decided, is ignored.
     if (dragging.current !== null || touchStart.current !== null) return;
@@ -188,7 +216,7 @@ export function BeamDial(props: {
       // The pen of a graphics tablet is not captured that way, so it is captured here: without
       // it, a pen that slides off the band and lifts would leave its record behind for good.
       if (e.pointerType === "pen") e.currentTarget.setPointerCapture(e.pointerId);
-      touchStart.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      touchStart.current = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now() };
       return;
     }
     startDrag(e, true);
@@ -198,7 +226,14 @@ export function BeamDial(props: {
     if (dragging.current !== null) {
       if (e.pointerId !== dragging.current) return;
       setFollowing(true);
-      commit(fromEvent(e));
+      const next = fromEvent(e);
+      // Marked only when the move really rates, so a cancel after moves that rated nothing new
+      // does not call onChange at all. It compares with the value as last committed, the same
+      // test commit() makes: the prop can lag behind a fast drag whose updates have not rendered.
+      if (undo.current?.id === e.pointerId && next !== null && next !== committed.current) {
+        undo.current.changed = true;
+      }
+      commit(next);
       return;
     }
     const start = touchStart.current;
@@ -213,17 +248,42 @@ export function BeamDial(props: {
   function release(e: PointerEvent<SVGPathElement>) {
     // Each record is cleared only by its own pointer: another pointer lifting must not end the
     // drag or the undecided touch, or rate, and must not leave a record behind either.
-    const tapped = touchStart.current?.id === e.pointerId;
+    const start = touchStart.current;
+    const tapped = start?.id === e.pointerId;
     const dragged = dragging.current === e.pointerId;
     if (!tapped && !dragged) return;
+    // Only a cancelled drag that has already rated needs putting back.
+    const restore =
+      dragged && e.type === "pointercancel" && undo.current?.id === e.pointerId && undo.current.changed
+        ? undo.current
+        : null;
     if (tapped) touchStart.current = null;
-    if (dragged) dragging.current = null;
+    if (dragged) {
+      dragging.current = null;
+      undo.current = null;
+    }
+    // A finger put down to stop a scrolling page is not a tap that rates.
+    const stoppedScroll = tapped && start !== null && !tapCounts(start.at, lastScrollAt, TAP_QUIET_MS);
     // A tap (the finger went down and up without moving far) rates where it lifted, and so does
     // the end of a drag, which may have been too short for a move of its own to rate. A cancel
     // (the browser taking over to scroll) never rates.
-    if (e.type === "pointerup") {
+    if (e.type === "pointerup" && !stoppedScroll) {
       wrapRef.current?.focus({ preventScroll: true });
       commit(fromEvent(e));
+    }
+    // A touch or pen drag that the browser cancelled to scroll puts back the value from before it.
+    // This calls onChange directly: commit() cannot pass null, and the zone effects played in
+    // commit() must not play for a restore. `committed` is set here too: if the cancel arrives
+    // before the last move's value has rendered, the prop ends where it already was, so the layout
+    // effect that syncs `committed` does not run, and it would keep the dragged value; the next tap
+    // at that same value would then be dropped as no change, and a zone entered again would not
+    // play its effect. A tremble or bounce from the drag that is still playing is stopped, so the
+    // dial does not shake while it shows the value it went back to. (Those animations hold no end
+    // state, so even unstopped they leave nothing behind.)
+    if (restore) {
+      committed.current = restore.value;
+      for (const animation of fxRef.current?.getAnimations?.() ?? []) animation.cancel();
+      onChange(restore.value);
     }
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
@@ -342,6 +402,7 @@ export function BeamDial(props: {
               if (touchStart.current?.id === e.pointerId) touchStart.current = null;
               if (e.pointerId !== dragging.current) return;
               dragging.current = null;
+              undo.current = null;
               setPressed(false);
               setFollowing(false);
             }}
