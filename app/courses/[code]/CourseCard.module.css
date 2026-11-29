@@ -187,6 +187,8 @@
 .title {
   margin: 0;
   text-wrap: balance;
+  /* A long word ("Telecommunication") breaks rather than run out of the card on a narrow phone. */
+  overflow-wrap: anywhere;
 }
 
 /* The professor switcher. */
