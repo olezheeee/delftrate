@@ -1,8 +1,17 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { MAX_COUNT, MAX_VALUE, changedDrafts, manualTotal, startValue } from "@/lib/admin/manual-votes";
+import {
+  MAX_COUNT,
+  MAX_VALUE,
+  changedDrafts,
+  draftsAfterConflict,
+  manualTotal,
+  startValue,
+  voteKey,
+} from "@/lib/admin/manual-votes";
 import { setManualVotes } from "./actions";
+import { useReportUnsaved } from "./UnsavedVotes";
 import styles from "./ManualVotes.module.css";
 
 type Props = {
@@ -10,13 +19,15 @@ type Props = {
   professorId: string | null;
   criterion: string;
   label: string;
+  /** "Subject" or the professor's name, to name this editor in the unsaved-votes notice. */
+  owner: string;
   /** [value, count] pairs stored in the database. */
   initial: Array<[number, number]>;
 };
 
 const VALUES = Array.from({ length: MAX_VALUE + 1 }, (_, i) => i);
 
-export function ManualVotes({ courseId, professorId, criterion, label, initial }: Props) {
+export function ManualVotes({ courseId, professorId, criterion, label, owner, initial }: Props) {
   const id = useId();
   const [stored, setStored] = useState<Map<number, number>>(() => new Map(initial));
   // One unsaved count per value. Switching to another value keeps all of them, and Save writes
@@ -41,6 +52,7 @@ export function ManualVotes({ courseId, professorId, criterion, label, initial }
   const storedCount = stored.get(value) ?? 0;
   const count = drafts.get(value) ?? storedCount;
   const unsaved = changedDrafts(stored, drafts);
+  useReportUnsaved(voteKey(professorId, criterion), `${owner}: ${label}`, unsaved.length > 0);
 
   function setDraft(v: number, n: number) {
     setDrafts((prev) => {
@@ -53,6 +65,9 @@ export function ManualVotes({ courseId, professorId, criterion, label, initial }
 
   function save() {
     const saving = unsaved;
+    // The stored counts this editor shows. Each one goes with its new count, and the database
+    // refuses the write when another admin (or another tab) changed it since.
+    const shown = stored;
     setError(null);
     startTransition(async () => {
       // A thrown action (no network, the session ended) would otherwise replace the whole page
@@ -65,9 +80,17 @@ export function ManualVotes({ courseId, professorId, criterion, label, initial }
             professorId,
             criterion,
             value: v,
+            expectedCount: shown.get(v) ?? 0,
             count: n,
           });
           if (!result.ok) {
+            // Changed elsewhere: show what is stored now and keep the admin's value as a draft,
+            // so they can compare and save again. The rest stay unsaved too.
+            if ("conflict" in result && result.current !== null) {
+              const current = result.current;
+              setStored((prev) => new Map(prev).set(v, current));
+              setDrafts((prev) => draftsAfterConflict(prev, v, current));
+            }
             setError(result.error);
             return;
           }

@@ -9,6 +9,15 @@ import { createClient } from "@/lib/supabase/server";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
+// A refused save of manual votes also says whether another admin changed the count first,
+// and what is stored now (null when it could not be read).
+export type VoteResult =
+  | ActionResult
+  | { ok: false; error: string; conflict: true; current: number | null };
+
+// Raised by set_manual_votes when the stored count is no longer the one the editor showed.
+const CHANGED_ELSEWHERE = "PT409";
+
 // Manual votes and hiding change the calendar scores and the site totals. updateTag expires
 // them at once (read-your-own-writes in a Server Action); revalidatePath makes the admin
 // course page show the new averages.
@@ -41,20 +50,41 @@ function failure(
 
 // The admin check comes first. Server Actions are public endpoints, so it must not rely on
 // the page; the database rules (admin-only) are the second line.
-export async function setManualVotes(input: unknown): Promise<ActionResult> {
+export async function setManualVotes(input: unknown): Promise<VoteResult> {
   await requireAdmin();
   const parsed = parseManualVoteInput(input);
   if (!parsed.ok) return { ok: false, error: parsed.error };
-  const { courseId, professorId, criterion, value, count } = parsed.data;
+  const { courseId, professorId, criterion, value, expectedCount, count } = parsed.data;
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_manual_votes", {
     p_course_id: courseId,
     p_criterion: criterion,
     p_value: value,
+    p_expected_count: expectedCount,
     p_count: count,
     ...(professorId ? { p_professor_id: professorId } : {}),
   });
+  if (error?.code === CHANGED_ELSEWHERE) {
+    // Nothing was written. The editor gets the stored count to show next to the admin's own
+    // value, and the page is refreshed so the other values show what is stored too.
+    let read = supabase
+      .from("manual_votes")
+      .select("count")
+      .eq("course_id", courseId)
+      .eq("criterion", criterion)
+      .eq("value", value);
+    read = professorId ? read.eq("professor_id", professorId) : read.is("professor_id", null);
+    const { data, error: readError } = await read.maybeSingle();
+    if (readError) console.error("Admin panel: reading the votes failed:", readError.code, readError.message);
+    revalidatePath("/admin/courses/[code]", "page");
+    return {
+      ok: false,
+      conflict: true,
+      current: readError ? null : (data?.count ?? 0),
+      error: "Someone else changed these votes. The current count is shown; check it and save again.",
+    };
+  }
   if (error) {
     return failure(
       "votes",

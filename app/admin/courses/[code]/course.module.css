@@ -35,6 +35,8 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  /* Room for the unsaved-votes notice, which is fixed to the bottom of the screen. */
+  padding-bottom: 64px;
 }
 .title {
   margin: 10px 0 6px;

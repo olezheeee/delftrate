@@ -8,6 +8,8 @@
 --      first, with the e-mail address of the admin, the course code and the professor name
 --      filled in. The e-mail addresses live in auth.users, which the API cannot read, so this
 --      is a function.
+--   4. set_manual_votes() takes the count the admin's editor showed and refuses the write when
+--      the stored count has changed since, so two admins cannot overwrite each other unseen.
 --
 -- Everything here is for admins only. The tables and functions check it themselves, so the
 -- admin pages are not the only line of defence.
@@ -182,3 +184,66 @@ begin
 end;
 $$;
 grant execute on function public.admin_change_log(uuid, integer) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Manual votes without lost updates.
+-- The old version overwrote the stored count with whatever the editor sent. An editor that
+-- was opened before another admin saved still showed the old count, and its Save silently
+-- replaced the other admin's votes. Now the editor also sends the count it showed
+-- (p_expected_count), and the write only happens when that is still the stored count. A
+-- missing row counts as 0. Otherwise nothing is written or logged and the error is PT409,
+-- so the admin panel can show the current count and let the admin decide again.
+-- The compare and the write are one statement on a locked row, so two saves at the same
+-- moment cannot both pass the check. The old signature is dropped, so no write without the
+-- check is left.
+-- Still runs with the caller's rights: the policies on manual_votes decide as before, and
+-- the trigger logs the change under the admin who made it.
+-- ---------------------------------------------------------------------------
+drop function public.set_manual_votes(uuid, public.criterion, smallint, smallint, uuid);
+
+create function public.set_manual_votes(
+  p_course_id uuid,
+  p_criterion public.criterion,
+  p_value smallint,
+  p_expected_count smallint,
+  p_count smallint,
+  p_professor_id uuid default null
+) returns void
+language plpgsql
+set search_path = ''
+as $$
+begin
+  -- Checked first, so a student always gets "not allowed", never "someone else changed it".
+  if not public.is_admin() then
+    raise exception 'Only admins can change manual votes.' using errcode = '42501';
+  end if;
+  if p_expected_count is null then
+    raise exception 'The count the editor showed is required.' using errcode = '23502';
+  end if;
+
+  if p_expected_count = 0 then
+    -- No row yet, or a row at 0. If another admin adds the row at the same moment, this
+    -- insert waits for them and then finds the conflict, and the condition sees their count.
+    insert into public.manual_votes as m (course_id, professor_id, criterion, value, count)
+    values (p_course_id, p_professor_id, p_criterion, p_value, p_count)
+    on conflict on constraint manual_votes_one_count_per_value
+    do update set count = excluded.count
+    where m.count = 0;
+  else
+    -- A count above 0 means the row must exist with exactly that count.
+    update public.manual_votes m
+    set count = p_count
+    where m.course_id = p_course_id
+      and m.professor_id is not distinct from p_professor_id
+      and m.criterion = p_criterion
+      and m.value = p_value
+      and m.count = p_expected_count;
+  end if;
+
+  if not found then
+    raise exception 'Someone else changed these votes in the meantime.' using errcode = 'PT409';
+  end if;
+end;
+$$;
+grant execute on function public.set_manual_votes(uuid, public.criterion, smallint, smallint, smallint, uuid)
+  to authenticated;

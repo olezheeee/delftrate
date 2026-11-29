@@ -467,6 +467,7 @@ export type Database = {
           p_count: number
           p_course_id: string
           p_criterion: Database["public"]["Enums"]["criterion"]
+          p_expected_count: number
           p_professor_id?: string
           p_value: number
         }

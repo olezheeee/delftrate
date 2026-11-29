@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/admin/access";
@@ -16,6 +15,7 @@ import { programmeName } from "@/lib/auth/programmes";
 import { ChangeLog } from "@/app/admin/ChangeLog";
 import { HideSwitch } from "./HideSwitch";
 import { ManualVotes } from "./ManualVotes";
+import { GuardedLink, UnsavedVotesProvider } from "./UnsavedVotes";
 import styles from "./course.module.css";
 
 export const metadata: Metadata = {
@@ -24,19 +24,22 @@ export const metadata: Metadata = {
 };
 
 export default function AdminCoursePage({ params }: PageProps<"/admin/courses/[code]">) {
+  // The provider wraps both links, so leaving with unsaved manual votes asks first.
   return (
-    <div className={styles.shell}>
-      <header className={styles.top}>
-        <Link href="/" className={styles.brand}>
-          Delft<em>Rate</em>
-        </Link>
-      </header>
-      {/* Reads the address and the session, so it is rendered per request. The proxy has
-          already turned away anyone who is not an admin; requireAdmin() is the second gate. */}
-      <Suspense fallback={<div className={styles.skeleton} aria-hidden="true" />}>
-        <AdminCourse params={params} />
-      </Suspense>
-    </div>
+    <UnsavedVotesProvider>
+      <div className={styles.shell}>
+        <header className={styles.top}>
+          <GuardedLink href="/" className={styles.brand}>
+            Delft<em>Rate</em>
+          </GuardedLink>
+        </header>
+        {/* Reads the address and the session, so it is rendered per request. The proxy has
+            already turned away anyone who is not an admin; requireAdmin() is the second gate. */}
+        <Suspense fallback={<div className={styles.skeleton} aria-hidden="true" />}>
+          <AdminCourse params={params} />
+        </Suspense>
+      </div>
+    </UnsavedVotesProvider>
   );
 }
 
@@ -50,9 +53,9 @@ async function AdminCourse({ params }: { params: PageProps<"/admin/courses/[code
 
   return (
     <main className={styles.main}>
-      <Link href="/admin" className={styles.back}>
+      <GuardedLink href="/admin" className={styles.back}>
         ← Admin
-      </Link>
+      </GuardedLink>
       <div>
         <span className="mono">Admin · Course</span>
         <h1 className={styles.title}>
@@ -145,6 +148,7 @@ function Block({
               professorId={professorId}
               criterion={c.key}
               label={c.label}
+              owner={title}
               initial={[...(grouped.get(voteKey(professorId, c.key)) ?? [])]}
             />
           </li>

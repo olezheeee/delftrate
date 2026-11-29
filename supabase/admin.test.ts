@@ -185,9 +185,9 @@ describe("admin_activity() and admin_change_log()", () => {
       await db.query("update auth.users set email = 'admin@tudelft.nl' where id = $1", [admin]);
 
       // Four lines, oldest first; the times are set so the order does not depend on the clock.
-      await rows(admin, "select public.set_manual_votes($1, 'difficulty', 7::smallint, 3::smallint)", [cse]);
+      await rows(admin, "select public.set_manual_votes($1, 'difficulty', 7::smallint, 0::smallint, 3::smallint)", [cse]);
       await setHidden(admin, ada, true);
-      await rows(admin, "select public.set_manual_votes($1, 'engagement', 8::smallint, 2::smallint, $2)", [cse, ada]);
+      await rows(admin, "select public.set_manual_votes($1, 'engagement', 8::smallint, 0::smallint, 2::smallint, $2)", [cse, ada]);
       await setHidden(admin, bob, true);
       await db.query("update public.manual_vote_changes set changed_at = now() - interval '4 hours' where id = 1");
       await db.query("update public.professor_visibility_changes set changed_at = now() - interval '3 hours' where id = 1");
@@ -277,12 +277,36 @@ describe("admin_activity() and admin_change_log()", () => {
 // ---------------------------------------------------------------------------
 // Manual votes and hiding, as an admin and as students experience them.
 // ---------------------------------------------------------------------------
-function setManualVotes(userId: string | null, course: string, professor: string | null, criterion: string, value: number, count: number) {
+// Saves a count the way an up-to-date editor does: with the count that is stored now as the
+// expected one. The stale case is tested separately below.
+async function setManualVotes(userId: string | null, course: string, professor: string | null, criterion: string, value: number, count: number) {
+  return saveVotes(userId, course, professor, criterion, value, await storedCount(course, professor, criterion, value), count);
+}
+
+// Saves a count with the expected count the editor showed, which may be out of date.
+function saveVotes(
+  userId: string | null,
+  course: string,
+  professor: string | null,
+  criterion: string,
+  value: number,
+  expected: number,
+  count: number,
+) {
   return rows(
     userId,
-    "select public.set_manual_votes(p_course_id => $1, p_professor_id => $2, p_criterion => $3, p_value => $4, p_count => $5)",
-    [course, professor, criterion, value, count],
+    "select public.set_manual_votes(p_course_id => $1, p_professor_id => $2, p_criterion => $3, p_value => $4, p_expected_count => $5, p_count => $6)",
+    [course, professor, criterion, value, expected, count],
   );
+}
+
+// What is stored, read past the access rules; a missing row is 0.
+async function storedCount(course: string, professor: string | null, criterion: string, value: number): Promise<number> {
+  const { rows: found } = await db.query<{ count: number }>(
+    "select count from public.manual_votes where course_id = $1 and professor_id is not distinct from $2 and criterion = $3 and value = $4",
+    [course, professor, criterion, value],
+  );
+  return found[0]?.count ?? 0;
 }
 
 function rate(userId: string | null, course: string, professor: string, values: number[]) {
@@ -425,7 +449,7 @@ describe("hiding a professor as a student sees it", () => {
 
 describe("non-admins cannot change votes or hide professors", () => {
   it("refuses a student and a signed-out visitor", async () => {
-    await expect(setManualVotes(student, cse, null, "difficulty", 5, 10)).rejects.toThrow(/row-level security/);
+    await expect(setManualVotes(student, cse, null, "difficulty", 5, 10)).rejects.toThrow(/Only admins/);
     await expect(setManualVotes(null, cse, null, "difficulty", 5, 10)).rejects.toThrow(/permission denied/);
     expect(await one("select count(*)::int from public.manual_votes")).toBe(0);
     expect(await one("select count(*)::int from public.manual_vote_changes")).toBe(0);
@@ -438,5 +462,86 @@ describe("non-admins cannot change votes or hide professors", () => {
     await expect(setHidden(null, ada, true)).rejects.toThrow(/permission denied/);
     expect(await one("select hidden from public.professors where id = $1", [ada])).toBe(false);
     expect(await log()).toEqual([]);
+  });
+});
+
+describe("two admins saving the same manual votes", () => {
+  let second: string;
+  const changes = () =>
+    db
+      .query<Row>("select changed_by, value, old_count, new_count from public.manual_vote_changes order by id")
+      .then((r) => r.rows);
+  const codeOf = (promise: Promise<unknown>) =>
+    promise.then(
+      () => null,
+      (e: { code?: string }) => e.code,
+    );
+
+  beforeEach(async () => {
+    second = await createUser(db, { programme: "CSE", admin: true });
+  });
+
+  it("writes when the expected count matches what is stored, from 0 and from a count", async () => {
+    await saveVotes(admin, cse, null, "difficulty", 7, 0, 12);
+    await saveVotes(second, cse, null, "difficulty", 7, 12, 8);
+    await saveVotes(admin, cse, ada, "engagement", 4, 0, 3);
+    expect(await storedCount(cse, null, "difficulty", 7)).toBe(8);
+    expect(await storedCount(cse, ada, "engagement", 4)).toBe(3);
+    expect(await changes()).toEqual([
+      { changed_by: admin, value: 7, old_count: 0, new_count: 12 },
+      { changed_by: second, value: 7, old_count: 12, new_count: 8 },
+      { changed_by: admin, value: 4, old_count: 0, new_count: 3 },
+    ]);
+  });
+
+  it("refuses a stale count with PT409, and writes and logs nothing", async () => {
+    // A saves 12 votes of 7. B's editor still shows 0 and saves 8: refused, 12 stays.
+    await saveVotes(admin, cse, null, "difficulty", 7, 0, 12);
+    expect(await codeOf(saveVotes(second, cse, null, "difficulty", 7, 0, 8))).toBe("PT409");
+    // A stale count above 0 is refused too, also when the row is missing (stored 0).
+    expect(await codeOf(saveVotes(second, cse, null, "difficulty", 7, 5, 8))).toBe("PT409");
+    expect(await codeOf(saveVotes(second, cse, null, "difficulty", 3, 5, 8))).toBe("PT409");
+    expect(await codeOf(saveVotes(second, cse, ada, "engagement", 4, 2, 1))).toBe("PT409");
+    expect(await storedCount(cse, null, "difficulty", 7)).toBe(12);
+    expect(await one("select count(*)::int from public.manual_votes")).toBe(1);
+    expect(await changes()).toEqual([{ changed_by: admin, value: 7, old_count: 0, new_count: 12 }]);
+
+    // With the count it now shows, B's save goes through.
+    await saveVotes(second, cse, null, "difficulty", 7, 12, 8);
+    expect(await storedCount(cse, null, "difficulty", 7)).toBe(8);
+  });
+
+  it("treats a row at 0 like a missing one", async () => {
+    await saveVotes(admin, cse, null, "difficulty", 7, 0, 5);
+    await saveVotes(admin, cse, null, "difficulty", 7, 5, 0);
+    await saveVotes(second, cse, null, "difficulty", 7, 0, 2);
+    expect(await storedCount(cse, null, "difficulty", 7)).toBe(2);
+  });
+
+  it("requires the expected count", async () => {
+    await expect(
+      rows(admin, "select public.set_manual_votes($1, 'difficulty', 7::smallint, null, 3::smallint)", [cse]),
+    ).rejects.toThrow(/count the editor showed/);
+  });
+
+  it("still refuses non-admins first, whatever count they send", async () => {
+    await saveVotes(admin, cse, null, "difficulty", 7, 0, 12);
+    for (const expected of [0, 12, 5]) {
+      expect(await codeOf(saveVotes(student, cse, null, "difficulty", 7, expected, 1))).toBe("42501");
+      await expect(saveVotes(null, cse, null, "difficulty", 7, expected, 1)).rejects.toThrow(/permission denied/);
+    }
+    expect(await storedCount(cse, null, "difficulty", 7)).toBe(12);
+    expect(await changes()).toHaveLength(1);
+  });
+
+  it("has no version left without the expected count", async () => {
+    expect(
+      await one("select count(*)::int from pg_proc where proname = 'set_manual_votes' and pronamespace = 'public'::regnamespace"),
+    ).toBe(1);
+    await expect(
+      rows(admin, "select public.set_manual_votes($1, 'difficulty', 7::smallint, 3::smallint)", [cse]),
+    ).rejects.toThrow(/does not exist/);
+    expect(await one("select has_function_privilege('anon', 'public.set_manual_votes(uuid, public.criterion, smallint, smallint, smallint, uuid)', 'execute')")).toBe(false);
+    expect(await one("select has_function_privilege('authenticated', 'public.set_manual_votes(uuid, public.criterion, smallint, smallint, smallint, uuid)', 'execute')")).toBe(true);
   });
 });

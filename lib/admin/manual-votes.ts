@@ -26,6 +26,8 @@ export type ManualVoteInput = {
   professorId: string | null;
   criterion: Criterion;
   value: number;
+  /** The stored count the editor showed. The database refuses the write when it changed since. */
+  expectedCount: number;
   count: number;
 };
 
@@ -69,6 +71,9 @@ export function parseManualVoteInput(input: unknown): Parsed<ManualVoteInput> {
   if (!isIntIn(input.count, 0, MAX_COUNT)) {
     return { ok: false, error: `The number of votes must be a whole number from 0 to ${MAX_COUNT}.` };
   }
+  if (!isIntIn(input.expectedCount, 0, MAX_COUNT)) {
+    return { ok: false, error: "The current number of votes is missing. Reload the page." };
+  }
   return {
     ok: true,
     data: {
@@ -76,6 +81,7 @@ export function parseManualVoteInput(input: unknown): Parsed<ManualVoteInput> {
       professorId: criterion.professor ? (input.professorId as string) : null,
       criterion: criterion.key,
       value: input.value,
+      expectedCount: input.expectedCount,
       count: input.count,
     },
   };
@@ -137,4 +143,27 @@ export function startValue(stored: ReadonlyMap<number, number>): number {
     }
   }
   return best ?? 5;
+}
+
+/**
+ * The drafts after a save of `value` was refused because another admin changed its stored
+ * count to `current`: the admin's draft stays as an unsaved value, unless it now equals the
+ * stored count, then there is nothing left to save.
+ */
+export function draftsAfterConflict(
+  drafts: ReadonlyMap<number, number>,
+  value: number,
+  current: number,
+): Map<number, number> {
+  const next = new Map(drafts);
+  if (next.get(value) === current) next.delete(value);
+  return next;
+}
+
+/** The sentence that lists the editors with unsaved votes, or null when there are none. */
+export function unsavedNotice(labels: readonly string[]): string | null {
+  if (labels.length === 0) return null;
+  const list =
+    labels.length === 1 ? labels[0] : `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
+  return `Manual votes not saved yet: ${list}.`;
 }
