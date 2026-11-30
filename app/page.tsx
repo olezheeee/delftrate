@@ -1,7 +1,7 @@
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { getCurrentUser, getProfile } from "@/lib/auth/session";
-import { getViewAs } from "@/lib/auth/view-as";
+import { formatViewAs, getViewAs, type ViewAs } from "@/lib/auth/view-as";
 import { amsterdamDayOf } from "@/lib/academic-year";
 import { parseChoice, type CalendarCourse } from "@/lib/calendar";
 import { getCalendarScores, RATINGS_WAIT_MS, within, type CalendarScores } from "@/lib/calendar-scores";
@@ -13,6 +13,7 @@ import { CourseCalendar } from "./_components/CourseCalendar";
 import calendarStyles from "./_components/CourseCalendar.module.css";
 import { SiteFooter } from "./_components/SiteFooter";
 import { TopBar } from "./_components/TopBar";
+import { ViewAsSync } from "./_components/ViewAsSync";
 import styles from "./page.module.css";
 
 // A user id that no account has: the rating states of a student who has rated nothing.
@@ -74,13 +75,14 @@ async function Calendar({ searchParams }: { searchParams: PageProps<"/">["search
   // Which tiles this student may rate now or has rated. Personal, so read here per request
   // and never cached; the calendar waits for it only so long, like the ratings.
   let states: Promise<RateStates | null> = Promise.resolve(null);
+  let view: ViewAs | null = null;
   try {
     const user = await getCurrentUser();
     signedIn = user !== null;
     const profile = user ? await getProfile() : null;
     // "View as" (the owner only): the calendar is shown for the chosen programme and year
     // instead of the user's own.
-    const view = user ? await getViewAs() : null;
+    view = user ? await getViewAs() : null;
     const student = view ?? (profile ? { programme: profile.programme_id, year: profile.year } : null);
     // An address that names no programme leaves the choice to that student.
     if (student && !choice.programme) {
@@ -102,12 +104,15 @@ async function Calendar({ searchParams }: { searchParams: PageProps<"/">["search
   }
 
   return (
-    <CourseCalendar
-      courses={await loading}
-      scores={await scores}
-      rateStates={await states}
-      initial={choice}
-      signedIn={signedIn}
-    />
+    <>
+      <ViewAsSync view={view ? formatViewAs(view) : ""} />
+      <CourseCalendar
+        courses={await loading}
+        scores={await scores}
+        rateStates={await states}
+        initial={choice}
+        signedIn={signedIn}
+      />
+    </>
   );
 }

@@ -134,9 +134,13 @@
 .scroll {
   overflow-x: auto;
   /* Room for the outer glow of a tile to be rated or rated (data-rate): overflow-x makes
-     this box clip on both axes, and a glow is cut off at its edge. */
-  margin: -24px;
-  padding: 24px;
+     this box clip on both axes, and a glow is cut off at its edge. The widest glow is
+     0 0 22px -2px, so it reaches 20px. At the top and the sides that is 24px. Below, the
+     grid's own padding-bottom (8px) already lies between the last tile and the edge, so
+     12px is enough there, and the sideways scrollbar of a classic-scrollbar browser sits
+     close under the grid. Margin and padding stay equal so the layout below does not move. */
+  margin: -24px -24px -12px;
+  padding: 24px 24px 12px;
 }
 .grid {
   display: grid;
