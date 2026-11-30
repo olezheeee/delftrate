@@ -32,16 +32,6 @@ export default function CoursePage({ params, searchParams }: PageProps<"/courses
   );
 }
 
-// The code from the address. A broken escape such as "%E0" names no course, so it is the
-// not-found page rather than a server error.
-function courseCode(raw: string): string {
-  try {
-    return decodeURIComponent(raw);
-  } catch {
-    notFound();
-  }
-}
-
 async function Course({
   params,
   searchParams,
@@ -49,13 +39,21 @@ async function Course({
   params: PageProps<"/courses/[code]">["params"];
   searchParams: PageProps<"/courses/[code]">["searchParams"];
 }) {
-  const code = courseCode((await params).code);
+  const { code: raw } = await params;
   // "?professor=<id>" opens the card on that professor, as a leaderboard row for one
   // professor asks for.
   const { professor } = await searchParams;
-  // The programme decides whether the user may rate, so an account without a profile is
-  // sent to finish it first.
+  // Signed-out visitors go to the login page first, whatever the address holds. The
+  // programme decides whether the user may rate, so an account without a profile is sent
+  // to finish it first.
   const { user, profile } = await requireProfile();
+  // A broken escape in the address (such as %E0%A4%A) is a course that does not exist.
+  let code: string;
+  try {
+    code = decodeURIComponent(raw);
+  } catch {
+    notFound();
+  }
   const found = await getCourseSheet(code);
   if (!found) notFound();
   // The study material is keyed by the course code as the database spells it.

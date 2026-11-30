@@ -458,14 +458,6 @@
   margin: var(--s-0) var(--s-0) var(--s-12);
   color: hsl(var(--fg) / 0.6);
 }
-/* The switcher above the professor dials in the dialog. */
-.dialogPick {
-  margin-top: var(--s-16);
-}
-.dialogPick + .group {
-  margin-top: var(--s-16);
-}
-
 /* Bars. */
 .bars {
   display: grid;
@@ -718,16 +710,6 @@
   font-weight: 500;
   color: hsl(var(--fg) / 0.6);
 }
-.dials {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-16);
-}
-.dialCell {
-  min-width: 0;
-  overflow-wrap: anywhere; /* a long label wraps inside the tile instead of crossing its border */
-}
-
 .formFoot {
   display: flex;
   flex-wrap: wrap;
@@ -826,14 +808,6 @@
   .hint {
     grid-row: 3;
   }
-  .dials {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .dialCell:nth-child(3):last-child {
-    grid-column: 1 / -1;
-    justify-self: center;
-    width: calc((100% - var(--s-16)) / 2);
-  }
   .switcher {
     border-radius: 20px; /* a pill would bulge when the names wrap onto two lines */
   }
@@ -843,19 +817,6 @@
   .segments {
     max-width: none;
     flex-basis: 100%;
-  }
-}
-
-/* Below 400px two dials per row leave about 130px per tile, too narrow for "Approachability":
-   one dial per row. */
-@media (max-width: 399px) {
-  .dials {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .dialCell:nth-child(3):last-child {
-    grid-column: auto;
-    justify-self: stretch;
-    width: auto;
   }
 }
 
