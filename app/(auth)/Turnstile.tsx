@@ -58,7 +58,7 @@ const BotCheckContext = createContext<BotCheckState | null>(null);
 // Holds the state of the form's bot check, and keeps the form's buttons disabled until the
 // widget has a token.
 export function BotCheck({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<BotCheckStatus>("waiting");
+  const [status, setStatus] = useState<BotCheckStatus>("loading");
   const reasonId = useId();
   const check = useMemo(() => ({ status, report: setStatus, reasonId }), [status, reasonId]);
   const gate = useMemo(
@@ -116,17 +116,27 @@ export function Turnstile({ resetSignal }: { resetSignal: unknown }) {
     <>
       <Script src={SCRIPT_URL} onLoad={scriptLoaded} onError={scriptFailedToLoad} />
       <div ref={container} />
-      {status === "failed" ? (
+      <noscript>
+        <p className={styles.alert}>
+          The forms on this site need JavaScript. Turn it on in your browser to continue.
+        </p>
+      </noscript>
+      {status === "failed" && (
         <p id={reasonId} role="alert" className={styles.alert}>
           The bot check could not load, so this form cannot be sent. If you use a content
           blocker, allow challenges.cloudflare.com and reload the page, or try another browser.
         </p>
-      ) : (
-        status === "waiting" && (
-          <p id={reasonId} className={styles.srOnly}>
-            The button can be used once the bot check is done.
-          </p>
-        )
+      )}
+      {/* Shown until the widget is there, so the disabled button has a visible reason. */}
+      {status === "loading" && (
+        <p id={reasonId} className={styles.hint}>
+          Loading the check…
+        </p>
+      )}
+      {status === "waiting" && (
+        <p id={reasonId} className={styles.srOnly}>
+          The button can be used once the bot check is done.
+        </p>
       )}
     </>
   );

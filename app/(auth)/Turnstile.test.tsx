@@ -5,7 +5,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SubmitButton } from "@/app/ui/form";
 import { TURNSTILE_FIELD } from "@/lib/auth/turnstile";
-import { TurnstileSlot, type BotCheckStatus, type TurnstileApi } from "./turnstile-slot";
+import {
+  LOAD_TIME_LIMIT_MS,
+  TurnstileSlot,
+  type BotCheckStatus,
+  type TurnstileApi,
+} from "./turnstile-slot";
 
 type RenderOptions = Parameters<TurnstileApi["render"]>[1];
 
@@ -53,7 +58,7 @@ function setup(width?: number) {
     show,
     container,
     statuses,
-    status: () => statuses[statuses.length - 1] ?? "waiting",
+    status: () => statuses[statuses.length - 1] ?? "loading",
   };
 }
 
@@ -150,11 +155,13 @@ describe("TurnstileSlot", () => {
   });
 
   describe("status (the form's buttons are enabled only when it is ready)", () => {
-    it("is waiting until the widget delivers a token", () => {
+    it("is loading until the widget is drawn, then waiting until it delivers a token", () => {
       const { api, last } = fakeApi();
-      const { show, status } = setup();
+      const { slot, show, status } = setup();
 
-      show(api);
+      show(undefined);
+      expect(status()).toBe("loading");
+      slot.scriptLoaded(api);
       expect(status()).toBe("waiting");
       last().callback("token");
       expect(status()).toBe("ready");
@@ -179,14 +186,14 @@ describe("TurnstileSlot", () => {
       expect(status()).toBe("waiting");
     });
 
-    it("goes back to waiting when the widget is removed, and is ready again with the new widget's token", () => {
+    it("goes back to loading when the widget is removed, and is ready again with the new widget's token", () => {
       const { api, last } = fakeApi();
       const { slot, show, status } = setup();
 
       show(api);
       last().callback("token");
       slot.hide(api);
-      expect(status()).toBe("waiting");
+      expect(status()).toBe("loading");
 
       show(api);
       expect(status()).toBe("waiting");
@@ -245,6 +252,83 @@ describe("TurnstileSlot", () => {
   });
 });
 
+describe("TurnstileSlot time limit", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("fails when no widget appears within the time limit", () => {
+    const { show, status } = setup();
+    show(undefined);
+    vi.advanceTimersByTime(LOAD_TIME_LIMIT_MS - 1);
+    expect(status()).toBe("loading");
+    vi.advanceTimersByTime(1);
+    expect(status()).toBe("failed");
+  });
+
+  it("never times out a widget that is there, even one waiting for the visitor", () => {
+    const { api } = fakeApi();
+    const { slot, show, status } = setup();
+    show(undefined);
+    vi.advanceTimersByTime(5_000);
+    slot.scriptLoaded(api);
+    vi.advanceTimersByTime(LOAD_TIME_LIMIT_MS * 2);
+    expect(status()).toBe("waiting");
+  });
+
+  it("clears the timer when the form is hidden", () => {
+    const { slot, show, status } = setup();
+    show(undefined);
+    slot.hide(undefined);
+    vi.advanceTimersByTime(LOAD_TIME_LIMIT_MS * 2);
+    expect(status()).toBe("loading");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("recovers when api.js arrives after the time limit", () => {
+    const { api } = fakeApi();
+    const { slot, show, status } = setup();
+    show(undefined);
+    vi.advanceTimersByTime(LOAD_TIME_LIMIT_MS);
+    expect(status()).toBe("failed");
+    slot.scriptLoaded(api);
+    expect(status()).toBe("waiting");
+  });
+});
+
+describe("TurnstileSlot when render throws (invalid parameters)", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function throwingApi() {
+    const { api } = fakeApi();
+    api.render.mockImplementation(() => {
+      throw new Error("Invalid sitekey");
+    });
+    return api;
+  }
+
+  it("fails instead of throwing, from the effect", () => {
+    const { show, status } = setup();
+    expect(() => show(throwingApi())).not.toThrow();
+    expect(status()).toBe("failed");
+  });
+
+  it("fails instead of throwing, from the script's onLoad", () => {
+    const { slot, show, status } = setup();
+    show(undefined);
+    expect(() => slot.scriptLoaded(throwingApi())).not.toThrow();
+    expect(status()).toBe("failed");
+  });
+});
+
 describe("Turnstile in a form", () => {
   beforeEach(() => {
     vi.resetModules();
@@ -267,11 +351,11 @@ describe("Turnstile in a form", () => {
     );
   }
 
-  it("renders the buttons disabled, described by the reason, until a token arrives", async () => {
+  it("renders the buttons disabled, with a visible loading line as their reason, until a token arrives", async () => {
     vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "1x00000000000000000000AA");
     const html = await renderForm();
 
-    const reasonId = html.match(/<p id="([^"]+)"[^>]*>The button can be used once the bot check is done\.<\/p>/)?.[1];
+    const reasonId = html.match(/<p id="([^"]+)" class="[^"]*hint[^"]*">Loading the check…<\/p>/)?.[1];
     expect(reasonId).toBeTruthy();
     const buttons = html.match(/<button[^>]*>/g) ?? [];
     expect(buttons).toHaveLength(2);
@@ -279,6 +363,12 @@ describe("Turnstile in a form", () => {
       expect(button).toContain('disabled=""');
       expect(button).toContain(`aria-describedby="${reasonId}"`);
     }
+  });
+
+  it("says the forms need JavaScript when it is off", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "1x00000000000000000000AA");
+    const html = await renderForm();
+    expect(html).toMatch(/<noscript>[^]*need JavaScript[^]*<\/noscript>/);
   });
 
   it("keeps the buttons disabled and says why when no site key is set", async () => {

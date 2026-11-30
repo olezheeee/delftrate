@@ -10,9 +10,15 @@
 // Both go through draw(), which draws at most one widget into the container.
 import { TURNSTILE_FIELD } from "@/lib/auth/turnstile";
 
-// "waiting": no token yet (still solving, expired, reset or removed); "ready": the widget
-// has put a token in the form; "failed": api.js or the widget could not load.
-export type BotCheckStatus = "waiting" | "ready" | "failed";
+// "loading": no widget yet (api.js still loading, or the form is hidden); "waiting": the
+// widget is there but has no token yet (still solving, expired or reset); "ready": the
+// widget has put a token in the form; "failed": api.js or the widget could not load.
+export type BotCheckStatus = "loading" | "waiting" | "ready" | "failed";
+
+// How long a shown form waits for a widget (api.js loaded and the widget drawn) before it
+// says the check could not load. A widget that is there, even one waiting for the visitor
+// to solve a challenge, is never timed out.
+export const LOAD_TIME_LIMIT_MS = 15_000;
 
 export type TurnstileApi = {
   render: (
@@ -45,6 +51,8 @@ export class TurnstileSlot {
   private container: Container | null = null;
   // Counts the widgets drawn, so a removed widget's late callback changes nothing.
   private drawn = 0;
+  // Runs out LOAD_TIME_LIMIT_MS after the form was shown if no widget was drawn by then.
+  private loadTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private readonly siteKey: string,
@@ -54,12 +62,18 @@ export class TurnstileSlot {
   // The form is shown (the component's effect ran).
   show(api: TurnstileApi | undefined, container: Container | null): void {
     this.container = container;
+    this.stopTimer();
+    this.loadTimer = setTimeout(() => {
+      this.loadTimer = null;
+      if (this.widgetId === null) this.report("failed");
+    }, LOAD_TIME_LIMIT_MS);
     this.draw(api);
   }
 
   // api.js has loaded. Draws only if the form is shown and has no widget yet.
   scriptLoaded(api: TurnstileApi | undefined): void {
     if (!api) {
+      this.stopTimer();
       this.report("failed");
       return;
     }
@@ -74,7 +88,8 @@ export class TurnstileSlot {
     this.widgetId = null;
     this.clearToken();
     this.container = null;
-    this.report("waiting");
+    this.stopTimer();
+    this.report("loading");
   }
 
   // The form was sent: a token works once, so the widget fetches a new one.
@@ -88,12 +103,11 @@ export class TurnstileSlot {
     const container = this.container;
     if (this.widgetId !== null || !api || !container) return;
     this.clearToken();
-    this.report("waiting");
     const drawn = ++this.drawn;
     const report = (status: BotCheckStatus) => {
       if (drawn === this.drawn) this.report(status);
     };
-    const id = api.render(container as HTMLElement, {
+    const options: Parameters<TurnstileApi["render"]>[1] = {
       sitekey: this.siteKey,
       "response-field-name": TURNSTILE_FIELD,
       // The site is dark whatever the device is set to; "auto" would show a white box on a
@@ -113,9 +127,23 @@ export class TurnstileSlot {
         return true;
       },
       "unsupported-callback": () => report("failed"),
-    });
+    };
+    // render throws on invalid parameters, such as a malformed site key.
+    let id: string | null | undefined;
+    try {
+      id = api.render(container as HTMLElement, options);
+    } catch (error) {
+      console.error("Turnstile: the widget could not be drawn.", error);
+      id = null;
+    }
+    this.stopTimer();
     this.widgetId = id ?? null;
-    if (this.widgetId === null) this.report("failed");
+    this.report(this.widgetId === null ? "failed" : "waiting");
+  }
+
+  private stopTimer(): void {
+    if (this.loadTimer !== null) clearTimeout(this.loadTimer);
+    this.loadTimer = null;
   }
 
   // Takes out a token field left behind in the container, so a token from a removed widget
