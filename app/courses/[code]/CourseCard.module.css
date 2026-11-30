@@ -722,8 +722,11 @@
   margin: var(--s-0);
   color: hsl(var(--fg) / 0.6);
 }
-/* No success colour on the status while posting is closed (Pack 5 opens it): it would look as
-   if the rating had gone through. */
+/* No success colour on the status: a plain line says what is saved and what is left. */
+.keptOut {
+  margin: var(--s-8) var(--s-0) var(--s-0);
+  color: hsl(var(--fg) / 0.6);
+}
 .post {
   padding: var(--s-8) var(--s-12);
   border: 1px solid var(--line);
@@ -739,15 +742,16 @@
     opacity 300ms var(--ease),
     transform 500ms var(--ease);
 }
-.post:hover:not(:disabled) {
+.post:hover:not(:disabled):not([aria-disabled="true"]) {
   background: #a6e0fb;
   transform: translateY(-1px);
 }
-.post:active:not(:disabled) {
+.post:active:not(:disabled):not([aria-disabled="true"]) {
   background: var(--accent);
   transform: scale(0.98);
 }
-.post:disabled {
+.post:disabled,
+.post[aria-disabled="true"] {
   background: rgb(255 255 255 / 0.08);
   color: hsl(var(--fg));
   opacity: 0.5;
@@ -843,7 +847,7 @@
   .radio:active,
   .rate:active,
   .post:hover:not(:disabled),
-  .post:active:not(:disabled) {
+  .post:active:not(:disabled):not([aria-disabled="true"]) {
     transform: none;
   }
   .card[data-js] .tip {

@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { requireUser } from "@/lib/auth/session";
+import { requireProfile } from "@/lib/auth/session";
 import { withStartProfessor } from "@/lib/course-sheet";
-import { getCourseSheet } from "@/lib/course-sheet-data";
+import { getCourseSheet, getOwnRating } from "@/lib/course-sheet-data";
+import { ratingLock } from "@/lib/rating";
 import { papersNoun } from "@/lib/resources";
 import { getCourseMaterial } from "@/lib/resources-data";
 import { CourseCard } from "./CourseCard";
@@ -42,8 +43,10 @@ async function Course({
   // "?professor=<id>" opens the card on that professor, as a leaderboard row for one
   // professor asks for.
   const { professor } = await searchParams;
-  // Signed-out visitors go to the login page first, whatever the address holds.
-  await requireUser();
+  // Signed-out visitors go to the login page first, whatever the address holds. The
+  // programme decides whether the user may rate, so an account without a profile is sent
+  // to finish it first.
+  const { user, profile } = await requireProfile();
   // A broken escape in the address (such as %E0%A4%A) is a course that does not exist.
   let code: string;
   try {
@@ -54,13 +57,23 @@ async function Course({
   const found = await getCourseSheet(code);
   if (!found) notFound();
   // The study material is keyed by the course code as the database spells it.
-  const material = await getCourseMaterial(found.course.code);
+  const [material, ownRating] = await Promise.all([
+    getCourseMaterial(found.course.code),
+    getOwnRating(found.course.id, user.id),
+  ]);
+  const lock = ratingLock({
+    userProgramme: profile.programme_id,
+    courseProgramme: found.course.programme,
+    professorCount: found.sheet.professors.length,
+  });
   return (
     <CourseCard
       course={found.course}
       sheet={withStartProfessor(found.sheet, professor)}
       ranks={found.ranks}
       details={found.details}
+      ownRating={ownRating}
+      lock={lock}
       resources={material.resources}
       booklets={{
         knowledge: material.knowledge && {

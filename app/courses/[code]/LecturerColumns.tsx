@@ -24,7 +24,8 @@ export function LecturerColumns({
   /** Null puts that control back to not rated (a touch drag the browser cancelled to scroll). */
   onRate: (key: string) => (value: number | null) => void;
 }) {
-  // A course without lecturers is rated on the subject alone.
+  // A course without lecturers has no lecturer part: it cannot be rated yet, because a rating needs a
+  // professor.
   if (lecturers.length === 0) return null;
   const shown = lecturers.filter((lecturer) => chosen.has(lecturer.id));
   return (
