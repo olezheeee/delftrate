@@ -1,0 +1,183 @@
+{
+  "course": "AE1110-I",
+  "title": "Introduction to Aerospace Engineering-I, General",
+  "ects": 2,
+  "summary": "The general part of Introduction to Aerospace Engineering-I: how flying began and how an aircraft is instrumented, the standard atmosphere and the airspeeds, how engines produce thrust, and the materials and structures an aircraft is built from. Calculations are short chains of formulas where units and three significant digits decide the marks; the rest is definitions to know exactly.",
+  "basis": {
+    "lectures": 0,
+    "description": "A handwritten 48-page course summary from 2017. Time shares count its pages by topic, rescaled to this part's topics. Propulsion and materials and structures were put here, though the exam guide groups propulsion with flight mechanics; stability went to Flight mechanics, though the exam asks it in the introductory problem. No lecture slides or reader were available.",
+    "caveat": "The 2017 summary is of the course coded AE1110-I; some papers carry the old code AE1101. Spaceflight (AE1110-II) is not included. The split of the course into General, Aerodynamics and Flight mechanics, and the topic each part holds, is an assumption: the sources do not give the course's own division. So is the 2 EC of this part: the 5 EC were divided by the mean of each part's time and exam share (32.5 percent), rounded so the parts add up to 5 EC; the study guide gives no split."
+  },
+  "topics": [
+    {
+      "name": "History, aircraft types and instruments",
+      "lectures": [
+        "Summary pages 1 and 16 to 20"
+      ],
+      "timeShare": 25,
+      "importance": "useful",
+      "know": [
+        "Balloons came first (hot air, then gas), then Lilienthal's gliders, then the Wright brothers with the first powered and controlled flight",
+        "Record aircraft (Bell X-1 supersonic, X-15 hypersonic, SR-71) ran into heating and material limits",
+        "Glass cockpit parts: overhead panel, mode control panel, PFD, navigation display, EICAS, CDU and standby instruments",
+        "Control loop: pilot, flight control system, aircraft; the autopilot and autothrottle act through the FMS",
+        "Other aircraft types: helicopters, STOVL/VTOL, ground-effect craft, UAVs and personal air vehicles",
+        "Unit conversions printed on recent papers: [[1 ft = 0.3048 m, 1 kt = 0.514444 m/s, 1 nm = 1852 m, 1 hp = 745.7 W, 1 lb = 0.453592 kg]]",
+        "Flight level is pressure altitude in hundreds of feet: [[FL350 = 35 000 ft = 10 668 m]]",
+        "Helicopter dead-man zone: the combination of low speed and low height where autorotation is impossible"
+      ],
+      "do": [
+        "Explain how the pitot-static system gives airspeed (total minus static pressure), altitude (static pressure through ISA) and vertical speed (rate of change of static pressure)",
+        "Tell QNH, QFE and flight levels apart: flight levels use 1013.25 hPa above the transition altitude",
+        "Compute the incompressible airspeed from a pitot tube: [[V = √(2 (p_t - p) / ρ)]]",
+        "Say why large manned balloons use hot air rather than helium: cheaper and controllable by reheating",
+        "Match each cockpit display to its job: the PFD for attitude and speed, the navigation display for the route, EICAS for engine and system state",
+        "Place the record aircraft on the speed scale (supersonic, hypersonic) and name the limit they met: heating and materials"
+      ],
+      "pitfalls": [
+        "Mixing up QNH, QFE and the standard setting: only above the transition altitude do flight levels count from 1013.25 hPa",
+        "Spending revision time here before the calculations are secure: the topic is asked in 3 of 17 papers, and then as a short question"
+      ]
+    },
+    {
+      "name": "Atmosphere (ISA) and airspeeds",
+      "lectures": [
+        "Summary pages 1 to 3 and 18"
+      ],
+      "timeShare": 19,
+      "importance": "essential",
+      "know": [
+        "Perfect gas [[p = ρ R T with R = 287 J/kgK]] and the hydrostatic equation dp = -ρ g dh",
+        "ISA sea level: [[p_0 = 101325 Pa, T_0 = 288.15 K, ρ_0 = 1.225 kg/m^3]]",
+        "Lapse rates: [[0-11 km -6.5, 11-20 km 0, 20-32 km +1.0, 32-47 km +2.8 K/km]]",
+        "Gradient layer: [[p/p_1 = (T/T_1)^{-g_0/(a R)}]], with ρ/ρ_1 = (T/T_1)^{-g_0/(a R) - 1} and an exponent of 5.2559 for a = -0.0065",
+        "Isothermal layer (11-20 km, T = 216.65 K): [[p/p_1 = ρ/ρ_1 = exp(-g_0 (h - h_1) / (R T))]], so h = h_1 - (R T / g_0) ln(p/p_1)",
+        "Values at 11 km: T = 216.65 K, ρ = 0.3639 kg/m^3; the papers use p of about 22 626 to 22 632 Pa",
+        "Airspeeds: IAS is about EAS (same dynamic pressure at ρ_0), TAS is the real speed through the air; [[V_EAS = V_TAS √(ρ/ρ_0), a = √(γ R T), M = V_TAS / a]]",
+        "Geometric against geopotential altitude, because gravity falls with height: h = R_e / (R_e + h_g) h_g, with R_e the Earth radius"
+      ],
+      "do": [
+        "Find density, pressure and temperature at a given flight level, choosing the layer first",
+        "Do the inverse: find the flight level from a given pressure or density in the troposphere or the isothermal layer",
+        "Convert between EAS and TAS and find the Mach number from TAS",
+        "Work out lift, required gas volume and maximum altitude of a gas or hot-air balloon: [[L = V ρ g (1 - M_gas / M_air)]] for gas, L = V ρ g ΔT / (T + ΔT) for hot air",
+        "Convert before anything else: feet to metres, knots to metres per second, pounds to kilograms and then to newtons through g",
+        "Give the answer in three significant digits, as the introductory problem asks"
+      ],
+      "pitfalls": [
+        "Using the layer formula of the wrong layer: decide first whether the flight level is below or above 11 km",
+        "Converting ft, kts and lb carelessly: papers ask for three significant digits",
+        "Using the local density with a stall speed given in IAS or EAS: that speed goes with ρ_0",
+        "Forgetting that a mass in pounds must be converted and multiplied by g before it is a weight"
+      ]
+    },
+    {
+      "name": "Propulsion",
+      "lectures": [
+        "Summary pages 9 to 11 and 37 to 39"
+      ],
+      "timeShare": 29,
+      "importance": "useful",
+      "know": [
+        "Thrust is the rate of change of momentum of the air: [[T = ṁ (V_j - V_0), ṁ = ρ A_inlet V_0]]",
+        "Airbreathing engines have four stages: intake, compression, combustion, exhaust",
+        "Engine types: piston/propeller, turboprop, turbojet (with afterburner), turbofan (bypass ratio), ramjet, pulsejet, rocket",
+        "Power: available [[P_a = T V_0]], jet power P_j = 1/2 ṁ (V_j^2 - V_0^2); propulsive efficiency [[η_j = 2 / (1 + V_j/V_0)]]",
+        "Big slow jets (high bypass) are efficient and quieter because V_j is close to V_0; total efficiency is η_th times η_j",
+        "Propeller: P_a = η_pr P_br = T V; blade pitch is fine for take-off, coarse for cruise, feathered or reversed",
+        "Fuel flow: jet F = c_T T per newton of thrust; propeller F = c_P P_br; as used in the exams, T = T_0 ρ/ρ_0 with altitude",
+        "A jet gives about constant thrust with speed; a propeller gives about constant power, with thrust falling as speed rises"
+      ],
+      "do": [
+        "Find the mass flow through an engine inlet in cruise",
+        "Find the exhaust speed from the required thrust, and the hot and cold (bypass) exhaust speeds",
+        "Compare the propulsive efficiency of two and four engines",
+        "Find turboprop efficiency from thrust, speed and shaft power",
+        "Divide the thrust of the aircraft over its engines before the mass flow, since thrust and mass flow are per engine",
+        "Compare engine types by how thrust or power changes with speed and by their propulsive efficiency"
+      ],
+      "pitfalls": [
+        "Using the jet speed instead of the flight speed V_0 for the inlet mass flow",
+        "Using total thrust or power where the question asks per engine",
+        "Forgetting that more engines add weight: a four-engine version flies at a higher C_L and has more induced drag"
+      ]
+    },
+    {
+      "name": "Materials and weight",
+      "lectures": [
+        "Summary pages 12 and 14 to 16"
+      ],
+      "timeShare": 12,
+      "importance": "important",
+      "know": [
+        "The design goal is minimum empty weight for maximum payload and fuel; the snowball effect means one weight saving causes further savings",
+        "Empty weight covers structure, systems, crew and operational items",
+        "Specific properties (divided by density) count, not absolute strength or stiffness",
+        "Material groups: metal alloys and composites are used; pure polymers (low strength and stiffness) and ceramics (brittle) hardly at all",
+        "Metals are isotropic, elastic then plastic, ductile, cheap and easy to process; composites are anisotropic, linear elastic to failure and have high specific properties",
+        "Stress, strain, modulus: [[σ = F/A, ε = ΔL/L_0, E = σ/ε]]",
+        "Rule of mixtures with fibre volume fraction V_f: [[σ_UD = V_f σ_f + (1 - V_f) σ_m]] and ρ_c = V_f ρ_f + (1 - V_f) ρ_m",
+        "Lightest tension bar: m = ρ A L = (ρ/σ) F L, so minimise ρ/σ; allowable stress from an allowed strain is σ_allow = E ε_allow"
+      ],
+      "do": [
+        "Find the strength of a UD or cross-ply composite with the rule of mixtures",
+        "Read stress and strain at yield, maximum load and failure from a tensile test",
+        "Pick the stiffest material (highest E) and the lightest bar or panel for a given load",
+        "Explain the effect of fibre volume and loading across the fibres: strength and E drop, elongation rises",
+        "Turn a fibre share per direction into a strength: the fibres carry their share of that direction and the resin the rest",
+        "Get the allowable stress by dividing by the safety factor, or from E times the allowed strain"
+      ],
+      "pitfalls": [
+        "Comparing absolute instead of specific properties when choosing a material",
+        "Treating a composite as isotropic: along and across the fibres strength and stiffness differ strongly",
+        "Mixing up the strength of the resin and of the fibres when only some layers point along the load"
+      ]
+    },
+    {
+      "name": "Structures",
+      "lectures": [
+        "Summary pages 12 to 14"
+      ],
+      "timeShare": 15,
+      "importance": "important",
+      "know": [
+        "A structure carries loads, protects payload and systems and is a framework for systems; it needs strength, stiffness, low weight, durability and low cost",
+        "A truss becomes a beam: girders carry bending, diagonals or a web plate carry shear; a sandwich acts as a beam with face sheets as girders and the core carrying shear",
+        "Primary structure element (PSE): failure is catastrophic, such as the wing or tail; non-PSE parts are fairings and hatches",
+        "Fail safe means [[several load paths, one may fail]]; safe life means [[every element lasts the whole life]]",
+        "Limit load is the highest load expected once in a lifetime, with no permanent damage; [[ultimate load = safety factor × limit load]]",
+        "Thin-walled cylinder: [[σ_hoop = Δp R / t, σ_long = Δp R / (2 t)]], so the hoop stress is twice the longitudinal one",
+        "Required thickness for one load direction: t = P / (σ_allow w); design stress σ_allow = σ_failure / SF",
+        "Truss bars: [[look for zero-force bars first]], then joint equilibrium; a bar is added or doubled to give a second load path"
+      ],
+      "do": [
+        "Find tension, compression or zero-force bars in a truss from joint equilibrium",
+        "Say which bars to add or double to make a truss fail safe or safe life",
+        "Find the panel thickness under two in-plane loads, metal against UD composite",
+        "Find fuselage skin thickness under cabin pressure",
+        "Find the break location and force of a tension specimen, which breaks at its smallest section",
+        "Work out the weight of a panel from density, area and thickness and compare a metal with a composite version"
+      ],
+      "pitfalls": [
+        "A metal panel needs the larger of the two thicknesses, not their sum; a UD composite needs one layer per direction, added",
+        "Mixing mm and m in Δp R / σ",
+        "Taking a bar for loaded without checking joint equilibrium, which often shows it carries nothing",
+        "Confusing limit and ultimate load: the ultimate load is the limit load times the safety factor"
+      ]
+    }
+  ],
+  "prerequisites": [
+    "Secondary-school mechanics: forces, equilibrium and free-body diagrams",
+    "Basic thermodynamics of a perfect gas, such as p = ρ R T and the first law",
+    "Working in SI units and converting feet, knots and pounds",
+    "Stress and strain as force per area and relative elongation"
+  ],
+  "practical": null,
+  "studyAdvice": [
+    "Start with the atmosphere and the airspeeds: they open the introductory problem of 13 of 17 papers, and everything in flight mechanics needs the density they give.",
+    "Make unit conversion a habit: feet, knots, nautical miles, pounds and horsepower are printed on the paper, and the answers are wanted in three significant digits.",
+    "Practise the engine questions as a short chain: thrust per engine, inlet mass flow at the flight speed, exhaust speed, then propulsive efficiency.",
+    "Materials and structures is a full problem of every recent paper and about 19 percent of all exam points. Learn rule of mixtures, hoop stress, panel thickness and the definitions of fail safe, safe life, limit and ultimate load.",
+    "Leave history, aircraft types and engine cycles until the calculation topics are secure: they are asked rarely and never calculated."
+  ]
+}

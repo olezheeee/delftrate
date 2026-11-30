@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { partSlug } from "@/lib/part-pages";
 import { loadCourseFiles } from "@/lib/courseImport/schema";
 import {
   HOURS_PER_ECTS,
@@ -136,6 +137,11 @@ describe.each(withParts)("%s, booklets per part", (code) => {
     expect(manifest.course).toBe(code);
     expect(existsSync(join(ROOT, code, "knowledge.json")), "knowledge.json beside parts.json").toBe(false);
     expect(existsSync(join(ROOT, code, "exams.json")), "exams.json beside parts.json").toBe(false);
+  });
+
+  // The page finds a part by the slug of its name, so a folder named otherwise would never be found.
+  it(`${code}: each slug is the slug of its part's name`, () => {
+    expect(manifest.parts.every((part) => part.slug === partSlug(part.name))).toBe(true);
   });
 
   it.each(manifest.parts.map((part) => [part.slug, part] as const))("%s: holds only its booklets", (slug) => {

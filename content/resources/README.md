@@ -86,9 +86,10 @@ the same numbers are made a little differently:
   that can be more than six, and the papers are older (mostly 2010 to 2020); `basis.note`
   says so.
 - **Two halves**: a course examined in two halves has either one pair of booklets or one
-  pair per part. Calculus I has a pair per part (see "Booklets per part"). Physics still has
-  one pair, with each half's shares scaled by one half, and can move to per-part booklets the
-  same way.
+  pair per part. Calculus I and Introduction to Aerospace Engineering-I (AE1110-I: General,
+  Aerodynamics, Flight mechanics) have a pair per part (see "Booklets per part"). Physics still
+  has one pair, with each half's shares scaled by one half, and can move to per-part booklets
+  the same way.
 
 ## Booklets per part
 
@@ -110,6 +111,8 @@ content/resources/WI1421LR/
 - **The manifest** `parts.json` has exactly two keys: `course` (the folder's code) and
   `parts`, 2 to 8 entries of exactly `slug` and `name`. A `slug` is lower-case words joined
   by hyphens (`part-a`), at most 30 characters, unique; it is also the name of the folder.
+  It must be the slug of the part's name (lower case, words joined by hyphens: "Flight mechanics"
+  gives `flight-mechanics`), because the part's page uses the same address word.
   A `name` is plain text (no `[[marks]]`), at most 60 characters, unique ignoring case.
 - **The manifest names are the course's part names in `data/courses`, in order.**
   `content.test.ts` compares them with the `parts` of the course in `data/courses/<programme>.json`.

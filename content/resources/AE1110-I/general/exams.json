@@ -1,0 +1,227 @@
+{
+  "course": "AE1110-I",
+  "title": "Introduction to Aerospace Engineering-I, General",
+  "available": true,
+  "summary": "The part of the exam that tests the atmosphere and airspeeds, engines, materials and structures. Atmosphere and engines are the chain that opens the introductory problem; materials and structures is a full problem of every paper since 2016. Calculations are numeric and in three significant digits, next to short definitions. About 30 percent of all exam points belong to this part.",
+  "basis": {
+    "papers": [
+      {
+        "name": "Resit January 2020",
+        "year": 2020,
+        "kind": "resit",
+        "questions": 4,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Exam January 2019",
+        "year": 2019,
+        "kind": "other",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam November 2018",
+        "year": 2018,
+        "kind": "endterm",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Resit January 2018",
+        "year": 2018,
+        "kind": "resit",
+        "questions": 4,
+        "points": 100,
+        "minutes": 240
+      },
+      {
+        "name": "Resit January 2017",
+        "year": 2017,
+        "kind": "resit",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Exam November 2016",
+        "year": 2016,
+        "kind": "endterm",
+        "questions": 4,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Resit January 2016",
+        "year": 2016,
+        "kind": "resit",
+        "questions": 4,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Exam October 2015",
+        "year": 2015,
+        "kind": "endterm",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Resit January 2015",
+        "year": 2015,
+        "kind": "resit",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Exam October 2014",
+        "year": 2014,
+        "kind": "endterm",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Resit January 2014",
+        "year": 2014,
+        "kind": "resit",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Exam October 2013",
+        "year": 2013,
+        "kind": "endterm",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Resit January 2013",
+        "year": 2013,
+        "kind": "resit",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Exam November 2012",
+        "year": 2012,
+        "kind": "endterm",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Resit January 2012",
+        "year": 2012,
+        "kind": "resit",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Resit January 2011",
+        "year": 2011,
+        "kind": "resit",
+        "questions": 5,
+        "points": 90,
+        "minutes": null
+      },
+      {
+        "name": "Exam November 2010",
+        "year": 2010,
+        "kind": "endterm",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      }
+    ],
+    "note": "17 papers of 2010 to 2020 with solutions; January 2020 has only its solutions, and its Problem 1 weight of 30 is inferred. Each paper holds all three parts, so questions and points are those of the whole paper. Shares are this part's topic points over 513 of the 1690 points counted; unscored sub-parts got equal splits (48 percent of points), so shares are approximate. Question types are a rough estimate for this part. All papers are older than the present course."
+  },
+  "format": {
+    "mode": "Written exam with open numeric questions and derivations; each problem on its own answer sheet since 2018",
+    "duration": "3 hours on the November 2018 and January 2019 sheets (13:30 to 16:30); the January 2018 sheet shows 13:30 to 17:30",
+    "structure": "One paper of 4 problems and 100 points since January 2016 (5 problems before). This part's topics sit in two of them: the introductory problem (atmosphere, engines, with performance and stability from other parts) and the materials and structures problem, which carried 32 and 18 points on the 2018 and 2019 papers.",
+    "grading": "The grade formula and pass mark are not stated in the papers. Problem 1 answers must be given in three significant digits.",
+    "aids": "A programmable calculator is allowed if its memory is cleared or it is in test mode; constants, ISA data and the drag polar are printed on the paper."
+  },
+  "topicWeights": [
+    {
+      "topic": "Structures",
+      "share": 33,
+      "appearsIn": 14,
+      "asks": "A truss with zero-force bars and member forces, fail safe against safe life, limit against ultimate load, panel thickness under two loads in metal and UD composite, fuselage skin under cabin pressure, and where a tension specimen breaks."
+    },
+    {
+      "topic": "Materials and weight",
+      "share": 28,
+      "appearsIn": 14,
+      "asks": "Short definitions (isotropic, specific properties, snowball effect, material groups), the stiffest or lightest material, rule of mixtures for UD and cross-ply composites, and stress, strain and failure from a tensile test."
+    },
+    {
+      "topic": "Atmosphere (ISA) and airspeeds",
+      "share": 24,
+      "appearsIn": 13,
+      "asks": "Density and pressure at a flight level or the flight level from a given pressure or density, then TAS and EAS from Mach, and stall speed and C_{L,max} with the right density. It opens the introductory problem."
+    },
+    {
+      "topic": "Propulsion",
+      "share": 11,
+      "appearsIn": 5,
+      "asks": "Thrust per engine and inlet mass flow in cruise, exhaust speed, propulsive efficiency, and a comparison of two against four engines or a turboprop. Part of the introductory problem."
+    },
+    {
+      "topic": "History, aircraft types and instruments",
+      "share": 4,
+      "appearsIn": 3,
+      "asks": "Almost never asked on its own: short questions on aircraft types and instruments in 3 of 17 papers, the last in October 2015."
+    }
+  ],
+  "questionTypes": [
+    {
+      "type": "Numerical calculation from given data",
+      "share": 55,
+      "description": "ISA to TAS and EAS, thrust per engine and propulsive efficiency, panel thickness, hoop stress or a composite strength; usually in three significant digits."
+    },
+    {
+      "type": "Short explanation or definition",
+      "share": 30,
+      "description": "Why specific properties count, isotropic against anisotropic, the snowball effect, fail safe against safe life, limit against ultimate load, which material to choose."
+    },
+    {
+      "type": "Truss and design reasoning",
+      "share": 15,
+      "description": "Zero-force bars and member forces under a load, which bars to add or double for fail safe or safe life, where a tension specimen breaks."
+    }
+  ],
+  "recurring": [
+    "The atmosphere comes first in the introductory problem: density and pressure at a flight level, or the flight level from a given pressure or density, then TAS and EAS; it appeared in 13 of 17 papers.",
+    "The engine part chains cruise [[C_L = W / (1/2 ρ V^2 S)]] (from the flight mechanics side), thrust per engine, inlet mass flow, exhaust speed and propulsive efficiency; two against four engines was asked in November 2018.",
+    "Every paper has a materials and structures problem: rule of mixtures for a UD or cross-ply laminate, panel thickness under two loads, fuselage skin under cabin pressure, a truss and the fail safe against safe life definitions.",
+    "Short definitions fill the rest: isotropic, specific properties, material groups and the empty-weight methods.",
+    "History, aircraft types and instruments appeared in only 3 of 17 papers, the last time in October 2015."
+  ],
+  "trends": [
+    "Papers moved from five problems (2010 to 2015) to four of 100 points from January 2016, with materials and structures a full problem since then.",
+    "Since 2018 every problem has its own answer sheet and lecturer, and answers of Problem 1 are demanded in three significant digits."
+  ],
+  "strategy": [
+    "Drill the introductory chain as one sequence from flight level to propulsive efficiency, since it opens the introductory problem: 11 to 32 points on the last four papers.",
+    "Secure materials and structures: about 19 percent of all points for short formulas and definitions, and mostly easy or medium rows.",
+    "Learn the definitions word for word in your own formulation: fail safe, safe life, limit load, ultimate load, specific properties.",
+    "Leave history and engine cycles until last; they are rarely asked and never calculated."
+  ],
+  "pitfalls": [
+    "Using the local density with a stall speed given in IAS or EAS: [[that speed goes with ρ_0]].",
+    "Forgetting conversions from feet, knots and pounds, or leaving out g when the mass is in pounds.",
+    "Giving total instead of per-engine thrust or power, or using the jet speed for the inlet mass flow.",
+    "Adding the two thicknesses of a metal panel where the larger one is needed, or mixing mm and m in the hoop stress.",
+    "Not giving the requested number of significant digits."
+  ]
+}
