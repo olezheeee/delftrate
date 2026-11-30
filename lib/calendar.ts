@@ -36,6 +36,45 @@ export type CourseNumbers = { score: number | null; load: number | null; teach: 
 // The numbers of a part's tile, and whether its load and score are those of the whole course.
 export type PartNumbers = CourseNumbers & { borrowed: boolean };
 
+// One decimal, as on the course's own page. A full 10 is written without it: "10.0" does
+// not fit in a small circle.
+export function tenth(value: number): string {
+  const text = value.toFixed(1);
+  return text === "10.0" ? "10" : text;
+}
+
+// The names of the numbers in the text a screen reader gets, in the order of the circles.
+const RATING_NAMES = [
+  { kind: "score", name: "difficulty" },
+  { kind: "load", name: "subject load" },
+  { kind: "teach", name: "professor" },
+] as const satisfies readonly { kind: keyof CourseNumbers; name: string }[];
+
+// For a screen reader, which gets the numbers in the link's name instead of the circles.
+// A number that is not shown yet is said as "not enough votes yet", never as the "?" on screen.
+// A part that shows the numbers of its whole course says so, once, naming only the borrowed
+// numbers it shows (its difficulty and load: see partNumbers()).
+export function ratingText(numbers: CourseNumbers & { borrowed?: boolean }): string {
+  const known: string[] = [];
+  const missing: string[] = [];
+  const borrowed: string[] = [];
+  for (const { kind, name } of RATING_NAMES) {
+    const value = numbers[kind];
+    if (value === null) {
+      missing.push(name);
+    } else {
+      known.push(`${name} ${tenth(value)}`);
+      if (numbers.borrowed && kind !== "teach") borrowed.push(name);
+    }
+  }
+  if (known.length === 0) return "not enough votes yet";
+  return (
+    `${known.join(", ")} out of 10` +
+    (borrowed.length > 0 ? `, ${borrowed.join(" and ")} of the whole course` : "") +
+    (missing.length > 0 ? `, not enough votes yet for ${missing.join(" and ")}` : "")
+  );
+}
+
 // The numbers a part's tile shows. calendar_part_scores() counts only ratings of the part
 // itself, so a course that has just been split into parts would lose the numbers it had
 // from earlier student ratings and manual votes. So while a part has no load of its own,

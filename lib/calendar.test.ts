@@ -9,6 +9,8 @@ import {
   parseChoice,
   partNumbers,
   partScoreKey,
+  ratingText,
+  tenth,
   type CalendarCourse,
 } from "./calendar";
 import { safeNextPath } from "./auth/routes";
@@ -274,6 +276,65 @@ describe("the numbers of a part's tile", () => {
       teach: 7,
       borrowed: false,
     });
+  });
+});
+
+describe("how a number is written", () => {
+  it("has one decimal, and a full 10 has none", () => {
+    expect(tenth(7)).toBe("7.0");
+    expect(tenth(5.44)).toBe("5.4");
+    expect(tenth(10)).toBe("10");
+    expect(tenth(9.96)).toBe("10");
+  });
+});
+
+describe("the text a screen reader gets for a tile's numbers", () => {
+  it("says there are not enough votes when nothing is shown", () => {
+    expect(ratingText({ score: null, load: null, teach: null })).toBe("not enough votes yet");
+    expect(ratingText({ score: null, load: null, teach: null, borrowed: false })).toBe("not enough votes yet");
+  });
+
+  it("names all three numbers, with 10 written as in the circles", () => {
+    expect(ratingText({ score: 5.44, load: 10, teach: 8, borrowed: false })).toBe(
+      "difficulty 5.4, subject load 10, professor 8.0 out of 10",
+    );
+    // A course tile has no borrowed flag.
+    expect(ratingText({ score: 5, load: 6, teach: 7 })).toBe("difficulty 5.0, subject load 6.0, professor 7.0 out of 10");
+  });
+
+  it("says which numbers are missing", () => {
+    expect(ratingText({ score: null, load: 7, teach: null, borrowed: false })).toBe(
+      "subject load 7.0 out of 10, not enough votes yet for difficulty and professor",
+    );
+  });
+
+  it("says once that a part shows its whole course, and still names what is missing", () => {
+    const text = ratingText({ score: 5, load: 6, teach: null, borrowed: true });
+    expect(text).toBe(
+      "difficulty 5.0, subject load 6.0 out of 10, difficulty and subject load of the whole course, not enough votes yet for professor",
+    );
+    expect(text.match(/of the whole course/g)).toHaveLength(1);
+  });
+
+  it("calls only the borrowed numbers it shows those of the whole course", () => {
+    // The whole course has a load but no score yet: the difficulty is not claimed.
+    expect(ratingText({ score: null, load: 6, teach: 7, borrowed: true })).toBe(
+      "subject load 6.0, professor 7.0 out of 10, subject load of the whole course, not enough votes yet for difficulty",
+    );
+    expect(ratingText({ score: null, load: 6, teach: null, borrowed: true })).toBe(
+      "subject load 6.0 out of 10, subject load of the whole course, not enough votes yet for difficulty and professor",
+    );
+  });
+
+  it("reads the tile of a part that borrows its course's numbers as partNumbers() builds it", () => {
+    expect(ratingText(partNumbers({ score: 5.4, load: 7.4, teach: 9.2 }, undefined))).toBe(
+      "difficulty 5.4, subject load 7.4, professor 9.2 out of 10, difficulty and subject load of the whole course",
+    );
+    expect(ratingText(partNumbers(undefined, undefined))).toBe("not enough votes yet");
+  });
+
+  it("never says the question mark", () => {
+    expect(ratingText({ score: null, load: 7, teach: null })).not.toContain("?");
   });
 });
 

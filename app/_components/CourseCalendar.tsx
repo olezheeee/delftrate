@@ -17,6 +17,8 @@ import {
   parseChoice,
   partNumbers,
   partScoreKey,
+  ratingText,
+  tenth,
   type CalendarCourse,
   type CalendarPart,
   type Choice,
@@ -49,24 +51,6 @@ const CIRCLES = [
   { kind: "load", name: "Subject load" },
   { kind: "teach", name: "Professor" },
 ] as const satisfies readonly { kind: keyof CourseNumbers; name: string }[];
-
-// One decimal, as on the course's own page. A full 10 is written without it: "10.0" does
-// not fit in a small circle.
-function tenth(value: number): string {
-  const text = value.toFixed(1);
-  return text === "10.0" ? "10" : text;
-}
-
-// For a screen reader, which gets the numbers in the link's name instead of the circles.
-// A part that shows the numbers of its whole course says so.
-function ratingText(numbers: PartNumbers): string {
-  const parts = CIRCLES.flatMap(({ kind, name }) => {
-    const value = numbers[kind];
-    return value === null ? [] : [`${name.toLowerCase()} ${tenth(value)}`];
-  });
-  if (parts.length === 0) return "not rated yet";
-  return `${parts.join(", ")} out of 10${numbers.borrowed ? ", difficulty and subject load of the whole course" : ""}`;
-}
 
 // The choice an address names. An address that names no programme leaves it to what the
 // server sent: nothing, or the programme and year of the user's own profile.
@@ -217,7 +201,7 @@ export function CourseCalendar({
               {name}
             </span>
           ))}
-          <span>Blue: a light subject, a strong professor. A dash: too few votes so far.</span>
+          <span>Blue: a light subject, a strong professor. A question mark: too few votes so far.</span>
         </p>
       ) : (
         <p className={styles.hint}>The ratings are not available right now. Try again in a moment.</p>
@@ -373,14 +357,14 @@ function Overall({ score, whole = false }: { score: number | null; whole?: boole
       }
       style={score === null ? undefined : ({ "--tone": difficultyColour(score) } as CSSProperties)}
     >
-      <b aria-hidden="true">{text ?? "–"}</b>
+      <b aria-hidden="true">{text ?? "?"}</b>
       <span aria-hidden="true">/10</span>
     </span>
   );
 }
 
 // One circle: a ring filled as far as the number goes (out of 10), with the number inside.
-// Empty with a dash while there are too few votes. The number takes the colour of what it
+// Empty with a question mark while there are too few votes. The number takes the colour of what it
 // says: blue for a light subject or a strong professor, warm for the opposite.
 function Ring({ kind, value, whole = false }: { kind: "load" | "teach"; value: number | null; whole?: boolean }) {
   const name = CIRCLES.find((circle) => circle.kind === kind)!.name;
@@ -412,7 +396,7 @@ function Ring({ kind, value, whole = false }: { kind: "load" | "teach"; value: n
           />
         )}
       </svg>
-      <b aria-hidden="true">{text ?? "–"}</b>
+      <b aria-hidden="true">{text ?? "?"}</b>
     </span>
   );
 }
