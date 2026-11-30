@@ -247,17 +247,21 @@ export function ratingLock(args: {
   return null;
 }
 
-export function ratingLockMessage(lock: RatingLock, courseProgramme: string): string {
+// `noun` is what the page shows: "part" on the page of a part that is a subject of its own (AE1110-I).
+// The programme and curriculum belong to the whole course, so those two sentences keep "course".
+export function ratingLockMessage(lock: RatingLock, courseProgramme: string, noun: "course" | "part" = "course"): string {
   switch (lock.kind) {
     case "other-programme":
       return `You can rate only courses of your own programme. This one is part of ${programmeName(courseProgramme)}.`;
     case "other-curriculum":
       return `You can rate only courses of your own curriculum. Students who started before ${lock.cohort} did not take this course.`;
     case "later-year":
-      return `You can rate this course once you have taken it. It is a year-${lock.year} course.`;
+      return `You can rate this ${noun} once you have taken it. It is a year-${lock.year} course.`;
     case "not-finished":
-      return lock.from === null ? NOT_FINISHED : `You can rate this course from ${formatDay(lock.from)}, after its exam week.`;
+      return lock.from === null
+        ? `You can rate this ${noun} once it has finished.`
+        : `You can rate this ${noun} from ${formatDay(lock.from)}, after its exam week.`;
     case "no-professor":
-      return "This course can be rated once a professor is listed for it.";
+      return `This ${noun} can be rated once a professor is listed for it.`;
   }
 }

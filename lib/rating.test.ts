@@ -315,6 +315,24 @@ describe("ratingLock", () => {
       "You can rate this course once you have taken it. It is a year-3 course.",
     );
   });
+
+  it("says part instead of course on a part's page, and nothing else changes", () => {
+    expect(ratingLockMessage({ kind: "not-finished", from: "2026-11-07" }, "AE", "part")).toBe(
+      "You can rate this part from 7 November, after its exam week.",
+    );
+    expect(ratingLockMessage({ kind: "not-finished", from: null }, "AE", "part")).toBe(
+      "You can rate this part once it has finished.",
+    );
+    expect(ratingLockMessage({ kind: "later-year", year: 2 }, "AE", "part")).toBe(
+      "You can rate this part once you have taken it. It is a year-2 course.",
+    );
+    expect(ratingLockMessage({ kind: "no-professor" }, "AE", "part")).toBe(
+      "This part can be rated once a professor is listed for it.",
+    );
+    for (const lock of [{ kind: "other-programme" }, { kind: "other-curriculum", cohort: 2024 }] as const) {
+      expect(ratingLockMessage(lock, "AE", "part")).toBe(ratingLockMessage(lock, "AE"));
+    }
+  });
 });
 
 describe("parseRating with parts", () => {

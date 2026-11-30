@@ -1,0 +1,57 @@
+// Pure helpers for the pages of a course's parts. No imports on purpose: lib/calendar.ts imports
+// this file and lib/vote-details.ts imports lib/calendar.ts, so any import here could make a cycle.
+
+// "Flight mechanics" -> "flight-mechanics". Lower case, accents removed, every run of other
+// characters one "-", at most 30 characters (the longest slug a booklet folder may have).
+export function partSlug(name: string): string {
+  return name
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 30)
+    .replace(/-+$/g, "");
+}
+
+// Whether a course's parts are separate subjects with a page each: at least 2 parts, all in the
+// same quarter (AE1110-I). Parts in different quarters (Calculus I, Physics) can be taken apart
+// and are rated together on the course page.
+export function partsHaveOwnPages(parts: readonly { quarter: number }[]): boolean {
+  return parts.length >= 2 && parts.every((part) => part.quarter === parts[0].quarter);
+}
+
+// The part whose slug is `slug`. Null when none matches, and also when two parts share the slug,
+// because the address then cannot tell them apart.
+export function findPartBySlug<T extends { name: string }>(parts: readonly T[], slug: string): T | null {
+  if (slug === "") return null;
+  const found = parts.filter((part) => partSlug(part.name) === slug);
+  return found.length === 1 ? found[0] : null;
+}
+
+export function partPagePath(code: string, partName: string): string {
+  return `/courses/${encodeURIComponent(code)}/part/${partSlug(partName)}`;
+}
+
+// Where a booklet of a part leads back to: the part's own page, when the course's parts are
+// separate subjects and the slug names one of them; otherwise undefined, and the booklet leads
+// back to the course.
+export function partBackLink(
+  code: string,
+  parts: readonly { name: string; quarter: number }[],
+  slug: string,
+): { href: string; label: string } | undefined {
+  if (!partsHaveOwnPages(parts)) return undefined;
+  const found = findPartBySlug(parts, slug);
+  return found ? { href: partPagePath(code, found.name), label: `${code} · ${found.name}` } : undefined;
+}
+
+// The part a lecturer link (?professor=<id>) belongs to: the first part, in course order, that
+// that lecturer teaches. Null for anything that is not a known id.
+export function partForProfessor<T extends { lecturers: readonly { id: string }[] }>(
+  parts: readonly T[],
+  professorId: string | string[] | undefined,
+): T | null {
+  if (typeof professorId !== "string") return null;
+  return parts.find((part) => part.lecturers.some((lecturer) => lecturer.id === professorId)) ?? null;
+}

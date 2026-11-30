@@ -33,6 +33,27 @@ export async function courseExists(code: string): Promise<boolean> {
   return data !== null;
 }
 
+// The parts of a course by name and quarter, in order; null when no course has this code. For
+// a page under a course that only needs to know whether its parts have pages (a booklet).
+export async function getCoursePartList(code: string): Promise<{ name: string; quarter: number }[] | null> {
+  const supabase = await createClient();
+  const { data: course, error } = await supabase.from("courses").select("id").eq("code", code).maybeSingle();
+  if (error) throw new Error(`The course could not be read: ${error.message}`);
+  if (!course) return null;
+  const { data, error: partError } = await supabase
+    .from("course_parts")
+    .select("name, quarter")
+    .eq("course_id", course.id)
+    .order("position");
+  if (partError) {
+    // A database without the parts migrations shows every course whole, as the course page does.
+    if (!isMissingTable(partError)) throw new Error(`The parts could not be read: ${partError.message}`);
+    console.error("Course parts left out: the table is missing.", partError.message);
+    return [];
+  }
+  return data;
+}
+
 // Null when no course has this code.
 export async function getCourseSheet(
   code: string,

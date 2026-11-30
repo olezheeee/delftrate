@@ -88,6 +88,10 @@ in the quarter of its exam, so `quarter` should be the exam's quarter. Add
 - `professors`: at least one name, no repeats within the part, and every name
   must also be in the course's own `professors` list.
 - The same lecturer may appear in several parts.
+- When every part of a course is in the same quarter, each part is a subject of its own: it gets
+  its own page at `/courses/<code>/part/<slug>` (the slug is the name in lower case with hyphens,
+  such as `flight-mechanics`), rated on its own. Renaming such a part changes its address. Parts in
+  different quarters share the course page.
 - When it is not known which lecturers teach which part, list every lecturer of the course on each
   part. The site then names no lecturer for that part, and the part's score uses the best-rated of
   them, the same as the course's.

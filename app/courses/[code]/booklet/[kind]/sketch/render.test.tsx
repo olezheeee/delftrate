@@ -332,3 +332,22 @@ describe("the link across", () => {
     expect(html).toContain(`href="/courses/${knowledge.course}/booklet/exams"`);
   });
 });
+
+describe("the link back", () => {
+  const { knowledge, exams } = load(courses[0]);
+  const back = { href: `/courses/${knowledge.course}/part/general`, label: `${knowledge.course} · General` };
+
+  it("leads to the given page, with its label, in both booklets", () => {
+    for (const html of [
+      renderToStaticMarkup(<SketchKnowledge knowledge={knowledge} exams={exams} back={back} />),
+      renderToStaticMarkup(<SketchExam exams={exams} knowledge={knowledge} back={back} />),
+    ]) {
+      expect(html).toContain(`<a href="${back.href}">← ${back.label}</a>`);
+    }
+  });
+
+  it("leads to the course without one", () => {
+    const html = renderToStaticMarkup(<SketchKnowledge knowledge={knowledge} exams={exams} />);
+    expect(html).toContain(`<a href="/courses/${knowledge.course}">← ${knowledge.course}</a>`);
+  });
+});

@@ -129,6 +129,31 @@ describe("submit_part_rating", () => {
     expect(await one("select count(*)::int from public.subject_ratings where user_id = $1", [student])).toBe(1);
   });
 
+  // What the page of one part posts (AE1110-I): that part alone, with that part's lecturer.
+  it("rates one part with its own lecturer and leaves the other parts and lecturers alone", async () => {
+    await ratePart(student, [partA], [[2, 2, 2]], { professor: ada, prof: [5, 5, 5] });
+    await ratePart(student, [partB], [[9, 9, 9]], { professor: bob, prof: [9, 9, 9] });
+    await ratePart(student, [partA], [[4, 4, 4]], { professor: ada, prof: [6, 6, 6] });
+    const parts = await db.query<Row>(
+      "select part_id, difficulty from public.part_ratings where user_id = $1 order by difficulty",
+      [student],
+    );
+    expect(parts.rows.map((r) => [r.part_id, Number(r.difficulty)])).toEqual([
+      [partA, 4],
+      [partB, 9],
+    ]);
+    const profs = await db.query<Row>(
+      "select professor_id, engagement from public.professor_ratings where user_id = $1 order by engagement",
+      [student],
+    );
+    expect(profs.rows.map((r) => [r.professor_id, Number(r.engagement)])).toEqual([
+      [ada, 6],
+      [bob, 9],
+    ]);
+    // The course rating is the mean over both parts: (4 + 9) / 2 = 6.5.
+    expect(Number((await subjectRow(student))[0].difficulty)).toBe(6.5);
+  });
+
   it("counts the derived course row in rating_counts", async () => {
     await ratePart(student, [partA, partB], [[7, 7, 7], [8, 8, 8]]);
     const counts = (

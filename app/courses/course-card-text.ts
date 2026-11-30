@@ -13,6 +13,18 @@ export const VERDICT_COLOURS: Record<Verdict, string> = {
   "manageable-solo": "#f2b46a",
 };
 
+// "Q2", "Q1–Q3" for quarters in a row, "Q1, Q3" when one is skipped: a range would suggest
+// the course runs in Q2 as well. Empty for no quarters.
+export function quartersText(quarters: readonly number[]): string {
+  if (quarters.length === 0) return "";
+  const sorted = [...quarters].sort((a, b) => a - b);
+  const first = sorted[0];
+  const last = sorted[sorted.length - 1];
+  if (first === last) return `Q${first}`;
+  const inARow = sorted.every((q, i) => i === 0 || q === sorted[i - 1] + 1);
+  return inARow ? `Q${first}–Q${last}` : sorted.map((q) => `Q${q}`).join(", ");
+}
+
 // One decimal, or a question mark for a number that has too few votes so far.
 export function oneDecimal(value: number | null | undefined): string {
   return value === null || value === undefined ? "?" : value.toFixed(1);

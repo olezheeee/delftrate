@@ -1,0 +1,122 @@
+{
+  "course": "AE1110-I",
+  "title": "Introduction to Aerospace Engineering-I, Aerodynamics",
+  "ects": 1,
+  "summary": "The aerodynamics part of Introduction to Aerospace Engineering-I: how a flow is described with continuity, Euler and Bernoulli, what the boundary layer does to drag, how compressible flow behaves in nozzles and tunnels, and how an airfoil becomes a finite wing with downwash and induced drag. In the exam it is one problem that mixes easy pressure-coefficient work with a hard wing chain.",
+  "basis": {
+    "lectures": 0,
+    "description": "A handwritten 48-page course summary from 2017 in the folder. Time shares count its pages by topic (pages that cover two topics were split by area), rescaled to this part's topics: flow equations, compressible flow, airfoils and finite wings. No lecture slides or reader were available.",
+    "caveat": "The 2017 summary is of the course coded AE1110-I; some papers carry the old code AE1101. Spaceflight (AE1110-II) is not included. The split of the course into General, Aerodynamics and Flight mechanics, and the topic each part holds, is an assumption: the sources do not give the course's own division. So is the 1 EC of this part: the 5 EC were divided by the mean of each part's time and exam share (31 percent), rounded so the parts add up to 5 EC; the study guide gives no split."
+  },
+  "topics": [
+    {
+      "name": "Flow equations and viscous flow",
+      "lectures": [
+        "Summary pages 5, 21, 22 and 26 to 29"
+      ],
+      "timeShare": 35,
+      "importance": "important",
+      "know": [
+        "Continuity: [[ρ A V is constant along a stream tube]] (incompressible: A_1 V_1 = A_2 V_2)",
+        "Euler equation from F = m a on a fluid particle: [[dp = -ρ V dV]], for steady flow without friction and gravity",
+        "Bernoulli is Euler with constant density: [[p + 1/2 ρ V^2 = p_t = constant]], only for incompressible flow (M below 0.3)",
+        "Pressure coefficient [[C_p = (p - p_{∞}) / (1/2 ρ V_{∞}^2) = 1 - (V/V_{∞})^2]], equal to 1 at the stagnation point",
+        "Reynolds number Re = ρ V c / μ, with the chord c for airfoils",
+        "Boundary layer: laminar is thin with low friction; turbulent is thick with high friction but resists separation; higher Re moves transition forward",
+        "Profile drag is friction drag plus pressure drag; flat-plate skin friction: [[C_f = 0.074 / Re^{0.2} (turbulent), C_f = 1.328 / √Re (laminar)]]",
+        "Wind tunnel from stagnant air: p_0 - p_1 = 1/2 ρ V_1^2 and A_1/A_2 = V_2/V_1"
+      ],
+      "do": [
+        "Find the local speed or pressure on an airfoil from C_p",
+        "Find the test-section speed of a wind tunnel from a pitot-static tube and the contraction ratio",
+        "Estimate the friction drag of a wing as a flat plate, counting both surfaces: D_f = C_f 1/2 ρ V^2 S per side",
+        "Derive C_p = 1 at the stagnation point from Bernoulli and state the assumptions",
+        "Explain why golf-ball dimples lower drag: a turbulent boundary layer delays separation and shrinks the wake",
+        "Find the Reynolds number in the test section of a wind tunnel and say where the boundary layer becomes turbulent"
+      ],
+      "pitfalls": [
+        "Using Bernoulli where M is above 0.3 or the temperature changes; use the energy equation instead",
+        "Forgetting that a wing has two surfaces when finding friction drag, or taking another length than the mean chord S/b in its Reynolds number",
+        "Leaving out the assumptions of the Euler to Bernoulli derivation: steady, frictionless, no gravity, incompressible",
+        "Using the wrong length in the Reynolds number: the chord for an airfoil, the mean chord S/b for a wing"
+      ]
+    },
+    {
+      "name": "Compressible flow and nozzles",
+      "lectures": [
+        "Summary pages 23 to 26"
+      ],
+      "timeShare": 21,
+      "importance": "essential",
+      "know": [
+        "Enthalpy h = c_p T, c_p - c_v = R, [[γ = c_p/c_v = 1.4 for air]]; isentropic means adiabatic and reversible",
+        "Energy equation along a streamline: [[c_p T + 1/2 V^2 is constant]], so V = √(2 c_p (T_0 - T)); exams give c_p = 1008 for air",
+        "Isentropic relations: [[p_2/p_1 = (ρ_2/ρ_1)^γ = (T_2/T_1)^{γ/(γ - 1)}]]",
+        "Stagnation ratios: [[T_0/T = 1 + (γ - 1)/2 M^2]], p_0/p = (T_0/T)^{γ/(γ - 1)}, ρ_0/ρ = (T_0/T)^{1/(γ - 1)}",
+        "Area-velocity relation dA/A = (M^2 - 1) dV/V: subsonic flow speeds up in a converging duct, supersonic in a diverging one, and M = 1 only at the throat",
+        "Throat: T^{*}/T_0 = 2/(γ + 1) and V^{*} = √(γ R T^{*}); area ratio A/A^{*} = (1/M) [2/(γ + 1) (1 + (γ - 1)/2 M^2)]^{(γ + 1)/(2 (γ - 1))}",
+        "Flow regimes by Mach number up to hypersonic (M above 5); across a shock M, V and total pressure drop while p, T and ρ rise",
+        "Supersonic tunnel for air: [[T_0/T = 1 + 0.2 M^2 and p_0/p = (T_0/T)^{3.5}]], with throat temperature T^{*} = T_0/1.2"
+      ],
+      "do": [
+        "Find the reservoir pressure and temperature, throat speed and expansion ratio of a supersonic wind tunnel",
+        "Find exit temperature and velocity of a rocket nozzle: T_e = T_0 (p_e/p_0)^{(γ - 1)/γ}, then V_e = √(2 c_p (T_0 - T_e))",
+        "Find TAS or Mach number from the stagnation-point temperature",
+        "Find a local speed from a measured temperature on an airfoil",
+        "Decide first whether Bernoulli or the energy equation applies: a Mach number above 0.3 or a change in temperature means the energy equation",
+        "Find the exit area ratio of a nozzle from the exit Mach number"
+      ],
+      "pitfalls": [
+        "Using 1.4 and 287 for a rocket gas, which has its own γ and R",
+        "Using Celsius instead of kelvin in the energy equation",
+        "Forgetting that the throat sits where M = 1, so the throat conditions come from the total values, not from the test section"
+      ]
+    },
+    {
+      "name": "Airfoils and finite wings",
+      "lectures": [
+        "Summary pages 4 to 6 and 30 to 35"
+      ],
+      "timeShare": 44,
+      "importance": "essential",
+      "know": [
+        "Airfoil geometry: chord, camber line, thickness; NACA 2412 means 2% camber at 40% chord and 12% thickness",
+        "Wing geometry: span, root and tip chord, taper C_t/C_r, area, sweep and dihedral, with [[aspect ratio A = b^2 / S]]",
+        "Forces: [[L = C_L 1/2 ρ V^2 S, D = C_D 1/2 ρ V^2 S, M = C_M 1/2 ρ V^2 S c̄]]",
+        "Lift curve: zero-lift angle (negative for a cambered airfoil), slope a_0 = C_l / (α - α_L0), C_{l,max} and stall; thin-airfoil theory gives a_0 = 2π per radian; flaps raise C_{L,max}, slats delay stall",
+        "Prandtl-Glauert, strictly for airfoils and M below 0.7: [[C_l = C_{l,0} / √(1 - M^2)]], and the same for C_p",
+        "Critical Mach number is the first local M = 1; raise it with a thinner or supercritical airfoil or sweep: [[M_{cr,swept} = M_cr / cos(Λ)]]",
+        "Finite wing: tip vortices, downwash, induced angle [[α_i = 57.3 C_L / (π A e_1)]] and wing slope a = a_0 / (1 + 57.3 a_0 / (π A e_1))",
+        "Drag: wing C_D = c_d + C_L^2 / (π A e_1); aircraft polar [[C_D = C_{D0} + C_L^2 / (π A e) = C_{D0} + k C_L^2]]; elliptic lift distribution has e_1 = 1"
+      ],
+      "do": [
+        "Find the airfoil lift slope from two points of the lift curve or from a pressure distribution (C_n = ∫ (C_{p,l} - C_{p,u}) d(x/c), C_l = C_n cos(α) - C_t sin(α))",
+        "Find the wing lift slope and C_L at a given geometric angle of attack",
+        "Find the profile angle of attack and profile c_d from wing data, and apply Prandtl-Glauert at subsonic Mach",
+        "Find the critical Mach number by intersecting the Prandtl-Glauert curve of C_{p,min} with the C_{p,cr} curve",
+        "Find wing C_L/C_D using a profile drag polar",
+        "Explain why a thicker airfoil lowers the critical Mach number: higher local speeds and a more negative C_{p,min}"
+      ],
+      "pitfalls": [
+        "Mixing degrees and radians in lift slopes and α_i: the 57.3 belongs only to degrees",
+        "Applying Prandtl-Glauert to a whole wing; the solutions note it is strictly valid only for airfoils",
+        "Using the airfoil lift slope where the wing slope belongs: a finite wing has a lower slope than its airfoil",
+        "Reading the drag of a wing from the profile polar alone and forgetting the induced term"
+      ]
+    }
+  ],
+  "prerequisites": [
+    "Calculus: differentiating, and integrating a pressure distribution over the chord",
+    "The atmosphere and the airspeeds from the General part: density, speed of sound and Mach number",
+    "A perfect gas and the first law of thermodynamics",
+    "Working per degree and per radian in lift slopes"
+  ],
+  "practical": null,
+  "studyAdvice": [
+    "Take the easy pressure-coefficient parts of the aerodynamics problem first and leave the finite-wing chain for last: the chain is the hardest question of the part.",
+    "Learn the compressible-flow toolkit as one set: energy equation, isentropic ratios, stagnation ratios and throat conditions. It appears in 16 of 17 papers, and the Mach 3 tunnel came back three times with the same numbers.",
+    "Practise the chain from airfoil to wing as one sequence: lift slope, Prandtl-Glauert at subsonic Mach, induced angle, wing C_L, wing C_D and C_L/C_D.",
+    "State the assumptions in every derivation: Bernoulli needs steady, frictionless, incompressible flow and no gravity.",
+    "Shock-wave relations and boundary-layer thickness formulas are in the course but rarely asked: leave them until the rest is secure."
+  ]
+}

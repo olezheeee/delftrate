@@ -6,7 +6,7 @@ const ROOT = join(import.meta.dirname, "../content/resources");
 const knowledge = (code: string) => JSON.parse(readFileSync(join(ROOT, code, "knowledge.json"), "utf8"));
 
 afterEach(() => {
-  vi.doUnmock("@/content/resources/AE1110-I/exams.json");
+  vi.doUnmock("@/content/resources/AE1111-I/exams.json");
   vi.resetModules();
   vi.restoreAllMocks();
 });
@@ -20,19 +20,19 @@ it("gives the knowledge booklet alone for a course with no exams.json", async ()
 
 // Alone, the knowledge booklet would tell students that no past papers were summarised.
 it("gives neither booklet when exams.json is there but not valid", async () => {
-  vi.doMock("@/content/resources/AE1110-I/exams.json", () => ({ default: { course: "AE1110-I" } }));
+  vi.doMock("@/content/resources/AE1111-I/exams.json", () => ({ default: { course: "AE1111-I" } }));
   vi.spyOn(console, "error").mockImplementation(() => {});
   const { getCourseMaterial } = await import("./resources-data");
-  const material = await getCourseMaterial("AE1110-I");
+  const material = await getCourseMaterial("AE1111-I");
   expect(material.knowledge).toBeNull();
   expect(material.exams).toBeNull();
 });
 
 // Booklets per part. The reading takes its files as an argument, so these do not depend on
 // any course's content.
-const knowledgeOf = (title: string) => ({ ...knowledge("AE1110-I"), course: "ZZ100", title });
+const knowledgeOf = (title: string) => ({ ...knowledge("AE1111-I"), course: "ZZ100", title });
 const examsOf = (title: string) =>
-  ({ ...JSON.parse(readFileSync(join(ROOT, "AE1110-I", "exams.json"), "utf8")), course: "ZZ100", title });
+  ({ ...JSON.parse(readFileSync(join(ROOT, "AE1111-I", "exams.json"), "utf8")), course: "ZZ100", title });
 const MANIFEST = {
   course: "ZZ100",
   parts: [

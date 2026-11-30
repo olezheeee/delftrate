@@ -180,6 +180,23 @@
   overflow-wrap: anywhere;
 }
 
+/* "Part of <course>" under the title of a part page. */
+.partOf {
+  margin: var(--s-4) 0 0;
+  color: hsl(var(--fg) / 0.6);
+}
+.partOf a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* The note under the subject averages of a part that borrows the course's numbers on the calendar. */
+.borrowed {
+  margin: var(--s-12) 0 0;
+  color: hsl(var(--fg) / 0.6);
+}
+
 /* The professor switcher. */
 .pickRow {
   margin-top: var(--s-24);

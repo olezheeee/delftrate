@@ -2,6 +2,7 @@
 // course sits in the grid of four quarters. No React and no database here, so it is tested
 // on its own (calendar.test.ts).
 import { PROGRAMMES, YEARS, type ProgrammeId } from "./auth/programmes";
+import { partPagePath, partsHaveOwnPages } from "./part-pages";
 
 // A separate exam of a course, drawn in the quarter it is taken in (AE1241 Physics has one
 // in quarter 3 and one in quarter 4).
@@ -374,5 +375,15 @@ export function softHyphens(text: string): string {
 // visitor goes to the login page first and lands on the course afterwards.
 export function courseHref(code: string, signedIn: boolean): string {
   const path = `/courses/${encodeURIComponent(code)}`;
+  return signedIn ? path : `/login?next=${encodeURIComponent(path)}`;
+}
+
+// Where a tile leads: a part of a course whose parts are separate subjects opens its own page;
+// any other tile opens the course. Signed out, through the login page, as courseHref.
+export function tileHref(course: CalendarCourse, part: CalendarPart | null, signedIn: boolean): string {
+  const path =
+    part && partsHaveOwnPages(course.parts ?? [])
+      ? partPagePath(course.code, part.name)
+      : `/courses/${encodeURIComponent(course.code)}`;
   return signedIn ? path : `/login?next=${encodeURIComponent(path)}`;
 }

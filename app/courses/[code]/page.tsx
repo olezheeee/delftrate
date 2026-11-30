@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { amsterdamDayOf } from "@/lib/academic-year";
@@ -8,10 +8,11 @@ import { requireProfile } from "@/lib/auth/session";
 import { withStartProfessor } from "@/lib/course-sheet";
 import { getCourseSheet, getOwnRating } from "@/lib/course-sheet-data";
 import { ratingLock } from "@/lib/rating";
-import { papersNoun, type ExamBooklet, type KnowledgeBooklet } from "@/lib/resources";
+import { partForProfessor, partPagePath, partsHaveOwnPages } from "@/lib/part-pages";
 import { getCourseMaterial } from "@/lib/resources-data";
 import { CourseCard } from "./CourseCard";
-import type { BookletPair } from "./Resources";
+import { bookletSummary } from "./booklet-summary";
+import { PartIndex } from "./PartIndex";
 import { GlassPhoto } from "@/app/_components/GlassPhoto";
 import { SiteFooter } from "@/app/_components/SiteFooter";
 import styles from "./CourseCard.module.css";
@@ -61,6 +62,18 @@ async function Course({
   }
   const found = await getCourseSheet(code);
   if (!found) notFound();
+  if (partsHaveOwnPages(found.parts)) {
+    // A lecturer link opens the page of the part that lecturer teaches.
+    const own = partForProfessor(found.parts, professor);
+    if (own && typeof professor === "string") {
+      redirect(`${partPagePath(found.course.code, own.name)}?professor=${encodeURIComponent(professor)}`);
+    }
+    // Parts are rated on their own pages, so the student's own rating is not read here.
+    const material = await getCourseMaterial(found.course.code);
+    return (
+      <PartIndex course={found.course} parts={found.parts} resources={material.resources} booklets={bookletSummary(material)} />
+    );
+  }
   // The study material is keyed by the course code as the database spells it.
   const [material, ownRating] = await Promise.all([
     getCourseMaterial(found.course.code),
@@ -89,18 +102,7 @@ async function Course({
       ownRating={ownRating}
       lock={lock}
       resources={material.resources}
-      booklets={{
-        ...summarise(material),
-        parts: material.parts.map((part) => ({ slug: part.slug, name: part.name, ...summarise(part) })),
-      }}
+      booklets={bookletSummary(material)}
     />
   );
-}
-
-// What the card needs to know about one pair of booklets.
-function summarise({ knowledge, exams }: { knowledge: KnowledgeBooklet | null; exams: ExamBooklet | null }): BookletPair {
-  return {
-    knowledge: knowledge && { topics: knowledge.topics.length, lectures: knowledge.basis.lectures },
-    exams: exams && { papers: exams.basis.papers.length, noun: papersNoun(exams) },
-  };
 }

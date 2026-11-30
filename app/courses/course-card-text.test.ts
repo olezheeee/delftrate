@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CourseListEntry } from "@/lib/course-list";
 import type { SheetProfessor } from "@/lib/course-sheet";
 import type { Verdict } from "@/lib/score";
-import { cardLabel, countText, oneDecimal, RING_LENGTH, ringDash, scoreNote, votesText } from "./course-card-text";
+import { cardLabel, countText, oneDecimal, quartersText, RING_LENGTH, ringDash, scoreNote, votesText } from "./course-card-text";
 
 const entry = (
   score: number | null,
@@ -74,5 +74,14 @@ describe("course card text", () => {
   it("tells a course without a professor apart from one with too few votes", () => {
     expect(scoreNote(entry(null, "Dr. Jansen"))).toBe("Not enough votes yet");
     expect(scoreNote(entry(null, null))).toBe("No score without a professor");
+  });
+});
+
+describe("quartersText", () => {
+  it("writes one quarter, a run and a gap as the card and the parts index show them", () => {
+    expect(quartersText([])).toBe("");
+    expect(quartersText([2])).toBe("Q2");
+    expect(quartersText([3, 1, 2])).toBe("Q1–Q3");
+    expect(quartersText([1, 3])).toBe("Q1, Q3");
   });
 });

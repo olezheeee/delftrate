@@ -27,11 +27,14 @@ export function SketchKnowledge({
   knowledge,
   exams,
   part,
+  back,
 }: {
   knowledge: KnowledgeBooklet;
   exams: ExamBooklet | null;
   // The part of the course the booklets are about; null or absent for a course with one pair.
   part?: BookletPart | null;
+  // Where the way back leads when it is not the course; absent for the course.
+  back?: { href: string; label: string };
 }) {
   // With past papers a topic has a share of the exam points and a suggested number of
   // hours. Without them (a project) there is only the lecture time (or course material).
@@ -50,6 +53,7 @@ export function SketchKnowledge({
 
   return (
     <Sheet
+      back={back}
       code={knowledge.course}
       title={knowledge.title}
       about="what to know"

@@ -37,11 +37,14 @@ export function SketchExam({
   exams,
   knowledge,
   part,
+  back,
 }: {
   exams: ExamBooklet;
   knowledge: KnowledgeBooklet;
   // The part of the course the booklets are about; null or absent for a course with one pair.
   part?: BookletPart | null;
+  // Where the way back leads when it is not the course; absent for the course.
+  back?: { href: string; label: string };
 }) {
   const papers = exams.basis.papers;
   const years = papers.flatMap((paper) => (paper.year === null ? [] : [paper.year]));
@@ -77,6 +80,7 @@ export function SketchExam({
 
   return (
     <Sheet
+      back={back}
       code={exams.course}
       title={exams.title}
       about={exams.available ? "the exam" : "the assessment"}
