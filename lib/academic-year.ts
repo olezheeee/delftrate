@@ -43,6 +43,14 @@ export const ACADEMIC_YEAR_2026: AcademicYear = {
 
 const YEAR = ACADEMIC_YEAR_2026
 
+/** The calendar year the academic year above starts in; the cohort of its first-year students. */
+export const COHORT_YEAR_2026 = 2026
+
+/** The first academic year a student of `studentYear` (1-3) began in, during the 2026-2027 year. */
+export function studentCohort(studentYear: number): number {
+  return COHORT_YEAR_2026 - (studentYear - 1)
+}
+
 const MS_PER_DAY = 86_400_000
 
 const amsterdamDay = new Intl.DateTimeFormat('en-CA', {
@@ -81,11 +89,14 @@ type CourseArgs = {
   courseYear: number
   quarters: readonly number[]
   studentYear: number
+  /** First cohort that takes this course; null or absent means every cohort. */
+  firstCohort?: number | null
 }
 
 /** True when the course may be rated: it is finished, or from an earlier year of the programme. */
 export function courseFinished(args: CourseArgs & { today: string }): boolean {
-  const { courseYear, quarters, studentYear, today } = args
+  const { courseYear, quarters, studentYear, today, firstCohort } = args
+  if (firstCohort != null && studentCohort(studentYear) < firstCohort) return false
   if (courseYear < studentYear) return true
   if (courseYear > studentYear) return false
   if (quarters.length === 0) return false
@@ -97,7 +108,8 @@ export function courseFinished(args: CourseArgs & { today: string }): boolean {
 
 /** The day from which the course becomes rateable, or null when it never will this year or already is. */
 export function finishedFrom(args: CourseArgs): string | null {
-  const { courseYear, quarters, studentYear } = args
+  const { courseYear, quarters, studentYear, firstCohort } = args
+  if (firstCohort != null && studentCohort(studentYear) < firstCohort) return null
   if (courseYear !== studentYear) return null
   if (quarters.length === 0) return null
   return finishedOn(Math.max(...quarters))

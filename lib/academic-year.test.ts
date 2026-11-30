@@ -5,6 +5,7 @@ import {
   finishedFrom,
   finishedOn,
   formatDay,
+  studentCohort,
   yearPosition,
 } from './academic-year'
 
@@ -50,6 +51,34 @@ describe('courseFinished', () => {
     expect(courseFinished({ ...base, today: '2026-08-30' })).toBe(false)
     expect(courseFinished({ ...base, today: '2027-08-30' })).toBe(false)
     expect(courseFinished({ ...base, today: '2027-08-29' })).toBe(true)
+  })
+})
+
+describe('studentCohort', () => {
+  it('is the start year of the first academic year of the student', () => {
+    expect(studentCohort(1)).toBe(2026)
+    expect(studentCohort(2)).toBe(2025)
+    expect(studentCohort(3)).toBe(2024)
+  })
+})
+
+describe('courseFinished with firstCohort', () => {
+  const base = { courseYear: 1, quarters: [2], today: '2027-03-01' }
+  it('refuses a student whose cohort did not take the course, even from an earlier year', () => {
+    expect(courseFinished({ ...base, studentYear: 2, firstCohort: 2026 })).toBe(false)
+    expect(courseFinished({ ...base, studentYear: 3, firstCohort: 2026 })).toBe(false)
+  })
+  it('follows the usual rule for a student in the cohort', () => {
+    expect(courseFinished({ ...base, studentYear: 1, firstCohort: 2026, today: '2027-01-29' })).toBe(false)
+    expect(courseFinished({ ...base, studentYear: 1, firstCohort: 2026 })).toBe(true)
+  })
+  it('puts no limit on a course without firstCohort', () => {
+    expect(courseFinished({ ...base, studentYear: 2 })).toBe(true)
+    expect(courseFinished({ ...base, studentYear: 2, firstCohort: null })).toBe(true)
+  })
+  it('gives no finish day to a student outside the cohort', () => {
+    expect(finishedFrom({ courseYear: 1, studentYear: 1, quarters: [2], firstCohort: 2026 })).toBe('2027-01-30')
+    expect(finishedFrom({ courseYear: 2, studentYear: 2, quarters: [2], firstCohort: 2026 })).toBeNull()
   })
 })
 

@@ -102,6 +102,24 @@ describe("course import SQL", () => {
     expect(ratings.rows[0].n).toBe(1);
   });
 
+  it("writes firstCohort, null when absent, and updates it", async () => {
+    db = await createTestDatabase();
+    await run([course("F1", ["Ada"], { firstCohort: 2026 }), course("F2", ["Ada"])]);
+    const read = async () =>
+      (await db.query<{ code: string; first_cohort: number | null }>(
+        "select code, first_cohort from public.courses where code in ('F1', 'F2') order by code",
+      )).rows;
+    expect(await read()).toEqual([
+      { code: "F1", first_cohort: 2026 },
+      { code: "F2", first_cohort: null },
+    ]);
+    await run([course("F1", ["Ada"]), course("F2", ["Ada"], { firstCohort: 2025 })]);
+    expect(await read()).toEqual([
+      { code: "F1", first_cohort: null },
+      { code: "F2", first_cohort: 2025 },
+    ]);
+  });
+
   it("reuses existing professors and leaves other seed data alone", async () => {
     db = await createTestDatabase({ seed: true });
     const before = await snapshot();

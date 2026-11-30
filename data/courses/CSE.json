@@ -35,14 +35,16 @@
       "name": "Human Computer Interaction & AI-Assisted Prototyping",
       "year": 1,
       "quarters": [2],
-      "professors": ["Dr.ir. U.K. Gadiraju", "Ir. T.A.R. Overklift Vaupel Klein", "Dr. M.L. Tielman", "J.J. Koorn"]
+      "professors": ["Dr.ir. U.K. Gadiraju", "Ir. T.A.R. Overklift Vaupel Klein", "Dr. M.L. Tielman", "J.J. Koorn"],
+      "firstCohort": 2026
     },
     {
       "code": "CSE12C",
       "name": "Data Management",
       "year": 1,
       "quarters": [2],
-      "professors": ["Dr. C. Lofi", "Dr. A. Katsifodimos", "Dr. A.J. Power"]
+      "professors": ["Dr. C. Lofi", "Dr. A. Katsifodimos", "Dr. A.J. Power"],
+      "firstCohort": 2026
     },
     {
       "code": "CSE13A",
@@ -56,7 +58,8 @@
       "name": "Software Design and Engineering",
       "year": 1,
       "quarters": [3],
-      "professors": ["Dr.ir. M.J.G. Olsthoorn", "F. Mulder", "T.V. Aerts MSc"]
+      "professors": ["Dr.ir. M.J.G. Olsthoorn", "F. Mulder", "T.V. Aerts MSc"],
+      "firstCohort": 2026
     },
     {
       "code": "CSE13C",

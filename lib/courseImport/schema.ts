@@ -14,6 +14,7 @@ export interface Course {
   programme: ProgrammeId;
   year: number;
   quarters: number[]; // sorted, unique, 1-4
+  firstCohort?: number; // first academic year whose new students take it; absent = every cohort
   professors: string[]; // normalised, unique, in file order
 }
 
@@ -23,7 +24,7 @@ export interface ValidationResult {
 }
 
 const FILE_KEYS = ["programme", "academicYear", "courses"];
-const COURSE_KEYS = ["code", "name", "year", "quarters", "professors"];
+const COURSE_KEYS = ["code", "name", "year", "quarters", "professors", "firstCohort"];
 const CODE_PATTERN = /^[A-Z0-9][A-Z0-9-]*$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -114,6 +115,16 @@ function validateCourse(
     quarters = [...(raw.quarters as number[])].sort((a, b) => a - b);
   }
 
+  let firstCohort: number | undefined;
+  if (raw.firstCohort !== undefined) {
+    const f = raw.firstCohort;
+    if (typeof f !== "number" || !Number.isInteger(f) || f < 2000 || f > 2100) {
+      fail("firstCohort must be a whole year between 2000 and 2100");
+    } else {
+      firstCohort = f;
+    }
+  }
+
   const professors: string[] = [];
   if (!Array.isArray(raw.professors) || raw.professors.length === 0) {
     fail("professors must be a non-empty array of names");
@@ -135,7 +146,9 @@ function validateCourse(
   }
 
   if (errors.length > before || programme === null) return null;
-  return { code, name, programme, year, quarters, professors };
+  return firstCohort === undefined
+    ? { code, name, programme, year, quarters, professors }
+    : { code, name, programme, year, quarters, professors, firstCohort };
 }
 
 // Validate several already-parsed files together.

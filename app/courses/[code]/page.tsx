@@ -72,6 +72,7 @@ async function Course({
     courseProgramme: found.course.programme,
     courseYear: found.course.year,
     courseQuarters: found.course.quarters,
+    courseFirstCohort: found.course.firstCohort,
     studentYear: profile.year,
     today: amsterdamDayOf(new Date()),
     professorCount: found.sheet.professors.length,

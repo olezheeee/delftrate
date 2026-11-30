@@ -13,10 +13,10 @@ let professor: string;
 let student: string; // a year-2 CSE student
 const courses: Record<string, string> = {};
 
-async function addCourse(code: string, year: number, quarters: number[]): Promise<void> {
+async function addCourse(code: string, year: number, quarters: number[], firstCohort: number | null = null): Promise<void> {
   const { rows } = await db.query<{ id: string }>(
-    "insert into public.courses (code, name, programme_id, year, quarters) values ($1, $1, 'CSE', $2, $3) returning id",
-    [code, year, quarters],
+    "insert into public.courses (code, name, programme_id, year, quarters, first_cohort) values ($1, $1, 'CSE', $2, $3, $4) returning id",
+    [code, year, quarters, firstCohort],
   );
   courses[code] = rows[0].id;
   await db.query("insert into public.course_professors (course_id, professor_id) values ($1, $2)", [
@@ -52,6 +52,8 @@ beforeAll(async () => {
   await addCourse("Q4", 2, [4]);
   await addCourse("Q12", 2, [1, 2]);
   await addCourse("NONE", 2, []);
+  await addCourse("NEW1", 1, [2], 2026);
+  await addCourse("NEW2", 2, [1], 2026);
 });
 
 afterAll(async () => {
@@ -107,6 +109,24 @@ describe("private.course_finished_for", () => {
     expect(await finished("Q4", "2027-08-30")).toBe(false);
     expect(await finished("Q1", "2028-01-01")).toBe(false);
   });
+  it("refuses a year-2 student a course new in the 2026 curriculum, on any day", async () => {
+    expect(await finished("NEW1", "2026-09-01")).toBe(false);
+    expect(await finished("NEW1", "2027-03-01")).toBe(false);
+    expect(await finished("NEW2", "2027-03-01")).toBe(false);
+    // The same course without first_cohort is open to this student.
+    expect(await finished("Y1", "2027-03-01")).toBe(true);
+  });
+  it("lets a year-1 student rate a 2026 course after its exam week", async () => {
+    const first = await createUser(db, { programme: "CSE", year: 1 });
+    const on = async (day: string) =>
+      (await db.query<{ ok: boolean }>("select private.course_finished_for($1, $2, $3::date) as ok", [
+        courses.NEW1,
+        first,
+        day,
+      ])).rows[0].ok;
+    expect(await on("2027-01-29")).toBe(false);
+    expect(await on("2027-01-30")).toBe(true);
+  });
   it("is false for a missing course or student", async () => {
     const { rows } = await db.query<{ ok: boolean }>(
       "select private.course_finished_for(gen_random_uuid(), $1, '2027-03-01') as ok",
@@ -118,14 +138,14 @@ describe("private.course_finished_for", () => {
     const { rows } = await db.query<{ day: string }>(
       "select d::date::text as day from generate_series('2026-08-25'::date, '2027-09-05'::date, interval '1 day') as d",
     );
-    for (const code of ["Q1", "Q2", "Q3", "Q4", "Q12", "NONE", "Y1", "Y3"]) {
-      const { rows: c } = await db.query<{ year: number; quarters: number[] }>(
-        "select year, quarters from public.courses where id = $1",
+    for (const code of ["Q1", "Q2", "Q3", "Q4", "Q12", "NONE", "Y1", "Y3", "NEW1", "NEW2"]) {
+      const { rows: c } = await db.query<{ year: number; quarters: number[]; first_cohort: number | null }>(
+        "select year, quarters, first_cohort from public.courses where id = $1",
         [courses[code]],
       );
       for (const { day } of rows) {
         expect(await finished(code, day), `${code} on ${day}`).toBe(
-          courseFinished({ courseYear: c[0].year, quarters: c[0].quarters, studentYear: 2, today: day }),
+          courseFinished({ courseYear: c[0].year, quarters: c[0].quarters, studentYear: 2, firstCohort: c[0].first_cohort, today: day }),
         );
       }
     }
@@ -140,6 +160,12 @@ describe("submit_rating", () => {
   });
   it("refuses a course of a later year", async () => {
     await expect(rate("Y3")).rejects.toMatchObject({
+      code: "42501",
+      message: expect.stringMatching(/once it has finished/),
+    });
+  });
+  it("refuses a course new in the 2026 curriculum to a year-2 student", async () => {
+    await expect(rate("NEW1")).rejects.toMatchObject({
       code: "42501",
       message: expect.stringMatching(/once it has finished/),
     });

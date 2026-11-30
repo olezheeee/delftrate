@@ -253,6 +253,16 @@ describe("ratingLock", () => {
     expect(ratingLock({ ...base, professorCount: 0 })).toEqual({ kind: "no-professor" });
     expect(ratingLock(base)).toBeNull();
   });
+  it("locks a course of a newer curriculum for students who started earlier", () => {
+    const newer = { ...base, courseYear: 1, courseFirstCohort: 2026 };
+    expect(ratingLock({ ...newer, studentYear: 2 })).toEqual({ kind: "other-curriculum", cohort: 2026 });
+    expect(ratingLock({ ...newer, studentYear: 3 })).toEqual({ kind: "other-curriculum", cohort: 2026 });
+    expect(ratingLock({ ...newer, userProgramme: "AE", studentYear: 2 })).toEqual({ kind: "other-programme" });
+    // A year-1 student is in the cohort; the course is theirs once it has finished.
+    expect(ratingLock({ ...newer, studentYear: 1, today: "2026-11-06" })).toEqual({ kind: "not-finished", from: "2026-11-07" });
+    expect(ratingLock({ ...newer, studentYear: 1 })).toBeNull();
+    expect(ratingLock({ ...base, courseFirstCohort: null })).toBeNull();
+  });
   it("opens a same-year course the day after its exam week", () => {
     const same = { ...base, courseYear: 2, studentYear: 2 };
     expect(ratingLock({ ...same, today: "2026-11-06" })).toEqual({ kind: "not-finished", from: "2026-11-07" });

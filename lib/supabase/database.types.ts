@@ -53,6 +53,7 @@ export type Database = {
         Row: {
           code: string
           created_at: string
+          first_cohort: number | null
           id: string
           name: string
           programme_id: string
@@ -62,6 +63,7 @@ export type Database = {
         Insert: {
           code: string
           created_at?: string
+          first_cohort?: number | null
           id?: string
           name: string
           programme_id: string
@@ -71,6 +73,7 @@ export type Database = {
         Update: {
           code?: string
           created_at?: string
+          first_cohort?: number | null
           id?: string
           name?: string
           programme_id?: string

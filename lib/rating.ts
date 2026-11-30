@@ -1,6 +1,6 @@
 // The rules of a rating that do not need a database: checking what the browser sends,
 // turning database errors into sentences, and deciding who may rate.
-import { courseFinished, finishedFrom, formatDay } from "./academic-year";
+import { courseFinished, finishedFrom, formatDay, studentCohort } from "./academic-year";
 import { programmeName } from "./auth/programmes";
 import { PROFESSOR_CRITERIA, SUBJECT_CRITERIA } from "./course-sheet";
 
@@ -162,6 +162,8 @@ export function startingValues(own: OwnRating): Record<string, number> {
 // card can show it with the programme alone.
 export type RatingLock =
   | { kind: "other-programme" }
+  // The course belongs to a newer curriculum than the student followed; `cohort` is its first cohort.
+  | { kind: "other-curriculum"; cohort: number }
   // `from` is the day the course becomes rateable, when that day is still ahead.
   | { kind: "not-finished"; from: string | null }
   | { kind: "later-year"; year: number }
@@ -173,12 +175,18 @@ export function ratingLock(args: {
   courseYear: number;
   courseQuarters: readonly number[];
   studentYear: number;
+  // First cohort that takes the course; null or absent when every cohort does.
+  courseFirstCohort?: number | null;
   // Today's calendar day in Europe/Amsterdam, "YYYY-MM-DD".
   today: string;
   professorCount: number;
 }): RatingLock | null {
   if (args.userProgramme !== args.courseProgramme) return { kind: "other-programme" };
-  const year = { courseYear: args.courseYear, quarters: args.courseQuarters, studentYear: args.studentYear };
+  const firstCohort = args.courseFirstCohort ?? null;
+  if (firstCohort !== null && studentCohort(args.studentYear) < firstCohort) {
+    return { kind: "other-curriculum", cohort: firstCohort };
+  }
+  const year = { courseYear: args.courseYear, quarters: args.courseQuarters, studentYear: args.studentYear, firstCohort };
   if (!courseFinished({ ...year, today: args.today })) {
     if (args.courseYear > args.studentYear) return { kind: "later-year", year: args.courseYear };
     const from = finishedFrom(year);
@@ -192,6 +200,8 @@ export function ratingLockMessage(lock: RatingLock, courseProgramme: string): st
   switch (lock.kind) {
     case "other-programme":
       return `You can rate only courses of your own programme. This one is part of ${programmeName(courseProgramme)}.`;
+    case "other-curriculum":
+      return `You can rate only courses of your own curriculum. Students who started before ${lock.cohort} did not take this course.`;
     case "later-year":
       return `You can rate this course once you have taken it. It is a year-${lock.year} course.`;
     case "not-finished":
