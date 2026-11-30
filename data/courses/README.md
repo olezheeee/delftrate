@@ -41,7 +41,33 @@ allows automated collection.
 - `year`: 1, 2 or 3 (bachelor year).
 - `quarters`: at least one of 1, 2, 3, 4, no repeats; the quarters the home-page calendar shows the course in.
 - `professors`: at least one name, no repeats within a course.
-- No other keys. A typo such as `profesors` is reported as an error.
+- `parts`: optional, see below.
+- No other keys (`parts` is the only optional one). A typo such as `profesors`
+  is reported as an error.
+
+## Courses with separate exams (parts)
+
+Some courses are graded from separate exams. Give each exam a part, and
+students can rate each one on its own. The home-page calendar shows each part
+in the quarter of its exam, so `quarter` should be the exam's quarter. Add
+`parts` to the course:
+
+```json
+"parts": [
+  { "name": "General", "quarter": 1, "professors": ["J M Hoekstra"] },
+  { "name": "Aerodynamics", "quarter": 1, "professors": ["F Scarano"] }
+]
+```
+
+- `parts` is optional. Leave it out for a normal course. When present it needs
+  at least 2 parts (one part would just be the course itself).
+- `name`: not empty, and different from the other parts of the course
+  ("General" and "general" count as the same).
+- `quarter`: one of the course's own `quarters`.
+- `professors`: at least one name, no repeats within the part, and every name
+  must also be in the course's own `professors` list.
+- The same lecturer may appear in several parts.
+- No other keys in a part.
 
 ## Writing professors
 

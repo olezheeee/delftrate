@@ -43,6 +43,7 @@ describe("validateCourseFiles", () => {
         year: 1,
         quarters: [1, 2, 3],
         professors: ["Dr. Jane Doe", "Prof. John Smith"],
+        parts: [],
       },
     ]);
   });
@@ -192,6 +193,126 @@ describe("validateCourseFiles", () => {
   it("reports a duplicate code within one file", () => {
     const { errors } = check(file([course(), course()]));
     expect(errors.join()).toMatch(/course #2 \(AE1101\): code already used by AE\.json, course #1/);
+  });
+});
+
+describe("course parts", () => {
+  const two = [
+    { name: "General", quarter: 1, professors: ["Dr. Jane Doe"] },
+    { name: "Aerodynamics", quarter: 2, professors: ["Prof. John Smith"] },
+  ];
+  const withParts = (parts: unknown) =>
+    check(
+      file([
+        course({
+          quarters: [1, 2],
+          professors: ["Dr. Jane Doe", "Prof. John Smith"],
+          parts,
+        }),
+      ]),
+    );
+  const errorsFor = (parts: unknown) => withParts(parts).errors.join("\n");
+
+  it("does not repeat a mistake in the course's quarters or professors on every part", () => {
+    const result = check(
+      file([course({ quarters: [1, 1], professors: ["Dr. Jane Doe", " "], parts: two })]),
+    );
+    expect(result.errors).toHaveLength(2);
+    expect(result.errors.join("\n")).toMatch(/quarters must not contain duplicates/);
+    expect(result.errors.join("\n")).toMatch(/professors\[1\] must be a non-empty string/);
+  });
+
+  it("returns the parts normalised and in file order", () => {
+    const result = withParts([
+      { name: "  Aero   dynamics ", quarter: 2, professors: [" Prof.  John Smith "] },
+      { name: "General", quarter: 1, professors: ["Dr. Jane Doe", "Prof. John Smith"] },
+    ]);
+    expect(result.errors).toEqual([]);
+    expect(result.courses[0].parts).toEqual([
+      { name: "Aero dynamics", quarter: 2, professors: ["Prof. John Smith"] },
+      { name: "General", quarter: 1, professors: ["Dr. Jane Doe", "Prof. John Smith"] },
+    ]);
+  });
+
+  it("returns parts: [] for a course without parts", () => {
+    expect(check(file([course()])).courses[0].parts).toEqual([]);
+  });
+
+  it("allows the same lecturer in several parts", () => {
+    const result = withParts([
+      { name: "Exam Q1", quarter: 1, professors: ["Dr. Jane Doe"] },
+      { name: "Exam Q2", quarter: 2, professors: ["Dr. Jane Doe"] },
+    ]);
+    expect(result.errors).toEqual([]);
+    expect(result.courses[0].parts).toHaveLength(2);
+  });
+
+  it("requires an array of at least 2 parts", () => {
+    expect(errorsFor("x")).toMatch(/parts must be an array of at least 2 parts/);
+    expect(errorsFor([])).toMatch(/at least 2 parts/);
+    expect(errorsFor([two[0]])).toMatch(/at least 2 parts/);
+    expect(withParts([two[0]]).courses).toEqual([]);
+  });
+
+  it("rejects a part that is not an object", () => {
+    expect(errorsFor([two[0], 5])).toMatch(/\(AE1101\), part #2: must be an object/);
+  });
+
+  it("rejects unknown keys in a part", () => {
+    expect(errorsFor([two[0], { ...two[1], teacher: "x" }])).toMatch(
+      /part #2 \("Aerodynamics"\): unknown key "teacher" \(allowed: name, quarter, professors\)/,
+    );
+  });
+
+  it("rejects a bad name", () => {
+    expect(errorsFor([two[0], { ...two[1], name: " " }])).toMatch(
+      /part #2: name must be a non-empty string/,
+    );
+    expect(errorsFor([two[0], { ...two[1], name: 4 }])).toMatch(
+      /part #2: name must be a non-empty string/,
+    );
+  });
+
+  it("rejects duplicate names, ignoring capitals and spacing", () => {
+    expect(errorsFor([two[0], { ...two[1], name: " general " }])).toMatch(
+      /part #2 \("general"\): name "general" is used more than once/,
+    );
+  });
+
+  it("rejects a quarter that is not one of the course's quarters", () => {
+    expect(errorsFor([two[0], { ...two[1], quarter: 3 }])).toMatch(
+      /AE1101\), part #2 \("Aerodynamics"\): quarter must be one of the course's quarters \(1, 2\)/,
+    );
+    expect(errorsFor([two[0], { ...two[1], quarter: 1.5 }])).toMatch(
+      /part #2 \("Aerodynamics"\): quarter must be an integer/,
+    );
+    expect(errorsFor([two[0], { ...two[1], quarter: "2" }])).toMatch(
+      /quarter must be an integer/,
+    );
+  });
+
+  it("rejects bad part professors", () => {
+    expect(errorsFor([two[0], { ...two[1], professors: [] }])).toMatch(
+      /part #2 \("Aerodynamics"\): professors must be a non-empty array/,
+    );
+    expect(errorsFor([two[0], { ...two[1], professors: ["Prof. John Smith", " "] }])).toMatch(
+      /professors\[1\] must be a non-empty string/,
+    );
+    expect(
+      errorsFor([two[0], { ...two[1], professors: ["Prof. John Smith", "Prof.  John Smith"] }]),
+    ).toMatch(/professor "Prof\. John Smith" is listed more than once/);
+  });
+
+  it("rejects a part lecturer who is not in the course's professors", () => {
+    expect(errorsFor([two[0], { ...two[1], professors: ["Someone Else"] }])).toMatch(
+      /part #2 \("Aerodynamics"\): professor "Someone Else" is not in the course's professors; add them/,
+    );
+  });
+
+  it("drops a course with a part error", () => {
+    const result = withParts([two[0], { ...two[1], quarter: 4 }]);
+    expect(result.errors).toHaveLength(1);
+    expect(result.courses).toEqual([]);
   });
 });
 

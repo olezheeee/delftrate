@@ -291,6 +291,10 @@ Keep it as one line: each `&&` runs the next part only when the one before it su
 3. Run `npm test`.
 4. Run the import for development, then for production.
 
-**Check the result.** After the import, the totals are printed: courses, professors and course_professors. Run the import a second time: the totals must be the same.
+**Check the result.** After the import, the totals are printed: courses, professors, course_professors, course_parts and course_part_professors. Run the import a second time: the totals must be the same.
 
 The import stores each course's quarters, which the home-page calendar uses.
+
+Apply the migrations before you import (`npm run db:push`, then `npm run db:types`); without the course_parts migration the import stops with a message and changes nothing.
+
+**Parts.** A course with separate exams can list `parts` in the file. The import adds them, and updates a part's order and quarter, matched on the course and the part name, together with the lecturer of each part. It needs the migration `20261130220001_course_parts.sql`. It never deletes a part or a part's lecturer: if the database has a part of a course, or a lecturer on a part, that the file no longer lists, the import stops with an error naming it and changes nothing. Part names are matched without regard to capitals. Removing a part is an admin's decision. The totals also show course_parts and course_part_professors.

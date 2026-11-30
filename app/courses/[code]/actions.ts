@@ -16,7 +16,7 @@ export async function submitRating(input: unknown): Promise<PostResult> {
 
   const parsed = parseRating(input);
   if (!parsed.ok) return { ok: false, saved: [], notSaved: [], error: parsed.error };
-  const { courseId, subject, lecturers } = parsed.data;
+  const { courseId, subject, parts, lecturers } = parsed.data;
 
   const supabase = await createClient();
   const saved: string[] = [];
@@ -24,25 +24,44 @@ export async function submitRating(input: unknown): Promise<PostResult> {
   let outOfDate = false;
   let signedOut = false;
 
-  // One call per lecturer, each a complete rating (the subject values and that lecturer's three),
-  // so no half vote can exist. The first error stops the rest.
+  // One call per lecturer, each a complete rating (the subject values, or those of every rated part, and
+  // that lecturer's three), so no half vote can exist. The first error stops the rest.
   for (const [index, lecturer] of lecturers.entries()) {
-    const { error } = await supabase.rpc("submit_rating", {
-      p_course_id: courseId,
-      p_professor_id: lecturer.professorId,
-      p_difficulty: subject.difficulty,
-      p_exam_level: subject.exam_level,
-      p_interest: subject.interest,
+    const lecturerValues = {
       p_engagement: lecturer.values.engagement,
       p_understanding: lecturer.values.understanding,
       p_approachability: lecturer.values.approachability,
-    });
+    };
+    // A course with parts is rated per part; parseRating sends no subject then.
+    const { error } =
+      parts.length > 0 || !subject
+        ? await supabase.rpc("submit_part_rating", {
+            p_course_id: courseId,
+            p_professor_id: lecturer.professorId,
+            p_part_ids: parts.map((part) => part.partId),
+            p_difficulty: parts.map((part) => part.values.difficulty),
+            p_exam_level: parts.map((part) => part.values.exam_level),
+            p_interest: parts.map((part) => part.values.interest),
+            ...lecturerValues,
+          })
+        : await supabase.rpc("submit_rating", {
+            p_course_id: courseId,
+            p_professor_id: lecturer.professorId,
+            p_difficulty: subject.difficulty,
+            p_exam_level: subject.exam_level,
+            p_interest: subject.interest,
+            ...lecturerValues,
+          });
     if (error) {
-      console.error("submit_rating failed", { code: error.code, message: error.message });
-      // The professor is gone or the course is not the user's: the open page is out of date.
+      console.error("rating failed", { code: error.code, message: error.message });
+      // The professor or part is gone, the course is now rated per part, or it is not the user's: the open
+      // page is out of date.
       // Not for "sign in" (also 42501): the page would send the user to the login page and lose
       // the sliders.
-      outOfDate = error.code === "23503" || (error.code === "42501" && /own programme/i.test(error.message));
+      outOfDate =
+        error.code === "23503" ||
+        (error.code === "22023" && /per part/i.test(error.message)) ||
+        (error.code === "42501" && /own programme/i.test(error.message));
       signedOut = error.code === "42501" && !outOfDate;
       result = {
         ok: false,
