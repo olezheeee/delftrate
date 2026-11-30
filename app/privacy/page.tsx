@@ -6,10 +6,12 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Privacy — DelftRate" };
 
-// PLACEHOLDERS: every text below must be replaced before launch. They are shown in the page
-// on purpose, so nobody can miss them.
+// The region of the Supabase project (production is in Frankfurt, see SETUP.md).
+const SUPABASE_REGION = "EU, Frankfurt (Germany)";
+
+// PLACEHOLDERS: the two texts below are not known yet and must be replaced before launch. They
+// are shown in the page on purpose, so nobody can miss them.
 const PLACEHOLDERS = {
-  region: "[PLACEHOLDER: region where Supabase stores the data]",
   mailRegion: "[PLACEHOLDER: where the email provider processes the data]",
   contact: "[PLACEHOLDER: contact address]",
 };
@@ -90,8 +92,7 @@ export default function PrivacyPage() {
         <h2>Who processes the data</h2>
         <ul>
           <li>
-            Supabase, for the database and sign-in. Region:{" "}
-            <Placeholder>{PLACEHOLDERS.region}</Placeholder>
+            Supabase, for the database and sign-in. Region: {SUPABASE_REGION}
           </li>
           <li>
             Resend, the email provider that sends the verification codes. Region:{" "}
