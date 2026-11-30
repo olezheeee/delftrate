@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { io } from "next/cache";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { isSecureRequest } from "@/lib/auth/pending-email";
 import type { Database } from "./database.types";
 import { supabaseEnv } from "./env";
 
@@ -15,7 +16,12 @@ export async function createClient() {
   // for this; during a real request it returns at once.
   await io();
   const cookieStore = await cookies();
+  const secure = isSecureRequest(await headers());
   return createServerClient<Database>(url, key, {
+    // The session cookies are only read on the server, so scripts get no access to them.
+    // `secure` follows the request, as for the pending-email cookie. @supabase/ssr merges
+    // these into the options it hands to setAll, which are applied below.
+    cookieOptions: { httpOnly: true, sameSite: "lax", secure },
     cookies: {
       getAll() {
         return cookieStore.getAll();

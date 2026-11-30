@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { logout } from "@/app/(auth)/actions";
 import { SiteFooter } from "@/app/_components/SiteFooter";
 import styles from "@/app/ui/form.module.css";
 import { programmeName } from "@/lib/auth/programmes";
 import { getProfile, requireUser } from "@/lib/auth/session";
 import { DeleteAccount } from "./delete-account";
+import { LogoutForm } from "./LogoutForm";
 import { ProfileForm } from "./profile-form";
 
 export const metadata: Metadata = { title: "Your account — DelftRate" };
@@ -44,13 +44,13 @@ async function Account() {
           cannot be changed later, and they decide which courses you can rate.
         </p>
         <ProfileForm />
-        <form action={logout}>
+        <LogoutForm>
           <p className={styles.footer}>
             <button type="submit" className={styles.textButton}>
               Log out
             </button>
           </p>
-        </form>
+        </LogoutForm>
         <DeleteAccount />
       </>
     );
@@ -75,11 +75,11 @@ async function Account() {
           <dd>Year {profile.year}</dd>
         </div>
       </dl>
-      <form action={logout} className={styles.form}>
+      <LogoutForm className={styles.form}>
         <button type="submit" className={`${styles.button} ${styles.ghost}`}>
           Log out
         </button>
-      </form>
+      </LogoutForm>
       <DeleteAccount />
     </>
   );

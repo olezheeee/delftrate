@@ -98,6 +98,10 @@ export default function PrivacyPage() {
             <Placeholder>{PLACEHOLDERS.mailRegion}</Placeholder>
           </li>
           <li>
+            Vercel, which hosts the site. It receives every request to the site, including your
+            internet address.
+          </li>
+          <li>
             Cloudflare Turnstile, which checks on the forms for registering, logging in and
             resetting your password that you are not a bot. For this it receives your internet address and browser details.
           </li>

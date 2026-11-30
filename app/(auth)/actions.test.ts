@@ -57,6 +57,7 @@ import {
   completeRegistration,
   login,
   logout,
+  logoutWithoutRedirect,
   register,
   requestPasswordReset,
   resetPassword,
@@ -330,7 +331,7 @@ describe("register", () => {
     await expect(call(register, registerFields)).rejects.toThrow("REDIRECT:/verify");
   });
 
-  it("says too many emails when the site-wide hourly limit is reached", async () => {
+  it("answers the site-wide hourly limit like a sent email, so it reveals nothing", async () => {
     state.authAuth.signUp.mockResolvedValue({
       data: {},
       error: {
@@ -340,9 +341,7 @@ describe("register", () => {
       },
     });
 
-    const result = await call(register, registerFields);
-
-    expect(result).toMatchObject({ error: expect.stringMatching(/too many emails/i) });
+    await expect(call(register, registerFields)).rejects.toThrow("REDIRECT:/verify");
   });
 });
 
@@ -389,6 +388,17 @@ describe("requestPasswordReset", () => {
       call(requestPasswordReset, { email: EMAIL, [TURNSTILE_FIELD]: TOKEN }),
     ).rejects.toThrow("REDIRECT:/reset-password");
   });
+
+  it("answers the hourly email limit like a sent email", async () => {
+    state.authAuth.resetPasswordForEmail.mockResolvedValue({
+      data: {},
+      error: { code: "over_email_send_rate_limit", status: 429, message: "email rate limit exceeded" },
+    });
+
+    await expect(
+      call(requestPasswordReset, { email: EMAIL, [TURNSTILE_FIELD]: TOKEN }),
+    ).rejects.toThrow("REDIRECT:/reset-password");
+  });
 });
 
 describe("resetPassword", () => {
@@ -425,6 +435,21 @@ describe("resetPassword", () => {
     });
     expect(state.cookieClient.auth.updateUser).not.toHaveBeenCalled();
     expect(state.cookieClient.auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("answers a resend like a sent one when the hourly email limit is reached", async () => {
+    state.authAuth.resetPasswordForEmail.mockResolvedValue({
+      data: {},
+      error: { code: "over_email_send_rate_limit", status: 429, message: "email rate limit exceeded" },
+    });
+
+    const result = await call(resetPassword, {
+      email: EMAIL,
+      intent: "resend",
+      [TURNSTILE_FIELD]: TOKEN,
+    });
+
+    expect(result).toHaveProperty("notice");
   });
 
   it("answers a resend with a notice and sends the email on the auth client", async () => {
@@ -544,6 +569,17 @@ describe("completeRegistration", () => {
     expect(state.cookieClient.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 
+  it("answers a resend like a sent one when the hourly email limit is reached", async () => {
+    state.authAuth.resend.mockResolvedValue({
+      data: {},
+      error: { code: "over_email_send_rate_limit", status: 429, message: "email rate limit exceeded" },
+    });
+
+    const result = await call(completeRegistration, resendFields);
+
+    expect(result).toHaveProperty("notice");
+  });
+
   it("answers a resend with a notice and sends the email on the auth client", async () => {
     const result = await call(completeRegistration, resendFields);
 
@@ -651,7 +687,7 @@ describe("completeRegistration change email", () => {
     );
   });
 
-  it("returns the error, keeps the field open and remembers nothing for another signUp error", async () => {
+  it("also counts the hourly limit as sent", async () => {
     state.authAuth.signUp.mockResolvedValue({
       data: {},
       error: {
@@ -663,8 +699,20 @@ describe("completeRegistration change email", () => {
 
     const result = await call(completeRegistration, changeFields);
 
+    expect(result).toHaveProperty("notice");
+    expect(state.cookieJar.set).toHaveBeenCalled();
+  });
+
+  it("returns the error, keeps the field open and remembers nothing for another signUp error", async () => {
+    state.authAuth.signUp.mockResolvedValue({
+      data: {},
+      error: { code: "unexpected_failure", status: 500, message: "boom" },
+    });
+
+    const result = await call(completeRegistration, changeFields);
+
     expect(result).toMatchObject({
-      error: expect.stringMatching(/too many emails/i),
+      error: expect.any(String),
       values: { email: OTHER, changing: "1" },
     });
     expect(state.cookieJar.set).not.toHaveBeenCalled();
@@ -695,5 +743,11 @@ describe("logout", () => {
     expect(mocks.createAuthClient).not.toHaveBeenCalled();
     expect(state.cookieClient.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
     expect(mocks.verifyTurnstile).not.toHaveBeenCalled();
+  });
+
+  it("signs out without redirecting when the browser loads the next page itself", async () => {
+    await expect(logoutWithoutRedirect()).resolves.toBeUndefined();
+
+    expect(state.cookieClient.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 });

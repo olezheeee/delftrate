@@ -12,15 +12,16 @@ const GENERIC = "Something went wrong on our side. Please try again in a moment.
 // How Supabase words "asked again within a minute": "... you can only request this after 42 seconds."
 const ASKED_TOO_SOON = /after \d+ seconds/;
 
-// True when Supabase refused to send an email only because it sent one to the same address
-// less than a minute ago. Supabase gives this answer only when it was about to send, so
-// showing it tells the visitor whether the address has an account: registering never sends
-// to an address that has one, and a password reset never sends to an address without one.
-// The forms that must not reveal this treat it as "sent" (see the actions).
-export function emailSentMomentAgo(error: AuthFailure): boolean {
+// True when Supabase refused to send an email because of a send limit: one to the same
+// address less than a minute ago, or the hourly limit of the whole site. Supabase gives
+// these answers only when it was about to send, so showing them tells the visitor whether
+// the address has an account: registering never sends to an address that has one, and a
+// password reset never sends to an address without one. The forms that must not reveal
+// this treat every such answer as "sent" (see the actions).
+export function emailRateLimited(error: AuthFailure): boolean {
   return (
-    (error.code === "over_email_send_rate_limit" || error.status === 429) &&
-    ASKED_TOO_SOON.test(error.message ?? "")
+    error.code === "over_email_send_rate_limit" ||
+    (error.status === 429 && ASKED_TOO_SOON.test(error.message ?? ""))
   );
 }
 

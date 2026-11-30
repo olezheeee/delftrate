@@ -46,7 +46,14 @@ export default function AdminCoursePage({ params }: PageProps<"/admin/courses/[c
 async function AdminCourse({ params }: { params: PageProps<"/admin/courses/[code]">["params"] }) {
   const { code } = await params;
   await requireAdmin();
-  const found = await getAdminCourse(decodeURIComponent(code));
+  // A broken escape in the address (such as %E0%A4%A) is a course that does not exist.
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(code);
+  } catch {
+    notFound();
+  }
+  const found = await getAdminCourse(decoded);
   if (!found) notFound();
   const { course, subject, professors, manualVotes, minVotes } = found;
   const grouped = groupManualVotes(manualVotes);

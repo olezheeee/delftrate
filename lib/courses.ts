@@ -2,8 +2,11 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { CalendarCourse, CalendarPart } from "./calendar";
 import { createPublicClient } from "./supabase/public";
 
-// Whatever changes courses (the import, the admin panel) calls revalidateTag with this, so
-// the calendar shows the change at once instead of when the cache runs out.
+// The tag of the cached course and part lists. Nothing expires it today: the import is plain
+// SQL run in the database and cannot reach the cache, and the admin panel changes no course
+// or part (only votes and hidden professors). The lists are cached for minutes, so an import
+// shows within minutes. Code that starts to change courses or parts must call
+// updateTag(COURSES_TAG).
 export const COURSES_TAG = "courses";
 
 type PartRow = { code: string; name: string; quarter: number };
@@ -40,7 +43,7 @@ export function withParts(courses: CalendarCourse[], parts: readonly PartRow[]):
 
 async function readCourses(): Promise<CalendarCourse[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("minutes");
   cacheTag(COURSES_TAG);
 
   const { data, error, count } = await createPublicClient()
@@ -63,11 +66,10 @@ async function readCourses(): Promise<CalendarCourse[]> {
   }));
 }
 
-// The parts come from their own database function. The same life and tag as the courses:
-// the import and the admin panel change both, and say so with the tag.
+// The parts come from their own database function. The same life and tag as the courses.
 async function readCourseParts(): Promise<PartRow[]> {
   "use cache";
-  cacheLife("hours");
+  cacheLife("minutes");
   cacheTag(COURSES_TAG);
 
   const { data, error, count } = await createPublicClient().rpc("calendar_course_parts", undefined, {
