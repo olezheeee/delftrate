@@ -266,6 +266,23 @@ describe("ratingLock", () => {
     expect(ratingLock({ ...newer, studentYear: 1 })).toBeNull();
     expect(ratingLock({ ...base, courseFirstCohort: null })).toBeNull();
   });
+  it("judges an older cohort by the course it replaced", () => {
+    const cse21b = {
+      ...base,
+      courseYear: 2,
+      courseQuarters: [1],
+      courseFirstCohort: 2026,
+      coursePrevious: { year: 2, quarters: [2] },
+    };
+    expect(ratingLock({ ...cse21b, studentYear: 3 })).toBeNull();
+    expect(ratingLock({ ...cse21b, studentYear: 2 })).toEqual({ kind: "not-finished", from: "2027-01-30" });
+    expect(ratingLock({ ...cse21b, studentYear: 2, today: "2027-01-30" })).toBeNull();
+    expect(ratingLock({ ...cse21b, studentYear: 1 })).toEqual({ kind: "later-year", year: 2 });
+    expect(ratingLock({ ...cse21b, studentYear: 2, coursePrevious: null })).toEqual({
+      kind: "other-curriculum",
+      cohort: 2026,
+    });
+  });
   it("opens a same-year course the day after its exam week", () => {
     const same = { ...base, courseYear: 2, studentYear: 2 };
     expect(ratingLock({ ...same, today: "2026-11-06" })).toEqual({ kind: "not-finished", from: "2026-11-07" });

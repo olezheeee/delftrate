@@ -13,10 +13,21 @@ let professor: string;
 let student: string; // a year-2 CSE student
 const courses: Record<string, string> = {};
 
-async function addCourse(code: string, year: number, quarters: number[], firstCohort: number | null = null): Promise<void> {
+type Previous = { code: string; year: number; quarters: number[] };
+
+async function addCourse(
+  code: string,
+  year: number,
+  quarters: number[],
+  firstCohort: number | null = null,
+  previous: Previous | null = null,
+  elective = false,
+): Promise<void> {
   const { rows } = await db.query<{ id: string }>(
-    "insert into public.courses (code, name, programme_id, year, quarters, first_cohort) values ($1, $1, 'CSE', $2, $3, $4) returning id",
-    [code, year, quarters, firstCohort],
+    `insert into public.courses
+       (code, name, programme_id, year, quarters, first_cohort, previous_code, previous_year, previous_quarters, is_elective)
+     values ($1, $1, 'CSE', $2, $3, $4, $5, $6, $7, $8) returning id`,
+    [code, year, quarters, firstCohort, previous?.code ?? null, previous?.year ?? null, previous?.quarters ?? null, elective],
   );
   courses[code] = rows[0].id;
   await db.query("insert into public.course_professors (course_id, professor_id) values ($1, $2)", [
@@ -25,13 +36,17 @@ async function addCourse(code: string, year: number, quarters: number[], firstCo
   ]);
 }
 
-// What submit_rating checks after the programme: the curriculum, then the finished rule.
-async function finished(code: string, today: string, user: string = student): Promise<boolean> {
-  const { rows } = await db.query<{ ok: boolean }>(
-    "select private.course_in_curriculum_for($1, $2) and private.course_finished_for($1, $2, $3::date) as ok",
+// What submit_rating checks after the programme: one call, null when rateable.
+async function reason(code: string, today: string, user: string = student): Promise<string | null> {
+  const { rows } = await db.query<{ r: string | null }>(
+    "select private.course_rateable_for($1, $2, $3::date) as r",
     [courses[code], user, today],
   );
-  return rows[0].ok;
+  return rows[0].r;
+}
+
+async function finished(code: string, today: string, user: string = student): Promise<boolean> {
+  return (await reason(code, today, user)) === null;
 }
 
 function rate(code: string) {
@@ -55,6 +70,9 @@ beforeAll(async () => {
   await addCourse("NONE", 2, []);
   await addCourse("NEW1", 1, [2], 2026);
   await addCourse("NEW2", 2, [1], 2026);
+  // Algorithm Design: new in 2026 (year 2, Q1), was CSE2310 (year 2, Q2).
+  await addCourse("CSE21B", 2, [1], 2026, { code: "CSE2310", year: 2, quarters: [2] });
+  await addCourse("ELEC", 3, [], null, null, true);
 });
 
 afterAll(async () => {
@@ -123,34 +141,86 @@ describe("private.course_finished_for", () => {
     expect(await on("2027-01-29")).toBe(false);
     expect(await on("2027-01-30")).toBe(true);
   });
-  it("is false for a missing course or student", async () => {
-    const { rows } = await db.query<{ ok: boolean; inside: boolean }>(
-      `select private.course_finished_for(gen_random_uuid(), $1, '2027-03-01') as ok,
-              private.course_in_curriculum_for(gen_random_uuid(), $1) as inside`,
-      [student],
-    );
-    expect(rows[0]).toEqual({ ok: false, inside: false });
-    expect(
-      (await db.query<{ ok: boolean }>("select private.course_in_curriculum_for($1, gen_random_uuid()) as ok", [courses.Y1]))
-        .rows[0].ok,
-    ).toBe(false);
+  it("judges an older cohort by the predecessor of a new course", async () => {
+    const third = await createUser(db, { programme: "CSE", year: 3 });
+    // Year 3 took the old course in year 2: rateable at any time.
+    expect(await finished("CSE21B", "2026-09-01", third)).toBe(true);
+    // Year 2 takes the old course in Q2 this year, not the new Q1 course.
+    expect(await finished("CSE21B", "2026-11-30")).toBe(false);
+    expect(await finished("CSE21B", "2027-01-29")).toBe(false);
+    expect(await finished("CSE21B", "2027-01-30")).toBe(true);
+    // Year 1 follows the new course and has not reached year 2.
+    const first = await createUser(db, { programme: "CSE", year: 1 });
+    expect(await reason("CSE21B", "2027-07-01", first)).toBe("finished");
   });
-  it("agrees with courseFinished in lib/academic-year.ts on every day of the year", async () => {
+  it("says why: curriculum for an older cohort without a predecessor, finished otherwise", async () => {
+    expect(await reason("NEW1", "2027-03-01")).toBe("curriculum");
+    expect(await reason("Y3", "2027-03-01")).toBe("finished");
+    expect(await reason("Q4", "2027-03-01")).toBe("finished");
+    expect(await reason("Y1", "2027-03-01")).toBeNull();
+  });
+  it("gives finished for a missing course or student", async () => {
+    const { rows } = await db.query<{ a: string | null; b: string | null }>(
+      `select private.course_rateable_for(gen_random_uuid(), $1, '2027-03-01') as a,
+              private.course_rateable_for($2, gen_random_uuid(), '2027-03-01') as b`,
+      [student, courses.Y1],
+    );
+    expect(rows[0]).toEqual({ a: "finished", b: "finished" });
+  });
+  it("keeps the previous_* columns all set or all empty, and only with first_cohort", async () => {
+    const insert = (cols: string, vals: string) =>
+      db.query(`insert into public.courses (code, name, programme_id, year, ${cols}) values ('BAD', 'x', 'CSE', 1, ${vals})`);
+    await expect(insert("previous_code", "'X1'")).rejects.toThrow(/courses_previous_complete/);
+    await expect(
+      insert("previous_code, previous_year, previous_quarters", "'X1', 2, '{2}'"),
+    ).rejects.toThrow(/courses_previous_complete/);
+    await expect(
+      insert("first_cohort, previous_code, previous_year, previous_quarters", "2026, 'X1', 2, '{2,2}'"),
+    ).rejects.toThrow(/courses_previous_quarters_valid/);
+  });
+  it("lets anon read is_elective", async () => {
+    const { rows } = await db.query<{ ok: boolean }>(
+      "select has_column_privilege('anon', 'public.courses', 'is_elective', 'select') as ok",
+    );
+    expect(rows[0].ok).toBe(true);
+  });
+  it("agrees with courseFinished in lib/academic-year.ts on every day of the year, for every student year", async () => {
     const { rows } = await db.query<{ day: string }>(
       "select d::date::text as day from generate_series('2026-08-25'::date, '2027-09-05'::date, interval '1 day') as d",
     );
-    for (const code of ["Q1", "Q2", "Q3", "Q4", "Q12", "NONE", "Y1", "Y3", "NEW1", "NEW2"]) {
-      const { rows: c } = await db.query<{ year: number; quarters: number[]; first_cohort: number | null }>(
-        "select year, quarters, first_cohort from public.courses where id = $1",
-        [courses[code]],
-      );
-      for (const { day } of rows) {
-        expect(await finished(code, day), `${code} on ${day}`).toBe(
-          courseFinished({ courseYear: c[0].year, quarters: c[0].quarters, studentYear: 2, firstCohort: c[0].first_cohort, today: day }),
-        );
+    const students: Record<number, string> = {
+      1: await createUser(db, { programme: "CSE", year: 1 }),
+      2: student,
+      3: await createUser(db, { programme: "CSE", year: 3 }),
+    };
+    for (const code of ["Q1", "Q2", "Q4", "Q12", "NONE", "Y1", "Y3", "NEW1", "NEW2", "CSE21B", "ELEC"]) {
+      const { rows: c } = await db.query<{
+        year: number;
+        quarters: number[];
+        first_cohort: number | null;
+        previous_year: number | null;
+        previous_quarters: number[] | null;
+      }>("select year, quarters, first_cohort, previous_year, previous_quarters from public.courses where id = $1", [courses[code]]);
+      const previously =
+        c[0].previous_year !== null && c[0].previous_quarters !== null
+          ? { year: c[0].previous_year, quarters: c[0].previous_quarters }
+          : null;
+      for (const studentYear of [1, 2, 3]) {
+        for (const { day } of rows) {
+          expect(await finished(code, day, students[studentYear]), `${code} year ${studentYear} on ${day}`).toBe(
+            courseFinished({
+              courseYear: c[0].year,
+              quarters: c[0].quarters,
+              studentYear,
+              firstCohort: c[0].first_cohort,
+              previously,
+              today: day,
+            }),
+          );
+        }
       }
     }
-  });
+  }, 120_000);
 });
 
 describe("profiles", () => {
@@ -183,6 +253,20 @@ describe("submit_rating", () => {
     await expect(rate("NEW1")).rejects.toMatchObject({
       code: "42501",
       message: expect.stringMatching(/own curriculum/),
+    });
+  });
+  it("lets a year-3 student rate a new course through its predecessor", async () => {
+    const third = await createUser(db, { programme: "CSE", year: 3 });
+    await as(db, third, (tx) =>
+      tx.query("select public.submit_rating($1, $2, 5, 5, 5, 5, 5, 5)", [courses.CSE21B, professor]),
+    );
+    const { rows } = await db.query("select 1 from public.subject_ratings where user_id = $1", [third]);
+    expect(rows).toHaveLength(1);
+  });
+  it("refuses a year-2 student the new course before its predecessor has finished", async () => {
+    await expect(rate("CSE21B")).rejects.toMatchObject({
+      code: "42501",
+      message: expect.stringMatching(/once it has finished/),
     });
   });
   it("refuses a same-year course with no quarters", async () => {

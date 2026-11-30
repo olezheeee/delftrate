@@ -9,6 +9,9 @@ export type CalendarCourse = {
   programme: string;
   year: number;
   quarters: number[];
+  // An elective is chosen from a list instead of having a fixed place: the calendar shows
+  // one "Electives" tile for all of them (layoutCalendar leaves them out of the blocks).
+  elective?: boolean;
 };
 
 // The ratings of a course as the calendar shows them next to its name, each out of 10:
@@ -89,7 +92,12 @@ export type CalendarBlock = {
   courses: Placed<CalendarCourse>[];
 };
 
-export type CalendarLayout = { rows: number; blocks: Placed<CalendarBlock>[] };
+export type CalendarLayout = {
+  rows: number;
+  blocks: Placed<CalendarBlock>[];
+  // The electives of the year, by name. They have no block of their own.
+  electives: CalendarCourse[];
+};
 
 type Span = { first: number; last: number };
 
@@ -141,12 +149,15 @@ function byQuarterThenCode<T extends { code: string }>(a: T & Span, b: T & Span)
   return a.first - b.first || b.last - a.last || a.code.localeCompare(b.code);
 }
 
-// Lays out the courses of one programme and year. Courses without quarters are left out:
-// there is nowhere to draw them.
+// Lays out the courses of one programme and year. Electives are returned apart, by name.
+// Other courses without quarters are left out: there is nowhere to draw them.
 export function layoutCalendar(courses: CalendarCourse[]): CalendarLayout {
+  const electives = courses
+    .filter((course) => course.elective)
+    .sort((a, b) => a.name.localeCompare(b.name) || a.code.localeCompare(b.code));
   const groups = new Map<string, CalendarCourse[]>();
   for (const course of courses) {
-    if (course.quarters.length === 0) continue;
+    if (course.elective || course.quarters.length === 0) continue;
     const code = moduleCode(course.code);
     groups.set(code, [...(groups.get(code) ?? []), course]);
   }
@@ -180,7 +191,7 @@ export function layoutCalendar(courses: CalendarCourse[]): CalendarLayout {
     blocks.map((b) => ({ item: b.block, span: { first: b.first, last: b.last } })),
     1,
   );
-  return { rows, blocks: placed };
+  return { rows, blocks: placed, electives };
 }
 
 // Where a click on a course leads. The course sheet needs an account, so a signed-out

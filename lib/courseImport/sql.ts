@@ -35,6 +35,10 @@ export function importRows(courses: Course[]) {
     professors: c.professors,
     quarters: [...c.quarters].sort((a, b) => a - b),
     first_cohort: c.firstCohort ?? null,
+    previous_code: c.previously?.code ?? null,
+    previous_year: c.previously?.year ?? null,
+    previous_quarters: c.previously ? [...c.previously.quarters].sort((a, b) => a - b) : null,
+    is_elective: c.elective === true,
   }));
 }
 
@@ -43,7 +47,7 @@ export function importRows(courses: Course[]) {
 // all or nothing by itself, so no begin/commit is needed.
 // It never deletes or hides anything. It adds and updates only.
 // It needs the quarters column (migration 20261126000002_course_quarters.sql) and the first_cohort
-// column (migration 20261130000003_curriculum_cohorts.sql) on the target.
+// column and the previous_* and is_elective columns (migration 20261130000003_curriculum_cohorts.sql) on the target.
 export function importSql(courses: Course[]): string {
   const literal = dollarQuote(JSON.stringify(importRows(courses)));
 
@@ -86,18 +90,27 @@ begin
   -- 2. Courses: matched on code, updated in place so the id and its ratings stay. A course
   -- whose data did not change is not touched.
   -- jsonb_to_recordset reads the JSON array of quarters straight into smallint[].
-  insert into public.courses as c (code, name, programme_id, year, quarters, first_cohort)
-  select d.code, d.name, d.programme, d.year, d.quarters, d.first_cohort
+  insert into public.courses as c (code, name, programme_id, year, quarters, first_cohort,
+    previous_code, previous_year, previous_quarters, is_elective)
+  select d.code, d.name, d.programme, d.year, d.quarters, d.first_cohort,
+    d.previous_code, d.previous_year, d.previous_quarters, d.is_elective
   from jsonb_to_recordset(v_doc)
-    as d(code text, name text, programme text, year smallint, quarters smallint[], first_cohort smallint)
+    as d(code text, name text, programme text, year smallint, quarters smallint[], first_cohort smallint,
+       previous_code text, previous_year smallint, previous_quarters smallint[], is_elective boolean)
   on conflict (code) do update
     set name = excluded.name,
         programme_id = excluded.programme_id,
         year = excluded.year,
         quarters = excluded.quarters,
-        first_cohort = excluded.first_cohort
-    where (c.name, c.programme_id, c.year, c.quarters, c.first_cohort)
-      is distinct from (excluded.name, excluded.programme_id, excluded.year, excluded.quarters, excluded.first_cohort);
+        first_cohort = excluded.first_cohort,
+        previous_code = excluded.previous_code,
+        previous_year = excluded.previous_year,
+        previous_quarters = excluded.previous_quarters,
+        is_elective = excluded.is_elective
+    where (c.name, c.programme_id, c.year, c.quarters, c.first_cohort,
+           c.previous_code, c.previous_year, c.previous_quarters, c.is_elective)
+      is distinct from (excluded.name, excluded.programme_id, excluded.year, excluded.quarters, excluded.first_cohort,
+           excluded.previous_code, excluded.previous_year, excluded.previous_quarters, excluded.is_elective);
 
   -- 3. Professors: matched on exact name, created once when missing.
   insert into public.professors (name)

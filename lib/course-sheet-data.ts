@@ -18,6 +18,9 @@ export type CourseDetails = {
   quarters: number[];
   // First cohort that takes this course; null when every cohort does.
   firstCohort: number | null;
+  // The old course this one replaced (older cohorts took that one); null when none is named.
+  previous: { code: string; year: number; quarters: number[] } | null;
+  elective: boolean;
 };
 
 // Whether a course has this code. For a page that hangs under a course without showing
@@ -36,7 +39,7 @@ export async function getCourseSheet(
   const supabase = await createClient();
   const { data: course, error } = await supabase
     .from("courses")
-    .select("id, code, name, programme_id, year, quarters, first_cohort")
+    .select("id, code, name, programme_id, year, quarters, first_cohort, previous_code, previous_year, previous_quarters, is_elective")
     .eq("code", code)
     .maybeSingle();
   if (error) throw new Error(`The course could not be read: ${error.message}`);
@@ -77,6 +80,11 @@ export async function getCourseSheet(
       year: course.year,
       quarters: course.quarters,
       firstCohort: course.first_cohort,
+      previous:
+        course.previous_code !== null && course.previous_year !== null && course.previous_quarters !== null
+          ? { code: course.previous_code, year: course.previous_year, quarters: course.previous_quarters }
+          : null,
+      elective: course.is_elective,
     },
     sheet: buildCourseSheet(
       links.data.flatMap((link) => (link.professors ? [link.professors] : [])),

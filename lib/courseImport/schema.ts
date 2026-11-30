@@ -15,6 +15,8 @@ export interface Course {
   year: number;
   quarters: number[]; // sorted, unique, 1-4
   firstCohort?: number; // first academic year whose new students take it; absent = every cohort
+  previously?: { code: string; year: number; quarters: number[] }; // the old course this one replaced; only with firstCohort
+  elective?: boolean; // absent = not an elective; an elective may have no quarters yet
   professors: string[]; // normalised, unique, in file order
 }
 
@@ -24,7 +26,8 @@ export interface ValidationResult {
 }
 
 const FILE_KEYS = ["programme", "academicYear", "courses"];
-const COURSE_KEYS = ["code", "name", "year", "quarters", "professors", "firstCohort"];
+const COURSE_KEYS = ["code", "name", "year", "quarters", "professors", "firstCohort", "previously", "elective"];
+const PREVIOUS_KEYS = ["code", "year", "quarters"];
 const CODE_PATTERN = /^[A-Z0-9][A-Z0-9-]*$/;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -50,6 +53,25 @@ function isProgramme(value: unknown): value is ProgrammeId {
 function describeList(values: readonly number[]): string {
   const head = values.slice(0, -1).join(", ");
   return head ? `${head} or ${values[values.length - 1]}` : String(values[0]);
+}
+
+// A list of quarters, sorted. Returns [] and reports when it is wrong (or empty, unless allowed).
+function checkQuarters(
+  raw: unknown,
+  name: string,
+  allowEmpty: boolean,
+  fail: (message: string) => void,
+): number[] {
+  if (!Array.isArray(raw) || (raw.length === 0 && !allowEmpty)) {
+    fail(`${name} must be a non-empty array of 1, 2, 3 or 4`);
+  } else if (!raw.every((q) => Number.isInteger(q) && q >= 1 && q <= 4)) {
+    fail(`${name} must only contain the integers 1, 2, 3 or 4`);
+  } else if (new Set(raw).size !== raw.length) {
+    fail(`${name} must not contain duplicates`);
+  } else {
+    return [...(raw as number[])].sort((a, b) => a - b);
+  }
+  return [];
 }
 
 // Validate one course. Returns the course, or null when errors were pushed.
@@ -102,18 +124,13 @@ function validateCourse(
     year = raw.year;
   }
 
-  let quarters: number[] = [];
-  if (!Array.isArray(raw.quarters) || raw.quarters.length === 0) {
-    fail("quarters must be a non-empty array of 1, 2, 3 or 4");
-  } else if (
-    !raw.quarters.every((q) => Number.isInteger(q) && q >= 1 && q <= 4)
-  ) {
-    fail("quarters must only contain the integers 1, 2, 3 or 4");
-  } else if (new Set(raw.quarters).size !== raw.quarters.length) {
-    fail("quarters must not contain duplicates");
-  } else {
-    quarters = [...(raw.quarters as number[])].sort((a, b) => a - b);
+  const elective = raw.elective === true;
+  if (raw.elective !== undefined && typeof raw.elective !== "boolean") {
+    fail("elective must be true or false");
   }
+
+  // Electives may have no quarters yet; every other course needs at least one.
+  const quarters = checkQuarters(raw.quarters, "quarters", elective, fail);
 
   let firstCohort: number | undefined;
   if (raw.firstCohort !== undefined) {
@@ -125,8 +142,35 @@ function validateCourse(
     }
   }
 
+  let previously: Course["previously"];
+  if (raw.previously !== undefined) {
+    const p = raw.previously;
+    if (firstCohort === undefined) {
+      fail("previously can only be used together with firstCohort");
+    } else if (!isRecord(p)) {
+      fail("previously must be an object with code, year and quarters");
+    } else {
+      for (const key of Object.keys(p)) {
+        if (!PREVIOUS_KEYS.includes(key)) {
+          fail(`previously: unknown key "${key}" (allowed: ${PREVIOUS_KEYS.join(", ")})`);
+        }
+      }
+      const pCode = typeof p.code === "string" ? p.code.trim() : "";
+      if (!CODE_PATTERN.test(pCode)) {
+        fail("previously.code must use only uppercase letters, digits and hyphens");
+      }
+      const pYearOk = typeof p.year === "number" && (YEARS as readonly number[]).includes(p.year);
+      if (!pYearOk) fail(`previously.year must be ${describeList(YEARS)}`);
+      const pQuarters = checkQuarters(p.quarters, "previously.quarters", false, fail);
+      if (CODE_PATTERN.test(pCode) && pYearOk && pQuarters.length > 0) {
+        previously = { code: pCode, year: p.year as number, quarters: pQuarters };
+      }
+    }
+  }
+
   const professors: string[] = [];
-  if (!Array.isArray(raw.professors) || raw.professors.length === 0) {
+  // An elective may have no lecturers yet; every other course needs at least one.
+  if (!Array.isArray(raw.professors) || (raw.professors.length === 0 && !elective)) {
     fail("professors must be a non-empty array of names");
   } else {
     const seen = new Set<string>();
@@ -146,9 +190,11 @@ function validateCourse(
   }
 
   if (errors.length > before || programme === null) return null;
-  return firstCohort === undefined
-    ? { code, name, programme, year, quarters, professors }
-    : { code, name, programme, year, quarters, professors, firstCohort };
+  const out: Course = { code, name, programme, year, quarters, professors };
+  if (firstCohort !== undefined) out.firstCohort = firstCohort;
+  if (previously !== undefined) out.previously = previously;
+  if (elective) out.elective = true;
+  return out;
 }
 
 // Validate several already-parsed files together.

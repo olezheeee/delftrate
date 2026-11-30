@@ -55,7 +55,11 @@ export type Database = {
           created_at: string
           first_cohort: number | null
           id: string
+          is_elective: boolean
           name: string
+          previous_code: string | null
+          previous_quarters: number[] | null
+          previous_year: number | null
           programme_id: string
           quarters: number[]
           year: number
@@ -65,7 +69,11 @@ export type Database = {
           created_at?: string
           first_cohort?: number | null
           id?: string
+          is_elective?: boolean
           name: string
+          previous_code?: string | null
+          previous_quarters?: number[] | null
+          previous_year?: number | null
           programme_id: string
           quarters?: number[]
           year: number
@@ -75,7 +83,11 @@ export type Database = {
           created_at?: string
           first_cohort?: number | null
           id?: string
+          is_elective?: boolean
           name?: string
+          previous_code?: string | null
+          previous_quarters?: number[] | null
+          previous_year?: number | null
           programme_id?: string
           quarters?: number[]
           year?: number

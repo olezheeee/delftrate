@@ -15,7 +15,7 @@ export async function getCalendarCourses(): Promise<CalendarCourse[]> {
 
   const { data, error, count } = await createPublicClient()
     .from("courses")
-    .select("code, name, programme_id, year, quarters", { count: "exact" })
+    .select("code, name, programme_id, year, quarters, is_elective", { count: "exact" })
     .order("code");
   if (error) throw new Error(`The courses could not be read: ${error.message}`);
   // The API hands out a limited number of rows per request (1000 unless changed). A list
@@ -23,11 +23,21 @@ export async function getCalendarCourses(): Promise<CalendarCourse[]> {
   if (count !== null && data.length < count) {
     throw new Error(`Only ${data.length} of ${count} courses were read: the API row limit was reached.`);
   }
-  return data.map((row) => ({
+  // is_elective is cast in until database.types.ts lists the column.
+  const rows = data as unknown as {
+    code: string;
+    name: string;
+    programme_id: string;
+    year: number;
+    quarters: number[];
+    is_elective: boolean;
+  }[];
+  return rows.map((row) => ({
     code: row.code,
     name: row.name,
     programme: row.programme_id,
     year: row.year,
     quarters: row.quarters,
+    elective: row.is_elective,
   }));
 }

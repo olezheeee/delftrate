@@ -5,7 +5,7 @@
 // difficulty as "5.4/10", and under it two circles for the subject's load and the professor.
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { amsterdamDayOf, yearPosition } from "@/lib/academic-year";
 import { PROGRAMMES, YEARS, programmeName } from "@/lib/auth/programmes";
 import {
@@ -13,8 +13,6 @@ import {
   difficultyColour,
   layoutCalendar,
   LOAD_SCALE,
-  loadColour,
-  teachColour,
   parseChoice,
   type CalendarCourse,
   type Choice,
@@ -22,6 +20,8 @@ import {
   type Placed,
 } from "@/lib/calendar";
 import styles from "./CourseCalendar.module.css";
+import { ElectivesDialog } from "./ElectivesDialog";
+import { CIRCLES, Ratings, ratingText } from "./CourseRatings";
 
 const QUARTERS = [1, 2, 3, 4];
 
@@ -53,28 +53,6 @@ function quarterLabel(quarters: number[]): string {
 }
 
 const NOT_RATED: CourseNumbers = { score: null, load: null, teach: null };
-
-const CIRCLES = [
-  { kind: "score", name: "Difficulty" },
-  { kind: "load", name: "Subject load" },
-  { kind: "teach", name: "Professor" },
-] as const satisfies readonly { kind: keyof CourseNumbers; name: string }[];
-
-// One decimal, as on the course's own page. A full 10 is written without it: "10.0" does
-// not fit in a small circle.
-function tenth(value: number): string {
-  const text = value.toFixed(1);
-  return text === "10.0" ? "10" : text;
-}
-
-// For a screen reader, which gets the numbers in the link's name instead of the circles.
-function ratingText(numbers: CourseNumbers): string {
-  const parts = CIRCLES.flatMap(({ kind, name }) => {
-    const value = numbers[kind];
-    return value === null ? [] : [`${name.toLowerCase()} ${tenth(value)}`];
-  });
-  return parts.length > 0 ? `${parts.join(", ")} out of 10` : "not rated yet";
-}
 
 // The choice an address names. An address that names no programme leaves it to what the
 // server sent: nothing, or the programme and year of the user's own profile.
@@ -131,9 +109,21 @@ export function CourseCalendar({
   const today = useSyncExternalStore(subscribeToday, todayNow, todayOnServer);
   const now = today ? yearPosition(today) : null;
 
-  const listed = layout
-    ? layout.blocks.reduce((sum, block) => sum + block.item.courses.length, 0)
-    : 0;
+  const electives = layout?.electives ?? [];
+  const listed =
+    (layout ? layout.blocks.reduce((sum, block) => sum + block.item.courses.length, 0) : 0) +
+    electives.length;
+  // Something to draw: quarter blocks, or only an Electives tile.
+  const filled = layout !== null && (layout.rows > 0 || electives.length > 0);
+
+  // The pop-up of the electives. It closes when the choice changes: the list is another one.
+  const [electivesOpen, setElectivesOpen] = useState(false);
+  const [shownFor, setShownFor] = useState(`${choice.programme}-${choice.year}`);
+  if (shownFor !== `${choice.programme}-${choice.year}`) {
+    setShownFor(`${choice.programme}-${choice.year}`);
+    setElectivesOpen(false);
+  }
+  const tile = useRef<HTMLButtonElement>(null);
 
   const numbersOf = (code: string): CourseNumbers | null => scores && (scores[code] ?? NOT_RATED);
 
@@ -192,7 +182,7 @@ export function CourseCalendar({
           <p className={styles.message}>
             Now pick a year of {programmeName(choice.programme)}.
           </p>
-        ) : layout && layout.rows > 0 ? (
+        ) : filled ? (
           <p className={styles.announce}>
             {listed} {listed === 1 ? "course" : "courses"} in year {choice.year} of{" "}
             {programmeName(choice.programme)}.
@@ -205,11 +195,11 @@ export function CourseCalendar({
       </div>
 
       {/* What the numbers of a course are. */}
-      {layout && layout.rows > 0 && now && (
+      {filled && now && (
         <p className={styles.announce}>Today falls in quarter {now.quarter}.</p>
       )}
 
-      {layout && layout.rows > 0 && (scores ? (
+      {filled && (scores ? (
         <p className={styles.legend}>
           <span className={styles.legendItem}>
             Difficulty (the number and the glow), from the easiest
@@ -232,12 +222,15 @@ export function CourseCalendar({
         <p className={styles.hint}>The ratings are not available right now. Try again in a moment.</p>
       ))}
 
-      {layout && layout.rows > 0 && (
+      {layout && filled && (
         // The key restarts the entrance animation when the choice changes.
         <div className={styles.scroll} key={`${choice.programme}-${choice.year}`}>
           <div
             className={styles.grid}
-            style={{ gridTemplateRows: `auto repeat(${layout.rows}, minmax(84px, auto))` }}
+            style={{
+              // The quarter names, the quarter rows, then the row of the Electives tile.
+              gridTemplateRows: `auto${layout.rows > 0 ? ` repeat(${layout.rows}, minmax(84px, auto))` : ""}${electives.length > 0 ? " auto" : ""}`,
+            }}
           >
             {QUARTERS.map((quarter) => (
               <div
@@ -312,11 +305,41 @@ export function CourseCalendar({
                 </div>
               );
             })}
+            {electives.length > 0 && (
+              <button
+                ref={tile}
+                type="button"
+                className={styles.electives}
+                style={{ gridColumn: "1 / -1", gridRow: layout.rows + 2 }}
+                aria-haspopup="dialog"
+                onClick={() => setElectivesOpen(true)}
+              >
+                <span className={styles.electivesTitle}>Electives</span>
+                <span className={`mono ${styles.electivesCount}`}>
+                  {electives.length} {electives.length === 1 ? "course" : "courses"}
+                </span>
+                <span className={styles.electivesHint}>Choose and rate</span>
+              </button>
+            )}
           </div>
         </div>
       )}
 
-      {layout && layout.rows > 0 && !signedIn && (
+      {electives.length > 0 && choice.year && (
+        <ElectivesDialog
+          open={electivesOpen}
+          onClose={() => {
+            setElectivesOpen(false);
+            tile.current?.focus();
+          }}
+          title={`Electives · Year ${choice.year}`}
+          courses={electives}
+          numbersOf={numbersOf}
+          signedIn={signedIn}
+        />
+      )}
+
+      {filled && !signedIn && (
         <p className={styles.hint}>Opening a course asks you to log in first.</p>
       )}
     </section>
@@ -359,74 +382,7 @@ function CourseLink({
         <span className={styles.code}>{course.code}</span>
         <span className={styles.name}>{course.name}</span>
       </span>
-      {numbers && (
-        // The overall score on top; under it the subject's load and the professor.
-        <span className={styles.scores}>
-          <Overall score={numbers.score} />
-          <span className={styles.pair}>
-            <Ring kind="load" value={numbers.load} />
-            <Ring kind="teach" value={numbers.teach} />
-          </span>
-        </span>
-      )}
+      {numbers && <Ratings numbers={numbers} />}
     </Link>
-  );
-}
-
-// The overall difficulty of the course, written as "5.4/10": the higher, the harder, and
-// 10 is a course that is impossible to pass (the lowest it can be is 0, not 1). The number takes its own colour: the site's blue for an
-// easy course, white in between, a warm tone for a hard one (difficultyColour), so the
-// colour never says anything the number does not.
-function Overall({ score }: { score: number | null }) {
-  const text = score === null ? null : tenth(score);
-  return (
-    <span
-      className={styles.overall}
-      data-empty={text === null ? "" : undefined}
-      title={
-        text === null
-          ? "Difficulty: too few votes so far"
-          : `Difficulty: ${text} out of 10. Higher is harder.`
-      }
-      style={score === null ? undefined : ({ "--tone": difficultyColour(score) } as CSSProperties)}
-    >
-      <b aria-hidden="true">{text ?? "–"}</b>
-      <span aria-hidden="true">/10</span>
-    </span>
-  );
-}
-
-// One circle: a ring filled as far as the number goes (out of 10), with the number inside.
-// Empty with a dash while there are too few votes. The number takes the colour of what it
-// says: blue for a light subject or a strong professor, warm for the opposite.
-function Ring({ kind, value }: { kind: "load" | "teach"; value: number | null }) {
-  const name = CIRCLES.find((circle) => circle.kind === kind)!.name;
-  const text = value === null ? null : tenth(value);
-  const title = text === null ? `${name}: too few votes so far` : `${name}: ${text} out of 10`;
-  const colour = value === null ? null : kind === "load" ? loadColour(value) : teachColour(value);
-  return (
-    <span
-      className={styles.ring}
-      data-kind={kind}
-      data-empty={text === null ? "" : undefined}
-      title={title}
-      style={colour ? ({ "--tone": colour } as CSSProperties) : undefined}
-    >
-      <svg viewBox="0 0 36 36" aria-hidden="true">
-        <circle className={styles.track} cx="18" cy="18" r="16" />
-        {value !== null && (
-          <circle
-            className={styles.arc}
-            cx="18"
-            cy="18"
-            r="16"
-            // The circle counts as 100 long, so a 7.4 fills 74 of it.
-            pathLength={100}
-            strokeDasharray={`${Math.min(Math.max(value, 0), 10) * 10} 100`}
-          />
-        )}
-      </svg>
-      <b aria-hidden="true">{text ?? "–"}</b>
-    </span>
   );
 }

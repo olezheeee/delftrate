@@ -1,6 +1,6 @@
 // The rules of a rating that do not need a database: checking what the browser sends,
 // turning database errors into sentences, and deciding who may rate.
-import { courseFinished, finishedFrom, formatDay, studentCohort } from "./academic-year";
+import { finishedFrom, formatDay, rateableReason, studentCohort } from "./academic-year";
 import { programmeName } from "./auth/programmes";
 import { PROFESSOR_CRITERIA, SUBJECT_CRITERIA } from "./course-sheet";
 
@@ -178,18 +178,28 @@ export function ratingLock(args: {
   studentYear: number;
   // First cohort that takes the course; null or absent when every cohort does.
   courseFirstCohort?: number | null;
+  // The old course this one replaced; an older cohort is judged by its year and quarters.
+  coursePrevious?: { year: number; quarters: readonly number[] } | null;
   // Today's calendar day in Europe/Amsterdam, "YYYY-MM-DD".
   today: string;
   professorCount: number;
 }): RatingLock | null {
   if (args.userProgramme !== args.courseProgramme) return { kind: "other-programme" };
   const firstCohort = args.courseFirstCohort ?? null;
-  if (firstCohort !== null && studentCohort(args.studentYear) < firstCohort) {
-    return { kind: "other-curriculum", cohort: firstCohort };
-  }
-  const year = { courseYear: args.courseYear, quarters: args.courseQuarters, studentYear: args.studentYear, firstCohort };
-  if (!courseFinished({ ...year, today: args.today })) {
-    if (args.courseYear > args.studentYear) return { kind: "later-year", year: args.courseYear };
+  const year = {
+    courseYear: args.courseYear,
+    quarters: args.courseQuarters,
+    studentYear: args.studentYear,
+    firstCohort,
+    previously: args.coursePrevious ?? null,
+  };
+  const reason = rateableReason({ ...year, today: args.today });
+  if (reason === "curriculum") return { kind: "other-curriculum", cohort: firstCohort ?? 0 };
+  if (reason === "finished") {
+    // A student of an older cohort is judged by the year of the old course.
+    const older = firstCohort !== null && studentCohort(args.studentYear) < firstCohort;
+    const judgedYear = older && args.coursePrevious ? args.coursePrevious.year : args.courseYear;
+    if (judgedYear > args.studentYear) return { kind: "later-year", year: judgedYear };
     const from = finishedFrom(year);
     return { kind: "not-finished", from: from !== null && from > args.today ? from : null };
   }

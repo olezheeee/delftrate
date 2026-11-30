@@ -120,6 +120,32 @@ describe("course import SQL", () => {
     ]);
   });
 
+  it("writes previously and elective, null/false when absent, and updates them", async () => {
+    db = await createTestDatabase();
+    const previously = { code: "CSE2310", year: 2, quarters: [2] };
+    await run([
+      course("P1", ["Ada"], { firstCohort: 2026, previously }),
+      course("P2", ["Ada"], { elective: true, quarters: [] }),
+    ]);
+    const read = async () =>
+      (await db.query(
+        `select code, previous_code, previous_year, previous_quarters, is_elective
+         from public.courses where code in ('P1', 'P2') order by code`,
+      )).rows;
+    expect(await read()).toEqual([
+      { code: "P1", previous_code: "CSE2310", previous_year: 2, previous_quarters: [2], is_elective: false },
+      { code: "P2", previous_code: null, previous_year: null, previous_quarters: null, is_elective: true },
+    ]);
+    await run([
+      course("P1", ["Ada"], { firstCohort: 2026, previously: { ...previously, quarters: [1, 2] } }),
+      course("P2", ["Ada"]),
+    ]);
+    expect(await read()).toEqual([
+      { code: "P1", previous_code: "CSE2310", previous_year: 2, previous_quarters: [1, 2], is_elective: false },
+      { code: "P2", previous_code: null, previous_year: null, previous_quarters: null, is_elective: false },
+    ]);
+  });
+
   it("reuses existing professors and leaves other seed data alone", async () => {
     db = await createTestDatabase({ seed: true });
     const before = await snapshot();
