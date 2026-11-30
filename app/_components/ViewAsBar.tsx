@@ -1,23 +1,38 @@
+import { cookies } from "next/headers";
 import { stopViewAs } from "@/app/admin/view-as-actions";
 import { programmeName } from "@/lib/auth/programmes";
-import { getViewAs } from "@/lib/auth/view-as";
+import { getViewAs, VIEW_AS_COOKIE, type ViewAs } from "@/lib/auth/view-as";
 import styles from "./ViewAsBar.module.css";
 
-// Shown on every page while "View as" is on, so the state is never invisible. Reads the
-// session, so it must sit inside <Suspense>. Renders nothing for everyone else.
+// Shown on every page while "View as" is on, so the state is never invisible. It sits in the
+// root layout, inside <Suspense>. Renders nothing for everyone else.
 export async function ViewAsBar() {
-  const view = await getViewAs();
+  // Without the cookie there is no view, and no reason to read the session: this is the
+  // answer for every visitor but the owner. Reading the cookie also ties the bar to the
+  // request, so it is never fixed at build time.
+  if (!(await cookies()).has(VIEW_AS_COOKIE)) return null;
+  let view: ViewAs | null = null;
+  try {
+    view = await getViewAs();
+  } catch (error) {
+    // A page must not fail because the bar could not read the session.
+    console.error("View as: the session or profile could not be read.", error);
+  }
   if (!view) return null;
   return (
-    <div className={styles.bar} role="status">
-      <span>
-        Viewing as {programmeName(view.programme)}, year {view.year}. Ratings are not saved.
-      </span>
-      <form action={stopViewAs}>
-        <button type="submit" className={styles.stop}>
-          Stop
-        </button>
-      </form>
-    </div>
+    <>
+      {/* Keeps the end of the page clear of the fixed bar. */}
+      <div className={styles.spacer} aria-hidden="true" />
+      <div className={styles.bar} role="status">
+        <span>
+          Viewing as {programmeName(view.programme)}, year {view.year}. Ratings are not saved.
+        </span>
+        <form action={stopViewAs}>
+          <button type="submit" className={styles.stop}>
+            Stop
+          </button>
+        </form>
+      </div>
+    </>
   );
 }

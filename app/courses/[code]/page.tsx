@@ -16,7 +16,6 @@ import { bookletSummary } from "./booklet-summary";
 import { PartIndex } from "./PartIndex";
 import { GlassPhoto } from "@/app/_components/GlassPhoto";
 import { SiteFooter } from "@/app/_components/SiteFooter";
-import { ViewAsBar } from "@/app/_components/ViewAsBar";
 import styles from "./CourseCard.module.css";
 
 // What a student who has rated nothing starts from.
@@ -39,9 +38,6 @@ export default function CoursePage({ params, searchParams }: PageProps<"/courses
         <Course params={params} searchParams={searchParams} />
       </Suspense>
       <SiteFooter />
-      <Suspense fallback={null}>
-        <ViewAsBar />
-      </Suspense>
     </div>
   );
 }
@@ -117,6 +113,7 @@ async function Course({
       parts={found.parts}
       ownRating={ownRating}
       lock={lock}
+      viewOnly={view !== null}
       resources={material.resources}
       booklets={bookletSummary(material)}
       bestTally={found.best}

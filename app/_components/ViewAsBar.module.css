@@ -1,4 +1,6 @@
-/* Fixed at the bottom, above the page but out of the way. Same glass as the top bar. */
+/* Fixed at the bottom, above the page but out of the way. Same glass as the top bar. On the home
+   page the play button of the background video sits in the bottom right corner (40px wide,
+   16px from the edges), so on a narrow screen the bar stays above it. */
 .bar {
   position: fixed;
   left: 50%;
@@ -29,4 +31,15 @@
 }
 .stop:hover {
   border-color: var(--glass-accent-edge);
+}
+.spacer {
+  height: 84px;
+}
+@media (max-width: 760px) {
+  .bar {
+    bottom: max(68px, env(safe-area-inset-bottom));
+  }
+  .spacer {
+    height: 140px;
+  }
 }

@@ -5,7 +5,6 @@ import { getAdminActivity, getAdminCourses, getHiddenProfessors } from "@/lib/ad
 import { requireAdmin } from "@/lib/admin/access";
 import { PROGRAMMES, programmeName, YEARS } from "@/lib/auth/programmes";
 import { getViewAs, mayViewAs } from "@/lib/auth/view-as";
-import { ViewAsBar } from "@/app/_components/ViewAsBar";
 import { ChangeLog } from "./ChangeLog";
 import { CourseSearch } from "./CourseSearch";
 import { startViewAs, stopViewAs } from "./view-as-actions";
@@ -30,9 +29,6 @@ export default function AdminPage() {
           <AdminHome />
         </Suspense>
       </main>
-      <Suspense fallback={null}>
-        <ViewAsBar />
-      </Suspense>
     </div>
   );
 }
@@ -72,8 +68,8 @@ async function AdminHome() {
             View as
           </h2>
           <p className={styles.note}>
-            See the calendar and the course pages as a student of another programme and year. Nothing
-            is saved while this is on.
+            See the calendar and the course pages as a student of another programme and year. Ratings
+            are not saved while this is on; everything else in this panel still works as usual.
           </p>
           <form action={startViewAs} className={styles.viewAs}>
             <label className={styles.label}>

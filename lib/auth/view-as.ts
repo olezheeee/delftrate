@@ -34,7 +34,8 @@ export function formatViewAs(view: ViewAs): string {
 // The one account named in VIEW_AS_USER_ID, and only while it is an admin. An unset or empty
 // variable switches the feature off for everyone.
 export async function mayViewAs(): Promise<boolean> {
-  const allowed = process.env.VIEW_AS_USER_ID;
+  // Trimmed: a value pasted into the hosting settings can carry a space or a line end.
+  const allowed = process.env.VIEW_AS_USER_ID?.trim();
   if (!allowed) return false;
   const user = await getCurrentUser();
   if (!user || user.id !== allowed) return false;
@@ -42,9 +43,11 @@ export async function mayViewAs(): Promise<boolean> {
   return profile?.is_admin === true;
 }
 
-// The view in force for this request, or null. The permission check comes first, so a
-// cookie made by another account has no effect.
+// The view in force for this request, or null. A cookie counts only for the account that
+// mayViewAs() allows, so one made by another account has no effect. The cookie is read first
+// only to save work: without it nobody's session or profile needs to be read.
 export const getViewAs = cache(async (): Promise<ViewAs | null> => {
-  if (!(await mayViewAs())) return null;
-  return parseViewAs((await cookies()).get(VIEW_AS_COOKIE)?.value);
+  const view = parseViewAs((await cookies()).get(VIEW_AS_COOKIE)?.value);
+  if (!view) return null;
+  return (await mayViewAs()) ? view : null;
 });

@@ -17,7 +17,6 @@ import { CourseCard } from "../../CourseCard";
 import { partBookletSummary } from "../../booklet-summary";
 import { GlassPhoto } from "@/app/_components/GlassPhoto";
 import { SiteFooter } from "@/app/_components/SiteFooter";
-import { ViewAsBar } from "@/app/_components/ViewAsBar";
 import styles from "../../CourseCard.module.css";
 
 // What a student who has rated nothing starts from.
@@ -40,9 +39,6 @@ export default function PartPage({ params, searchParams }: PageProps<"/courses/[
         <Part params={params} searchParams={searchParams} />
       </Suspense>
       <SiteFooter />
-      <Suspense fallback={null}>
-        <ViewAsBar />
-      </Suspense>
     </div>
   );
 }
@@ -109,6 +105,7 @@ async function Part({
       parts={[part]}
       ownRating={ownRatingForPart(own, part)}
       lock={lock}
+      viewOnly={view !== null}
       // One shared list: each paper holds all the parts.
       resources={material.resources}
       booklets={partBookletSummary(material, partSlug(part.name))}

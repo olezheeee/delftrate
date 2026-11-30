@@ -7,8 +7,9 @@ import { isSecureRequest } from "@/lib/auth/pending-email";
 import { PROGRAMMES, YEARS } from "@/lib/auth/programmes";
 import { formatViewAs, mayViewAs, parseViewAs, VIEW_AS_COOKIE, VIEW_AS_MAX_AGE } from "@/lib/auth/view-as";
 
-// Anyone can post to a Server Action, so both actions check the account first and answer 404
-// for everyone but the one account that may use "View as".
+// Anyone can post to a Server Action, so both actions check the account first: a signed-out
+// caller is sent to the login page, and every signed-in account but the one that may use
+// "View as" gets 404. Nothing is changed for either.
 async function requireViewAs() {
   await requireAdmin();
   if (!(await mayViewAs())) notFound();
