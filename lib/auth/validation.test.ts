@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { ACCEPTED_ACCOUNT_EMAILS, REFUSED_ACCOUNT_EMAILS } from "./account-email-cases";
 import { PROGRAMMES, YEARS } from "./programmes";
 import {
   CODE_LENGTH,
@@ -9,14 +10,14 @@ import {
   normalizeCode,
   normalizeEmail,
   passwordError,
-  studentEmailError,
+  accountEmailError,
   validateCode,
   validateEmailOnly,
   validateLogin,
   validatePasswordReset,
   validateProfile,
   validateRegistration,
-  validateStudentEmail,
+  validateAccountEmail,
 } from "./validation";
 
 const good = {
@@ -39,15 +40,18 @@ describe("email", () => {
     (email) => expect(emailError(email)).toBeUndefined(),
   );
 
-  it("refuses a student address with a + part", () => {
-    expect(studentEmailError("first.last+tag@student.tudelft.nl")).toBe(
-      "Use your student address without a + part.",
-    );
-  });
+  it.each(["first.last+tag@student.tudelft.nl", "first.last+tag@tudelft.nl"])(
+    "refuses %s: a + part",
+    (email) => expect(accountEmailError(email)).toBe("Use your TU Delft address without a + part."),
+  );
 
-  it("accepts a student address in capitals once it is normalised", () => {
-    expect(studentEmailError(normalizeEmail("  A@Student.TUDelft.nl "))).toBeUndefined();
-  });
+  it.each(ACCEPTED_ACCOUNT_EMAILS)("accepts %s for an account, once normalised", (email) =>
+    expect(accountEmailError(normalizeEmail(email))).toBeUndefined(),
+  );
+
+  it.each(REFUSED_ACCOUNT_EMAILS)("refuses %s for an account", (email) =>
+    expect(accountEmailError(normalizeEmail(email))).toBeDefined(),
+  );
 
   it("accepts other addresses where no account is made (log in, password reset)", () => {
     expect(emailError("a@gmail.com")).toBeUndefined();
@@ -56,8 +60,8 @@ describe("email", () => {
   });
 
   it("refuses other addresses where an account is made", () => {
-    expect(validateStudentEmail({ email: "a@gmail.com" }).ok).toBe(false);
-    expect(validateStudentEmail({ email: " A@Student.TUDelft.nl" })).toEqual({
+    expect(validateAccountEmail({ email: "a@gmail.com" }).ok).toBe(false);
+    expect(validateAccountEmail({ email: " A@Student.TUDelft.nl" })).toEqual({
       ok: true,
       data: { email: "a@student.tudelft.nl" },
     });
@@ -70,18 +74,16 @@ describe("email", () => {
     });
     expect(result).toEqual({
       ok: false,
-      errors: { email: "Use your TU Delft student address, ending in @student.tudelft.nl." },
+      errors: { email: "Use your TU Delft address, ending in @student.tudelft.nl or @tudelft.nl." },
     });
   });
 
-  it.each([
-    "a@gmail.com",
-    "a@tudelft.nl",
-    "a@x.student.tudelft.nl",
-    "a@student.tudelft.nl.evil.com",
-    "a@studenttudelft.nl",
-  ])("refuses %s as not a student address", (email) =>
-    expect(studentEmailError(email)).toBe("Use your TU Delft student address, ending in @student.tudelft.nl."),
+  it.each(["a@gmail.com", "a@ewi.tudelft.nl", "a@tudelft.nl.evil.com", "a@nottudelft.nl"])(
+    "refuses %s with the domain message",
+    (email) =>
+      expect(accountEmailError(email)).toBe(
+        "Use your TU Delft address, ending in @student.tudelft.nl or @tudelft.nl.",
+      ),
   );
 
   it.each(["", "plain", "@student.tudelft.nl", "a@", "a@b", "a b@student.tudelft.nl", "a@b@student.tudelft.nl", `${"a".repeat(250)}@student.tudelft.nl`])(

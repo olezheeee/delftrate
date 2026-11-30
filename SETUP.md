@@ -182,7 +182,7 @@ The site runs against a Supabase of its own on your computer, with example cours
 
 4. Start the site with `npm run dev` and open http://localhost:3000.
 
-Register with any address ending in `@student.tudelft.nl`: no real email is sent. The codes arrive in the local mailbox at http://127.0.0.1:54324. To start again with a clean database, run `npx supabase db reset`. When you are done for the day, `npx supabase stop`.
+Register with any address ending in `@student.tudelft.nl` or `@tudelft.nl`: no real email is sent. The codes arrive in the local mailbox at http://127.0.0.1:54324. To start again with a clean database, run `npx supabase db reset`. When you are done for the day, `npx supabase stop`.
 
 Never put the secret key of the development or production project in your `.env.local` unless a lead asks you to; it opens the whole project.
 
@@ -441,7 +441,7 @@ Not verified: how long a paused free Supabase project can still be resumed (Supa
 
    Then check the totals as described there.
 7. Set the dashboard settings: see "2. Sign-in and email on production" below.
-8. Make the first admin, but only after email works (it needs the domain verified in Resend, #39; before that only the Resend account's own address gets a code). The person registers on the production site with their @student.tudelft.nl address, including programme and year. Then, in the SQL Editor of the production project, run the `update public.profiles set is_admin = true ...` statement from "Making someone an admin" (in "The database"). Check first that the SQL Editor is open on the production project and not on development: the project name is at the top. Further admins are made the same way.
+8. Make the first admin, but only after email works (it needs the domain verified in Resend, #39; before that only the Resend account's own address gets a code). The person registers on the production site with their TU Delft address (@student.tudelft.nl or @tudelft.nl), including programme and year. Then, in the SQL Editor of the production project, run the `update public.profiles set is_admin = true ...` statement from "Making someone an admin" (in "The database"). Check first that the SQL Editor is open on the production project and not on development: the project name is at the top. Further admins are made the same way.
 
 ### 2. Sign-in and email on production
 
@@ -473,7 +473,7 @@ select tgname from pg_trigger where tgname = 'forget_password_on_confirmation';
 
 It must return one row. If it returns none, the migration is missing: go back to step 4 of subsection 1.
 
-Then the interrupted registration itself. This plays a stranger who makes an account with a password of their own, and an owner who only enters the code. You need a student address that has no account yet and whose mail you can read, and email must work (#39). CAPTCHA protection must still be off (step 4 above comes after this); with it on, steps 1 and 3 are refused with a captcha error. If you repeat the check later, switch CAPTCHA protection off only for these few minutes and on again straight after. Run these in Git Bash or the Mac Terminal (not cmd), with the production ref and publishable key filled in.
+Then the interrupted registration itself. This plays a stranger who makes an account with a password of their own, and an owner who only enters the code. You need a TU Delft address that has no account yet and whose mail you can read, and email must work (#39). CAPTCHA protection must still be off (step 4 above comes after this); with it on, steps 1 and 3 are refused with a captcha error. If you repeat the check later, switch CAPTCHA protection off only for these few minutes and on again straight after. Run these in Git Bash or the Mac Terminal (not cmd), with the production ref and publishable key filled in.
 
 1. Make an unconfirmed account with a password you know:
 

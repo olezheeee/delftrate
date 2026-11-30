@@ -43,7 +43,7 @@ export default function PrivacyPage() {
 
         <h2>What we store about students</h2>
         <ul>
-          <li>Your email address. It must be an @student.tudelft.nl address.</li>
+          <li>Your email address. It must be a TU Delft address, ending in @student.tudelft.nl or @tudelft.nl.</li>
           <li>Your password, only as a hash made by Supabase Auth. We cannot read it.</li>
           <li>Your programme and year.</li>
           <li>Sign-in session data, so you stay signed in.</li>

@@ -32,7 +32,7 @@ import {
   validateLogin,
   validatePasswordReset,
   validateRegistration,
-  validateStudentEmail,
+  validateAccountEmail,
 } from "@/lib/auth/validation";
 import { cancelRegistrationAs, createAuthClient, startSession } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -86,7 +86,7 @@ function shellPassword(): string {
 // someone who starts a registration with another person's address gains nothing from it.
 export async function register(_previous: FormState, formData: FormData): Promise<FormState> {
   const input = { email: field(formData, "email") };
-  const result = validateStudentEmail(input);
+  const result = validateAccountEmail(input);
   if (!result.ok) return { fieldErrors: result.errors, values: input };
   const refused = await botCheckRefusal(formData);
   if (refused) return { error: refused, values: input };
@@ -128,7 +128,7 @@ export async function completeRegistration(
   };
 
   if (field(formData, "intent") === "resend") {
-    const result = validateStudentEmail(input);
+    const result = validateAccountEmail(input);
     if (!result.ok) return { fieldErrors: result.errors, values };
     const refused = await botCheckRefusal(formData);
     if (refused) return { error: refused, values };
