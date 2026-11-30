@@ -99,3 +99,75 @@ describe("followSavedRating", () => {
     expect(follow({ next: rated, current, dialogOpen: true })).toBeNull();
   });
 });
+
+// A course whose parts share the course page (Engineering Drawing): the database writes the course-level
+// subject as the mean of the student's parts, which the dialog never rates.
+describe("followSavedRating on a course with parts", () => {
+  const ids = ["a", "b"];
+  const parts = ["p1", "p2"];
+  const mean = (x: number) => ({ difficulty: x, exam_level: x, interest: x });
+  const followParts = (previous: OwnRating, next: OwnRating, current: DialogState, dialogOpen = false) =>
+    followSavedRating({ previous, next, current, dialogOpen, lecturerIds: ids, partIds: parts, parallel: false, hasParts: true });
+
+  it("keeps the state and the saved message after posting, although the mean of the parts changed", () => {
+    const old: OwnRating = { subject: mean(4), parts: { p1: mean(4) }, professors: { a: teach(5), b: teach(5) }, best: null };
+    // Posted p1 and p2, and only lecturer a: b stays saved but is left out.
+    const posted: OwnRating = {
+      subject: mean(6),
+      parts: { p1: mean(4), p2: mean(8) },
+      professors: { a: teach(7), b: teach(5) },
+      best: null,
+    };
+    const current: DialogState = {
+      // What the card holds after posting: the part and lecturer values it sent, never the mean.
+      rating: dialogStart({ ...posted, subject: null }, ids, parts, false).rating,
+      best: null,
+      chosen: new Set(["a"]),
+      chosenParts: new Set(["p1", "p2"]),
+    };
+    expect(followParts(old, posted, current)).toBeNull();
+    expect(followParts(old, posted, current, true)).toBeNull();
+  });
+
+  it("keeps the state after a first rating, when the mean appears for the first time", () => {
+    const none: OwnRating = { subject: null, parts: {}, professors: {}, best: null };
+    const posted: OwnRating = { subject: mean(4), parts: { p1: mean(4) }, professors: { a: teach(5) }, best: null };
+    const current: DialogState = {
+      rating: dialogStart({ ...posted, subject: null }, ids, parts, false).rating,
+      best: null,
+      chosen: new Set(["a"]),
+      chosenParts: new Set(["p1"]),
+    };
+    expect(followParts(none, posted, current)).toBeNull();
+  });
+
+  it("never holds the course-level subject in the dialog, nor in the signature", () => {
+    const own: OwnRating = { subject: mean(6), parts: { p1: mean(4) }, professors: { a: teach(5) }, best: null };
+    expect(dialogStart(own, ids, parts, false, true).rating.difficulty).toBeUndefined();
+    expect(savedRatingSignature({ ...own, subject: mean(2) }, true)).toBe(savedRatingSignature(own, true));
+  });
+
+  it("starts again in an untouched open dialog when another page changed a lecturer's values", () => {
+    const old: OwnRating = { subject: mean(4), parts: { p1: mean(4) }, professors: { a: teach(5) }, best: null };
+    const changed: OwnRating = { ...old, professors: { a: teach(9) } };
+    const next = followParts(old, changed, dialogStart(old, ids, parts, false, true), true);
+    expect(next?.rating["a:engagement"]).toBe(9);
+  });
+
+  it("still compares the subject on a course without parts", () => {
+    const old: OwnRating = { subject: mean(4), parts: {}, professors: { a: teach(5) }, best: null };
+    const changed: OwnRating = { ...old, subject: mean(7) };
+    expect(savedRatingSignature(changed)).not.toBe(savedRatingSignature(old));
+    expect(dialogStart(old, ids, [], false).rating.difficulty).toBe(4);
+    const next = followSavedRating({
+      previous: old,
+      next: changed,
+      current: dialogStart(old, ids, [], false),
+      dialogOpen: false,
+      lecturerIds: ids,
+      partIds: [],
+      parallel: false,
+    });
+    expect(next?.rating.difficulty).toBe(7);
+  });
+});
