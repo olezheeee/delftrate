@@ -1,0 +1,190 @@
+{
+  "course": "WI2180-II",
+  "title": "Probability and Statistics",
+  "available": true,
+  "summary": "One three-hour paper of 25 multiple-choice questions of equal weight, each with six options a to f. Estimators and maximum likelihood, and the normal distribution with the central limit theorem, carry the most questions (18 of 150 each); every topic appears in at least five of the six papers.",
+  "basis": {
+    "papers": [
+      {
+        "name": "Exam January 2016",
+        "year": 2016,
+        "kind": "other",
+        "questions": 25,
+        "points": 25,
+        "minutes": 180
+      },
+      {
+        "name": "Exam October 2015",
+        "year": 2015,
+        "kind": "other",
+        "questions": 25,
+        "points": 25,
+        "minutes": 180
+      },
+      {
+        "name": "Exam January 2015",
+        "year": 2015,
+        "kind": "other",
+        "questions": 25,
+        "points": 25,
+        "minutes": 180
+      },
+      {
+        "name": "Exam November 2014",
+        "year": 2014,
+        "kind": "other",
+        "questions": 25,
+        "points": 25,
+        "minutes": 180
+      },
+      {
+        "name": "Exam January 2014",
+        "year": 2014,
+        "kind": "other",
+        "questions": 25,
+        "points": 25,
+        "minutes": 180
+      },
+      {
+        "name": "Exam November 2013",
+        "year": 2013,
+        "kind": "other",
+        "questions": 25,
+        "points": 25,
+        "minutes": 180
+      }
+    ],
+    "note": "Shares count the 150 questions of six papers, one point each; versions A and B of the October 2015 and January 2016 papers count once (version A). All six papers have official answer keys with worked explanations. Every paper lasts three hours. No paper says whether it was a regular exam or a resit, so all are marked other. Question-type shares are the guide's difficulty rating of the two latest papers (50 questions). The papers are about ten years older than the present course."
+  },
+  "format": {
+    "mode": "Written multiple-choice exam: options a to f, answers marked on an answer sheet",
+    "duration": "3 hours on every paper (for example 14.00 to 17.00 in January 2015, 9.00 to 12.00 in November 2014)",
+    "structure": "25 questions of equal weight, one point each. From November 2014 on the papers carry a version letter (A and B have the same questions in a different option order) and the version has to be filled in on the answer sheet, or the sheet is not graded. All decimals in the options are rounded to two places.",
+    "grading": "The grade formula is printed on the January 2015, October 2015 and January 2016 papers: number correct times 10/25, so 15 correct give a 6.0. It is not printed on the November 2013, January 2014 and November 2014 papers, and no paper states the pass mark.",
+    "aids": "A non-graphical calculator; a formula sheet is handed out and returned after the exam."
+  },
+  "topicWeights": [
+    {
+      "topic": "Probability rules and independence",
+      "share": 11,
+      "appearsIn": 6,
+      "asks": "Dice sums and card draws, at least one of n independent events, a dart in a disc, the union rule for given probabilities, and which events are independent."
+    },
+    {
+      "topic": "Conditional probability and Bayes",
+      "share": 5,
+      "appearsIn": 5,
+      "asks": "Bayes' rule for a scanner or spam filter, total probability over customer groups, and a conditional probability given the maximum of two draws or the age order of three children."
+    },
+    {
+      "topic": "Discrete distributions and the Poisson process",
+      "share": 9,
+      "appearsIn": 5,
+      "asks": "A binomial, geometric or Poisson model for guessing, repeated rounds or arrivals, the success probability taken from another distribution, and a Poisson process with interarrival times."
+    },
+    {
+      "topic": "Continuous distributions and transformations",
+      "share": 9,
+      "appearsIn": 6,
+      "asks": "A transformed variable such as -ln X, a sum or minimum of exponentials, the inverse transform, and the probability that an exponential lifetime exceeds a given time."
+    },
+    {
+      "topic": "Expectation and variance",
+      "share": 9,
+      "appearsIn": 6,
+      "asks": "E[g(X)] for a given pmf or density, E[X^2 - X] via the variance, |X - Y| for two Bernoulli variables, Jensen's and Chebyshev's inequalities."
+    },
+    {
+      "topic": "Joint distributions and covariance",
+      "share": 6,
+      "appearsIn": 5,
+      "asks": "A joint density on a triangle or a uniform region: the constant, a marginal, E[XY] and the covariance, a joint distribution function, and P(X < Y) for exponentials."
+    },
+    {
+      "topic": "Normal distribution, LLN and CLT",
+      "share": 12,
+      "appearsIn": 6,
+      "asks": "A normal sum or difference, the CLT for a total such as 50 pills or 225 errors, a normal approximation of a binomial, and the limit of an average of indicators."
+    },
+    {
+      "topic": "Descriptive statistics",
+      "share": 9,
+      "appearsIn": 6,
+      "asks": "Median, MAD and sample variance of a few values, quartiles of a boxplot, histogram height, matching data to a model and the shape of a skewed density."
+    },
+    {
+      "topic": "Estimators and maximum likelihood",
+      "share": 12,
+      "appearsIn": 6,
+      "asks": "Bias and MSE of a linear estimator, relative efficiency, the bias of a maximum, and MLEs from a density or from discrete data, including a support that depends on the parameter."
+    },
+    {
+      "topic": "Confidence intervals and the t-distribution",
+      "share": 7,
+      "appearsIn": 6,
+      "asks": "A t-interval from a sample mean and standard deviation, a z-interval with known variance, t quantiles by symmetry, and statements about what an interval means."
+    },
+    {
+      "topic": "Hypothesis testing",
+      "share": 7,
+      "appearsIn": 6,
+      "asks": "Type I and type II errors and p-values for a normal mean, one exponential observation or a minimum, and statements about α."
+    },
+    {
+      "topic": "Linear regression",
+      "share": 4,
+      "appearsIn": 5,
+      "asks": "Least squares with or without an intercept, a shifted slope, variances of responses and statements about residuals."
+    }
+  ],
+  "questionTypes": [
+    {
+      "type": "One standard method, few steps",
+      "share": 48,
+      "description": "Easy by the guide's rating: one formula or one table lookup, such as a t-interval, a CLT probability, the bias of a simple estimator or a Bayes posterior."
+    },
+    {
+      "type": "Two or more methods combined",
+      "share": 44,
+      "description": "Medium: for example a joint density with a constant and a covariance, a transformed distribution function, a likelihood from discrete data, or a proof from a template."
+    },
+    {
+      "type": "Non-standard setup or trap",
+      "share": 8,
+      "description": "Hard: limit definitions, boxplot statements, a conditional probability with a union, or a shifted-slope regression where a plain answer is listed as a wrong option."
+    }
+  ],
+  "recurring": [
+    "A bias, MSE or efficiency question about a linear estimator or a maximum, in all six papers (12 questions in all).",
+    "A maximum likelihood estimate from a density or from discrete data, in all six papers; when the support depends on the parameter the answer is a sample minimum or maximum.",
+    "A type I error, type II error or p-value for a normal mean, one exponential observation or a minimum, in all six papers.",
+    "A confidence interval for a normal mean or a t quantile from symmetry, in all six papers (11 questions).",
+    "A normal sum, CLT or LLN question, in all six papers (18 questions), often with a total of many identical items.",
+    "A conditional probability question, often Bayes' rule or total probability with a test, filter or customer groups, in five of the six papers.",
+    "A joint density on a triangle with a marginal, E[XY] or a covariance, in five of the six papers.",
+    "Quick data summaries: a median, a MAD, a sample variance or a boxplot reading, in every paper."
+  ],
+  "trends": [
+    "The statistics block grew: 7 to 8 questions per paper in November 2013 and January 2014, exactly 11 in every paper since November 2014.",
+    "The papers coded wi2207LR (November 2013 and January 2014) have one version; from November 2014 on (WI2180LR-II) each paper comes in versions with the options in a different order.",
+    "The grade formula was printed from January 2015 on; the earlier papers do not state it.",
+    "Jensen's and Chebyshev's inequalities, the pooled two-sample t-statistic and the inverse transform each appear only in the November 2014 paper (Chebyshev also helps in one January 2014 question)."
+  ],
+  "strategy": [
+    "Master estimators and maximum likelihood first; the steps never change, and every paper has 2 to 4 such questions.",
+    "Drill confidence intervals, t quantiles and test errors until each is one formula and one table lookup; since November 2014 they are 4 to 5 questions per paper.",
+    "For normal sums, compute the mean and variance of the total first, then standardise with the standard deviation, not the variance.",
+    "Sketch the support for every joint density and read the inner integration limits from the sketch; wrong limits are the usual slip.",
+    "Check each answer against the six options: a wrong option usually matches a typical slip, so an answer that is not listed means a recomputation.",
+    "Write the version letter on the answer sheet; from November 2014 on a sheet without it is not graded.",
+    "Go for the easy questions first: they were 14 of 25 in the January 2016 paper and 10 of 25 in the October 2015 paper, and 15 correct answers give a 6.0."
+  ],
+  "pitfalls": [
+    "Mixing up the rate and the mean of an exponential: mean 700 hours is [[λ = 1/700]].",
+    "Reading the second parameter of N(μ, σ^2) as the standard deviation, and forgetting 2 Cov for correlated variables.",
+    "Reporting E[T] instead of the bias [[E[T] - θ]].",
+    "Using z instead of t, or n instead of [[n - 1 degrees of freedom]].",
+    "Computing a type II error or a p-value in the wrong tail or under H_0.",
+    "Leaving the version letter off the answer sheet."
+  ]
+}

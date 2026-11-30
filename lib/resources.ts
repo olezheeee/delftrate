@@ -1,5 +1,6 @@
 // Study material of a course, shown in the course card as "Resources": the list of what
-// the Lightspace archive holds for the course, and two booklets written for DelftRate.
+// the student-run archives hold for the course (Lightspace for Computer Science; the AE
+// student Drive and the Treasure cave for Aerospace), and two booklets written for DelftRate.
 //
 // The data lives in content/resources/<CODE>/ as JSON (see the README there). This module
 // says what those files must look like and checks them. No React, no database and no file
@@ -8,7 +9,7 @@
 export class ContentError extends Error {}
 
 // ---------------------------------------------------------------------------
-// The resource list (resources.json), written by scripts/import_lightspace.py.
+// The resource list (resources.json), written by scripts/import_lightspace.py for the Computer Science courses, by hand for Aerospace.
 // ---------------------------------------------------------------------------
 
 export const RESOURCE_KINDS = ["lectures", "exams", "solutions", "notes", "textbooks", "links"] as const;

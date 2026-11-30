@@ -32,17 +32,21 @@ async function Booklet({ params }: { params: PageProps<"/courses/[code]/booklet/
   await requireUser();
   if (kind !== "knowledge" && kind !== "exams") notFound();
 
-  const code = decodeURIComponent(rawCode);
+  // A broken escape in the address (such as %E0%A4%A) is a course that does not exist.
+  let code: string;
+  try {
+    code = decodeURIComponent(rawCode);
+  } catch {
+    notFound();
+  }
   const [exists, { knowledge, exams }] = await Promise.all([courseExists(code), getCourseMaterial(code)]);
   // A booklet belongs to a course of the site: without the course, its link back leads
-  // nowhere. And the two booklets come as a pair: each one links to the other.
-  if (!exists || !knowledge || !exams) notFound();
+  // nowhere. The exam booklet needs the knowledge booklet (it gives a topic its number and
+  // colour); a course whose archive holds no past papers has only the knowledge booklet.
+  if (!exists || !knowledge) notFound();
 
-  // Both are drawn from the pair: the knowledge booklet sets lecture time against exam
-  // points, and the exam booklet gives a topic the number and colour it has there.
-  return kind === "knowledge" ? (
-    <SketchKnowledge knowledge={knowledge} exams={exams} />
-  ) : (
-    <SketchExam exams={exams} knowledge={knowledge} />
-  );
+  // The knowledge booklet sets lecture time against exam points where there are exams.
+  if (kind === "knowledge") return <SketchKnowledge knowledge={knowledge} exams={exams} />;
+  if (!exams) notFound();
+  return <SketchExam exams={exams} knowledge={knowledge} />;
 }

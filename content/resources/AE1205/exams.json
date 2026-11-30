@@ -1,0 +1,221 @@
+{
+  "course": "AE1205",
+  "title": "Programming & Scientific Computing in Python for AE1",
+  "available": true,
+  "summary": "Since 2015 a three-hour paper of 13 to 15 questions and 90 points in four parts: what a short program prints, debugging, completing a program with gaps, and writing three or four programs on the PC. The reader is allowed throughout. Half of all points sit in the PC programs, and simulations and number puzzles together carry 63 percent of the points.",
+  "basis": {
+    "papers": [
+      {
+        "name": "Exam August 2018",
+        "year": 2018,
+        "kind": "resit",
+        "questions": 14,
+        "points": 90,
+        "minutes": 180
+      },
+      {
+        "name": "Exam July 2018",
+        "year": 2018,
+        "kind": "endterm",
+        "questions": 14,
+        "points": 90,
+        "minutes": 180
+      },
+      {
+        "name": "Exam August 2017",
+        "year": 2017,
+        "kind": "resit",
+        "questions": 13,
+        "points": 90,
+        "minutes": 180
+      },
+      {
+        "name": "Exam July 2016",
+        "year": 2016,
+        "kind": "endterm",
+        "questions": 13,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam August 2015",
+        "year": 2015,
+        "kind": "resit",
+        "questions": null,
+        "points": null,
+        "minutes": null
+      },
+      {
+        "name": "Exam June 2015",
+        "year": 2015,
+        "kind": "endterm",
+        "questions": 15,
+        "points": 90,
+        "minutes": 180
+      },
+      {
+        "name": "Exam July 2014",
+        "year": 2014,
+        "kind": "endterm",
+        "questions": null,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam April 2012",
+        "year": 2012,
+        "kind": "other",
+        "questions": 9,
+        "points": 68,
+        "minutes": 180
+      },
+      {
+        "name": "Practice exam January 2012",
+        "year": 2012,
+        "kind": "practice",
+        "questions": 10,
+        "points": 60,
+        "minutes": 180
+      },
+      {
+        "name": "Undated paper 1",
+        "year": null,
+        "kind": "other",
+        "questions": null,
+        "points": null,
+        "minutes": null
+      },
+      {
+        "name": "Undated paper 2",
+        "year": null,
+        "kind": "other",
+        "questions": null,
+        "points": null,
+        "minutes": null
+      }
+    ],
+    "note": "Shares count the printed points (460) of June 2015, July 2016, August 2017, July 2018 and August 2018; the six other papers count only in 'appears in'. A debug question goes to the topic of its bug. The undated papers are the files '2015 August' (1) and '2016 June' (2). August papers are taken as resits. Answers exist for June 2015, July 2018 and a practice exam. The papers date from 2012 (then AE1106, three parts) to 2018, and up to 2017 use Python 2."
+  },
+  "format": {
+    "mode": "Written exam in four parts: paper and pencil for Parts I to III, on a PC with Python for Part IV",
+    "duration": "3 hours",
+    "structure": "Part I: 5 or 6 'what will this print' questions of 3 points. Part II: 3 or 4 debug questions (multiple choice or 'which line, what fix'), 9 to 14 points. Part III: complete one program by filling 5 to 8 gaps, 13 to 24 points. Part IV: write 3 or 4 programs, 45 to 52 points; only the numeric answer and a short method go on the sheet.",
+    "grading": "Grade = 1 + points/10, so 45 of 90 points gives 5.5 before rounding. In July 2016, 100 points were available and 90 gave the maximum score.",
+    "aids": "The AE1205 reader in all parts, a basic calculator in Parts I to III, and a PC with Python and the local documentation in Part IV."
+  },
+  "topicWeights": [
+    {
+      "topic": "Algorithms and numeric puzzles",
+      "share": 36,
+      "appearsIn": 8,
+      "asks": "Part IV puzzles by brute force: digit and prime puzzles, 3n+1 tails, cellular automata, word sums, shortest routes, plus intersections of two functions and sums of series. Each comes with a check case whose answer you must match first."
+    },
+    {
+      "topic": "Numerical integration and simulation",
+      "share": 23,
+      "appearsIn": 7,
+      "asks": "Complete or write an Euler simulation: a bouncing or thrown object with drag, a satellite orbit, the Lorenz equations, a laser in a box, a coconut sling. Gaps in Part III, a full program in Part IV."
+    },
+    {
+      "topic": "Loops and conditions",
+      "share": 11,
+      "appearsIn": 11,
+      "asks": "Hand-trace nested for and while loops and say what is printed: sums of ranges, counters, a while around for loops, a loop that never ends. In every paper."
+    },
+    {
+      "topic": "NumPy arrays and logic",
+      "share": 11,
+      "appearsIn": 11,
+      "asks": "Sums over masked arrays, arange and linspace end points, upward zero crossings, and building input arrays, a time axis and a matrix for a simulation. In every paper."
+    },
+    {
+      "topic": "Strings, lists and tuples",
+      "share": 7,
+      "appearsIn": 10,
+      "asks": "What a program prints after slicing with negative steps, split, join, replace and sort; a shift by ord and chr; a text problem such as sorting vowels and consonants."
+    },
+    {
+      "topic": "Types, operators and errors",
+      "share": 4,
+      "appearsIn": 10,
+      "asks": "Debug questions caused by integer division in Python 2, strings returned by input, floats in range in Python 3, and syntax errors."
+    },
+    {
+      "topic": "Pygame animation",
+      "share": 4,
+      "appearsIn": 3,
+      "asks": "Fill the gaps in a pygame program: scaling world coordinates to pixels, timing with get_ticks, drawing and quitting. Worth 18 points in the August 2018 paper."
+    },
+    {
+      "topic": "Functions and modules",
+      "share": 2,
+      "appearsIn": 7,
+      "asks": "Debug questions on a function result that is never returned or stored, a function defined too late, and a bare return."
+    },
+    {
+      "topic": "File input and output",
+      "share": 1,
+      "appearsIn": 2,
+      "asks": "True or false statements about a data-file reader, and one gap-fill that reads a file."
+    },
+    {
+      "topic": "Plotting with Matplotlib",
+      "share": 1,
+      "appearsIn": 5,
+      "asks": "Debug questions on plotting scalars instead of arrays, unequal lengths and a missing show; plots used inside Part IV problems."
+    }
+  ],
+  "questionTypes": [
+    {
+      "type": "Write programs on the PC",
+      "share": 50,
+      "description": "Part IV: three or four programs, mostly simulations and number puzzles. Reproduce the check case, then give the numeric answer and a short method."
+    },
+    {
+      "type": "What will this print",
+      "share": 19,
+      "description": "Part I: trace a short program by hand without a computer, 3 points per question."
+    },
+    {
+      "type": "Complete the program",
+      "share": 19,
+      "description": "Part III: fill the gaps of one listing, usually an Euler simulation or an array set-up, guided by comments."
+    },
+    {
+      "type": "Debug",
+      "share": 12,
+      "description": "Part II: name the error, the wrong output or the line to fix, often as multiple choice."
+    }
+  ],
+  "recurring": [
+    "A hand-traced loop question appears in every paper: nested for loops or a while around them, with the printed output asked for.",
+    "A slicing and string-method question with a negative step or a split, join and replace chain appears in 10 of 11 papers.",
+    "A NumPy mask question (sum or maximum of the elements where a condition holds) appears in every paper.",
+    "A debug part with 3 or 4 questions: syntax, an undefined name or a function result not returned, a type trap, and a plot that comes out empty or fails.",
+    "An Euler simulation, as gaps in Part III or a program in Part IV, in 7 of 11 papers.",
+    "A brute-force number puzzle in Part IV, such as primes with a property, digit permutations or the 3n+1 sequence, in 8 of 11 papers.",
+    "A pair of functions to intersect, or a series to sum, with a given check value, in 5 papers."
+  ],
+  "trends": [
+    "Papers up to 2017 are in Python 2, where the usual trap is integer division; the 2018 papers use Python 3 and print a list of the differences, so a float in range is now the trap.",
+    "The 2012 papers (course code AE1106) had three parts and no Part IV; in the five papers with printed points (2015 to 2018) the PC part carries about half of the points.",
+    "Pygame appeared in only 3 papers but was worth 18 points in the most recent one, August 2018."
+  ],
+  "strategy": [
+    "Collect the easy points of Parts I and II first: with 90 points available, the easy questions plus about half of the medium ones reach the 45 points of a 5.5.",
+    "Trace loops with a table (one column per variable, one row per pass) instead of guessing.",
+    "In Part IV start from the check case in the question: copy the equations and constants, run the case, match every given digit, and only then change the input.",
+    "Use the Euler template: initialise, loop while not finished, derivatives from the old state, update, store; plot the result to see if it is plausible.",
+    "In Part II run the checklist [[syntax, names, types, output]] in that order, and check which Python version the paper uses.",
+    "For gaps in Part III read the comments next to each gap, which give units, direction and array shape.",
+    "Round only in the final answer and give the number of decimals the question asks for."
+  ],
+  "pitfalls": [
+    "Including the stop value of range or arange: [[both exclude it, while linspace includes it]].",
+    "Integer division in a Python 2 paper, or a float in range in a Python 3 paper.",
+    "Assuming a while loop stops in the middle of its body, or forgetting that [[a function without return gives None]].",
+    "Passing arrays of different length to plt.plot, or plotting a scalar against an array.",
+    "Answering a Part IV problem without reproducing the check case, or with too few decimals.",
+    "Updating one variable of a coupled system before computing the other derivatives."
+  ]
+}

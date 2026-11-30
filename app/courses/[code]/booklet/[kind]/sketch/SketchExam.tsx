@@ -4,7 +4,7 @@
 import { OTHER_TOPIC, papersNoun, type ExamBooklet, type KnowledgeBooklet, type PaperKind } from "@/lib/resources";
 import { GREY, pencil } from "./colours";
 import { Badge, Bar, Pie, scaleMax } from "./figures";
-import { Lines, Rests, Section, Sheet, courseHref, plural } from "./parts";
+import { Formula, Lines, Rests, Section, Sheet, courseHref, plural } from "./parts";
 import styles from "./Sketch.module.css";
 
 const KIND_LABELS: Record<PaperKind, string> = {
@@ -66,7 +66,7 @@ export function SketchExam({ exams, knowledge }: { exams: ExamBooklet; knowledge
       other={{ href: `${courseHref(exams.course)}/booklet/knowledge`, label: "The what to know booklet" }}
       intro={
         <>
-          <p className={styles.lead}>{exams.summary}</p>
+          <p className={styles.lead}><Formula text={exams.summary} /></p>
           {exams.available ? (
             <p>
               Counted here: {papers.length} {papersNoun(exams)}
@@ -87,7 +87,9 @@ export function SketchExam({ exams, knowledge }: { exams: ExamBooklet; knowledge
           {format.map((row) => (
             <div key={row.label}>
               <dt>{row.label}</dt>
-              <dd>{row.value}</dd>
+              <dd>
+                <Formula text={row.value} />
+              </dd>
             </div>
           ))}
         </dl>
@@ -116,7 +118,9 @@ export function SketchExam({ exams, knowledge }: { exams: ExamBooklet; knowledge
                     />
                     <div>
                       <div className={styles.rowHead}>
-                        <b>{weight.topic}</b>
+                        <b>
+                          <Formula text={weight.topic} />
+                        </b>
                         <span>
                           in {weight.appearsIn} of {plural(papers.length, "paper", "papers")}
                         </span>
@@ -128,7 +132,9 @@ export function SketchExam({ exams, knowledge }: { exams: ExamBooklet; knowledge
                         pencil={weight.pencil}
                         dense
                       />
-                      <p className={styles.asks}>{weight.asks}</p>
+                      <p className={styles.asks}>
+                        <Formula text={weight.asks} />
+                      </p>
                     </div>
                   </li>
                 ))}
@@ -153,7 +159,9 @@ export function SketchExam({ exams, knowledge }: { exams: ExamBooklet; knowledge
                     <Badge sign={type.sign} pencil={type.pencil} label={`Kind ${type.sign}`} />
                     <div>
                       <div className={styles.rowHead}>
-                        <b>{type.type}</b>
+                        <b>
+                          <Formula text={type.type} />
+                        </b>
                       </div>
                       <Bar
                         label={`${type.type}: ${type.share}% of the exam points`}
@@ -162,7 +170,9 @@ export function SketchExam({ exams, knowledge }: { exams: ExamBooklet; knowledge
                         pencil={type.pencil}
                         dense
                       />
-                      <p className={styles.asks}>{type.description}</p>
+                      <p className={styles.asks}>
+                        <Formula text={type.description} />
+                      </p>
                     </div>
                   </li>
                 ))}
@@ -224,7 +234,7 @@ export function SketchExam({ exams, knowledge }: { exams: ExamBooklet; knowledge
               {papers.map((paper) => (
                 <tr key={paper.name} role="row">
                   <th scope="row" role="rowheader">
-                    {paper.name}
+                    <Formula text={paper.name} />
                   </th>
                   <td role="cell">{KIND_LABELS[paper.kind]}</td>
                   <td role="cell" data-unit={unit(paper.questions, "question", "questions")}>
@@ -247,7 +257,11 @@ export function SketchExam({ exams, knowledge }: { exams: ExamBooklet; knowledge
       )}
 
       <Rests>
-        {exams.basis.note && <p>{exams.basis.note}</p>}
+        {exams.basis.note && (
+          <p>
+            <Formula text={exams.basis.note} />
+          </p>
+        )}
         {exams.available ? (
           <p>
             Past papers show what an exam looked like, not what the next one will be. Written for DelftRate as a study

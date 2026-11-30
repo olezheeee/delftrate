@@ -1,0 +1,266 @@
+{
+  "course": "AE2130-I",
+  "title": "Aerodynamics I",
+  "ects": 3,
+  "summary": "Incompressible aerodynamics in four blocks: flow fundamentals (kinematics, pressure, control volumes), potential flow and the cylinder with circulation, airfoils with thin airfoil theory and discrete vortices, and finite wings with vortex systems and the lifting line. The sources show no teaching format; they show a written exam of four open problems, roughly one per block, with full derivations and sketches.",
+  "basis": {
+    "lectures": 0,
+    "description": "Not made from lectures: no slides or reader were available. Made from a summary of the 14 past papers with solutions, November 2004 to April 2011, and the time shares are each topic's share of the exam points over those papers. Chapter tags refer to Anderson, Fundamentals of Aerodynamics, which the solutions cite.",
+    "caveat": "The papers are 15 to 22 years old. The course code is printed as AE2102 on the 2011 papers and AE2-110 or AE2-115 I on earlier ones, and no paper prints AE2130-I. The mapping of topics to Anderson chapters is inferred, and for 12 papers each problem counts as 25 of 100 points because no weights are printed."
+  },
+  "topics": [
+    {
+      "name": "Kinematics and vorticity",
+      "lectures": [
+        "Anderson chapter 2",
+        "Treasure cave exams 2004 to 2011, Problem 1"
+      ],
+      "timeShare": 10,
+      "importance": "important",
+      "know": [
+        "Incompressible continuity: [[∇·V = 0]], and what to do when one velocity component is missing: integrate continuity and apply the wall condition",
+        "Streamlines are tangent to the velocity, pathlines are the track of one particle, and the two are identical in steady flow",
+        "[[Vorticity = ∇×V, twice the angular velocity of a fluid element]]; irrotational flow has a velocity potential φ, and any 2D incompressible flow has a stream function ψ",
+        "Velocities from ψ and φ in Cartesian and polar form, for example u_r = (1/r) ∂ψ/∂θ and u_θ = -∂ψ/∂r",
+        "Stokes: [[circulation = -∮ V·ds = -∬ vorticity dS]]"
+      ],
+      "do": [
+        "Find a streamline with dy/dx = v/u and mark its direction",
+        "Integrate dx/dt = u and dy/dt = v for a particle path",
+        "Find the missing velocity component from continuity, then ψ and vorticity",
+        "Compute the circulation of a solid-body rotation by line integral and by Stokes",
+        "Convert Cartesian velocity components to polar ones"
+      ],
+      "pitfalls": [
+        "Using Bernoulli across streamlines in a rotational flow",
+        "Dropping the minus sign in the circulation: in the convention the solutions use, [[Γ = -∮ V·ds around a counterclockwise contour]]"
+      ]
+    },
+    {
+      "name": "Pressure field: Euler and Bernoulli",
+      "lectures": [
+        "Anderson chapters 2 and 3",
+        "Treasure cave exams 2005 to 2008, Problem 1"
+      ],
+      "timeShare": 6,
+      "importance": "useful",
+      "know": [
+        "The Euler equation links each pressure gradient component to the acceleration of the fluid",
+        "[[Bernoulli: p + 1/2 ρ V^2 = constant along a streamline]] in steady, inviscid, incompressible flow",
+        "Bernoulli between any two points needs the flow to be [[irrotational as well]]",
+        "Pressure coefficient (incompressible): [[C_p = (p - p_{∞})/q_{∞} = 1 - (V/V_{∞})^2]]"
+      ],
+      "do": [
+        "Find p(x,y,z) by integrating the three Euler components from a known p at the origin",
+        "Compute the curl of V first to decide whether Bernoulli may be used everywhere",
+        "Find the pressure field of a point vortex, p = C - 1/2 ρ c^2 / r^2"
+      ],
+      "pitfalls": [
+        "Applying Bernoulli between streamlines of a rotational flow: in one paper the flow is rotational but the speed is constant along every streamline, so p equals p_{∞} everywhere"
+      ]
+    },
+    {
+      "name": "Integral momentum",
+      "lectures": [
+        "Anderson chapter 2",
+        "Treasure cave exams 2006 to 2011, Problem 1"
+      ],
+      "timeShare": 7,
+      "importance": "useful",
+      "know": [
+        "Control volume: [[net momentum flux out = sum of the forces on the fluid]], and the force on the body is equal and opposite",
+        "Steady integral form of mass and momentum: ∬ ρ V·dS is 0, and F = -∬ (ρ V·dS) V - ∬ p dS",
+        "Fully developed channel flow: momentum flux in equals out, so only the pressure difference remains",
+        "A wake survey gives the 2D drag from the velocity deficit: [[D' = ρ ∫ u (V_{∞} - u) dy]]"
+      ],
+      "do": [
+        "Find the drag per unit length of a channel flow with a given pressure gradient",
+        "Find lift and drag of a wing that turns a propeller slipstream, from inflow and outflow",
+        "State what a wake rake measures"
+      ],
+      "pitfalls": [
+        "Forgetting that the force found is the force on the fluid; the force on the body has the opposite sign",
+        "Not naming the physical cause of the drag, which in the channel is wall shear stress"
+      ]
+    },
+    {
+      "name": "Elementary flows and non-lifting bodies",
+      "lectures": [
+        "Anderson chapter 3",
+        "Treasure cave exams 2005 to 2011, Problems 1 and 2"
+      ],
+      "timeShare": 11,
+      "importance": "important",
+      "know": [
+        "[[φ and ψ satisfy Laplace's equation]], so elementary flows can be superposed: uniform flow, source or sink, doublet, vortex",
+        "Stream functions: [[uniform ψ = V_{∞} r sin(θ), source ψ = (Λ/2π) θ, vortex ψ = (Γ/2π) ln r]]",
+        "The non-lifting cylinder is uniform flow plus a doublet: ψ = V_{∞} r sin(θ)(1 - R^2/r^2), with R^2 = κ/(2 π V_{∞})",
+        "On the non-lifting cylinder surface: [[u_θ = -2 V_{∞} sin(θ) and C_p = 1 - 4 sin^2(θ)]]",
+        "Any streamline can be replaced by a solid wall; the body is the ψ line through the stagnation points, where u_r = u_θ = 0"
+      ],
+      "do": [
+        "Recognise the building blocks from the terms of a given ψ or φ",
+        "Find the stagnation points and the body shape of uniform flow plus a source",
+        "Find C_p along a surface and the force on an arc by integrating -p n R dθ",
+        "Show that a flow is not a potential flow, as for a cylinder in a shear flow"
+      ],
+      "pitfalls": [
+        "Taking V_{∞} as 1 along the positive x axis instead of reading it from the far field",
+        "Assuming separation never happens: in corner flow C_p → -∞ at the corner, so a viscous flow separates there"
+      ]
+    },
+    {
+      "name": "Lifting cylinder and Kutta-Joukowski",
+      "lectures": [
+        "Anderson chapter 3",
+        "Treasure cave exams 2004 to 2011, Problem 2"
+      ],
+      "timeShare": 16,
+      "importance": "essential",
+      "know": [
+        "Doublet plus uniform flow plus vortex gives a cylinder with circulation: [[ψ = V_{∞} r sin(θ)(1 - R^2/r^2) + (Γ/2π) ln(r/R)]]",
+        "Surface velocity u_θ = -2 V_{∞} sin(θ) - Γ/(2 π R), so [[the stagnation points satisfy sin(θ_s) = -Γ/(4 π R V_{∞})]]",
+        "Two stagnation points on the cylinder if |Γ| is below 4 π R V_{∞}, one if equal, none on the body if above",
+        "[[Kutta-Joukowski: L' = ρ V_{∞} Γ]] for any 2D body, with c_l = Γ/(R V_{∞}) for the cylinder",
+        "D'Alembert: zero drag in inviscid flow",
+        "Surface pressure from Bernoulli with the far field: C_p = 1 - (2 sin(θ) + Γ/(2 π R V_{∞}))^2"
+      ],
+      "do": [
+        "Read V_{∞} and its direction from the far field of a given φ or ψ",
+        "Convert shifted coordinates first, then find the radius and centre of the cylinder from ψ = 0",
+        "Find the stagnation points and the circulation, then lift and c_l",
+        "Check the lift by integrating -p sin(θ) R dθ around the cylinder",
+        "Find the minimum density for a given lift with the stagnation points on the body"
+      ],
+      "pitfalls": [
+        "Sign of Γ and the meaning of α change between papers, so derive them from the given function",
+        "Assuming two stagnation points exist without checking the size of Γ"
+      ]
+    },
+    {
+      "name": "Thin airfoil theory",
+      "lectures": [
+        "Anderson chapter 4",
+        "Treasure cave exams 2004 to 2011, Problem 3"
+      ],
+      "timeShare": 12,
+      "importance": "essential",
+      "know": [
+        "The camber line is replaced by a vortex sheet on the chord, with flow tangency on the camber line and [[the Kutta condition: γ = 0 at the trailing edge]]",
+        "Transformation [[x = (c/2)(1 - cos(θ)), θ = 0 at the leading edge and π at the trailing edge]]",
+        "Coefficients: A_0 = α - (1/π) ∫ dz/dx dθ, and A_n = (2/π) ∫ dz/dx cos(n θ) dθ",
+        "[[c_l = π(2 A_0 + A_1) and c_{m,le} = -(π/2)(A_0 + A_1 - A_2/2)]], with x_cp/c = -c_{m,le} / c_l",
+        "Symmetric airfoil: c_l = 2 π α and the centre of pressure and aerodynamic centre are at c/4",
+        "Design condition: A_0 = 0, so the loading at the leading edge is zero and the design c_l = π A_1"
+      ],
+      "do": [
+        "Find A_0, A_1 and A_2 of a parabolic camber line, where the slope is a multiple of cos(θ)",
+        "Find the zero-lift angle, c_l(α) and the centre of pressure",
+        "Find the design angle for zero leading-edge loading",
+        "Explain why a trailing-edge flap is more effective than a leading-edge flap"
+      ],
+      "pitfalls": [
+        "Computing x_cp from the moment about c/4 instead of the leading edge, or dropping the minus sign",
+        "Putting a constant term of the slope into A_1: it changes A_0"
+      ]
+    },
+    {
+      "name": "Discrete-vortex airfoil models",
+      "lectures": [
+        "Anderson chapter 4",
+        "Lecture notes and homework named in the solutions",
+        "Treasure cave exams 2005 to 2011, Problem 3"
+      ],
+      "timeShare": 13,
+      "importance": "essential",
+      "know": [
+        "Lumped vortex: [[one vortex Γ at c/4 and the flow tangency condition at 3c/4]], which reproduces c_l = 2 π α",
+        "For several airfoils or panels, each gets a vortex and a control point, giving a linear system for the strengths",
+        "Flow tangency at a control point: V_{∞} (α - dz/dx) = induced downwash, with [[w = Γ/(2 π d) from a vortex at distance d]]",
+        "A vortex upstream of a point induces downwash there, one downstream induces upwash (clockwise Γ)",
+        "Kelvin: a starting vortex of strength -Γ is shed at the trailing edge"
+      ],
+      "do": [
+        "Set up a tandem, biplane or canard and wing, with a vortex at a quarter and a control point at three quarters of each chord",
+        "Solve the 2 by 2 system and give c_l of each airfoil with its own chord",
+        "Model a flap as a second panel and find where the lift change acts by a moment balance",
+        "Show the Wagner effect: lift starts at a fraction of its steady value"
+      ],
+      "pitfalls": [
+        "Sign of the induced velocity from a vortex behind the control point",
+        "Using c instead of 2c for the c_l of a main wing of chord 2c",
+        "Trusting a two-panel constant-strength model: it gives zero lift and is inadequate"
+      ]
+    },
+    {
+      "name": "Vortex systems and Biot-Savart",
+      "lectures": [
+        "Anderson chapter 5",
+        "Treasure cave exams 2004 to 2011, Problem 4"
+      ],
+      "timeShare": 12,
+      "importance": "essential",
+      "know": [
+        "Helmholtz: [[a vortex filament has constant strength and cannot end in the fluid]]",
+        "A trailing vortex leaves the wing at every jump in the bound circulation, with strength equal to the jump, and the strengths sum to zero",
+        "Biot-Savart for a straight segment: [[V = Γ/(4 π h) (cos(φ_A) + cos(φ_B))]]; infinite vortex Γ/(2 π h), semi-infinite at its end plane Γ/(4 π h)",
+        "Lift from circulation: [[L' = ρ V_{∞} Γ]], and L = ρ V_{∞} Σ Γ_i Δy_i for stepwise loading",
+        "Induced angle α_i = -w/V_{∞}, and a single horseshoe vortex has constant loading and infinite downwash at the tips",
+        "Aspect ratio A = b^2/S; for a horseshoe the downwash far behind is w = -2 Γ/(π b)"
+      ],
+      "do": [
+        "Sketch the vortex model of a stepwise circulation with a trailing vortex at every jump",
+        "Find lift, C_L, rolling moment and induced angle at the centre of the wing",
+        "Compute the downwash at a given distance behind the wing and compare it with the far wake",
+        "Find the downwash of the wing at the tailplane when both have horseshoe vortices"
+      ],
+      "pitfalls": [
+        "Using the infinite-vortex formula on the wing, which gives twice the induced angle",
+        "Missing a trailing vortex at an inner jump of the circulation",
+        "Units: tonnes to newtons, km/h to m/s, degrees and radians mixed"
+      ]
+    },
+    {
+      "name": "Lifting line: Fourier and elliptic loading",
+      "lectures": [
+        "Anderson chapter 5",
+        "Treasure cave exams 2005 to 2011, Problem 4"
+      ],
+      "timeShare": 13,
+      "importance": "essential",
+      "know": [
+        "Prandtl lifting line: [[α_eff = α - α_i]], and the section lift follows from α_eff",
+        "Spanwise coordinate y = -(b/2) cos(θ); Fourier circulation Γ = 2 b V_{∞} Σ A_n sin(n θ), and only A_1 gives lift",
+        "[[C_L = π A A_1 and C_{D,i} = π A Σ n A_n^2]], with the induced angle α_i = Σ n A_n sin(n θ)/sin(θ)",
+        "Span efficiency: [[C_{D,i} = C_L^2/(π A e), e = 1/(1 + δ), δ = Σ_{n≥2} n (A_n/A_1)^2]]",
+        "Elliptic loading: constant α_i = C_L/(π A), minimum induced drag and e = 1",
+        "Local values: c_l(y) = 2 Γ/(V_{∞} c), α_eff = c_l/a_0 + α_{L=0} and α_geo = α_eff + α_i"
+      ],
+      "do": [
+        "Find C_L, α_i(y), C_{D,i} and e for a given Γ(θ) from the definitions",
+        "Apply the printed Glauert integral term by term",
+        "Minimise C_{D,i} over α when a coefficient depends on α",
+        "Find S, A, Γ_0, local c_l and the angles of a tapered wing with elliptic loading"
+      ],
+      "pitfalls": [
+        "Using C_L^2/(π A e) when the question asks for C_{D,i} from its definition",
+        "Taking the limit of sin(3 θ)/sin(θ) at the tip as 0: it is 3",
+        "Assuming elliptic loading on a tapered wing means constant c_l: the chord changes, and at the tip α_geo equals α_i, not 0"
+      ]
+    }
+  ],
+  "prerequisites": [
+    "Vector calculus: divergence, curl, gradient and line integrals in Cartesian and polar coordinates",
+    "Integration and Fourier series, since thin airfoil theory and the lifting line rest on orthogonality of sine and cosine terms",
+    "Basic fluid mechanics: pressure, density, continuity and forces on a control volume",
+    "Reading and sketching stream functions and vortex models to scale"
+  ],
+  "practical": null,
+  "studyAdvice": [
+    "The cylinder with circulation takes 16 percent of the exam points and appears in 9 of 14 papers, with problems reused almost unchanged. Know its stream function, the surface velocity, the stagnation condition and the lift formula by heart.",
+    "Each paper has one finite-wing problem, so practise stepwise circulation with semi-infinite vortices and Fourier circulation with the printed integrals until C_L, α_i, C_{D,i} and e take only minutes.",
+    "Thin airfoil coefficients appear in 7 papers, mostly with parabolic camber lines; learn c_l, c_{m,le}, x_cp and the design condition.",
+    "Discrete-vortex set-ups are rated hard: most of the work is in the sketch and the signs, so drill tandem, biplane, canard and flap cases.",
+    "No notes are allowed from March 2008, so learn the formulas that the paper does not print: elementary flows, polar derivatives, Bernoulli, C_p and Kutta-Joukowski."
+  ]
+}
