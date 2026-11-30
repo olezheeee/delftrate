@@ -8,7 +8,7 @@
 --     cannot be rated yet, because we cannot tell when it finishes.
 -- Days are calendar days in Europe/Amsterdam.
 --
--- This migration only adds the helper functions. The rating functions (submit_rating and
+-- This migration only adds the helper function quarter_finished_on. The rating functions (submit_rating and
 -- submit_part_rating) start using the rule in 20261130230003_curriculum_cohorts.sql, which
 -- adds the curriculum part of it. It runs after the course parts migrations
 -- (20261130220001-3) on purpose: 20261130220002 replaces submit_rating, and a rating rule
@@ -28,45 +28,6 @@ return case q
   when 4 then date '2027-06-26'
 end;
 
--- True when this student may rate this course on p_today (an Amsterdam calendar day).
--- False when the course or the student does not exist.
-create function private.course_finished_for(p_course_id uuid, p_user uuid, p_today date)
-returns boolean
-language plpgsql stable
-set search_path = ''
-as $$
-declare
-  v_course_year smallint;
-  v_quarters smallint[];
-  v_student_year smallint;
-begin
-  select c.year, c.quarters into v_course_year, v_quarters
-  from public.courses c where c.id = p_course_id;
-  select u.year into v_student_year
-  from public.profiles u where u.id = p_user;
-
-  if v_course_year is null or v_student_year is null or p_today is null then
-    return false;
-  end if;
-  if v_course_year < v_student_year then
-    return true;
-  end if;
-  if v_course_year > v_student_year then
-    return false;
-  end if;
-  -- The student's own year: we need the quarters, and a day inside the calendar we know.
-  if coalesce(cardinality(v_quarters), 0) = 0 then
-    return false;
-  end if;
-  -- First day of academic year 2026-2027 and of the next one (same as ACADEMIC_YEAR_2026).
-  if p_today < date '2026-08-31' or p_today >= date '2027-08-30' then
-    return false;
-  end if;
-  return p_today >= private.quarter_finished_on((select max(x) from unnest(v_quarters) as x));
-end;
-$$;
-
--- The rating functions are security definer and run as their owner, which can call these
--- directly. Nobody else needs them.
+-- The rating functions are security definer and run as their owner, which can call this
+-- directly. Nobody else needs it.
 revoke execute on function private.quarter_finished_on(smallint) from public;
-revoke execute on function private.course_finished_for(uuid, uuid, date) from public;

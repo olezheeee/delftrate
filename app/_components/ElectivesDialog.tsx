@@ -36,6 +36,11 @@ export function ElectivesDialog({
     if (!element) return;
     if (open && !element.open) element.showModal();
     else if (!open && element.open) element.close();
+    // When the page is hidden (the route stays mounted after a navigation) or unmounted,
+    // effects are cleaned up: the modal must not stay in the top layer.
+    return () => {
+      if (element.open) element.close();
+    };
   }, [open]);
 
   // Locks the page scroll while open; the scrollbar's width stays as padding so the page
@@ -79,13 +84,15 @@ export function ElectivesDialog({
         <ul className={styles.list}>
           {courses.map((course) => {
             const numbers = numbersOf(course.code);
-            const rated = numbers !== null && Object.values(numbers).some((value) => value !== null);
+            const rated = numbers !== null && [numbers.score, numbers.load, numbers.teach].some((value) => value !== null);
             const glow = numbers?.score ?? null;
             return (
               <li key={course.code}>
                 <Link
                   href={courseHref(course.code, signedIn)}
                   prefetch={false}
+                  // The home route stays mounted (hidden) after the navigation: close the pop-up now.
+                  onClick={onClose}
                   className={styles.row}
                   style={
                     glow !== null && Number.isFinite(glow)

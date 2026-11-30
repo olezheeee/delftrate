@@ -23,8 +23,8 @@ export default function VerifyPage() {
       </h1>
       <p className={styles.lead}>
         If this address has no account yet, we sent it a code that works for one hour. Enter
-        it here and finish your account. The programme decides which courses you can rate and
-        cannot be changed later.
+        it here and finish your account. Your programme and year cannot be changed later, and
+        they decide which courses you can rate.
       </p>
       {/* The address comes from a cookie, which is only known per request. */}
       <Suspense fallback={<div className={styles.skeleton} />}>

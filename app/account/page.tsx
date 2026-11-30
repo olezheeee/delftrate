@@ -40,8 +40,8 @@ async function Account() {
           Finish your <em>profile.</em>
         </h1>
         <p className={styles.lead}>
-          Signed in as <strong>{user.email}</strong>. Tell us your programme and year. The
-          programme decides which courses you can rate and cannot be changed later.
+          Signed in as <strong>{user.email}</strong>. Tell us your programme and year. They
+          cannot be changed later, and they decide which courses you can rate.
         </p>
         <ProfileForm />
         <form action={logout}>

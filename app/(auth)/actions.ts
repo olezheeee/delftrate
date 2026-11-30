@@ -192,6 +192,7 @@ export async function login(_previous: FormState, formData: FormData): Promise<F
     }
     return { error: authErrorMessage(error, "login"), values };
   }
+  await forgetEmail();
   redirect(safeNextPath(field(formData, "next")));
 }
 
@@ -199,6 +200,7 @@ export async function logout(): Promise<void> {
   const supabase = await createClient();
   // "local" ends this browser's session only; the user stays signed in on other devices.
   await supabase.auth.signOut({ scope: "local" });
+  await forgetEmail();
   redirect("/");
 }
 

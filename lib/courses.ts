@@ -53,16 +53,7 @@ async function readCourses(): Promise<CalendarCourse[]> {
   if (count !== null && data.length < count) {
     throw new Error(`Only ${data.length} of ${count} courses were read: the API row limit was reached.`);
   }
-  // is_elective is cast in until database.types.ts lists the column.
-  const rows = data as unknown as {
-    code: string;
-    name: string;
-    programme_id: string;
-    year: number;
-    quarters: number[];
-    is_elective: boolean;
-  }[];
-  return rows.map((row) => ({
+  return data.map((row) => ({
     code: row.code,
     name: row.name,
     programme: row.programme_id,

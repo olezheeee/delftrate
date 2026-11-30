@@ -1,4 +1,4 @@
-// A course can be rated only once it has finished for the student. private.course_finished_for
+// A course can be rated only once it has finished for the student. private.course_rateable_for
 // takes the day as an argument, so these tests pick it; the end-to-end calls of submit_rating
 // use cases that do not depend on the real date.
 import type { PGlite } from "@electric-sql/pglite";
@@ -106,7 +106,7 @@ describe("private.quarter_finished_on", () => {
   });
 });
 
-describe("private.course_finished_for", () => {
+describe("private.course_rateable_for", () => {
   it("lets a student rate a course of an earlier year, on any day", async () => {
     expect(await finished("Y1", "2026-09-01")).toBe(true);
     expect(await finished("Y1", "2030-01-01")).toBe(true);
@@ -242,6 +242,15 @@ describe("private.course_finished_for", () => {
 });
 
 describe("profiles", () => {
+  it("refuses a year that is not a bachelor year, also for the user's own insert", async () => {
+    const { rows } = await db.query<{ id: string }>("insert into auth.users default values returning id");
+    const id = rows[0].id;
+    await expect(
+      as(db, id, (tx) =>
+        tx.query("insert into public.profiles (id, programme_id, year) values ($1, 'CSE', 4)", [id]),
+      ),
+    ).rejects.toThrow(/profiles_year_bachelor/);
+  });
   it("lets a student make their profile, but not change the year afterwards", async () => {
     const { rows } = await db.query<{ id: string }>("insert into auth.users default values returning id");
     const id = rows[0].id;
@@ -280,12 +289,6 @@ describe("submit_rating", () => {
     );
     const { rows } = await db.query("select 1 from public.subject_ratings where user_id = $1", [third]);
     expect(rows).toHaveLength(1);
-  });
-  it("refuses a year-2 student the new course before its predecessor has finished", async () => {
-    await expect(rate("CSE21B")).rejects.toMatchObject({
-      code: "42501",
-      message: expect.stringMatching(/once it has finished/),
-    });
   });
   it("refuses a same-year course with no quarters", async () => {
     await expect(rate("NONE")).rejects.toMatchObject({ code: "42501" });

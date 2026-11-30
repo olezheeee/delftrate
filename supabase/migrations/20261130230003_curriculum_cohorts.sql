@@ -21,9 +21,8 @@
 -- Signed-in users read courses with the table-wide grant, so they see the new columns.
 --
 -- There is one decision point for a rating: private.course_rateable_for, used by
--- submit_rating and submit_part_rating. private.course_finished_for
--- (20261130230001_rate_only_finished_courses.sql) stays as it was, for the ones that need
--- the plain rule.
+-- submit_rating and submit_part_rating. It builds on private.quarter_finished_on
+-- (20261130230001_rate_only_finished_courses.sql).
 --
 -- A student can no longer change their own year. The rating rules trust profiles.year, and
 -- the access rules of the first release let a user update it through the API:
@@ -31,6 +30,11 @@
 -- the update policy go; the year is set once, when the profile is made (insert), and a change
 -- goes through an admin with the service role. The app only ever inserts profiles
 -- (app/account/actions.ts, app/(auth)/actions.ts).
+--
+-- The site has bachelor years only (1 to 3), and the year decides what a student may rate.
+-- A user inserts their own profile, so without a limit a year of 4 or 5 would unlock every
+-- course.
+alter table public.profiles add constraint profiles_year_bachelor check (year between 1 and 3);
 alter table public.courses
   add column first_cohort smallint check (first_cohort between 2000 and 2100),
   add column previous_code text,
