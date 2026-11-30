@@ -7,7 +7,8 @@ export const PROGRAMMES = [
 
 export type ProgrammeId = (typeof PROGRAMMES)[number]["id"];
 
-// Bachelor years. The database accepts 1 to 5, so master years can be added here later.
+// Bachelor years. The database accepts 1 to 3 only (profiles_year_bachelor), so adding a year here needs a
+// migration that widens that limit first.
 export const YEARS = [1, 2, 3] as const;
 
 export function programmeName(id: string): string {

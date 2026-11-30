@@ -4,8 +4,11 @@ import { createPublicClient } from "./supabase/public";
 
 // The tag of the cached course and part lists. Nothing expires it today: the import is plain
 // SQL run in the database and cannot reach the cache, and the admin panel changes no course
-// or part (only votes and hidden professors). The lists are cached for minutes, so an import
-// shows within minutes. Code that starts to change courses or parts must call
+// or part (only votes and hidden professors). The lists use the "minutes" profile (revalidate
+// 1 minute, stale 5 minutes, expire 1 hour): the first request more than a minute after the
+// entry was made still gets the old lists and refreshes them in the background, and an open
+// browser keeps its copy up to 5 minutes. So an import shows within a few minutes, or at once
+// after a redeploy. Code that starts to change courses or parts must call
 // updateTag(COURSES_TAG).
 export const COURSES_TAG = "courses";
 
