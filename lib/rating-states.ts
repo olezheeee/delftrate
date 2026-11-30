@@ -80,7 +80,7 @@ export function rateStates(input: {
       else if (open(courseCount, only)) states[course.code] = "open";
       continue;
     }
-    const own = partsHaveOwnPages(course.parts);
+    const own = partsHaveOwnPages(course.code, course.parts);
     for (const part of course.parts) {
       const key = partScoreKey(course.code, part.name);
       // A rating of the whole course does not count for a part.

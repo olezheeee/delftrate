@@ -209,20 +209,35 @@ describe("validateCourseFiles", () => {
         /taughtInParallel needs at least 2 professors/,
       );
     });
-    it("refuses a course whose parts are all in one quarter", () => {
-      const parts = [part("Part A", 1), part("Part B", 1)];
+    it("refuses a course with parts that do not each list every professor", () => {
+      // Intro-like: each part has its own lecturer, so a vote for the whole course has no clear meaning.
+      const parts = [
+        { name: "Part A", quarter: 1, professors: [twoProfessors[0]] },
+        { name: "Part B", quarter: 1, professors: [twoProfessors[1]] },
+      ];
       expect(
         check(file([course({ taughtInParallel: true, professors: twoProfessors, parts })])).errors.join(),
-      ).toMatch(/taughtInParallel cannot be used on a course whose parts are all in one quarter/);
+      ).toMatch(/taughtInParallel on a course with parts needs every part to list every professor of the course/);
+    });
+    it("accepts parts in one quarter when each lists every professor", () => {
+      const parts = [part("Part A", 1), part("Part B", 1)];
+      const result = check(file([course({ taughtInParallel: true, professors: twoProfessors, parts })]));
+      expect(result.errors).toEqual([]);
+      expect(result.courses[0].taughtInParallel).toBe(true);
     });
     it("adds no professor count error when the professors themselves are invalid", () => {
       const errors = check(file([course({ taughtInParallel: true, professors: "A" })])).errors.join("\n");
       expect(errors).toMatch(/professors must be/);
       expect(errors).not.toMatch(/taughtInParallel/);
     });
-    it("does not judge the quarters when a part was dropped by validation", () => {
-      // The mistyped Q2 part is refused on its own, so the two Q1 parts must not read as "all in one quarter".
-      const parts = [part("Part A", 1), part("Part B", 1), { name: "Part C", quarter: "2", professors: twoProfessors }];
+    it("does not judge the parts when a part was dropped by validation", () => {
+      // The mistyped Q2 part is refused on its own, so the course must not also be judged on the parts that are left
+      // (which, each with one lecturer, would otherwise be refused for taughtInParallel).
+      const parts = [
+        { name: "Part A", quarter: 1, professors: [twoProfessors[0]] },
+        { name: "Part B", quarter: 1, professors: [twoProfessors[1]] },
+        { name: "Part C", quarter: "2", professors: twoProfessors },
+      ];
       const errors = check(file([course({ taughtInParallel: true, professors: twoProfessors, parts })])).errors.join("\n");
       expect(errors).toMatch(/quarter must be an integer/);
       expect(errors).not.toMatch(/taughtInParallel/);

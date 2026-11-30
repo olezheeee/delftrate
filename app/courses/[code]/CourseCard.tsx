@@ -16,6 +16,7 @@
 // no "The parts" section and a dialog that rates the one part with the three subject sliders (no part
 // choice, because there is only one). The page passes the part's own sheet, one part in `parts` and an
 // own rating without a course-level subject. With `part` null nothing here changes.
+// A part page of a course taught in parallel (Calculus I) keeps the best-lecturer mode, offering the part's lecturers.
 //
 // A course with parts opens part by part: a part can be rated from the day after the exam week of its own
 // quarter. The page passes `closedParts` (part id to the day it opens) for the parts that are not open yet.
@@ -28,8 +29,9 @@
 // same time, as in Calculus I and II) asks in its dialog first for the best lecturer the student has been
 // to (one choice, rated with the three sliders) and then, optionally, for further lecturers
 // (ParallelLecturerColumns.tsx). The best choice is posted as a vote, and the page shows the votes as the
-// "Best lecturer" chart (BestLecturer.tsx) after the parts. The mode is off on a part page (`part`), and
-// every other course rates exactly as before.
+// "Best lecturer" chart (BestLecturer.tsx) after the parts. The mode also works on the part page of such a course:
+// the best lecturer is for the whole course, so it is the same vote from either part's page. A course not taught
+// in parallel (AE1110-I) rates exactly as before.
 //
 // After the professor block comes "Resources" (Resources.tsx): the study material and the two
 // booklets of the course.
@@ -108,6 +110,8 @@ export type PartFocus = {
   courseHref: string;
   // The part has no numbers of its own yet while the course has: its calendar tile shows the course's.
   borrowsCourseNumbers: boolean;
+  // Another part lists a lecturer of this part, so the lecturer ratings are given once for the whole course.
+  sharesLecturers: boolean;
 };
 
 const MIN_VOTES_NOTE = "Not enough votes yet";
@@ -473,7 +477,7 @@ export function CourseCard({
   // The lecturers the student says taught them; the ones they rated before start ticked. The values
   // stay in `rating` when one is unticked.
   // On a course taught in parallel it holds only the further ("own") lecturers; the best one is `best`.
-  const parallel = course.taughtInParallel === true && part === null;
+  const parallel = course.taughtInParallel === true;
   // Only the open parts can be rated, and only a lecturer of an open part can be rated until the whole course
   // is open; once it is, these are the plain `parts` and `sheet.professors`.
   const openParts = parts.filter((p) => !(p.id in closedParts));
@@ -1044,6 +1048,12 @@ export function CourseCard({
                     (key) => key,
                     (key) => `rate-${key}`,
                   )
+                )}
+                {/* Only in the best-lecturer mode: a course not taught in parallel looks as it always did. */}
+                {parallel && part?.sharesLecturers && (
+                  <p className={`${styles.keptOut} ${styles.caption}`}>
+                    Your lecturer ratings count for all of {course.name}, on every part&apos;s page.
+                  </p>
                 )}
                 {parallel ? (
                   <ParallelLecturerColumns

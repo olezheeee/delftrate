@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
+import type { BestLecturerTally } from "@/lib/best-lecturer";
 import type { CoursePart } from "@/lib/course-parts";
 import type { CourseDetails } from "@/lib/course-sheet-data";
 import { PartIndex } from "./PartIndex";
@@ -49,4 +50,41 @@ it("shows the load of a part that has one and says so for one that has not", () 
 
 it("offers no Rate button on the index", () => {
   expect(html).not.toContain("Rate");
+});
+
+const calculusCourse = { ...course, code: "WI1421LR", name: "Calculus I", year: 1, quarters: [1, 2] } as unknown as CourseDetails;
+const calculusParts = [part("a", "Calculus 1A", "A Lecturer", 3), part("b", "Calculus 1B", "A Lecturer", null)];
+const lecturers = [
+  { id: "p1", name: "M B van Hoven" },
+  { id: "p2", name: "V Lenz" },
+];
+const best = {
+  total: 3,
+  bars: [
+    { id: "p1", name: "M B van Hoven", votes: 2 },
+    { id: "p2", name: "V Lenz", votes: 1 },
+  ],
+} as unknown as BestLecturerTally;
+
+const render = (props: Partial<Parameters<typeof PartIndex>[0]>) =>
+  renderToStaticMarkup(
+    <PartIndex course={calculusCourse} parts={calculusParts} resources={null} booklets={{ knowledge: null, exams: null }} {...props} />,
+  ).replace(/<!-- -->/g, "");
+
+it("shows the best lecturer chart and marks the student's choice when the course has votes", () => {
+  const out = render({ best, mine: "p2", lecturers });
+  expect(out).toContain("Best lecturer");
+  expect(out).toContain("M B van Hoven");
+  expect(out).toContain("Your choice");
+});
+
+it("shows no best lecturer chart without votes, as for Introduction", () => {
+  expect(html).not.toContain("Best lecturer");
+  expect(render({})).not.toContain("Best lecturer");
+});
+
+it("says the lecturers are rated once only when a lecturer teaches more than one part", () => {
+  expect(render({ sharedLecturers: true })).toContain("Lecturers are rated once for the whole course");
+  expect(render({})).not.toContain("Lecturers are rated once");
+  expect(html).not.toContain("Lecturers are rated once");
 });

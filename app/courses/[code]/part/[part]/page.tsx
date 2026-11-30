@@ -9,7 +9,7 @@ import { formatViewAs, getViewAs } from "@/lib/auth/view-as";
 import { withStartProfessor } from "@/lib/course-sheet";
 import { getCourseSheet, getOwnRating } from "@/lib/course-sheet-data";
 import { findPartBySlug, partSlug, partsHaveOwnPages } from "@/lib/part-pages";
-import { borrowsCourseNumbers, NO_PART_RANKS, ownRatingForPart, partDetails, partSheet } from "@/lib/part-sheet";
+import { borrowsCourseNumbers, NO_PART_RANKS, ownRatingForPart, partDetails, partSheet, sharesLecturers } from "@/lib/part-sheet";
 import { ratingLock, type OwnRating } from "@/lib/rating";
 import { isPartSlug } from "@/lib/resources";
 import { getCourseMaterial } from "@/lib/resources-data";
@@ -68,8 +68,8 @@ async function Part({
   }
   if (!isPartSlug(slug)) notFound();
   const found = await getCourseSheet(code);
-  // Parts of a course whose parts sit in different quarters (Calculus I) have no pages.
-  if (!found || !partsHaveOwnPages(found.parts)) notFound();
+  // Only a course whose parts are separate subjects has part pages (see partsHaveOwnPages).
+  if (!found || !partsHaveOwnPages(found.course.code, found.parts)) notFound();
   const part = findPartBySlug(found.parts, slug);
   if (!part) notFound();
   const [material, own] = await Promise.all([
@@ -109,6 +109,8 @@ async function Part({
         details={partDetails(found.details, part)}
         parts={[part]}
         ownRating={ownRatingForPart(own, part)}
+        // Only a course taught in parallel has votes; the card shows the chart and the vote on a part page too.
+        bestTally={found.best}
         lock={lock}
         viewOnly={view !== null}
         // One shared list: each paper holds all the parts.
@@ -119,6 +121,7 @@ async function Part({
           quarter: part.quarter,
           courseHref: `/courses/${encodeURIComponent(found.course.code)}`,
           borrowsCourseNumbers: borrowsCourseNumbers(part, found.sheet),
+          sharesLecturers: sharesLecturers(found.parts, part),
         }}
       />
     </>

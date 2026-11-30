@@ -315,12 +315,11 @@ function validateCourse(
     if (professors.length < 2) {
       fail("taughtInParallel needs at least 2 professors");
     }
-    // Mirrors partsHaveOwnPages in lib/part-pages.ts (not imported: this file may only import
-    // node: built-ins). Parts that all sit in one quarter are separate subjects with pages of
-    // their own, so a "best lecturer" vote for the whole course would have no clear meaning.
-    if (parts.length >= 2 && parts.every((part) => part.quarter === parts[0].quarter)) {
+    // The best lecturer vote is for the whole course and is shown on every part's page, so each part
+    // must list every lecturer of the course (compared as sets; this file may only import node: built-ins).
+    if (parts.length >= 2 && parts.some((part) => !professors.every((name) => part.professors.includes(name)))) {
       fail(
-        "taughtInParallel cannot be used on a course whose parts are all in one quarter (those parts have pages of their own)",
+        "taughtInParallel on a course with parts needs every part to list every professor of the course (the best lecturer vote is for the whole course)",
       );
     }
   }

@@ -58,9 +58,17 @@ export function ownRatingForPart(own: OwnRating, part: CoursePart): OwnRating {
     subject: null,
     parts: part.id in own.parts ? { [part.id]: own.parts[part.id] } : {},
     professors: Object.fromEntries(Object.entries(own.professors).filter(([id]) => ids.has(id))),
-    // A part page never uses the parallel mode.
-    best: null,
+    // The best lecturer vote is for the whole course, so it stays on the page of every part that
+    // lists that lecturer, and is dropped only where the lecturer does not teach the part.
+    best: own.best !== null && ids.has(own.best) ? own.best : null,
   };
+}
+
+// Whether another part of the course lists a lecturer this part lists: their lecturer ratings are one,
+// whichever part's page they are given on.
+export function sharesLecturers(parts: readonly CoursePart[], part: CoursePart): boolean {
+  const mine = new Set(part.lecturers.map((lecturer) => lecturer.id));
+  return parts.some((other) => other.id !== part.id && other.lecturers.some((lecturer) => mine.has(lecturer.id)));
 }
 
 // Whether the part's calendar tile shows the whole course's numbers (partNumbers in

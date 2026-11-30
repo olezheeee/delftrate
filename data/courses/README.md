@@ -67,7 +67,8 @@ allows automated collection.
   same time (the Calculus courses). The rating then asks which lecturer was the best the student
   went to, and the course page shows those votes. Leave it out for other courses (`false` means
   the same as leaving it out). Refused with fewer than 2 professors, and refused on a course
-  whose parts (at least 2) are all in one quarter, because those parts have pages of their own.
+  with parts (at least 2) unless every part lists every professor of the course, because the vote
+  is for the whole course and is shown on every part's page.
 - `parts` (optional): the separate exams of a course, see below.
 - No other keys. A typo such as `profesors` is reported as an error.
 
@@ -93,10 +94,12 @@ in the quarter of its exam, so `quarter` should be the exam's quarter. Add
 - `professors`: at least one name, no repeats within the part, and every name
   must also be in the course's own `professors` list.
 - The same lecturer may appear in several parts.
-- When every part of a course is in the same quarter, each part is a subject of its own: it gets
-  its own page at `/courses/<code>/part/<slug>` (the slug is the name in lower case with hyphens,
-  such as `flight-mechanics`), rated on its own. Renaming such a part changes its address. Parts in
-  different quarters share the course page.
+- When every part of a course is in the same quarter, or the course code is in
+  `PAGES_ACROSS_QUARTERS` in `lib/part-pages.ts` (Calculus I), each part is a subject of its own: it
+  gets its own page at `/courses/<code>/part/<slug>` (the slug is the name in lower case with hyphens,
+  such as `flight-mechanics`), rated on its own. Renaming such a part changes its address. Other
+  parts in different quarters share the course page. Lecturer ratings are always per course: a lecturer
+  who teaches several parts is rated once, from any of those parts' pages.
 - When it is not known which lecturers teach which part, list every lecturer of the course on each
   part. The site then names no lecturer for that part, and the part's score uses the best-rated of
   them, the same as the course's.
