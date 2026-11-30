@@ -9,8 +9,11 @@ export const metadata: Metadata = { title: "Privacy — DelftRate" };
 // The region of the Supabase project (production is in Frankfurt, see SETUP.md).
 const SUPABASE_REGION = "Frankfurt, Germany (European Union).";
 
-// The region where Resend processes the data.
-const RESEND_REGION = "Ireland (European Union).";
+// Where Resend sends the emails from: the region of our domain on the Resend domain page.
+const RESEND_SEND_REGION = "Ireland (European Union).";
+// Where Resend stores its records of each email, and for how long: from Resend's documentation
+// (GDPR page and DPA). The sending region does not change this.
+const RESEND_STORAGE = "in the United States, for 30 days.";
 
 // Where people send questions and requests about their data.
 const CONTACT_EMAIL = "o.fishman@student.tudelft.nl";
@@ -90,7 +93,7 @@ export default function PrivacyPage() {
             Supabase, for the database and sign-in. Region: {SUPABASE_REGION}
           </li>
           <li>
-            Resend, the email provider that sends the verification codes. Region: {RESEND_REGION}
+            Resend, the email provider that sends the verification codes. It sends them from {RESEND_SEND_REGION} Resend stores its records of each email, including your email address, {RESEND_STORAGE}
           </li>
           <li>
             Vercel, which hosts the site. It receives every request to the site, including your

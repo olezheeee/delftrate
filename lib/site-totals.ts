@@ -11,7 +11,7 @@ export type SiteTotals = { votes: number; students: number; courses: number };
 // for everyone, so they are cached and shared between visitors.
 export async function getSiteTotals(): Promise<SiteTotals> {
   "use cache";
-  // Read again in the background once a minute old, and never shown older than five.
+  // Read again once a minute old; a browser never shows a copy older than five minutes.
   cacheLife({ stale: 300, revalidate: 60, expire: 300 });
   cacheTag(TOTALS_TAG);
 
