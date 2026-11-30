@@ -25,6 +25,7 @@ import {
   type PartNumbers,
   type Placed,
 } from "@/lib/calendar";
+import type { RateState, RateStates } from "@/lib/rating-states";
 import styles from "./CourseCalendar.module.css";
 import { ElectivesDialog } from "./ElectivesDialog";
 import { CIRCLES, Ratings } from "./CourseRatings";
@@ -71,6 +72,7 @@ function choiceOf(address: string, sent: Choice): Choice {
 export function CourseCalendar({
   courses,
   scores,
+  rateStates,
   initial,
   signedIn,
 }: {
@@ -79,6 +81,9 @@ export function CourseCalendar({
   // The numbers of each rated course, by course code. null when they could not be loaded:
   // the calendar then shows the courses without circles.
   scores: Record<string, CourseNumbers> | null;
+  // Which tiles the signed-in student may rate now ("open") or has rated ("done"), by course
+  // code or partScoreKey. null for a visitor who is not signed in, or when they could not be read.
+  rateStates: RateStates | null;
   initial: Choice;
   signedIn: boolean;
 }) {
@@ -139,6 +144,13 @@ export function CourseCalendar({
     if (!part) return { ...(scores[code] ?? NOT_RATED), borrowed: false };
     return partNumbers(scores[code], scores[partScoreKey(code, part.name)]);
   };
+
+  const rateOf = (code: string, part: CalendarPart | null = null): RateState | undefined =>
+    rateStates?.[part ? partScoreKey(code, part.name) : code];
+  const anyRate =
+    layout?.blocks.some((block) =>
+      block.item.tiles.some((t) => rateOf(t.item.course.code, t.item.part) !== undefined),
+    ) ?? false;
 
   return (
     <section className={styles.calendar} aria-label="Course schedule">
@@ -238,6 +250,20 @@ export function CourseCalendar({
         <p className={styles.hint}>The ratings are not available right now. Try again in a moment.</p>
       ))}
 
+      {/* "ring", because the line above already says what a blue glow and blue circles mean. */}
+      {filled && anyRate && (
+        <p className={styles.legend}>
+          <span className={styles.legendItem}>
+            <span className={styles.rateSwatch} data-rate="open" aria-hidden="true" />
+            Green ring: ready for your rating.
+          </span>
+          <span className={styles.legendItem}>
+            <span className={styles.rateSwatch} data-rate="done" aria-hidden="true" />
+            Blue ring: rated by you.
+          </span>
+        </p>
+      )}
+
       {layout && filled && (
         // The key restarts the entrance animation when the choice changes.
         <div className={styles.scroll} key={`${choice.programme}-${choice.year}`}>
@@ -295,6 +321,7 @@ export function CourseCalendar({
                     course={course}
                     part={null}
                     numbers={numbersOf(course.code)}
+                    rateState={rateOf(course.code)}
                     signedIn={signedIn}
                     className={`${styles.block} ${styles.course}`}
                     style={style}
@@ -316,6 +343,7 @@ export function CourseCalendar({
                         course={tile.item.course}
                         part={tile.item.part}
                         numbers={numbersOf(tile.item.course.code, tile.item.part)}
+                        rateState={rateOf(tile.item.course.code, tile.item.part)}
                         signedIn={signedIn}
                         className={`${styles.course} ${styles.part}`}
                         narrow={tile.span < item.columnsPerQuarter}
@@ -371,6 +399,7 @@ function CourseLink({
   course,
   part,
   numbers,
+  rateState,
   signedIn,
   className,
   style,
@@ -381,6 +410,8 @@ function CourseLink({
   part: CalendarPart | null;
   // null when the ratings could not be loaded: the course is shown without circles.
   numbers: PartNumbers | null;
+  // Green ring: the student may rate it now. Blue ring: they have rated it.
+  rateState?: RateState;
   signedIn: boolean;
   className: string;
   style: CSSProperties;
@@ -400,12 +431,14 @@ function CourseLink({
       className={className}
       style={glow === null ? style : ({ ...style, "--glow": difficultyColour(glow) } as CSSProperties)}
       data-glow={glow === null ? undefined : ""}
+      data-rate={rateState}
       data-narrow={narrow ? "" : undefined}
       aria-label={
         (part
           ? `${course.code} ${course.name}, part ${part.name}, quarter ${part.quarter}`
           : `${course.code} ${course.name}, ${quarterLabel(course.quarters).toLowerCase()}`) +
-        (numbers ? `, ${ratingText(numbers)}` : "")
+        (numbers ? `, ${ratingText(numbers)}` : "") +
+        (rateState === "open" ? ", you can rate it now" : rateState === "done" ? ", you have rated it" : "")
       }
     >
       <span className={styles.text}>
