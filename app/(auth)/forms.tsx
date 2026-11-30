@@ -114,8 +114,8 @@ export function CompleteRegistrationForm({ initialEmail = "" }: { initialEmail?:
               required
               autoFocus
               defaultValue={fromChange ? state.values?.email : ""}
-              hint={`We send a new code there. It ends in ${ACCOUNT_EMAIL_ENDINGS}.`}
-              error={state.fieldErrors?.email}
+              hint={`Use an address ending in ${ACCOUNT_EMAIL_ENDINGS}. We send a new code there.`}
+              error={fromChange ? state.fieldErrors?.email : undefined}
             />
           </>
         ) : sentTo ? (
@@ -144,8 +144,10 @@ export function CompleteRegistrationForm({ initialEmail = "" }: { initialEmail?:
             error={state.fieldErrors?.email}
           />
         )}
-        {!editing && (
-          <>
+        {/* Kept mounted while the address is changed, so "Keep" brings back what was typed.
+            A disabled fieldset is neither validated nor sent with the change form. */}
+        <fieldset className={styles.parked} disabled={editing} hidden={editing}>
+          <div className={styles.form}>
             <CodeField value={state.values?.code} error={state.fieldErrors?.code} />
             <PasswordField
               label="Choose a password"
@@ -157,15 +159,19 @@ export function CompleteRegistrationForm({ initialEmail = "" }: { initialEmail?:
               error={state.fieldErrors?.password}
             />
             <ProfileFields state={state} />
-          </>
-        )}
+          </div>
+        </fieldset>
         {/* One widget for both views, so switching between them does not draw it again. */}
         <Turnstile resetSignal={state} />
         {editing ? (
           <>
             <SubmitButton pendingLabel="Sending the code…">Send me a code</SubmitButton>
             <p className={styles.hint}>
-              <button type="button" className={styles.textButton} onClick={() => setChanging(false)}>
+              <button
+                type="button"
+                className={`${styles.textButton} ${styles.keepButton}`}
+                onClick={() => setChanging(false)}
+              >
                 Keep {sentTo}
               </button>
             </p>

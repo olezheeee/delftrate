@@ -97,7 +97,12 @@ export function PasswordField({
     if (!form) return;
     const hide = () => setShown(false);
     form.addEventListener("submit", hide);
-    return () => form.removeEventListener("submit", hide);
+    return () => {
+      form.removeEventListener("submit", hide);
+      // cacheComponents keeps a left route hidden with its state, and this cleanup runs
+      // when it is hidden (as in Turnstile), so a revealed password is not shown on return.
+      setShown(false);
+    };
   }, []);
 
   return (
@@ -115,7 +120,7 @@ export function PasswordField({
           className={styles.reveal}
           aria-pressed={shown}
           aria-controls={inputId}
-          aria-label={shown ? "Hide password" : "Show password"}
+          aria-label="Show password"
           onClick={() => setShown((value) => !value)}
         >
           {shown ? "Hide" : "Show"}

@@ -91,6 +91,11 @@
 .inputRow .hasToggle {
   padding-right: 76px; /* typed text never runs under the Show / Hide button */
 }
+/* Edge draws its own reveal / clear control on password inputs; ours replaces it. */
+.hasToggle::-ms-reveal,
+.hasToggle::-ms-clear {
+  display: none;
+}
 .reveal {
   position: absolute;
   top: 50%;
@@ -219,6 +224,18 @@
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+.keepButton {
+  max-width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+/* Holds the fields of the view that is not open: kept mounted so they come back as typed. */
+.parked {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 .textButton:disabled {
   opacity: 0.5;

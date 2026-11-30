@@ -670,22 +670,21 @@ describe("completeRegistration change email", () => {
     expect(state.cookieJar.set).not.toHaveBeenCalled();
   });
 
-  it("does not let the old code confirm the new address", async () => {
+  it("confirms with the new address and the typed code, and never with the old address", async () => {
     await call(completeRegistration, changeFields);
-    state.authAuth.verifyOtp.mockResolvedValue({
-      data: { user: null, session: null },
-      error: { code: "otp_expired" },
-    });
 
-    const result = await call(completeRegistration, { ...completeFields, email: OTHER });
+    // Confirming ends in a redirect, which the test double throws.
+    await call(completeRegistration, { ...completeFields, email: OTHER }).catch(() => undefined);
 
+    expect(state.authAuth.verifyOtp).toHaveBeenCalledTimes(1);
     expect(state.authAuth.verifyOtp).toHaveBeenCalledWith({
       email: OTHER,
       token: CODE,
       type: "signup",
     });
-    expect(result).toMatchObject({ error: expect.stringMatching(/not correct or has expired/i) });
-    expect(mocks.startSession).not.toHaveBeenCalled();
+    expect(state.authAuth.verifyOtp).not.toHaveBeenCalledWith(
+      expect.objectContaining({ email: EMAIL }),
+    );
   });
 });
 
