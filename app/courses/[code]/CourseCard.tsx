@@ -423,6 +423,7 @@ export function CourseCard({
   lock,
   part = null,
   bestTally = null,
+  viewOnly = false,
 }: {
   course: CourseDetails;
   sheet: CourseSheet;
@@ -436,6 +437,9 @@ export function CourseCard({
   part?: PartFocus | null;
   // The votes for the best lecturer; only the page of a course taught in parallel passes it.
   bestTally?: BestLecturerTally | null;
+  // The owner is looking at the page as another student ("View as"): nothing may be posted from
+  // this page, also not after the view has ended in another tab or run out.
+  viewOnly?: boolean;
 }) {
   const [professorId, setProfessorId] = useState(sheet.startProfessorId);
   const [rateOpen, setRateOpen] = useState(false);
@@ -571,7 +575,7 @@ export function CourseCard({
   const tooMany =
     lecturerIds.filter((id) => effective.has(id)).length > MAX_LECTURERS ||
     (hasParts && parts.filter((p) => chosenParts.has(p.id)).length > MAX_PARTS);
-  const canPost = lock === null && complete && !pending && !unchanged && !tooMany;
+  const canPost = !viewOnly && lock === null && complete && !pending && !unchanged && !tooMany;
   // There is no delete: a lecturer unticked now keeps the earlier rating, only this post leaves it out.
   // In parallel mode nothing is posted until a best lecturer is chosen, so nothing is left out yet.
   const keptOut =
@@ -634,6 +638,8 @@ export function CourseCard({
   );
 
   const post = () => {
+    // Never posted from a "View as" page, whatever the cookie says by now.
+    if (viewOnly) return;
     if (!canPost) return;
     const input = {
       courseId: course.id,
@@ -976,6 +982,11 @@ export function CourseCard({
             </p>
           ) : (
             <>
+              {viewOnly && (
+                <p role="status" className={`${styles.status} ${styles.body2}`}>
+                  You are viewing this page as another student. Ratings are not saved.
+                </p>
+              )}
               <div className={styles.strip} data-complete={complete ? "" : undefined}>
                 <span className={`${styles.stripText} ${styles.body2}`}>
                   {rated} of {total} rated

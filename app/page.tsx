@@ -1,6 +1,7 @@
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { getCurrentUser, getProfile } from "@/lib/auth/session";
+import { getViewAs } from "@/lib/auth/view-as";
 import { amsterdamDayOf } from "@/lib/academic-year";
 import { parseChoice, type CalendarCourse } from "@/lib/calendar";
 import { getCalendarScores, RATINGS_WAIT_MS, within, type CalendarScores } from "@/lib/calendar-scores";
@@ -13,6 +14,9 @@ import calendarStyles from "./_components/CourseCalendar.module.css";
 import { SiteFooter } from "./_components/SiteFooter";
 import { TopBar } from "./_components/TopBar";
 import styles from "./page.module.css";
+
+// A user id that no account has: the rating states of a student who has rated nothing.
+const NOBODY = "00000000-0000-0000-0000-000000000000";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -74,13 +78,18 @@ async function Calendar({ searchParams }: { searchParams: PageProps<"/">["search
     const user = await getCurrentUser();
     signedIn = user !== null;
     const profile = user ? await getProfile() : null;
-    // An address that names no programme leaves the choice to the user's own profile.
-    if (profile && !choice.programme) {
-      choice = parseChoice({ programme: profile.programme_id, year: profile.year });
+    // "View as" (the owner only): the calendar is shown for the chosen programme and year
+    // instead of the user's own.
+    const view = user ? await getViewAs() : null;
+    const student = view ?? (profile ? { programme: profile.programme_id, year: profile.year } : null);
+    // An address that names no programme leaves the choice to that student.
+    if (student && !choice.programme) {
+      choice = parseChoice({ programme: student.programme, year: student.year });
     }
-    if (user && profile) {
+    if (user && student) {
       states = within(
-        getRateStates(user.id, { programme: profile.programme_id, year: profile.year }, amsterdamDayOf(new Date())),
+        // Under "View as" no rating counts as given, as on the course pages: the id of nobody.
+        getRateStates(view ? NOBODY : user.id, student, amsterdamDayOf(new Date())),
         RATINGS_WAIT_MS,
       ).catch((error) => {
         console.error("Home page: your rating states could not be read.", error);

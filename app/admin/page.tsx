@@ -3,8 +3,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getAdminActivity, getAdminCourses, getHiddenProfessors } from "@/lib/admin/activity";
 import { requireAdmin } from "@/lib/admin/access";
+import { PROGRAMMES, programmeName, YEARS } from "@/lib/auth/programmes";
+import { getViewAs, mayViewAs } from "@/lib/auth/view-as";
 import { ChangeLog } from "./ChangeLog";
 import { CourseSearch } from "./CourseSearch";
+import { startViewAs, stopViewAs } from "./view-as-actions";
 import styles from "./admin.module.css";
 
 export const metadata: Metadata = {
@@ -34,6 +37,9 @@ const fmt = new Intl.NumberFormat("en");
 
 async function AdminHome() {
   await requireAdmin(); // first: nothing is read before the admin check
+  // Only the one account named in VIEW_AS_USER_ID gets the "View as" section.
+  const canViewAs = await mayViewAs();
+  const view = canViewAs ? await getViewAs() : null;
   const [activity, courses, hidden] = await Promise.all([
     getAdminActivity(),
     getAdminCourses(),
@@ -56,6 +62,52 @@ async function AdminHome() {
       <h1 className={styles.title}>
         Admin <em>panel.</em>
       </h1>
+      {canViewAs && (
+        <section className={styles.section} aria-labelledby="viewas-h">
+          <h2 id="viewas-h" className={styles.h2}>
+            View as
+          </h2>
+          <p className={styles.note}>
+            See the calendar and the course pages as a student of another programme and year. Ratings
+            are not saved while this is on; everything else in this panel still works as usual.
+          </p>
+          <form action={startViewAs} className={styles.viewAs}>
+            <label className={styles.label}>
+              Programme
+              <select name="programme" className={styles.input} defaultValue={view?.programme}>
+                {PROGRAMMES.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={styles.label}>
+              Year
+              <select name="year" className={styles.input} defaultValue={view?.year}>
+                {YEARS.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className={styles.viewAsButton}>
+              View as
+            </button>
+          </form>
+          {view && (
+            <form action={stopViewAs} className={styles.viewAsActive}>
+              <span>
+                Viewing as {programmeName(view.programme)}, year {view.year}
+              </span>
+              <button type="submit" className={styles.viewAsButton}>
+                Stop
+              </button>
+            </form>
+          )}
+        </section>
+      )}
       <section className={styles.section} aria-labelledby="activity-h">
         <h2 id="activity-h" className={styles.h2}>
           Activity

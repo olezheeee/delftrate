@@ -2,6 +2,7 @@
 
 import { refresh, updateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getViewAs } from "@/lib/auth/view-as";
 import { SCORES_TAG } from "@/lib/calendar-scores";
 import { bestVoteErrorMessage, parseRating, ratingErrorMessage, type PostResult } from "@/lib/rating";
 import { TOTALS_TAG } from "@/lib/site-totals";
@@ -13,6 +14,23 @@ import { createClient } from "@/lib/supabase/server";
 export async function submitRating(input: unknown): Promise<PostResult> {
   const user = await getCurrentUser();
   if (!user) return { ok: false, saved: [], notSaved: [], error: "Sign in to rate a course." };
+  // "View as" is display only: nothing is saved for the student being looked at. If the view
+  // cannot be read, nothing is saved either, and the action still answers with a result.
+  let viewing: boolean;
+  try {
+    viewing = (await getViewAs()) !== null;
+  } catch (error) {
+    console.error("rating refused: the view could not be read", error);
+    return { ok: false, saved: [], notSaved: [], error: "Your rating could not be saved. Try again in a moment." };
+  }
+  if (viewing) {
+    return {
+      ok: false,
+      saved: [],
+      notSaved: [],
+      error: "You are viewing the site as another student. Stop viewing as in the admin panel to rate.",
+    };
+  }
 
   const parsed = parseRating(input);
   if (!parsed.ok) return { ok: false, saved: [], notSaved: [], error: parsed.error };
