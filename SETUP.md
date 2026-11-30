@@ -305,6 +305,8 @@ The site reads four variables. Locally they go into `.env.local` (copy `.env.exa
 
 `SUPABASE_SECRET_KEY` and `TURNSTILE_SECRET_KEY` go only into `.env.local` and the hosting's settings. Never put them in the repository, a pull request or a chat. Only `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is public.
 
+On the live site (`VERCEL_ENV=production`) Cloudflare's test secrets (`1x…`, `2x…`, `3x…AA`) are refused: every form then says the bot check is not working, and the server log says why. Preview deployments and a local `next start` may use them.
+
 ## Importing the courses
 
 The course lists in `data/courses` (`AE.json` and `CSE.json`) are written into the database by an import. Only a lead runs it. It needs the steps of "The database" first, including the migration that adds quarters to courses (`20261126000002_course_quarters.sql`): on a database without it, the import stops with `column "quarters" of relation "courses" does not exist` and writes nothing. It also needs the migration that adds the first cohort to courses (`20261130230003_curriculum_cohorts.sql`: the `first_cohort`, `previous_code`, `previous_year`, `previous_quarters` and `is_elective` columns): without it the import stops in the same way, with the missing column named. The course pages of the site need that migration too. Apply migrations to a database before the code that uses them is deployed, never after.

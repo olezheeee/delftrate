@@ -22,6 +22,7 @@ const mocks = vi.hoisted(() => ({
   verifyTurnstile: vi.fn(),
   createAuthClient: vi.fn(),
   startSession: vi.fn(),
+  cancelRegistrationAs: vi.fn(),
   createClient: vi.fn(),
 }));
 
@@ -39,6 +40,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/supabase/auth", () => ({
   createAuthClient: mocks.createAuthClient,
   startSession: mocks.startSession,
+  cancelRegistrationAs: mocks.cancelRegistrationAs,
 }));
 
 vi.mock("@/lib/supabase/server", () => ({ createClient: mocks.createClient }));
@@ -58,7 +60,7 @@ import {
   requestPasswordReset,
   resetPassword,
 } from "./actions";
-import { BOT_CHECK_FAILED, TURNSTILE_FIELD } from "@/lib/auth/turnstile";
+import { BOT_CHECK_FAILED, BOT_CHECK_UNAVAILABLE, TURNSTILE_FIELD } from "@/lib/auth/turnstile";
 
 const AUTH_METHODS = [
   "signUp",
@@ -129,8 +131,9 @@ beforeEach(() => {
     rpc: vi.fn().mockResolvedValue({ data: true, error: null }),
   };
 
-  mocks.verifyTurnstile.mockResolvedValue(true);
-  mocks.createAuthClient.mockImplementation(async () => ({ auth: state.authAuth }));
+  mocks.verifyTurnstile.mockResolvedValue("passed");
+  mocks.createAuthClient.mockImplementation(async () => state.authAuth);
+  mocks.cancelRegistrationAs.mockResolvedValue({ data: true, error: null });
   mocks.startSession.mockImplementation(async () => ({
     supabase: state.cookieClient,
     error: null,
@@ -216,7 +219,7 @@ const botCheckCases: {
 describe("bot check before Supabase", () => {
   describe.each(botCheckCases)("$name", ({ action, fields, invalid }) => {
     it("returns the bot check error and calls Supabase Auth not at all when the check fails", async () => {
-      mocks.verifyTurnstile.mockResolvedValue(false);
+      mocks.verifyTurnstile.mockResolvedValue("failed");
 
       const result = await call(action, fields);
 
@@ -227,8 +230,18 @@ describe("bot check before Supabase", () => {
       expect(mocks.startSession).not.toHaveBeenCalled();
     });
 
+    it("says the check is unavailable, without blaming the visitor, when it could not be done", async () => {
+      mocks.verifyTurnstile.mockResolvedValue("unavailable");
+
+      const result = await call(action, fields);
+
+      expect(result).toMatchObject({ error: BOT_CHECK_UNAVAILABLE });
+      expect(mocks.createAuthClient).not.toHaveBeenCalled();
+      expect(authCalls(state.authAuth)).toBe(0);
+    });
+
     it("gives the form token and the address from the configured header to the check", async () => {
-      mocks.verifyTurnstile.mockResolvedValue(false);
+      mocks.verifyTurnstile.mockResolvedValue("failed");
 
       await call(action, fields);
 
@@ -246,7 +259,7 @@ describe("bot check before Supabase", () => {
   });
 
   it("passes an empty token when the form has none", async () => {
-    mocks.verifyTurnstile.mockResolvedValue(false);
+    mocks.verifyTurnstile.mockResolvedValue("failed");
 
     await call(login, { email: EMAIL, password: PASSWORD });
 
@@ -255,7 +268,7 @@ describe("bot check before Supabase", () => {
 
   it("passes no address when no header is configured", async () => {
     delete process.env.CLIENT_IP_HEADER;
-    mocks.verifyTurnstile.mockResolvedValue(false);
+    mocks.verifyTurnstile.mockResolvedValue("failed");
 
     await call(login, { email: EMAIL, password: PASSWORD, [TURNSTILE_FIELD]: TOKEN });
 
@@ -438,9 +451,24 @@ describe("completeRegistration", () => {
     expect(state.cookieClient.rpc).not.toHaveBeenCalled();
   });
 
+  it("tries to start the session a second time, and finishes the account when that works", async () => {
+    mocks.startSession
+      .mockResolvedValueOnce({ supabase: state.cookieClient, error: { message: "timeout" } })
+      .mockResolvedValueOnce({ supabase: state.cookieClient, error: null });
+
+    await expect(call(completeRegistration, completeFields)).rejects.toThrow(
+      "REDIRECT:" + SIGNED_IN_HOME,
+    );
+
+    expect(mocks.startSession).toHaveBeenCalledTimes(2);
+    expect(state.cookieClient.auth.updateUser).toHaveBeenCalledWith({ password: PASSWORD });
+    expect(mocks.cancelRegistrationAs).not.toHaveBeenCalled();
+  });
+
   // The cookie client may still be signed in as someone else (an earlier visitor of this
-  // browser): nothing may be removed or signed out on their behalf.
-  it("leaves the cookie client alone and says the account is not finished when the session cannot start", async () => {
+  // browser): nothing may be removed or signed out on their behalf. The new account is
+  // removed with its own token, and the registration starts again.
+  it("removes the new account with its own token and leaves the cookie client alone when the session cannot start twice", async () => {
     mocks.startSession.mockResolvedValue({
       supabase: state.cookieClient,
       error: { message: "boom" },
@@ -448,15 +476,36 @@ describe("completeRegistration", () => {
 
     const result = await call(completeRegistration, completeFields);
 
-    expect(result).toEqual({
-      error: expect.stringMatching(/confirmed, but your account is not finished/),
-      values: { email: EMAIL },
+    expect(mocks.startSession).toHaveBeenCalledTimes(2);
+    expect(mocks.cancelRegistrationAs).toHaveBeenCalledWith(SESSION.access_token);
+    expect(result).toMatchObject({
+      error: expect.stringMatching(/No account was created\. We sent you a new code/),
+      values: { email: EMAIL, code: "" },
     });
+    expect(state.authAuth.signUp).toHaveBeenCalledWith(expect.objectContaining({ email: EMAIL }));
     expect(state.cookieClient.rpc).not.toHaveBeenCalled();
     expect(state.cookieClient.auth.signOut).not.toHaveBeenCalled();
     expect(state.cookieClient.auth.updateUser).not.toHaveBeenCalled();
+    expect(state.cookieClient.from).not.toHaveBeenCalled();
     expect(mocks.createClient).not.toHaveBeenCalled();
+  });
+
+  it("says the account is not finished when removing it with its own token fails too", async () => {
+    mocks.startSession.mockResolvedValue({
+      supabase: state.cookieClient,
+      error: { message: "boom" },
+    });
+    mocks.cancelRegistrationAs.mockResolvedValue({ data: null, error: { message: "down" } });
+
+    const result = await call(completeRegistration, completeFields);
+
+    expect(result).toEqual({
+      error: expect.stringMatching(/confirmed, but your account is not finished\. Use "Forgot your password\?"/),
+      values: { email: EMAIL },
+    });
     expect(state.authAuth.signUp).not.toHaveBeenCalled();
+    expect(state.cookieClient.rpc).not.toHaveBeenCalled();
+    expect(state.cookieClient.auth.signOut).not.toHaveBeenCalled();
   });
 
   it("leaves the cookie client alone when the code check returns no session", async () => {
@@ -469,6 +518,7 @@ describe("completeRegistration", () => {
 
     expect(result).toMatchObject({ error: expect.stringMatching(/not finished/) });
     expect(mocks.startSession).not.toHaveBeenCalled();
+    expect(mocks.cancelRegistrationAs).not.toHaveBeenCalled();
     expect(mocks.createClient).not.toHaveBeenCalled();
     expect(state.cookieClient.rpc).not.toHaveBeenCalled();
     expect(state.cookieClient.auth.signOut).not.toHaveBeenCalled();
