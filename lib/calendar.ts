@@ -13,6 +13,9 @@ export type CalendarCourse = {
   programme: string;
   year: number;
   quarters: number[];
+  // An elective is chosen from a list instead of having a fixed place: the calendar shows
+  // one "Electives" tile for all of them (layoutCalendar leaves them out of the blocks).
+  elective?: boolean;
   // The parts of a course graded from separate exams, in order. Missing or empty: the
   // course is drawn as one tile.
   parts?: readonly CalendarPart[];
@@ -186,7 +189,12 @@ export type CalendarBlock = {
   tiles: Placed<CalendarTile>[];
 };
 
-export type CalendarLayout = { rows: number; blocks: Placed<CalendarBlock>[] };
+export type CalendarLayout = {
+  rows: number;
+  blocks: Placed<CalendarBlock>[];
+  // The electives of the year, by name. They have no block of their own.
+  electives: CalendarCourse[];
+};
 
 type Span = { first: number; last: number };
 
@@ -238,13 +246,16 @@ function byQuarterThenCode<T extends { code: string }>(a: T & Span, b: T & Span)
   return a.first - b.first || b.last - a.last || a.code.localeCompare(b.code);
 }
 
-// Lays out the courses of one programme and year. Courses without quarters are left out:
-// there is nowhere to draw them. A course with parts is drawn as one tile per part, each in
-// the quarter of its exam.
+// Lays out the courses of one programme and year. Electives are returned apart, by name.
+// Other courses without quarters are left out: there is nowhere to draw them. A course with
+// parts is drawn as one tile per part, each in the quarter of its exam.
 export function layoutCalendar(courses: CalendarCourse[]): CalendarLayout {
+  const electives = courses
+    .filter((course) => course.elective)
+    .sort((a, b) => a.name.localeCompare(b.name) || a.code.localeCompare(b.code));
   const groups = new Map<string, CalendarTile[]>();
   for (const course of courses) {
-    if (course.quarters.length === 0) continue;
+    if (course.elective || course.quarters.length === 0) continue;
     const code = moduleCode(course.code);
     // A single part is drawn as the whole course: the course data needs at least two parts,
     // but the database does not, and one part over the course's quarters says nothing more.
@@ -292,7 +303,7 @@ export function layoutCalendar(courses: CalendarCourse[]): CalendarLayout {
     blocks.map((b) => ({ item: b.block, span: { first: b.first, last: b.last } })),
     1,
   );
-  return { rows, blocks: placed };
+  return { rows, blocks: placed, electives };
 }
 
 // Where a click on a course leads. The course sheet needs an account, so a signed-out

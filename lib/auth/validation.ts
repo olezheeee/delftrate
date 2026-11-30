@@ -22,12 +22,30 @@ export function normalizeEmail(value: unknown): string {
   return text(value).trim().toLowerCase();
 }
 
-// Registration is open to any address for now. The restriction to TU Delft student
-// addresses belongs here and in the database, and is added before launch.
 export function emailError(email: string): string | undefined {
   if (!email) return "Enter your email address.";
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return "This does not look like an email address.";
+  }
+}
+
+export const STUDENT_EMAIL_DOMAIN = "student.tudelft.nl";
+
+// Only TU Delft student addresses can get a new account. The database enforces the same rule
+// (supabase/migrations/20261130230000_student_addresses_only.sql), so keep the two in step.
+// It is checked only where an account is made: logging in and resetting a password accept
+// any address, so an account made before the rule can still get in.
+// The address is already trimmed and lower-cased by normalizeEmail.
+export function studentEmailError(email: string): string | undefined {
+  const problem = emailError(email);
+  if (problem) return problem;
+  // The format check allows exactly one "@", so the domain is everything after it.
+  if (email.slice(email.indexOf("@") + 1) !== STUDENT_EMAIL_DOMAIN) {
+    return `Use your TU Delft student address, ending in @${STUDENT_EMAIL_DOMAIN}.`;
+  }
+  // One student, one account: "name+1@..." would reach the same mailbox as "name@...".
+  if (email.slice(0, email.indexOf("@")).includes("+")) {
+    return "Use your student address without a + part.";
   }
 }
 
@@ -79,12 +97,14 @@ export function validateRegistration(input: {
   const base = validateCode(input);
   const profile = validateProfile(input);
   const passwordProblem = passwordError(password);
+  const studentProblem = studentEmailError(normalizeEmail(input.email));
   const errors: FieldErrors = {
     ...(base.ok ? {} : base.errors),
+    ...(studentProblem ? { email: studentProblem } : {}),
     ...(profile.ok ? {} : profile.errors),
     ...(passwordProblem ? { password: passwordProblem } : {}),
   };
-  if (!base.ok || !profile.ok || passwordProblem) return { ok: false, errors };
+  if (!base.ok || !profile.ok || passwordProblem || studentProblem) return { ok: false, errors };
   return { ok: true, data: { ...base.data, password, ...profile.data } };
 }
 
@@ -107,6 +127,13 @@ export function validateLogin(input: {
 export function validateEmailOnly(input: { email: unknown }): Result<{ email: string }> {
   const email = normalizeEmail(input.email);
   const problem = emailError(email);
+  return problem ? { ok: false, errors: { email: problem } } : { ok: true, data: { email } };
+}
+
+// The first step of registering, and asking for a new registration code.
+export function validateStudentEmail(input: { email: unknown }): Result<{ email: string }> {
+  const email = normalizeEmail(input.email);
+  const problem = studentEmailError(email);
   return problem ? { ok: false, errors: { email: problem } } : { ok: true, data: { email } };
 }
 

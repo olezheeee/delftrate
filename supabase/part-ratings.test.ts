@@ -66,10 +66,12 @@ const subjectRow = async (user: string, course = cse) =>
 
 async function users(count: number): Promise<string[]> {
   const list: string[] = [];
-  for (let n = 0; n < count; n++) list.push(await createUser(db, { programme: "CSE" }));
+  for (let n = 0; n < count; n++) list.push(await createUser(db, { programme: "CSE", year: 2 }));
   return list;
 }
 
+// The students are in year 2 and the courses in year 1, so every course has finished for
+// them and may be rated (see 20261130230003_curriculum_cohorts.sql).
 beforeEach(async () => {
   db = await createTestDatabase();
   cse = await one("insert into public.courses (code, name, programme_id, year) values ('CSE1', 'Algorithms', 'CSE', 1) returning id");
@@ -85,10 +87,10 @@ beforeEach(async () => {
   partC = await part(cse, "C", 3);
   aePart = await part(ae, "X", 1);
   await db.query("insert into public.course_part_professors (part_id, course_id, professor_id) values ($1, $2, $3), ($4, $2, $5)", [partA, cse, ada, partB, bob]);
-  student = await createUser(db, { programme: "CSE" });
-  other = await createUser(db, { programme: "CSE" });
-  aeStudent = await createUser(db, { programme: "AE" });
-  admin = await createUser(db, { programme: "CSE", admin: true });
+  student = await createUser(db, { programme: "CSE", year: 2 });
+  other = await createUser(db, { programme: "CSE", year: 2 });
+  aeStudent = await createUser(db, { programme: "AE", year: 2 });
+  admin = await createUser(db, { programme: "CSE", year: 2, admin: true });
 });
 
 describe("submit_part_rating", () => {

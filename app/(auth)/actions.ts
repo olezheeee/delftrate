@@ -3,9 +3,15 @@
 // The actions behind the account forms. Each one checks its input again on the server,
 // talks to Supabase Auth with the server client (which stores the session in cookies) and
 // either redirects or hands a message back to the form.
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/app/ui/form";
 import { authErrorMessage, emailSentMomentAgo } from "@/lib/auth/errors";
+import {
+  PENDING_EMAIL_COOKIE,
+  isSecureRequest,
+  pendingEmailCookieOptions,
+} from "@/lib/auth/pending-email";
 import { safeNextPath, SIGNED_IN_HOME } from "@/lib/auth/routes";
 import {
   normalizeEmail,
@@ -13,6 +19,7 @@ import {
   validateLogin,
   validatePasswordReset,
   validateRegistration,
+  validateStudentEmail,
 } from "@/lib/auth/validation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -23,8 +30,18 @@ function field(formData: FormData, name: string): string {
 
 const GENERIC_PROBLEM = "Something went wrong on our side.";
 
-function withEmail(path: string, email: string): string {
-  return `${path}?email=${encodeURIComponent(email)}`;
+// The address goes to the next page in a short-lived cookie, not in the page address, so it
+// stays out of browser history and request logs.
+async function rememberEmail(email: string): Promise<void> {
+  (await cookies()).set(
+    PENDING_EMAIL_COOKIE,
+    email,
+    pendingEmailCookieOptions(isSecureRequest(await headers())),
+  );
+}
+
+async function forgetEmail(): Promise<void> {
+  (await cookies()).delete(PENDING_EMAIL_COOKIE);
 }
 
 // The password of the empty shell that step 1 makes (see register): random, and never
@@ -41,7 +58,7 @@ function shellPassword(): string {
 // someone who starts a registration with another person's address gains nothing from it.
 export async function register(_previous: FormState, formData: FormData): Promise<FormState> {
   const input = { email: field(formData, "email") };
-  const result = validateEmailOnly(input);
+  const result = validateStudentEmail(input);
   if (!result.ok) return { fieldErrors: result.errors, values: input };
 
   const supabase = await createClient();
@@ -56,7 +73,8 @@ export async function register(_previous: FormState, formData: FormData): Promis
   // The same answer for an address that already has an account: Supabase sends nothing
   // then, and the next page says so. That is also why "asked again within a minute" is not
   // shown above: Supabase says it only for an address without an account.
-  redirect(withEmail("/verify", result.data.email));
+  await rememberEmail(result.data.email);
+  redirect("/verify");
 }
 
 // Step 2: the code, the password, the programme and the year.
@@ -81,7 +99,7 @@ export async function completeRegistration(
   const supabase = await createClient();
 
   if (field(formData, "intent") === "resend") {
-    const result = validateEmailOnly(input);
+    const result = validateStudentEmail(input);
     if (!result.ok) return { fieldErrors: result.errors, values };
     const { error } = await supabase.auth.resend({ type: "signup", email: result.data.email });
     if (error && !emailSentMomentAgo(error)) {
@@ -129,7 +147,10 @@ export async function completeRegistration(
       }
     }
   }
-  if (!problem) redirect(SIGNED_IN_HOME);
+  if (!problem) {
+    await forgetEmail();
+    redirect(SIGNED_IN_HOME);
+  }
 
   const cancelled = await supabase.rpc("cancel_unfinished_registration");
   await supabase.auth.signOut({ scope: "local" });
@@ -165,9 +186,13 @@ export async function login(_previous: FormState, formData: FormData): Promise<F
     // Supabase checks the password first, and a registration started on the site has a
     // password nobody knows until it is finished, so this is reached only for an account
     // made outside the site. Everyone else gets the same "not correct" as for a wrong password.
-    if (error.code === "email_not_confirmed") redirect(withEmail("/verify", result.data.email));
+    if (error.code === "email_not_confirmed") {
+      await rememberEmail(result.data.email);
+      redirect("/verify");
+    }
     return { error: authErrorMessage(error, "login"), values };
   }
+  await forgetEmail();
   redirect(safeNextPath(field(formData, "next")));
 }
 
@@ -175,6 +200,7 @@ export async function logout(): Promise<void> {
   const supabase = await createClient();
   // "local" ends this browser's session only; the user stays signed in on other devices.
   await supabase.auth.signOut({ scope: "local" });
+  await forgetEmail();
   redirect("/");
 }
 
@@ -195,7 +221,8 @@ export async function requestPasswordReset(
   // The same answer whether or not the address has an account, so this form cannot be
   // used to find out who is registered. That is also why "asked again within a minute" is
   // not shown above: Supabase says it only for an address that has an account.
-  redirect(withEmail("/reset-password", result.data.email));
+  await rememberEmail(result.data.email);
+  redirect("/reset-password");
 }
 
 export async function resetPassword(_previous: FormState, formData: FormData): Promise<FormState> {
@@ -241,5 +268,6 @@ export async function resetPassword(_previous: FormState, formData: FormData): P
       values: { email: normalizeEmail(input.email) },
     };
   }
+  await forgetEmail();
   redirect(SIGNED_IN_HOME);
 }

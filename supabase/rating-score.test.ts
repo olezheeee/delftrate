@@ -78,8 +78,8 @@ beforeEach(async () => {
   ada = await one("insert into public.professors (name) values ('Ada') returning id");
   bob = await one("insert into public.professors (name) values ('Bob') returning id");
   await db.query("insert into public.course_professors (course_id, professor_id) values ($1, $2), ($1, $3)", [cse, ada, bob]);
-  student = await createUser(db, { programme: "CSE" });
-  other = await createUser(db, { programme: "CSE" });
+  student = await createUser(db, { programme: "CSE", year: 2 });
+  other = await createUser(db, { programme: "CSE", year: 2 });
   admin = await createUser(db, { programme: "AE", admin: true });
 });
 

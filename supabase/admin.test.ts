@@ -40,9 +40,9 @@ beforeEach(async () => {
   ada = await one("insert into public.professors (name) values ('Ada') returning id");
   bob = await one("insert into public.professors (name) values ('Bob') returning id");
   await db.query("insert into public.course_professors (course_id, professor_id) values ($1, $2)", [cse, ada]);
-  student = await createUser(db, { programme: "CSE" });
-  other = await createUser(db, { programme: "CSE" });
-  aeStudent = await createUser(db, { programme: "AE" });
+  student = await createUser(db, { programme: "CSE", year: 2 });
+  other = await createUser(db, { programme: "CSE", year: 2 });
+  aeStudent = await createUser(db, { programme: "AE", year: 2 });
   admin = await createUser(db, { programme: "AE", admin: true });
 });
 
@@ -182,7 +182,7 @@ describe("admin_activity() and admin_change_log()", () => {
         "insert into public.courses (code, name, programme_id, year) values ('CSE2', 'Databases', 'CSE', 2) returning id",
       );
       await db.query("insert into public.course_professors (course_id, professor_id) values ($1, $2)", [bobCourse, bob]);
-      await db.query("update auth.users set email = 'admin@tudelft.nl' where id = $1", [admin]);
+      await db.query("update auth.users set email = 'admin@student.tudelft.nl' where id = $1", [admin]);
 
       // Four lines, oldest first; the times are set so the order does not depend on the clock.
       await rows(admin, "select public.set_manual_votes($1, 'difficulty', 7::smallint, 0::smallint, 3::smallint)", [cse]);
@@ -199,7 +199,7 @@ describe("admin_activity() and admin_change_log()", () => {
       const result = await rows(admin, "select * from public.admin_change_log()");
       expect(result.map((r) => r.kind)).toEqual(["visibility", "votes", "visibility", "votes"]);
       expect(result[0]).toMatchObject({
-        changed_by_email: "admin@tudelft.nl",
+        changed_by_email: "admin@student.tudelft.nl",
         course_id: null,
         course_code: null,
         professor_id: bob,
@@ -385,7 +385,7 @@ describe("several manual values for one criterion", () => {
 
 describe("manual votes make a professor visible to students", () => {
   beforeEach(async () => {
-    const students = [student, other, await createUser(db, { programme: "CSE" }), await createUser(db, { programme: "CSE" })];
+    const students = [student, other, await createUser(db, { programme: "CSE", year: 2 }), await createUser(db, { programme: "CSE", year: 2 })];
     for (const s of students) await rate(s, cse, ada, [5, 5, 5, 8, 8, 8]);
   });
 
@@ -422,7 +422,7 @@ describe("manual votes make a professor visible to students", () => {
 describe("hiding a professor as a student sees it", () => {
   it("removes them from the course and the list, and showing them again gives back the same numbers", async () => {
     for (let i = 0; i < 5; i++) {
-      const s = await createUser(db, { programme: "CSE" });
+      const s = await createUser(db, { programme: "CSE", year: 2 });
       await rate(s, cse, ada, [5, 5, 5, 7, 6, 9]);
     }
     const before = await professorStats(student, cse, ada);

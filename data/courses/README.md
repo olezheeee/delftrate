@@ -25,6 +25,15 @@ allows automated collection.
       "year": 1,
       "quarters": [1, 2],
       "professors": ["Dr. Jane Doe", "Prof. John Smith"]
+    },
+    {
+      "code": "CSE21B",
+      "name": "Algorithm Design",
+      "year": 2,
+      "quarters": [1],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE2310", "year": 2, "quarters": [2] },
+      "professors": ["Dr. Jane Doe"]
     }
   ]
 }
@@ -39,11 +48,23 @@ allows automated collection.
   Each code may appear once across all files.
 - `name`: not empty. Extra spaces are cleaned up for you.
 - `year`: 1, 2 or 3 (bachelor year).
-- `quarters`: at least one of 1, 2, 3, 4, no repeats; the quarters the home-page calendar shows the course in.
-- `professors`: at least one name, no repeats within a course.
-- `parts`: optional, see below.
-- No other keys (`parts` is the only optional one). A typo such as `profesors`
-  is reported as an error.
+- `quarters`: at least one of 1, 2, 3, 4, no repeats; the quarters the home-page calendar shows the course in. Only an elective (see `elective`) may have an empty list, `[]`, when its quarters are not known yet.
+- `professors`: at least one name, no repeats within a course. Only an elective may have an empty list, `[]`, when its lecturers are not known yet; such a course is shown but cannot be rated until a professor is listed.
+- `firstCohort` (optional): a whole year between 2000 and 2100. Write it only for a course that
+  students who started in an earlier year never took, for example `2026` for a course new in the
+  2026-2027 curriculum. Only students who started in that year or later can rate it. Leave it out
+  for every other course.
+- `previously` (optional, only together with `firstCohort`): the old course a new course
+  replaced, for example `{ "code": "CSE2310", "year": 2, "quarters": [2] }`. `code` is written
+  like any course code, `year` is 1, 2 or 3, and `quarters` is a list like the one above, not
+  empty. Students who started earlier took that old course, so they may rate the new one, and
+  the site judges when they took it by the old year and quarters. A course with `firstCohort`
+  but without `previously` cannot be rated by students who started earlier. No other keys
+  inside `previously`.
+- `elective` (optional): `true` for an elective. Leave it out for other courses (`false` means
+  the same as leaving it out). An elective may have `"quarters": []`.
+- `parts` (optional): the separate exams of a course, see below.
+- No other keys. A typo such as `profesors` is reported as an error.
 
 ## Courses with separate exams (parts)
 
@@ -68,6 +89,10 @@ in the quarter of its exam, so `quarter` should be the exam's quarter. Add
   must also be in the course's own `professors` list.
 - The same lecturer may appear in several parts.
 - No other keys in a part.
+- An elective may have parts too; since every part's `quarter` must be one of the
+  course's `quarters`, an elective whose quarters are not known yet (`[]`) cannot.
+- A course with parts follows the same rating rules as any other course: `firstCohort`,
+  `previously` and the course's own `year` and `quarters` decide who may rate it and when.
 
 ## Writing professors
 

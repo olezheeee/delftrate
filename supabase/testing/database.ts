@@ -20,6 +20,8 @@ const PRELUDE = `
   create table auth.users (
     id uuid primary key default gen_random_uuid(),
     email text unique,
+    -- A requested new address waits here until it is confirmed ('' when there is none).
+    email_change text default '',
     encrypted_password text,
     email_confirmed_at timestamptz
   );

@@ -54,14 +54,14 @@ export async function submitRating(input: unknown): Promise<PostResult> {
           });
     if (error) {
       console.error("rating failed", { code: error.code, message: error.message });
-      // The professor or part is gone, the course is now rated per part, or it is not the user's: the open
-      // page is out of date.
-      // Not for "sign in" (also 42501): the page would send the user to the login page and lose
-      // the sliders.
+      // The professor or part is gone, the course is now rated per part, or it is not the user's or
+      // has not finished for them: the open page is out of date, and rendering it again shows the
+      // lock. Not for "sign in" (also 42501): the page would send the user to the login page and
+      // lose the sliders.
       outOfDate =
         error.code === "23503" ||
         (error.code === "22023" && /per part/i.test(error.message)) ||
-        (error.code === "42501" && /own programme/i.test(error.message));
+        (error.code === "42501" && /own programme|own curriculum|once it has finished/i.test(error.message));
       signedOut = error.code === "42501" && !outOfDate;
       result = {
         ok: false,

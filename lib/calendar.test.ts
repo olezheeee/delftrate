@@ -68,7 +68,27 @@ describe("the layout of the calendar", () => {
 
   it("leaves out a course without quarters", () => {
     expect(shape([course("NONE", []), course("A", [2])])).toEqual({ rows: 1, blocks: ["A 0/1 1x1"] });
-    expect(layoutCalendar([])).toEqual({ rows: 0, blocks: [] });
+    expect(layoutCalendar([])).toEqual({ rows: 0, blocks: [], electives: [] });
+  });
+
+  it("keeps electives out of the blocks and lists them by name", () => {
+    const elective = (code: string, name: string, quarters: number[]) => ({
+      ...course(code, quarters),
+      name,
+      elective: true,
+    });
+    const layout = layoutCalendar([
+      elective("E2", "Zebra", [1]),
+      course("A", [2]),
+      elective("E1", "Apple", []),
+    ]);
+    expect(layout.blocks.map((b) => b.item.code)).toEqual(["A"]);
+    expect(layout.electives.map((c) => c.code)).toEqual(["E1", "E2"]);
+    expect(layoutCalendar([elective("E1", "Apple", [])])).toEqual({
+      rows: 0,
+      blocks: [],
+      electives: [expect.objectContaining({ code: "E1" })],
+    });
   });
 
   it("draws the courses of one module together", () => {
