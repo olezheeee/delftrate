@@ -24,6 +24,9 @@ describe("the real course files", () => {
     ]);
     for (const part of course.parts) expect(part.professors).toEqual(course.professors);
   });
+  it("flag exactly Calculus I and Calculus II as taught in parallel", () => {
+    expect(courses.filter((c) => c.taughtInParallel).map((c) => c.code).sort()).toEqual(["WI1402LR", "WI1421LR"]);
+  });
   it("give each AE1110-I part one lecturer", () => {
     expect(find("AE1110-I").parts.map((p) => [p.name, p.professors])).toEqual([
       ["General", ["J M Hoekstra"]],

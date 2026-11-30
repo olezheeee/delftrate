@@ -29,6 +29,8 @@ const NULLABLE = {
   calendar_part_scores: ["score", "load", "teach"],
   // The rows of whole courses have no part.
   calendar_without_professor: ["part"],
+  // Null on every row while the course has too few best lecturer votes in total.
+  best_professor_counts: ["votes"],
   // One list of two logs: each kind leaves the other's columns empty, and the admin, course
   // or professor of a line may have been removed since.
   admin_change_log: [

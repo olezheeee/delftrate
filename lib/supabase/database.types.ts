@@ -19,6 +19,35 @@ export type Database = {
   }
   public: {
     Tables: {
+      best_professor_votes: {
+        Row: {
+          course_id: string
+          professor_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          course_id: string
+          professor_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          course_id?: string
+          professor_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "best_professor_votes_rating_fkey"
+            columns: ["user_id", "course_id", "professor_id"]
+            isOneToOne: false
+            referencedRelation: "professor_ratings"
+            referencedColumns: ["user_id", "course_id", "professor_id"]
+          },
+        ]
+      }
       course_part_professors: {
         Row: {
           course_id: string
@@ -134,6 +163,7 @@ export type Database = {
           previous_year: number | null
           programme_id: string
           quarters: number[]
+          taught_in_parallel: boolean
           year: number
         }
         Insert: {
@@ -148,6 +178,7 @@ export type Database = {
           previous_year?: number | null
           programme_id: string
           quarters?: number[]
+          taught_in_parallel?: boolean
           year: number
         }
         Update: {
@@ -162,6 +193,7 @@ export type Database = {
           previous_year?: number | null
           programme_id?: string
           quarters?: number[]
+          taught_in_parallel?: boolean
           year?: number
         }
         Relationships: [
@@ -535,6 +567,14 @@ export type Database = {
           value: number | null
         }[]
       }
+      best_professor_counts: {
+        Args: { p_course_id: string }
+        Returns: {
+          professor_id: string
+          total: number
+          votes: number | null
+        }[]
+      }
       calendar_course_parts: {
         Args: never
         Returns: {
@@ -635,6 +675,10 @@ export type Database = {
       delete_own_account: { Args: never; Returns: undefined }
       is_admin: { Args: never; Returns: boolean }
       min_votes: { Args: never; Returns: number }
+      set_best_professor: {
+        Args: { p_course_id: string; p_professor_id: string }
+        Returns: undefined
+      }
       set_manual_votes: {
         Args: {
           p_count: number

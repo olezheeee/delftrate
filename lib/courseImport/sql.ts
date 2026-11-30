@@ -45,6 +45,7 @@ export function importRows(courses: Course[]) {
     previous_year: c.previously?.year ?? null,
     previous_quarters: c.previously ? [...c.previously.quarters].sort((a, b) => a - b) : null,
     is_elective: c.elective === true,
+    taught_in_parallel: c.taughtInParallel === true,
     // position is the 1-based place in the file; [] for a course without parts
     parts: c.parts.map((part, i) => ({
       name: part.name,
@@ -63,7 +64,8 @@ export function importRows(courses: Course[]) {
 // name, so their ids and ratings stay. A part that is missing from the files is never removed.
 // It needs the quarters column (migration 20261126000002_course_quarters.sql), the
 // course_parts tables (migration 20261130220001_course_parts.sql) and the first_cohort,
-// previous_* and is_elective columns (migration 20261130230003_curriculum_cohorts.sql) on the target.
+// previous_* and is_elective columns (migration 20261130230003_curriculum_cohorts.sql) and the
+// taught_in_parallel column (migration 20261130260001_best_lecturer.sql) on the target.
 export function importSql(courses: Course[]): string {
   const literal = dollarQuote(JSON.stringify(importRows(courses)));
 
@@ -156,12 +158,13 @@ begin
   -- whose data did not change is not touched.
   -- jsonb_to_recordset reads the JSON array of quarters straight into smallint[].
   insert into public.courses as c (code, name, programme_id, year, quarters, first_cohort,
-    previous_code, previous_year, previous_quarters, is_elective)
+    previous_code, previous_year, previous_quarters, is_elective, taught_in_parallel)
   select d.code, d.name, d.programme, d.year, d.quarters, d.first_cohort,
-    d.previous_code, d.previous_year, d.previous_quarters, d.is_elective
+    d.previous_code, d.previous_year, d.previous_quarters, d.is_elective, d.taught_in_parallel
   from jsonb_to_recordset(v_doc)
     as d(code text, name text, programme text, year smallint, quarters smallint[], first_cohort smallint,
-       previous_code text, previous_year smallint, previous_quarters smallint[], is_elective boolean)
+       previous_code text, previous_year smallint, previous_quarters smallint[], is_elective boolean,
+       taught_in_parallel boolean)
   on conflict (code) do update
     set name = excluded.name,
         programme_id = excluded.programme_id,
@@ -171,11 +174,14 @@ begin
         previous_code = excluded.previous_code,
         previous_year = excluded.previous_year,
         previous_quarters = excluded.previous_quarters,
-        is_elective = excluded.is_elective
+        is_elective = excluded.is_elective,
+        taught_in_parallel = excluded.taught_in_parallel
     where (c.name, c.programme_id, c.year, c.quarters, c.first_cohort,
-           c.previous_code, c.previous_year, c.previous_quarters, c.is_elective)
+           c.previous_code, c.previous_year, c.previous_quarters, c.is_elective,
+           c.taught_in_parallel)
       is distinct from (excluded.name, excluded.programme_id, excluded.year, excluded.quarters, excluded.first_cohort,
-           excluded.previous_code, excluded.previous_year, excluded.previous_quarters, excluded.is_elective);
+           excluded.previous_code, excluded.previous_year, excluded.previous_quarters, excluded.is_elective,
+           excluded.taught_in_parallel);
 
   -- 3. Professors: matched on exact name, created once when missing.
   insert into public.professors (name)
@@ -226,5 +232,6 @@ export const TOTALS_SQL = `select
   (select count(*) from public.professors) as professors,
   (select count(*) from public.course_professors) as course_professors,
   (select count(*) from public.course_parts) as course_parts,
-  (select count(*) from public.course_part_professors) as course_part_professors;
+  (select count(*) from public.course_part_professors) as course_part_professors,
+  (select count(*) from public.courses where taught_in_parallel) as taught_in_parallel;
 `;
