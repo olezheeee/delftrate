@@ -15,7 +15,9 @@ import {
   loadColour,
   teachColour,
   parseChoice,
+  partScoreKey,
   type CalendarCourse,
+  type CalendarPart,
   type Choice,
   type CourseNumbers,
   type Placed,
@@ -114,11 +116,13 @@ export function CourseCalendar({
     );
   }, [courses, choice]);
 
+  // Distinct courses: a course with parts is several tiles but one course.
   const listed = layout
-    ? layout.blocks.reduce((sum, block) => sum + block.item.courses.length, 0)
+    ? new Set(layout.blocks.flatMap((block) => block.item.tiles.map((t) => t.item.course.code))).size
     : 0;
 
-  const numbersOf = (code: string): CourseNumbers | null => scores && (scores[code] ?? NOT_RATED);
+  const numbersOf = (code: string, part: CalendarPart | null = null): CourseNumbers | null =>
+    scores && (scores[part ? partScoreKey(code, part.name) : code] ?? NOT_RATED);
 
   return (
     <section className={styles.calendar} aria-label="Course schedule">
@@ -240,11 +244,13 @@ export function CourseCalendar({
               const { item } = block;
               const style = { ...cell(block, 1), "--i": index } as CSSProperties;
               if (!item.isModule) {
+                const { course } = item.tiles[0].item;
                 return (
                   <CourseLink
                     key={item.code}
-                    course={item.courses[0].item}
-                    numbers={numbersOf(item.courses[0].item.code)}
+                    course={course}
+                    part={null}
+                    numbers={numbersOf(course.code)}
                     signedIn={signedIn}
                     className={`${styles.block} ${styles.course}`}
                     style={style}
@@ -260,14 +266,15 @@ export function CourseCalendar({
                       gridTemplateColumns: `repeat(${block.span}, minmax(0, 1fr))`,
                     }}
                   >
-                    {item.courses.map((part) => (
+                    {item.tiles.map((tile) => (
                       <CourseLink
-                        key={part.item.code}
-                        course={part.item}
-                        numbers={numbersOf(part.item.code)}
+                        key={tile.item.part ? partScoreKey(tile.item.course.code, tile.item.part.name) : tile.item.course.code}
+                        course={tile.item.course}
+                        part={tile.item.part}
+                        numbers={numbersOf(tile.item.course.code, tile.item.part)}
                         signedIn={signedIn}
                         className={`${styles.course} ${styles.part}`}
-                        style={cell(part)}
+                        style={cell(tile)}
                       />
                     ))}
                   </div>
@@ -287,12 +294,15 @@ export function CourseCalendar({
 
 function CourseLink({
   course,
+  part,
   numbers,
   signedIn,
   className,
   style,
 }: {
   course: CalendarCourse;
+  // The part of the course this tile stands for, or null for the whole course.
+  part: CalendarPart | null;
   // null when the ratings could not be loaded: the course is shown without circles.
   numbers: CourseNumbers | null;
   signedIn: boolean;
@@ -313,13 +323,15 @@ function CourseLink({
       style={glow === null ? style : ({ ...style, "--glow": difficultyColour(glow) } as CSSProperties)}
       data-glow={glow === null ? undefined : ""}
       aria-label={
-        `${course.code} ${course.name}, ${quarterLabel(course.quarters).toLowerCase()}` +
+        (part
+          ? `${course.code} ${course.name}, part ${part.name}, quarter ${part.quarter}`
+          : `${course.code} ${course.name}, ${quarterLabel(course.quarters).toLowerCase()}`) +
         (numbers ? `, ${ratingText(numbers)}` : "")
       }
     >
       <span className={styles.text}>
         <span className={styles.code}>{course.code}</span>
-        <span className={styles.name}>{course.name}</span>
+        <span className={styles.name}>{part ? part.name : course.name}</span>
       </span>
       {numbers && (
         // The overall score on top; under it the subject's load and the professor.

@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import type { CourseNumbers } from "./calendar";
+import { partScoreKey, type CourseNumbers } from "./calendar";
 import { createPublicClient } from "./supabase/public";
 
 // Whatever changes a rating (a posted rating, manual votes in the admin panel) calls
@@ -21,7 +21,10 @@ export function within<T>(work: Promise<T>, ms: number): Promise<T> {
   return Promise.race([work, late]).finally(() => clearTimeout(timer));
 }
 
-/** By course code. A course without any number yet is left out. */
+/**
+ * By course code. A course without any number yet is left out. The numbers of a part of a
+ * course (a separate exam) sit under partScoreKey(code, part), next to the course codes.
+ */
 export type CalendarScores = Record<string, CourseNumbers>;
 
 // The three numbers the calendar shows next to each course. They are public and the same
@@ -40,7 +43,21 @@ export async function getCalendarScores(): Promise<CalendarScores> {
   if (count !== null && data.length < count) {
     throw new Error(`Only ${data.length} of ${count} rated courses were read: the API row limit was reached.`);
   }
-  return Object.fromEntries(
+  const scores: CalendarScores = Object.fromEntries(
     data.map((row) => [row.code, { score: row.score, load: row.load, teach: row.teach }]),
   );
+
+  // The parts are read separately. If that fails (the migration is not applied yet, say),
+  // the courses keep their numbers and the parts are shown without any.
+  const parts = await createPublicClient().rpc("calendar_part_scores", undefined, { count: "exact" });
+  if (parts.error) {
+    console.error(`The ratings of the course parts could not be read: ${parts.error.message}`);
+  } else if (parts.count !== null && parts.data.length < parts.count) {
+    console.error(`Only ${parts.data.length} of ${parts.count} rated parts were read: the API row limit was reached.`);
+  } else {
+    for (const row of parts.data) {
+      scores[partScoreKey(row.code, row.part)] = { score: row.score, load: row.load, teach: row.teach };
+    }
+  }
+  return scores;
 }

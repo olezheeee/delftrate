@@ -1,6 +1,7 @@
 // Reads one course with its professors and averages, as the signed-in user. Uses the
 // Supabase server client, so the component that calls it must sit inside <Suspense>.
 import { ranksFromRows, type CourseRanks } from "./course-insights";
+import { buildCourseParts, type CoursePart, type PartRow, type PartStatsRow } from "./course-parts";
 import { buildCourseSheet, type CourseSheet } from "./course-sheet";
 import type { OwnRating } from "./rating";
 import { detailsFromRows, type CourseVoteDetails } from "./vote-details";
@@ -30,7 +31,13 @@ export async function courseExists(code: string): Promise<boolean> {
 // Null when no course has this code.
 export async function getCourseSheet(
   code: string,
-): Promise<{ course: CourseDetails; sheet: CourseSheet; ranks: CourseRanks; details: CourseVoteDetails } | null> {
+): Promise<{
+  course: CourseDetails;
+  sheet: CourseSheet;
+  ranks: CourseRanks;
+  details: CourseVoteDetails;
+  parts: CoursePart[];
+} | null> {
   const supabase = await createClient();
   const { data: course, error } = await supabase
     .from("courses")
@@ -43,16 +50,23 @@ export async function getCourseSheet(
   // The access rules already keep hidden professors from students; an admin receives them
   // with hidden set, and buildCourseSheet leaves them out. The ranks among all courses are
   // worked out by the database (course_ranks()), in one call.
-  const [links, subject, professors, rankRows, distribution] = await Promise.all([
+  const [links, subject, professors, rankRows, distribution, partRows, partStats] = await Promise.all([
     supabase.from("course_professors").select("professors (id, name, hidden)").eq("course_id", course.id),
     supabase.rpc("course_subject_stats", { p_course_id: course.id }),
     supabase.rpc("course_professor_stats", { p_course_id: course.id }),
     supabase.rpc("course_ranks", { p_course_id: course.id }),
     supabase.rpc("course_vote_distribution", { p_course_id: course.id }),
+    supabase
+      .from("course_parts")
+      .select("id, name, position, quarter, course_part_professors (professor_id)")
+      .eq("course_id", course.id)
+      .order("position"),
+    supabase.rpc("course_part_stats", { p_course_id: course.id }),
   ]);
   if (links.error) throw new Error(`The professors could not be read: ${links.error.message}`);
   if (subject.error) throw new Error(`The subject averages could not be read: ${subject.error.message}`);
   if (professors.error) throw new Error(`The professor averages could not be read: ${professors.error.message}`);
+  if (partRows.error) throw new Error(`The parts could not be read: ${partRows.error.message}`);
 
   // The ranks are extra: when they cannot be read, the card is shown without the rank tiles
   // rather than not at all.
@@ -66,6 +80,17 @@ export async function getCourseSheet(
     console.error("Vote details left out: they could not be read.", distribution.error.message);
   } else details = detailsFromRows(distribution.data);
 
+  // The part averages are extra like the ranks: without them the parts are listed without bars.
+  let partStatsRows: PartStatsRow[] = [];
+  if (partStats.error) console.error("Part averages left out: they could not be read.", partStats.error.message);
+  else partStatsRows = partStats.data;
+
+  const sheet = buildCourseSheet(
+    links.data.flatMap((link) => (link.professors ? [link.professors] : [])),
+    (subject.data[0] as SubjectStatsRow | undefined) ?? null,
+    professors.data as ProfessorStatsRow[],
+  );
+
   return {
     course: {
       id: course.id,
@@ -75,13 +100,11 @@ export async function getCourseSheet(
       year: course.year,
       quarters: course.quarters,
     },
-    sheet: buildCourseSheet(
-      links.data.flatMap((link) => (link.professors ? [link.professors] : [])),
-      (subject.data[0] as SubjectStatsRow | undefined) ?? null,
-      professors.data as ProfessorStatsRow[],
-    ),
+    sheet,
     ranks,
     details,
+    // The sheet's professors are already without hidden ones, so a part never names one.
+    parts: buildCourseParts(partRows.data as PartRow[], partStatsRows, sheet.professors),
   };
 }
 
@@ -90,7 +113,7 @@ export async function getOwnRating(courseId: string, userId: string): Promise<Ow
   const supabase = await createClient();
   // The user_id filter is explicit even though the access rules already return only the
   // user's own rows: an admin must not be different.
-  const [subject, professors] = await Promise.all([
+  const [subject, professors, parts] = await Promise.all([
     supabase
       .from("subject_ratings")
       .select("difficulty, exam_level, interest")
@@ -102,9 +125,15 @@ export async function getOwnRating(courseId: string, userId: string): Promise<Ow
       .select("professor_id, engagement, understanding, approachability")
       .eq("course_id", courseId)
       .eq("user_id", userId),
+    supabase
+      .from("part_ratings")
+      .select("part_id, difficulty, exam_level, interest")
+      .eq("course_id", courseId)
+      .eq("user_id", userId),
   ]);
   if (subject.error) throw new Error(`Your subject rating could not be read: ${subject.error.message}`);
   if (professors.error) throw new Error(`Your professor ratings could not be read: ${professors.error.message}`);
+  if (parts.error) throw new Error(`Your part ratings could not be read: ${parts.error.message}`);
 
   return {
     subject: subject.data
@@ -114,6 +143,16 @@ export async function getOwnRating(courseId: string, userId: string): Promise<Ow
           interest: Number(subject.data.interest),
         }
       : null,
+    parts: Object.fromEntries(
+      parts.data.map((row) => [
+        row.part_id,
+        {
+          difficulty: Number(row.difficulty),
+          exam_level: Number(row.exam_level),
+          interest: Number(row.interest),
+        },
+      ]),
+    ),
     professors: Object.fromEntries(
       professors.data.map((row) => [
         row.professor_id,

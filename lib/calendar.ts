@@ -3,13 +3,29 @@
 // on its own (calendar.test.ts).
 import { PROGRAMMES, YEARS, type ProgrammeId } from "./auth/programmes";
 
+// A separate exam of a course, drawn in the quarter it is taken in (AE1241 Physics has one
+// in quarter 3 and one in quarter 4).
+export type CalendarPart = { name: string; quarter: number };
+
 export type CalendarCourse = {
   code: string;
   name: string;
   programme: string;
   year: number;
   quarters: number[];
+  // The parts of a course graded from separate exams, in order. Missing or empty: the
+  // course is drawn as one tile.
+  parts?: readonly CalendarPart[];
 };
+
+// What the calendar draws: a whole course, or one part of a course.
+export type CalendarTile = { course: CalendarCourse; part: CalendarPart | null };
+
+// The key of a part in the scores, next to the plain course codes. A course code holds only
+// letters, digits and hyphens, so a key with "::" can never be the same as a code.
+export function partScoreKey(code: string, part: string): string {
+  return `${code}::${part}`;
+}
 
 // The ratings of a course as the calendar shows them next to its name, each out of 10:
 // the overall difficulty (higher is harder), the subject's load, and the teaching score of
@@ -78,15 +94,17 @@ export function parseChoice(input: { programme?: unknown; year?: unknown }): Cho
 export type Placed<T> = { item: T; row: number; column: number; span: number; height: number };
 
 // Courses of one module are drawn together, as on the Aerospace curriculum sheet: AE1110-I
-// and AE1110-II belong to AE1110. A course on its own is a block of one.
+// and AE1110-II belong to AE1110. The parts of one course are kept together the same way.
+// A course on its own, without parts, is a block of one tile.
 export type CalendarBlock = {
   // The module code, or the course's own code for a course that stands alone.
   code: string;
+  // True when the block has more than one tile.
   isModule: boolean;
   firstQuarter: number;
   lastQuarter: number;
-  // The courses inside, placed in a grid that starts at this block's first quarter.
-  courses: Placed<CalendarCourse>[];
+  // The tiles inside, placed in a grid that starts at this block's first quarter.
+  tiles: Placed<CalendarTile>[];
 };
 
 export type CalendarLayout = { rows: number; blocks: Placed<CalendarBlock>[] };
@@ -142,34 +160,44 @@ function byQuarterThenCode<T extends { code: string }>(a: T & Span, b: T & Span)
 }
 
 // Lays out the courses of one programme and year. Courses without quarters are left out:
-// there is nowhere to draw them.
+// there is nowhere to draw them. A course with parts is drawn as one tile per part, each in
+// the quarter of its exam.
 export function layoutCalendar(courses: CalendarCourse[]): CalendarLayout {
-  const groups = new Map<string, CalendarCourse[]>();
+  const groups = new Map<string, CalendarTile[]>();
   for (const course of courses) {
     if (course.quarters.length === 0) continue;
     const code = moduleCode(course.code);
-    groups.set(code, [...(groups.get(code) ?? []), course]);
+    const tiles: CalendarTile[] = course.parts?.length
+      ? course.parts.map((part) => ({ course, part }))
+      : [{ course, part: null }];
+    groups.set(code, [...(groups.get(code) ?? []), ...tiles]);
   }
 
   const blocks = [...groups.entries()]
-    .flatMap(([code, members]) =>
-      // A module needs at least two courses; one course alone keeps its own code.
-      members.length > 1 ? [{ code, members }] : members.map((course) => ({ code: course.code, members: [course] })),
-    )
-    .map(({ code, members }) => {
-      const spans = members.map((course) => ({ course, code: course.code, ...stretch(course.quarters) }));
+    .map(([moduleName, tiles]) => {
+      // A block of one tile keeps the course's own code.
+      const code = tiles.length > 1 ? moduleName : tiles[0].course.code;
+      // `order` keeps the parts of a course in their own order when everything else is equal.
+      const spans = tiles.map((tile, order) => ({
+        tile,
+        order,
+        code: tile.course.code,
+        ...(tile.part ? { first: tile.part.quarter, last: tile.part.quarter } : stretch(tile.course.quarters)),
+      }));
       const first = Math.min(...spans.map((s) => s.first));
       const last = Math.max(...spans.map((s) => s.last));
       const inside = pack(
-        spans.sort(byQuarterThenCode).map((s) => ({ item: s.course, span: { first: s.first, last: s.last } })),
+        spans
+          .sort((a, b) => byQuarterThenCode(a, b) || a.order - b.order)
+          .map((s) => ({ item: s.tile, span: { first: s.first, last: s.last } })),
         first,
       );
       const block: CalendarBlock = {
         code,
-        isModule: members.length > 1,
+        isModule: tiles.length > 1,
         firstQuarter: first,
         lastQuarter: last,
-        courses: inside.placed,
+        tiles: inside.placed,
       };
       return { block, code, first, last };
     })

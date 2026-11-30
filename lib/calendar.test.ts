@@ -7,6 +7,7 @@ import {
   teachColour,
   moduleCode,
   parseChoice,
+  partScoreKey,
   type CalendarCourse,
 } from "./calendar";
 import { safeNextPath } from "./auth/routes";
@@ -82,13 +83,66 @@ describe("the layout of the calendar", () => {
     expect(module.isModule).toBe(true);
     // Inside the module the columns start at its own first quarter. Aerodynamics I has
     // quarter 1 to itself and fills both rows.
-    expect(module.courses.map((c) => `${c.item.code} ${c.row}/${c.column} ${c.span}x${c.height}`)).toEqual([
+    expect(module.tiles.map((c) => `${c.item.course.code} ${c.row}/${c.column} ${c.span}x${c.height}`)).toEqual([
       "AE2130-I 0/0 1x2",
       "AE2130-II 0/1 1x1",
       "AE2130-III 1/1 1x1",
     ]);
     expect(single.isModule).toBe(false);
-    expect(single.courses).toHaveLength(1);
+    expect(single.tiles).toHaveLength(1);
+    expect(single.tiles[0].item.part).toBeNull();
+  });
+
+  it("draws the parts of a course in their own quarters, kept in the module block", () => {
+    const ae1110i: CalendarCourse = {
+      ...course("AE1110-I", [1]),
+      parts: [
+        { name: "General", quarter: 1 },
+        { name: "Aerodynamics", quarter: 1 },
+        { name: "Flight mechanics", quarter: 1 },
+      ],
+    };
+    const layout = layoutCalendar([course("AE1110-II", [2]), ae1110i]);
+    expect(layout.blocks.map((b) => `${b.item.code} ${b.row}/${b.column} ${b.span}x${b.height}`)).toEqual([
+      "AE1110 0/0 2x1",
+    ]);
+    const block = layout.blocks[0].item;
+    expect(block.isModule).toBe(true);
+    // Three parts stack in quarter 1; AE1110-II takes the top row of quarter 2 and then
+    // grows down into the free rows, like any course next to a taller neighbour.
+    expect(
+      block.tiles.map((t) => `${t.item.course.code} ${t.item.part?.name ?? "-"} ${t.row}/${t.column} ${t.span}x${t.height}`),
+    ).toEqual([
+      "AE1110-I General 0/0 1x1",
+      "AE1110-I Aerodynamics 1/0 1x1",
+      "AE1110-I Flight mechanics 2/0 1x1",
+      "AE1110-II - 0/1 1x3",
+    ]);
+  });
+
+  it("makes a block of a single course whose parts are in different quarters", () => {
+    const physics: CalendarCourse = {
+      ...course("AE1241", [3, 4]),
+      parts: [
+        { name: "Physics 1", quarter: 3 },
+        { name: "Physics 2", quarter: 4 },
+      ],
+    };
+    const layout = layoutCalendar([physics]);
+    expect(layout.blocks).toHaveLength(1);
+    const block = layout.blocks[0].item;
+    expect(block.code).toBe("AE1241");
+    expect(block.isModule).toBe(true);
+    expect(block.tiles.map((t) => `${t.item.part?.name} ${t.row}/${t.column} ${t.span}x${t.height}`)).toEqual([
+      "Physics 1 0/0 1x1",
+      "Physics 2 0/1 1x1",
+    ]);
+  });
+
+  it("treats a course with an empty list of parts like one without", () => {
+    const empty = { ...course("AE9", [2, 3]), parts: [] };
+    expect(shape([empty])).toEqual(shape([course("AE9", [2, 3])]));
+    expect(layoutCalendar([empty]).blocks[0].item.tiles[0].item.part).toBeNull();
   });
 
   it("only groups on a Roman numeral, and never a course on its own", () => {
@@ -159,6 +213,16 @@ describe("the colour of a subject's load", () => {
     expect(teachColour(8)).toBe(loadColour(5));
     expect(teachColour(10)).toBe(teachColour(9));
     expect(teachColour(0)).toBe(teachColour(4));
+  });
+});
+
+describe("the key of a part's numbers", () => {
+  it("joins the course code and the part name", () => {
+    expect(partScoreKey("AE1110-I", "General")).toBe("AE1110-I::General");
+  });
+
+  it("never equals a course code", () => {
+    expect(partScoreKey("AE1", "x")).not.toMatch(/^[A-Z0-9-]+$/);
   });
 });
 
