@@ -10,6 +10,45 @@ import styles from "./LecturerColumns.module.css";
 
 type Lecturer = { id: string; name: string };
 
+// One lecturer's name and their three face sliders. The parallel-lecturer step reuses it, with a caption
+// under the name for the best lecturer.
+export function LecturerRow({
+  lecturer,
+  rating,
+  onRate,
+  caption,
+}: {
+  lecturer: Lecturer;
+  rating: Readonly<Record<string, number>>;
+  onRate: (key: string) => (value: number | null) => void;
+  caption?: string;
+}) {
+  return (
+    <section className={styles.lecturerRow} aria-labelledby={`lecturer-${lecturer.id}`}>
+      <h4 className={`${styles.rowName} ${styles.body2}`} id={`lecturer-${lecturer.id}`}>
+        {lecturer.name}
+      </h4>
+      {caption ? <p className={`${styles.rowCaption} ${styles.caption}`}>{caption}</p> : null}
+      <TileRow>
+        {PROFESSOR_CRITERIA.map((criterion) => {
+          const key = lecturerKey(lecturer.id, criterion.key);
+          return (
+            <FaceSlider
+              key={key}
+              id={`rate-${lecturer.id}-${criterion.key}`}
+              label={criterion.label}
+              hint={criterion.hint}
+              value={rating[key] ?? null}
+              onChange={onRate(key)}
+              ends={{ low: criterion.low, high: criterion.high }}
+            />
+          );
+        })}
+      </TileRow>
+    </section>
+  );
+}
+
 export function LecturerColumns({
   lecturers,
   chosen,
@@ -52,27 +91,7 @@ export function LecturerColumns({
       ) : (
         <div className={styles.rows}>
           {shown.map((lecturer) => (
-            <section key={lecturer.id} className={styles.lecturerRow} aria-labelledby={`lecturer-${lecturer.id}`}>
-              <h4 className={`${styles.rowName} ${styles.body2}`} id={`lecturer-${lecturer.id}`}>
-                {lecturer.name}
-              </h4>
-              <TileRow>
-                {PROFESSOR_CRITERIA.map((criterion) => {
-                  const key = lecturerKey(lecturer.id, criterion.key);
-                  return (
-                    <FaceSlider
-                      key={key}
-                      id={`rate-${lecturer.id}-${criterion.key}`}
-                      label={criterion.label}
-                      hint={criterion.hint}
-                      value={rating[key] ?? null}
-                      onChange={onRate(key)}
-                      ends={{ low: criterion.low, high: criterion.high }}
-                    />
-                  );
-                })}
-              </TileRow>
-            </section>
+            <LecturerRow key={lecturer.id} lecturer={lecturer} rating={rating} onRate={onRate} />
           ))}
         </div>
       )}

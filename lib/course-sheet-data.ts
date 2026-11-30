@@ -1,5 +1,6 @@
 // Reads one course with its professors and averages, as the signed-in user. Uses the
 // Supabase server client, so the component that calls it must sit inside <Suspense>.
+import { tallyFromRows, type BestLecturerTally } from "./best-lecturer";
 import { ranksFromRows, type CourseRanks } from "./course-insights";
 import { buildCourseParts, isMissingTable, type CoursePart, type PartRow, type PartStatsRow } from "./course-parts";
 import { buildCourseSheet, type CourseSheet } from "./course-sheet";
@@ -22,6 +23,8 @@ export type CourseDetails = {
   // The old course this one replaced (older cohorts took that one); null when none is named.
   previous: { code: string; year: number; quarters: number[] } | null;
   elective: boolean;
+  // Many lecturers teach the same material at the same time: the rating dialog asks for the best lecturer.
+  taughtInParallel: boolean;
 };
 
 // Whether a course has this code. For a page that hangs under a course without showing
@@ -63,11 +66,13 @@ export async function getCourseSheet(
   ranks: CourseRanks;
   details: CourseVoteDetails;
   parts: CoursePart[];
+  // The "best lecturer" votes; null when the course is not taught in parallel or they could not be read.
+  best: BestLecturerTally | null;
 } | null> {
   const supabase = await createClient();
   const { data: course, error } = await supabase
     .from("courses")
-    .select("id, code, name, programme_id, year, quarters, first_cohort, previous_code, previous_year, previous_quarters, is_elective")
+    .select("id, code, name, programme_id, year, quarters, first_cohort, previous_code, previous_year, previous_quarters, is_elective, taught_in_parallel")
     .eq("code", code)
     .maybeSingle();
   if (error) throw new Error(`The course could not be read: ${error.message}`);
@@ -76,7 +81,10 @@ export async function getCourseSheet(
   // The access rules already keep hidden professors from students; an admin receives them
   // with hidden set, and buildCourseSheet leaves them out. The ranks among all courses are
   // worked out by the database (course_ranks()), in one call.
-  const [links, subject, professors, rankRows, distribution, partRows, partStats] = await Promise.all([
+  // The best-lecturer counts are asked for only when the course is taught in parallel; they are read
+  // per request, not cached: a signed-in student's page is rendered per request anyway, and the
+  // refresh() after a post shows the new numbers.
+  const [links, subject, professors, rankRows, distribution, partRows, partStats, bestRows] = await Promise.all([
     supabase.from("course_professors").select("professors (id, name, hidden)").eq("course_id", course.id),
     supabase.rpc("course_subject_stats", { p_course_id: course.id }),
     supabase.rpc("course_professor_stats", { p_course_id: course.id }),
@@ -88,6 +96,7 @@ export async function getCourseSheet(
       .eq("course_id", course.id)
       .order("position"),
     supabase.rpc("course_part_stats", { p_course_id: course.id }),
+    course.taught_in_parallel ? supabase.rpc("best_professor_counts", { p_course_id: course.id }) : null,
   ]);
   if (links.error) throw new Error(`The professors could not be read: ${links.error.message}`);
   if (subject.error) throw new Error(`The subject averages could not be read: ${subject.error.message}`);
@@ -123,6 +132,13 @@ export async function getCourseSheet(
     professors.data as ProfessorStatsRow[],
   );
 
+  // The best-lecturer chart is extra too: when the counts cannot be read, the page is shown without it.
+  let best: BestLecturerTally | null = null;
+  if (bestRows) {
+    if (bestRows.error) console.error("Best lecturer counts left out: they could not be read.", bestRows.error.message);
+    else best = tallyFromRows(bestRows.data, sheet.professors);
+  }
+
   return {
     course: {
       id: course.id,
@@ -137,12 +153,14 @@ export async function getCourseSheet(
           ? { code: course.previous_code, year: course.previous_year, quarters: course.previous_quarters }
           : null,
       elective: course.is_elective,
+      taughtInParallel: course.taught_in_parallel,
     },
     sheet,
     ranks,
     details,
     // The sheet's professors are already without hidden ones, so a part never names one.
     parts: buildCourseParts(partList, partStatsRows, sheet.professors),
+    best,
   };
 }
 
@@ -151,7 +169,7 @@ export async function getOwnRating(courseId: string, userId: string): Promise<Ow
   const supabase = await createClient();
   // The user_id filter is explicit even though the access rules already return only the
   // user's own rows: an admin must not be different.
-  const [subject, professors, parts] = await Promise.all([
+  const [subject, professors, parts, bestVote] = await Promise.all([
     supabase
       .from("subject_ratings")
       .select("difficulty, exam_level, interest")
@@ -168,6 +186,7 @@ export async function getOwnRating(courseId: string, userId: string): Promise<Ow
       .select("part_id, difficulty, exam_level, interest")
       .eq("course_id", courseId)
       .eq("user_id", userId),
+    supabase.from("best_professor_votes").select("professor_id").eq("course_id", courseId).eq("user_id", userId).maybeSingle(),
   ]);
   if (subject.error) throw new Error(`Your subject rating could not be read: ${subject.error.message}`);
   if (professors.error) throw new Error(`Your professor ratings could not be read: ${professors.error.message}`);
@@ -177,6 +196,12 @@ export async function getOwnRating(courseId: string, userId: string): Promise<Ow
     if (!isMissingTable(parts.error)) throw new Error(`Your part ratings could not be read: ${parts.error.message}`);
     console.error("Your part ratings left out: the table is missing.", parts.error.message);
   } else partData = parts.data;
+  // Without the best-lecturer table (an older database) there is no vote to start from.
+  let bestId: string | null = null;
+  if (bestVote.error) {
+    if (!isMissingTable(bestVote.error)) throw new Error(`Your best lecturer could not be read: ${bestVote.error.message}`);
+    console.error("Your best lecturer left out: the table is missing.", bestVote.error.message);
+  } else bestId = bestVote.data?.professor_id ?? null;
 
   return {
     subject: subject.data
@@ -206,5 +231,6 @@ export async function getOwnRating(courseId: string, userId: string): Promise<Ow
         },
       ]),
     ),
+    best: bestId,
   };
 }

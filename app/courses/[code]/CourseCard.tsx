@@ -17,6 +17,13 @@
 // choice, because there is only one). The page passes the part's own sheet, one part in `parts` and an
 // own rating without a course-level subject. With `part` null nothing here changes.
 //
+// A course taught in parallel (`course.taughtInParallel`: many lecturers teach the same material at the
+// same time, as in Calculus I and II) asks in its dialog first for the best lecturer the student has been
+// to (one choice, rated with the three sliders) and then, optionally, for further lecturers
+// (ParallelLecturerColumns.tsx). The best choice is posted as a vote, and the page shows the votes as the
+// "Best lecturer" chart (BestLecturer.tsx) after the parts. The mode is off on a part page (`part`), and
+// every other course rates exactly as before.
+//
 // After the professor block comes "Resources" (Resources.tsx): the study material and the two
 // booklets of the course.
 import Link from "next/link";
@@ -34,6 +41,7 @@ import {
 import { difficultyColour, loadColour, teachColour } from "@/lib/calendar";
 import { programmeName } from "@/lib/auth/programmes";
 import { studyPlan, type CourseRanks, type Rank } from "@/lib/course-insights";
+import type { BestLecturerTally } from "@/lib/best-lecturer";
 import type { CourseDetails } from "@/lib/course-sheet-data";
 import type { CoursePart } from "@/lib/course-parts";
 import { PROFESSOR_CRITERIA, SUBJECT_CRITERIA, type CourseSheet } from "@/lib/course-sheet";
@@ -49,11 +57,15 @@ import {
 } from "@/lib/rating";
 import {
   choiceSignature,
+  initialBest,
   initialChoice,
+  initialOwn,
   initialPartChoice,
   lecturerKey,
+  parallelChoice,
   partKey,
   ratingProgress,
+  withoutLecturer,
 } from "@/lib/rating-choice";
 import type { CourseResources } from "@/lib/resources";
 import { VERDICT_LABELS, type Verdict } from "@/lib/score";
@@ -67,7 +79,9 @@ import {
 import { quartersText } from "../course-card-text";
 import { submitRating } from "./actions";
 import { Fireworks } from "./Fireworks";
+import { BestLecturer } from "./BestLecturer";
 import { LecturerColumns } from "./LecturerColumns";
+import { ParallelLecturerColumns } from "./ParallelLecturerColumns";
 import { PartColumns } from "./PartColumns";
 import { FaceSlider } from "./sliders/FaceSlider";
 import { TileRow } from "./sliders/TileRow";
@@ -405,6 +419,7 @@ export function CourseCard({
   ownRating,
   lock,
   part = null,
+  bestTally = null,
 }: {
   course: CourseDetails;
   sheet: CourseSheet;
@@ -416,6 +431,8 @@ export function CourseCard({
   ownRating: OwnRating;
   lock: RatingLock | null;
   part?: PartFocus | null;
+  // The votes for the best lecturer; only the page of a course taught in parallel passes it.
+  bestTally?: BestLecturerTally | null;
 }) {
   const [professorId, setProfessorId] = useState(sheet.startProfessorId);
   const [rateOpen, setRateOpen] = useState(false);
@@ -433,12 +450,21 @@ export function CourseCard({
   const [burst, setBurst] = useState(0);
   // The lecturers the student says taught them; the ones they rated before start ticked. The values
   // stay in `rating` when one is unticked.
-  const [chosen, setChosen] = useState<Set<string>>(() =>
-    initialChoice(
-      sheet.professors.map((p) => p.id),
-      Object.keys(ownRating.professors),
-    ),
+  // On a course taught in parallel it holds only the further ("own") lecturers; the best one is `best`.
+  const parallel = course.taughtInParallel === true && part === null;
+  const [best, setBest] = useState<string | null>(() =>
+    parallel
+      ? initialBest(
+          sheet.professors.map((p) => p.id),
+          ownRating.best,
+        )
+      : null,
   );
+  const [chosen, setChosen] = useState<Set<string>>(() => {
+    const ids = sheet.professors.map((p) => p.id);
+    const rated = Object.keys(ownRating.professors);
+    return parallel ? initialOwn(ids, rated, initialBest(ids, ownRating.best)) : initialChoice(ids, rated);
+  });
   // The parts the student took, for a course with parts; the ones they rated before start ticked.
   const [chosenParts, setChosenParts] = useState<Set<string>>(() =>
     initialPartChoice(
@@ -459,6 +485,14 @@ export function CourseCard({
       if (!next.delete(id)) next.add(id);
       return next;
     });
+  };
+  // The best lecturer is one choice. It leaves the further lecturers, so it is never in both.
+  const pickBest = (id: string) => {
+    if (pending) return;
+    setSubmittedFor(null);
+    setFailure(null);
+    setChosen((current) => withoutLecturer(current, id));
+    setBest(id);
   };
   const togglePart = (id: string) => {
     // Like the lecturers: while a rating is on its way, the answer must belong to what was sent.
@@ -484,16 +518,18 @@ export function CourseCard({
   const professor = sheet.professors.find((p) => p.id === professorId) ?? null;
   const combined = professor?.combined ?? null;
   const lecturerIds = sheet.professors.map((p) => p.id);
+  // The lecturers that are rated: in parallel mode nothing until a best lecturer is chosen.
+  const effective = parallel ? parallelChoice(best, chosen) : chosen;
   const hasParts = parts.length > 0;
   // Only a course with parts counts parts; without them every call is exactly as it was.
   const partChoice = hasParts ? { ids: parts.map((p) => p.id), chosen: chosenParts } : undefined;
   const { rated, total, left, complete, needsChoice, needsPart } = ratingProgress(
     lecturerIds,
-    chosen,
+    effective,
     rating,
     partChoice,
   );
-  const signature = choiceSignature(lecturerIds, chosen, partChoice);
+  const signature = choiceSignature(lecturerIds, effective, partChoice, parallel ? best : undefined);
   const submitted = submittedFor !== null && submittedFor === signature;
   const hasRating =
     ownRating.subject !== null ||
@@ -511,27 +547,37 @@ export function CourseCard({
     : ownRating.subject !== null && SUBJECT_CRITERIA.every((c) => ownRating.subject?.[c.key] === rating[c.key]);
   const unchanged =
     subjectUnchanged &&
+    // A new best lecturer is a change even when every slider is as saved.
+    (!parallel || best === ownRating.best) &&
     lecturerIds
-      .filter((id) => chosen.has(id))
+      .filter((id) => effective.has(id))
       .every((id) => {
         const saved = ownRating.professors[id];
         return saved !== undefined && PROFESSOR_CRITERIA.every((c) => saved[c.key] === rating[lecturerKey(id, c.key)]);
       });
   // The server takes at most MAX_LECTURERS lecturers per post, so the dialog says so before posting.
   const tooMany =
-    lecturerIds.filter((id) => chosen.has(id)).length > MAX_LECTURERS ||
+    lecturerIds.filter((id) => effective.has(id)).length > MAX_LECTURERS ||
     (hasParts && parts.filter((p) => chosenParts.has(p.id)).length > MAX_PARTS);
   const canPost = lock === null && complete && !pending && !unchanged && !tooMany;
   // There is no delete: a lecturer unticked now keeps the earlier rating, only this post leaves it out.
-  const keptOut = sheet.professors.filter((p) => ownRating.professors[p.id] !== undefined && !chosen.has(p.id));
+  // In parallel mode nothing is posted until a best lecturer is chosen, so nothing is left out yet.
+  const keptOut =
+    parallel && best === null
+      ? []
+      : sheet.professors.filter((p) => ownRating.professors[p.id] !== undefined && !effective.has(p.id));
   const keptOutParts = parts.filter((p) => ownRating.parts[p.id] !== undefined && !chosenParts.has(p.id));
   const keptOutNames = [...keptOut.map((p) => p.name), ...keptOutParts.map((p) => p.name)];
   const keptOutList =
     keptOutNames.length > 1
       ? `${keptOutNames.slice(0, -1).join(", ")} and ${keptOutNames[keptOutNames.length - 1]}`
       : (keptOutNames[0] ?? "");
-  const keptOutNote =
-    keptOutNames.length === 1
+  // In parallel mode there is no ticking of the best lecturer, so the note speaks of leaving out.
+  const keptOutNote = parallel
+    ? keptOutNames.length === 1
+      ? `Your earlier rating of ${keptOutList} stays saved. Leaving it out of this post does not delete it.`
+      : `Your earlier ratings of ${keptOutList} stay saved. Leaving them out of this post does not delete them.`
+    : keptOutNames.length === 1
       ? `Your earlier rating of ${keptOutList} stays saved. Unticking only leaves it out of this post.`
       : `Your earlier ratings of ${keptOutList} stay saved. Unticking only leaves them out of this post.`;
 
@@ -540,7 +586,8 @@ export function CourseCard({
     if (pending) return "Saving your rating…";
     if (failure !== null) return failure;
     if (needsPart) return "Choose the parts you took, then rate them.";
-    if (needsChoice) return "Choose who taught you, then rate them.";
+    if (needsChoice)
+      return parallel ? "Choose the best lecturer you have been to, then rate them." : "Choose who taught you, then rate them.";
     if (!complete) return `${left} left to rate.`;
     if (tooMany) {
       return hasParts && parts.filter((p) => chosenParts.has(p.id)).length > MAX_PARTS
@@ -598,8 +645,10 @@ export function CourseCard({
             },
           })),
       }),
+      // Sent only on a course taught in parallel; the best lecturer is first in `lecturers` (the server sorts it).
+      ...(parallel && { bestProfessorId: best }),
       lecturers: lecturerIds
-        .filter((id) => chosen.has(id))
+        .filter((id) => effective.has(id))
         .map((id) => ({
           professorId: id,
           values: {
@@ -827,6 +876,10 @@ export function CourseCard({
           </section>
         )}
 
+        {parallel && bestTally && (
+          <BestLecturer tally={bestTally} mine={ownRating.best} lecturers={sheet.professors} />
+        )}
+
         {professor && (
           <div className={styles.pickRow}>
             {sheet.professors.length > 1 ? (
@@ -938,13 +991,26 @@ export function CourseCard({
                     (key) => `rate-${key}`,
                   )
                 )}
-                <LecturerColumns
-                  lecturers={sheet.professors}
-                  chosen={chosen}
-                  onToggle={toggleLecturer}
-                  rating={rating}
-                  onRate={set}
-                />
+                {parallel ? (
+                  <ParallelLecturerColumns
+                    lecturers={sheet.professors}
+                    best={best}
+                    onPickBest={pickBest}
+                    own={chosen}
+                    onToggleOwn={toggleLecturer}
+                    savedBest={ownRating.best}
+                    rating={rating}
+                    onRate={set}
+                  />
+                ) : (
+                  <LecturerColumns
+                    lecturers={sheet.professors}
+                    chosen={chosen}
+                    onToggle={toggleLecturer}
+                    rating={rating}
+                    onRate={set}
+                  />
+                )}
                 <div className={styles.formFoot}>
                   <p role="status" className={`${styles.status} ${styles.body2}`}>
                     {dialogStatus()}
