@@ -37,8 +37,11 @@ export type Resolver = { at: (x: number, y: number) => number | null };
 export type GestureState = {
   /** A press that is not decided yet: a touch or pen (a mouse rates at once, so it is never pending). */
   pending: { id: number; pointer: PointerKind; x: number; y: number; at: number } | null;
-  /** The drag under way. */
-  drag: { id: number; pointer: PointerKind } | null;
+  /**
+   * The drag under way. A touch or pen drag also keeps where it landed and whether it blocks the
+   * page from scrolling yet (see blocksTouchScroll).
+   */
+  drag: { id: number; pointer: PointerKind; start?: { x: number; y: number }; blocking?: boolean } | null;
   /** For a touch or pen drag: the value before it, and whether a move of it has rated. */
   undo: { id: number; value: number | null; changed: boolean } | null;
 };
@@ -62,12 +65,22 @@ export type GestureEffects = {
 type Step = { state: GestureState; effects: GestureEffects };
 
 /**
- * Whether the page must not scroll under the finger right now. From the move that decides a
- * touch is a drag, the control owns the finger: iOS can still start a pan later otherwise and
- * take the drag away. A mouse never scrolls by dragging, so it is never blocked.
+ * Whether the page must not scroll under the finger right now. A drag that is clearly sideways
+ * owns the finger: iOS could otherwise still start a pan later and take the drag away. A drag
+ * that is only a little more sideways than up or down (a swipe up that starts at a slant) is
+ * left to the browser, which may still scroll it and cancel the pointer, so the value from
+ * before comes back. A mouse never scrolls by dragging, so it is never blocked.
  */
 export function blocksTouchScroll(state: GestureState): boolean {
-  return state.drag !== null && state.drag.pointer !== "mouse";
+  return state.drag !== null && state.drag.pointer !== "mouse" && state.drag.blocking === true;
+}
+
+/**
+ * Whether a touch or pen drag that has moved (dx, dy) since it landed is clearly sideways: past
+ * the tap slop, and more than twice as far across as up or down.
+ */
+export function clearlySideways(dx: number, dy: number): boolean {
+  return Math.hypot(dx, dy) >= TAP_SLOP && Math.abs(dx) > 2 * Math.abs(dy);
 }
 
 export function gestureStep(
@@ -127,6 +140,12 @@ function onMove(state: GestureState, e: GestureEvent, resolver: Resolver, ctx: G
 
   if (drag) {
     if (e.id !== drag.id) return { state, effects: {} };
+    // Once blocking has started it stays for the rest of the drag: handing the finger back to
+    // the browser in the middle of a drag, after a wobble, would scroll the page under it.
+    const blocking =
+      drag.blocking === true ||
+      (drag.start !== undefined && clearlySideways(e.x - drag.start.x, e.y - drag.start.y));
+    const moved = blocking === (drag.blocking === true) ? drag : { ...drag, blocking };
     const value = resolver.at(e.x, e.y);
     // Marked only when the move really rates, so a cancel after moves that rated nothing new
     // does not call onChange at all. It compares with the value as last committed: the prop can
@@ -137,7 +156,7 @@ function onMove(state: GestureState, e: GestureEvent, resolver: Resolver, ctx: G
         : state.undo;
     const effects: GestureEffects = { following: true };
     if (value !== null) effects.commit = value;
-    return { state: { ...state, undo }, effects };
+    return { state: { ...state, drag: moved, undo }, effects };
   }
 
   if (!pending || pending.id !== e.id) return { state, effects: {} };
@@ -154,7 +173,12 @@ function onMove(state: GestureState, e: GestureEvent, resolver: Resolver, ctx: G
     return {
       state: {
         pending: null,
-        drag: { id: pending.id, pointer: pending.pointer },
+        drag: {
+          id: pending.id,
+          pointer: pending.pointer,
+          start: { x: pending.x, y: pending.y },
+          blocking: clearlySideways(dx, dy),
+        },
         undo: { id: pending.id, value: ctx.committed, changed: false },
       },
       effects: { capture: true, focus: true, pressed: true },

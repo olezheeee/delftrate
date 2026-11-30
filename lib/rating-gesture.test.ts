@@ -156,7 +156,7 @@ describe("move: a touch or pen that is not decided", () => {
     const move = gestureStep(down.state, ev("move", "touch", 120, 101), absolute, ctx(4));
     expect(move.effects).toEqual({ capture: true, focus: true, pressed: true });
     expect(move.state.pending).toBeNull();
-    expect(move.state.drag).toEqual({ id: 1, pointer: "touch" });
+    expect(move.state.drag).toMatchObject({ id: 1, pointer: "touch" });
     expect(move.state.undo).toEqual({ id: 1, value: 4, changed: false });
   });
   it("rates from the next move", () => {
@@ -399,6 +399,44 @@ describe("blocksTouchScroll", () => {
   it("does not block scrolling for a mouse drag", () => {
     const { state } = run(absolute, [ev("down", "mouse", 100, 100, { buttons: 1 }), ev("move", "mouse", 120, 100, { buttons: 1 })]);
     expect(state.drag).not.toBeNull();
+    expect(blocksTouchScroll(state)).toBe(false);
+  });
+  it("does not block a short slanted move that is not decided yet (6 across, 5 up)", () => {
+    const { state } = run(absolute, [ev("down", "touch", 100, 100), ev("move", "touch", 106, 95)]);
+    expect(blocksTouchScroll(state)).toBe(false);
+  });
+  it("does not block a drag that is only a little more sideways than up, so the browser can still scroll it", () => {
+    for (const [x, y] of [[109, 93], [112, 90], [116, 91]]) {
+      const { state } = run(absolute, [ev("down", "touch", 100, 100), ev("move", "touch", 106, 95), ev("move", "touch", x, y)]);
+      expect(state.drag).not.toBeNull();
+      expect(blocksTouchScroll(state)).toBe(false);
+    }
+  });
+  it("blocks a drag that is clearly sideways (16 across, 3 down)", () => {
+    const { state } = run(absolute, [ev("down", "touch", 100, 100), ev("move", "touch", 116, 103)]);
+    expect(blocksTouchScroll(state)).toBe(true);
+  });
+  it("starts blocking when a slanted drag turns clearly sideways, measured from where the touch landed", () => {
+    const { state } = run(absolute, [
+      ev("down", "touch", 100, 100),
+      ev("move", "touch", 109, 93),
+      ev("move", "touch", 130, 92),
+    ]);
+    expect(blocksTouchScroll(state)).toBe(true);
+  });
+  it("keeps blocking for the rest of the drag after a wobble up or down", () => {
+    const { state } = run(absolute, [
+      ev("down", "touch", 100, 100),
+      ev("move", "touch", 116, 103),
+      ev("move", "touch", 120, 130),
+    ]);
+    expect(blocksTouchScroll(state)).toBe(true);
+  });
+  it("never blocks for a mouse, however sideways it drags", () => {
+    const { state } = run(absolute, [
+      ev("down", "mouse", 100, 100, { buttons: 1 }),
+      ev("move", "mouse", 160, 100, { buttons: 1 }),
+    ]);
     expect(blocksTouchScroll(state)).toBe(false);
   });
   it("stops blocking when the drag ends or is cancelled", () => {

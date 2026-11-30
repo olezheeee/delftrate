@@ -64,8 +64,18 @@ function writeAddress(filters: CourseFilters) {
 
 export function CourseList({ entries }: { entries: CourseListEntry[] }) {
   const [query, setQuery] = useState("");
-  const params = useSearchParams();
-  const [filters, setFilters] = useState<CourseFilters>(() => parseFilters(params));
+  // The filters are what the address names, from the start and whenever the address changes.
+  // The page's state is kept across navigations, so without this a click on "Courses" (an
+  // address with no filters) would leave the list filtered while the address shows none.
+  // choose writes the address itself; replaceState updates useSearchParams, which then lands
+  // here with the same filters.
+  const address = useSearchParams().toString();
+  const [filters, setFilters] = useState<CourseFilters>(() => parseFilters(new URLSearchParams(address)));
+  const [seen, setSeen] = useState(address);
+  if (seen !== address) {
+    setSeen(address);
+    setFilters(parseFilters(new URLSearchParams(address)));
+  }
   const [sort, setSort] = useState<CourseSort>("hardest");
 
   const choose = (change: Partial<CourseFilters>) => {

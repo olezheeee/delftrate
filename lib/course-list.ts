@@ -141,7 +141,7 @@ export function matchedProfessor(entry: CourseListEntry, query: string): SheetPr
   return best;
 }
 
-// The bands of the two score filters, in whole numbers as the card rounds them.
+// The bands of the two score filters, by the whole part of the number the card shows.
 export const SCORE_BANDS = [
   { id: "0-2", label: "0–2", from: 0, to: 2 },
   { id: "3-4", label: "3–4", from: 3, to: 4 },
@@ -160,10 +160,11 @@ export type CourseFilters = {
 
 export const NO_FILTERS: CourseFilters = { programme: null, year: null, difficulty: null, teaching: null };
 
-// The band of a score as the card shows it: one decimal first, then a whole number, so a card
-// that says 2.5 is in "3–4" and never in a band its own number does not name.
+// The band of a score as the card shows it: the one decimal on the card, cut to its whole part,
+// so a card that says 8.6 is in "7–8" and 2.5 in "0–2", the bands their own numbers fall in.
+// Rounding to a whole number would move them up a band the card does not name.
 export function bandOf(value: number): ScoreBand {
-  const whole = Math.round(Number(value.toFixed(1)));
+  const whole = Math.floor(Number(value.toFixed(1)));
   const band = SCORE_BANDS.find((candidate) => whole >= candidate.from && whole <= candidate.to);
   // Scores run from 0 to 10; anything outside lands in the nearest end.
   return band?.id ?? (whole < 0 ? SCORE_BANDS[0].id : SCORE_BANDS[SCORE_BANDS.length - 1].id);

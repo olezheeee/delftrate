@@ -125,9 +125,10 @@ export function useRatingGesture(
     committed.current = value;
   }, [value]);
 
-  // Once the rules have decided a touch or pen is a drag, the browser must not pan under the
-  // finger: a non-passive touchmove that cancels the scroll keeps the drag with the control. A
-  // vertical swipe is never a drag, so it still scrolls.
+  // Once a touch or pen drag is clearly sideways (see blocksTouchScroll), the browser must not
+  // pan under the finger: a non-passive touchmove that cancels the scroll keeps the drag with
+  // the control. A vertical swipe, or a drag at a slant, is not blocked, so it still scrolls.
+  // The pointermove of a move comes before its touchmove, so the state is already up to date.
   useEffect(() => {
     const el = input.current;
     if (!el) return;

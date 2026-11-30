@@ -543,7 +543,7 @@ export function CourseCard({
   const signature = choiceSignature(lecturerIds, effective, partChoice, parallel ? validBest : undefined);
   const submitted = submittedFor !== null && submittedFor === signature;
   const note = courseNote(course.code);
-  const saved = hasSavedRating(ownRating, part !== null);
+  const saved = hasSavedRating(ownRating, part !== null, parts.map((p) => p.id));
   const rateText = rateButtonText(saved, part !== null);
   // The same numbers as the saved rating: posting would change nothing. For a course with parts the
   // subject is the chosen parts, each of which must have been saved with these values.

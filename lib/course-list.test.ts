@@ -195,13 +195,19 @@ describe("filtering", () => {
   ];
   const only = (change: Partial<CourseFilters>) => codes(applyFilters(list, { ...NO_FILTERS, ...change }));
 
-  it("puts a score into the band of the number the card shows", () => {
+  it("puts a score into the band of the whole part of the number the card shows", () => {
     expect(bandOf(2.4)).toBe("0-2");
-    expect(bandOf(2.45)).toBe("3-4");
-    expect(bandOf(2.5)).toBe("3-4");
+    expect(bandOf(2.5)).toBe("0-2");
+    expect(bandOf(2.9)).toBe("0-2");
+    expect(bandOf(2.96)).toBe("3-4");
+    expect(bandOf(3)).toBe("3-4");
+    expect(bandOf(4.9)).toBe("3-4");
+    expect(bandOf(5)).toBe("5-6");
+    expect(bandOf(8.6)).toBe("7-8");
+    expect(bandOf(8.9)).toBe("7-8");
+    expect(bandOf(9)).toBe("9-10");
     expect(bandOf(0)).toBe("0-2");
     expect(bandOf(10)).toBe("9-10");
-    expect(bandOf(8.5)).toBe("9-10");
   });
 
   it("reads the filters from the address and drops values it does not offer", () => {
@@ -236,14 +242,14 @@ describe("filtering", () => {
   });
 
   it("leaves out courses without a difficulty score when a difficulty band is chosen", () => {
-    expect(only({ difficulty: "0-2" })).toEqual(["A"]);
-    expect(only({ difficulty: "3-4" })).toEqual(["B"]);
+    expect(only({ difficulty: "0-2" })).toEqual(["A", "B"]);
+    expect(only({ difficulty: "3-4" })).toEqual([]);
     expect(only({ difficulty: "9-10" })).toEqual(["D"]);
   });
 
   it("filters by the teaching score of the course's professor", () => {
-    expect(only({ teaching: "9-10" })).toEqual(["A"]);
-    expect(only({ teaching: "7-8" })).toEqual(["D"]);
+    expect(only({ teaching: "9-10" })).toEqual([]);
+    expect(only({ teaching: "7-8" })).toEqual(["A", "D"]);
     expect(only({ teaching: "3-4" })).toEqual(["C"]);
   });
 
