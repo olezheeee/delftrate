@@ -20,7 +20,7 @@ import {
   requestPasswordReset,
   resetPassword,
 } from "./actions";
-import { Turnstile } from "./Turnstile";
+import { BotCheck, Turnstile } from "./Turnstile";
 
 const EMPTY: FormState = {};
 
@@ -28,19 +28,21 @@ export function RegisterForm() {
   const [state, action] = useActionState(register, EMPTY);
   return (
     <form action={action} className={styles.form}>
-      <Messages state={state} />
-      <Field
-        label="Email address"
-        name="email"
-        type="email"
-        autoComplete="email"
-        inputMode="email"
-        required
-        defaultValue={state.values?.email}
-        error={state.fieldErrors?.email}
-      />
-      <Turnstile resetSignal={state} />
-      <SubmitButton pendingLabel="Sending the code…">Send me a code</SubmitButton>
+      <BotCheck>
+        <Messages state={state} />
+        <Field
+          label="Email address"
+          name="email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          required
+          defaultValue={state.values?.email}
+          error={state.fieldErrors?.email}
+        />
+        <Turnstile resetSignal={state} />
+        <SubmitButton pendingLabel="Sending the code…">Send me a code</SubmitButton>
+      </BotCheck>
     </form>
   );
 }
@@ -77,31 +79,33 @@ export function CompleteRegistrationForm({ initialEmail = "" }: { initialEmail?:
   const email = state.values?.email ?? initialEmail;
   return (
     <form action={action} className={styles.form}>
-      <Messages state={state} />
-      <Field
-        label="Email address"
-        name="email"
-        type="email"
-        autoComplete="email"
-        required
-        defaultValue={email}
-        error={state.fieldErrors?.email}
-      />
-      <CodeField value={state.values?.code} error={state.fieldErrors?.code} />
-      <Field
-        label="Choose a password"
-        name="password"
-        type="password"
-        autoComplete="new-password"
-        required
-        minLength={MIN_PASSWORD_LENGTH}
-        hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
-        error={state.fieldErrors?.password}
-      />
-      <ProfileFields state={state} />
-      <Turnstile resetSignal={state} />
-      <SubmitButton pendingLabel="Creating your account…">Create account</SubmitButton>
-      <ResendHint />
+      <BotCheck>
+        <Messages state={state} />
+        <Field
+          label="Email address"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          defaultValue={email}
+          error={state.fieldErrors?.email}
+        />
+        <CodeField value={state.values?.code} error={state.fieldErrors?.code} />
+        <Field
+          label="Choose a password"
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          required
+          minLength={MIN_PASSWORD_LENGTH}
+          hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
+          error={state.fieldErrors?.password}
+        />
+        <ProfileFields state={state} />
+        <Turnstile resetSignal={state} />
+        <SubmitButton pendingLabel="Creating your account…">Create account</SubmitButton>
+        <ResendHint />
+      </BotCheck>
     </form>
   );
 }
@@ -111,33 +115,35 @@ export function LoginForm() {
   const next = useSearchParams().get("next") ?? "";
   return (
     <form action={action} className={styles.form}>
-      <Messages state={state} />
-      <input type="hidden" name="next" value={next} />
-      <Field
-        label="Email address"
-        name="email"
-        type="email"
-        autoComplete="email"
-        inputMode="email"
-        required
-        defaultValue={state.values?.email}
-        error={state.fieldErrors?.email}
-      />
-      <Field
-        label="Password"
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        required
-        error={state.fieldErrors?.password}
-      />
-      <Turnstile resetSignal={state} />
-      <SubmitButton pendingLabel="Logging in…">Log in</SubmitButton>
-      <p className={styles.hint}>
-        <Link className={styles.link} href="/forgot-password">
-          Forgot your password?
-        </Link>
-      </p>
+      <BotCheck>
+        <Messages state={state} />
+        <input type="hidden" name="next" value={next} />
+        <Field
+          label="Email address"
+          name="email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          required
+          defaultValue={state.values?.email}
+          error={state.fieldErrors?.email}
+        />
+        <Field
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          error={state.fieldErrors?.password}
+        />
+        <Turnstile resetSignal={state} />
+        <SubmitButton pendingLabel="Logging in…">Log in</SubmitButton>
+        <p className={styles.hint}>
+          <Link className={styles.link} href="/forgot-password">
+            Forgot your password?
+          </Link>
+        </p>
+      </BotCheck>
     </form>
   );
 }
@@ -146,19 +152,21 @@ export function ForgotPasswordForm() {
   const [state, action] = useActionState(requestPasswordReset, EMPTY);
   return (
     <form action={action} className={styles.form}>
-      <Messages state={state} />
-      <Field
-        label="Email address"
-        name="email"
-        type="email"
-        autoComplete="email"
-        inputMode="email"
-        required
-        defaultValue={state.values?.email}
-        error={state.fieldErrors?.email}
-      />
-      <Turnstile resetSignal={state} />
-      <SubmitButton pendingLabel="Sending…">Send a reset code</SubmitButton>
+      <BotCheck>
+        <Messages state={state} />
+        <Field
+          label="Email address"
+          name="email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          required
+          defaultValue={state.values?.email}
+          error={state.fieldErrors?.email}
+        />
+        <Turnstile resetSignal={state} />
+        <SubmitButton pendingLabel="Sending…">Send a reset code</SubmitButton>
+      </BotCheck>
     </form>
   );
 }
@@ -168,30 +176,32 @@ export function ResetPasswordForm({ initialEmail = "" }: { initialEmail?: string
   const email = state.values?.email ?? initialEmail;
   return (
     <form action={action} className={styles.form}>
-      <Messages state={state} />
-      <Field
-        label="Email address"
-        name="email"
-        type="email"
-        autoComplete="email"
-        required
-        defaultValue={email}
-        error={state.fieldErrors?.email}
-      />
-      <CodeField value={state.values?.code} error={state.fieldErrors?.code} />
-      <Field
-        label="New password"
-        name="password"
-        type="password"
-        autoComplete="new-password"
-        required
-        minLength={MIN_PASSWORD_LENGTH}
-        hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
-        error={state.fieldErrors?.password}
-      />
-      <Turnstile resetSignal={state} />
-      <SubmitButton pendingLabel="Saving…">Set new password</SubmitButton>
-      <ResendHint />
+      <BotCheck>
+        <Messages state={state} />
+        <Field
+          label="Email address"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          defaultValue={email}
+          error={state.fieldErrors?.email}
+        />
+        <CodeField value={state.values?.code} error={state.fieldErrors?.code} />
+        <Field
+          label="New password"
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          required
+          minLength={MIN_PASSWORD_LENGTH}
+          hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
+          error={state.fieldErrors?.password}
+        />
+        <Turnstile resetSignal={state} />
+        <SubmitButton pendingLabel="Saving…">Set new password</SubmitButton>
+        <ResendHint />
+      </BotCheck>
     </form>
   );
 }
