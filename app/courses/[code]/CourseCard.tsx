@@ -16,6 +16,7 @@
 // no "The parts" section and a dialog that rates the one part with the three subject sliders (no part
 // choice, because there is only one). The page passes the part's own sheet, one part in `parts` and an
 // own rating without a course-level subject. With `part` null nothing here changes.
+// A part page of a course taught in parallel (Calculus I) keeps the best-lecturer mode, offering the part's lecturers.
 //
 // A course with parts opens part by part: a part can be rated from the day after the exam week of its own
 // quarter. The page passes `closedParts` (part id to the day it opens) for the parts that are not open yet.
@@ -28,8 +29,9 @@
 // same time, as in Calculus I and II) asks in its dialog first for the best lecturer the student has been
 // to (one choice, rated with the three sliders) and then, optionally, for further lecturers
 // (ParallelLecturerColumns.tsx). The best choice is posted as a vote, and the page shows the votes as the
-// "Best lecturer" chart (BestLecturer.tsx) after the parts. The mode is off on a part page (`part`), and
-// every other course rates exactly as before.
+// "Best lecturer" chart (BestLecturer.tsx) after the parts. The mode also works on the part page of such a course:
+// the best lecturer is for the whole course, so it is the same vote from either part's page. A course not taught
+// in parallel (AE1110-I) rates exactly as before.
 //
 // After the professor block comes "Resources" (Resources.tsx): the study material and the two
 // booklets of the course.
@@ -65,10 +67,6 @@ import {
 import {
   choiceSignature,
   currentBest,
-  initialBest,
-  initialChoice,
-  initialOwn,
-  initialPartChoice,
   lecturerKey,
   parallelChoice,
   partKey,
@@ -76,6 +74,7 @@ import {
   switchBest,
 } from "@/lib/rating-choice";
 import type { CourseResources } from "@/lib/resources";
+import { dialogStart, followSavedRating, savedRatingSignature } from "@/lib/saved-rating-sync";
 import { VERDICT_LABELS, type Verdict } from "@/lib/score";
 import {
   SUBJECT_BLOCK,
@@ -108,6 +107,8 @@ export type PartFocus = {
   courseHref: string;
   // The part has no numbers of its own yet while the course has: its calendar tile shows the course's.
   borrowsCourseNumbers: boolean;
+  // Another part lists a lecturer of this part, so the lecturer ratings are given once for the whole course.
+  sharesLecturers: boolean;
 };
 
 const MIN_VOTES_NOTE = "Not enough votes yet";
@@ -430,6 +431,7 @@ export function CourseCard({
   lock,
   part = null,
   bestTally = null,
+  courseLecturers,
   closedParts = {},
   wholeOpen = true,
   viewOnly = false,
@@ -446,6 +448,9 @@ export function CourseCard({
   part?: PartFocus | null;
   // The votes for the best lecturer; only the page of a course taught in parallel passes it.
   bestTally?: BestLecturerTally | null;
+  // Every lecturer of the course, to name the student's best lecturer when this page does not list them (a part
+  // page: the vote is for the whole course). Defaults to the sheet's lecturers.
+  courseLecturers?: { id: string; name: string }[];
   // The parts that cannot be rated yet, as part id to the day they open (null when not known). Empty: every
   // part is open, and the card is as it always was.
   closedParts?: Readonly<Record<string, string | null>>;
@@ -473,27 +478,19 @@ export function CourseCard({
   // The lecturers the student says taught them; the ones they rated before start ticked. The values
   // stay in `rating` when one is unticked.
   // On a course taught in parallel it holds only the further ("own") lecturers; the best one is `best`.
-  const parallel = course.taughtInParallel === true && part === null;
+  const parallel = course.taughtInParallel === true;
   // Only the open parts can be rated, and only a lecturer of an open part can be rated until the whole course
   // is open; once it is, these are the plain `parts` and `sheet.professors`.
   const openParts = parts.filter((p) => !(p.id in closedParts));
   // The page counts the same list for the lock (lib/course-parts.ts).
   const offered = dialogLecturers(sheet.professors, parts, closedParts, wholeOpen);
   const lecturerIds = offered.map((p) => p.id);
-  const [best, setBest] = useState<string | null>(() =>
-    parallel ? initialBest(lecturerIds, ownRating.best) : null,
-  );
-  const [chosen, setChosen] = useState<Set<string>>(() => {
-    const ids = lecturerIds;
-    const rated = Object.keys(ownRating.professors);
-    return parallel ? initialOwn(ids, rated, initialBest(ids, ownRating.best)) : initialChoice(ids, rated);
-  });
+  const openPartIds = openParts.map((p) => p.id);
+  const [best, setBest] = useState<string | null>(() => dialogStart(ownRating, lecturerIds, openPartIds, parallel).best);
+  const [chosen, setChosen] = useState<Set<string>>(() => dialogStart(ownRating, lecturerIds, openPartIds, parallel).chosen);
   // The parts the student took, for a course with parts; the ones they rated before start ticked.
-  const [chosenParts, setChosenParts] = useState<Set<string>>(() =>
-    initialPartChoice(
-      openParts.map((p) => p.id),
-      Object.keys(ownRating.parts),
-    ),
+  const [chosenParts, setChosenParts] = useState<Set<string>>(
+    () => dialogStart(ownRating, lecturerIds, openPartIds, parallel).chosenParts,
   );
   const [pending, startPosting] = useTransition();
   const router = useRouter();
@@ -537,6 +534,32 @@ export function CourseCard({
   };
   // The choice the rating was posted for, so the ready message never shows for another one.
   const [submittedFor, setSubmittedFor] = useState<string | null>(null);
+  // A page the student left stays mounted (cacheComponents), and comes back with the saved rating the server
+  // holds now. On a course whose parts have pages of their own the lecturer ratings and the best lecturer are
+  // shared, so they may have been changed on another part's page: the state then starts again from the saved
+  // rating, or this page would post the old values back. Followed during rendering, as React advises for
+  // state that follows a prop (see followSavedRating for when the state is kept).
+  const [seenRating, setSeenRating] = useState(ownRating);
+  if (savedRatingSignature(seenRating) !== savedRatingSignature(ownRating)) {
+    setSeenRating(ownRating);
+    const next = followSavedRating({
+      previous: seenRating,
+      next: ownRating,
+      current: { rating, best, chosen, chosenParts },
+      dialogOpen: rateOpen,
+      lecturerIds,
+      partIds: openPartIds,
+      parallel,
+    });
+    if (next !== null) {
+      setRating(next.rating);
+      setBest(next.best);
+      setChosen(next.chosen);
+      setChosenParts(next.chosenParts);
+      setSubmittedFor(null);
+      setFailure(null);
+    }
+  }
   const card = useRef<HTMLElement>(null);
   // Hidden start states (bars, tips) apply only once this runs, so no JavaScript shows the final
   // state. A layout effect, so it runs in the same frame as the in-view check of the blocks and
@@ -919,7 +942,7 @@ export function CourseCard({
         )}
 
         {parallel && bestTally && (
-          <BestLecturer tally={bestTally} mine={ownRating.best} lecturers={sheet.professors} />
+          <BestLecturer tally={bestTally} mine={ownRating.best} lecturers={courseLecturers ?? sheet.professors} />
         )}
 
         {professor && (
@@ -1045,6 +1068,12 @@ export function CourseCard({
                     (key) => `rate-${key}`,
                   )
                 )}
+                {/* Only in the best-lecturer mode: a course not taught in parallel looks as it always did. */}
+                {parallel && part?.sharesLecturers && (
+                  <p className={`${styles.keptOut} ${styles.caption}`}>
+                    Your lecturer ratings count for all of {course.name}, on every part&apos;s page.
+                  </p>
+                )}
                 {parallel ? (
                   <ParallelLecturerColumns
                     lecturers={offered}
@@ -1053,6 +1082,7 @@ export function CourseCard({
                     own={chosen}
                     onToggleOwn={toggleLecturer}
                     savedBest={ownRating.best}
+                    named={courseLecturers}
                     rating={rating}
                     onRate={set}
                   />

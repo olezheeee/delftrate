@@ -8,9 +8,10 @@ import { requireProfile } from "@/lib/auth/session";
 import { formatViewAs, getViewAs } from "@/lib/auth/view-as";
 import { dialogLecturers } from "@/lib/course-parts";
 import { withStartProfessor } from "@/lib/course-sheet";
-import { getCourseSheet, getOwnRating } from "@/lib/course-sheet-data";
+import { getCourseSheet, getOwnBest, getOwnRating } from "@/lib/course-sheet-data";
 import { partOpenings, ratingLock, type OwnRating } from "@/lib/rating";
 import { partForProfessor, partPagePath, partsHaveOwnPages } from "@/lib/part-pages";
+import { sameLecturers } from "@/lib/part-sheet";
 import { getCourseMaterial } from "@/lib/resources-data";
 import { CourseCard } from "./CourseCard";
 import { bookletSummary } from "./booklet-summary";
@@ -70,18 +71,32 @@ async function Course({
   }
   const found = await getCourseSheet(code);
   if (!found) notFound();
-  if (partsHaveOwnPages(found.parts)) {
+  if (partsHaveOwnPages(found.course.code, found.parts)) {
     // A lecturer link opens the page of the part that lecturer teaches.
     const own = partForProfessor(found.parts, professor);
     if (own && typeof professor === "string") {
       redirect(`${partPagePath(found.course.code, own.name)}?professor=${encodeURIComponent(professor)}`);
     }
-    // Parts are rated on their own pages, so the student's own rating is not read here.
-    const material = await getCourseMaterial(found.course.code);
+    // Parts are rated on their own pages, so the student's own rating is not read here, except their best
+    // lecturer, which is for the whole course and is marked in the chart. Viewing as another student: not theirs to see.
+    // A failed read only leaves out the mark (getOwnBest logs it).
+    const [material, mine] = await Promise.all([
+      getCourseMaterial(found.course.code),
+      found.best !== null && !view ? getOwnBest(found.course.id, user.id) : null,
+    ]);
     return (
       <>
         <ViewAsSync view={view ? formatViewAs(view) : ""} />
-        <PartIndex course={found.course} parts={found.parts} resources={material.resources} booklets={bookletSummary(material)} />
+        <PartIndex
+          course={found.course}
+          parts={found.parts}
+          resources={material.resources}
+          booklets={bookletSummary(material)}
+          best={found.best}
+          mine={mine}
+          lecturers={found.sheet.professors}
+          sharedLecturers={sameLecturers(found.parts)}
+        />
       </>
     );
   }

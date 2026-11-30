@@ -22,6 +22,16 @@ export interface Course {
   parts: CoursePart[]; // [] when the file has no parts; otherwise in file order
 }
 
+// A copy of PAGES_ACROSS_QUARTERS and partsHaveOwnPages in lib/part-pages.ts, because this file may only import
+// node: built-ins. Keep the two the same: lib/courseImport/schema.test.ts checks that they agree.
+export const PAGES_ACROSS_QUARTERS: ReadonlySet<string> = new Set(["WI1421LR"]);
+
+// Whether a course's parts have a page each: at least 2 parts, all in one quarter or the code in the list above.
+export function partsHaveOwnPages(code: string, parts: readonly { quarter: number }[]): boolean {
+  if (parts.length < 2) return false;
+  return parts.every((part) => part.quarter === parts[0].quarter) || PAGES_ACROSS_QUARTERS.has(code);
+}
+
 export interface CoursePart {
   name: string; // normalised
   quarter: number; // 1-4, one of the course's quarters
@@ -315,12 +325,15 @@ function validateCourse(
     if (professors.length < 2) {
       fail("taughtInParallel needs at least 2 professors");
     }
-    // Mirrors partsHaveOwnPages in lib/part-pages.ts (not imported: this file may only import
-    // node: built-ins). Parts that all sit in one quarter are separate subjects with pages of
-    // their own, so a "best lecturer" vote for the whole course would have no clear meaning.
-    if (parts.length >= 2 && parts.every((part) => part.quarter === parts[0].quarter)) {
+    // The best lecturer vote is for the whole course and is shown on every part's page, so where the parts
+    // have pages of their own each part must list every lecturer of the course (compared as sets). Parts
+    // rated together on the course page (in different quarters, Physics-like) need no such rule.
+    if (
+      partsHaveOwnPages(code, parts) &&
+      parts.some((part) => !professors.every((name) => part.professors.includes(name)))
+    ) {
       fail(
-        "taughtInParallel cannot be used on a course whose parts are all in one quarter (those parts have pages of their own)",
+        "taughtInParallel on a course whose parts have pages of their own (all in one quarter, or listed in PAGES_ACROSS_QUARTERS) needs every part to list every professor of the course (the best lecturer vote is for the whole course)",
       );
     }
   }

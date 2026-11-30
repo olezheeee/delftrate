@@ -341,6 +341,61 @@ export function layoutCalendar(courses: CalendarCourse[]): CalendarLayout {
   return { rows, blocks: placed, columnsPerQuarter, electives };
 }
 
+// The part tiles of one course in a block, as one stretch for the line under them. `row` is the row
+// the tiles end in. Only when every part tile of the course has the same row and height and no other
+// tile of the block lies in those rows between the first and the last; sorted by column.
+export type PartLine = { code: string; name: string; parts: number; row: number; column: number; span: number };
+
+export function partLines(block: CalendarBlock): PartLine[] {
+  const byCourse = new Map<string, Placed<CalendarTile>[]>();
+  for (const tile of block.tiles) {
+    if (!tile.item.part) continue;
+    byCourse.set(tile.item.course.code, [...(byCourse.get(tile.item.course.code) ?? []), tile]);
+  }
+  const lines: PartLine[] = [];
+  for (const [code, parts] of byCourse) {
+    const { row, height } = parts[0];
+    // Parts in different rows would need a line that bends, so such a course gets none.
+    if (parts.some((p) => p.row !== row || p.height !== height)) continue;
+    const column = Math.min(...parts.map((p) => p.column));
+    const end = Math.max(...parts.map((p) => p.column + p.span));
+    // A tile of another course inside the stretch would sit on top of the line's reach.
+    const crossed = block.tiles.some(
+      (t) =>
+        t.item.course.code !== code &&
+        t.row < row + height &&
+        row < t.row + t.height &&
+        t.column < end &&
+        column < t.column + t.span,
+    );
+    if (crossed) continue;
+    lines.push({ code, name: parts[0].item.course.name, parts: parts.length, row: row + height - 1, column, span: end - column });
+  }
+  return lines.sort((a, b) => a.column - b.column || a.row - b.row);
+}
+
+// The rows of a block's inner grid with a line row after each row that has a line.
+// template: per tile row "minmax(min-content, 1fr)", followed by " auto" when a line follows it.
+// tiles[i]: "start / end" for block.tiles[i]; lines[i]: the grid row of lines[i].
+export type BlockRows = { template: string; tiles: string[]; lines: string[] };
+
+export function blockRows(block: CalendarBlock, lines: readonly PartLine[]): BlockRows {
+  const total = Math.max(0, ...block.tiles.map((t) => t.row + t.height));
+  const after = new Set(lines.map((l) => l.row));
+  // The grid line a tile row starts at: one more for every line row above it.
+  const lineOf = (row: number) => row + 1 + [...after].filter((a) => a < row).length;
+  const template = Array.from({ length: total }, (_, r) => "minmax(min-content, 1fr)" + (after.has(r) ? " auto" : "")).join(" ");
+  const tiles = block.tiles.map((t) => {
+    const bottom = t.row + t.height - 1;
+    let end = lineOf(bottom) + 1;
+    // A tile beside the line stretches down through the line's row, so no gap opens next to it.
+    const under = lines.some((l) => l.row === bottom && l.column < t.column + t.span && t.column < l.column + l.span);
+    if (after.has(bottom) && !under) end += 1;
+    return `${lineOf(t.row)} / ${end}`;
+  });
+  return { template, tiles, lines: lines.map((l) => String(lineOf(l.row) + 1)) };
+}
+
 // A narrow part tile (a quarter split in 3 on a phone) cannot always hold a long word, and the
 // browser does not hyphenate a word with a capital, so it would break anywhere ("Aerodyna|mics").
 // This puts one soft hyphen into every word of 10 letters or more, for the name the eye sees
@@ -382,7 +437,7 @@ export function courseHref(code: string, signedIn: boolean): string {
 // any other tile opens the course. Signed out, through the login page, as courseHref.
 export function tileHref(course: CalendarCourse, part: CalendarPart | null, signedIn: boolean): string {
   const path =
-    part && partsHaveOwnPages(course.parts ?? [])
+    part && partsHaveOwnPages(course.code, course.parts ?? [])
       ? partPagePath(course.code, part.name)
       : `/courses/${encodeURIComponent(course.code)}`;
   return signedIn ? path : `/login?next=${encodeURIComponent(path)}`;

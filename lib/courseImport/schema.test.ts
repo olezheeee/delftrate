@@ -2,7 +2,8 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadCourseFiles, validateCourseFiles } from "./schema";
+import * as partPages from "../part-pages";
+import { loadCourseFiles, PAGES_ACROSS_QUARTERS, partsHaveOwnPages, validateCourseFiles } from "./schema";
 
 function course(overrides: Record<string, unknown> = {}) {
   return {
@@ -209,20 +210,35 @@ describe("validateCourseFiles", () => {
         /taughtInParallel needs at least 2 professors/,
       );
     });
-    it("refuses a course whose parts are all in one quarter", () => {
-      const parts = [part("Part A", 1), part("Part B", 1)];
+    it("refuses a course with parts that do not each list every professor", () => {
+      // Intro-like: each part has its own lecturer, so a vote for the whole course has no clear meaning.
+      const parts = [
+        { name: "Part A", quarter: 1, professors: [twoProfessors[0]] },
+        { name: "Part B", quarter: 1, professors: [twoProfessors[1]] },
+      ];
       expect(
         check(file([course({ taughtInParallel: true, professors: twoProfessors, parts })])).errors.join(),
-      ).toMatch(/taughtInParallel cannot be used on a course whose parts are all in one quarter/);
+      ).toMatch(/taughtInParallel on a course whose parts have pages of their own .* needs every part to list every professor of the course/);
+    });
+    it("accepts parts in one quarter when each lists every professor", () => {
+      const parts = [part("Part A", 1), part("Part B", 1)];
+      const result = check(file([course({ taughtInParallel: true, professors: twoProfessors, parts })]));
+      expect(result.errors).toEqual([]);
+      expect(result.courses[0].taughtInParallel).toBe(true);
     });
     it("adds no professor count error when the professors themselves are invalid", () => {
       const errors = check(file([course({ taughtInParallel: true, professors: "A" })])).errors.join("\n");
       expect(errors).toMatch(/professors must be/);
       expect(errors).not.toMatch(/taughtInParallel/);
     });
-    it("does not judge the quarters when a part was dropped by validation", () => {
-      // The mistyped Q2 part is refused on its own, so the two Q1 parts must not read as "all in one quarter".
-      const parts = [part("Part A", 1), part("Part B", 1), { name: "Part C", quarter: "2", professors: twoProfessors }];
+    it("does not judge the parts when a part was dropped by validation", () => {
+      // The mistyped Q2 part is refused on its own, so the course must not also be judged on the parts that are left
+      // (which, each with one lecturer, would otherwise be refused for taughtInParallel).
+      const parts = [
+        { name: "Part A", quarter: 1, professors: [twoProfessors[0]] },
+        { name: "Part B", quarter: 1, professors: [twoProfessors[1]] },
+        { name: "Part C", quarter: "2", professors: twoProfessors },
+      ];
       const errors = check(file([course({ taughtInParallel: true, professors: twoProfessors, parts })])).errors.join("\n");
       expect(errors).toMatch(/quarter must be an integer/);
       expect(errors).not.toMatch(/taughtInParallel/);
@@ -232,6 +248,24 @@ describe("validateCourseFiles", () => {
       const result = check(file([course({ taughtInParallel: true, professors: twoProfessors, parts })]));
       expect(result.errors).toEqual([]);
       expect(result.courses[0].taughtInParallel).toBe(true);
+    });
+    it("accepts parts in different quarters that share the course page, without every professor in each", () => {
+      const parts = [
+        { name: "Part A", quarter: 1, professors: [twoProfessors[0]] },
+        { name: "Part B", quarter: 2, professors: [twoProfessors[1]] },
+      ];
+      const result = check(file([course({ taughtInParallel: true, professors: twoProfessors, parts })]));
+      expect(result.errors).toEqual([]);
+      expect(result.courses[0].taughtInParallel).toBe(true);
+    });
+    it("refuses parts in different quarters without every professor in each when the code has part pages", () => {
+      const parts = [
+        { name: "Calculus 1A", quarter: 1, professors: [twoProfessors[0]] },
+        { name: "Calculus 1B", quarter: 2, professors: [twoProfessors[1]] },
+      ];
+      expect(
+        check(file([course({ code: "WI1421LR", taughtInParallel: true, professors: twoProfessors, parts })])).errors.join(),
+      ).toMatch(/needs every part to list every professor of the course/);
     });
   });
 
@@ -489,5 +523,21 @@ describe("loadCourseFiles", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("the copy of the part pages rule", () => {
+  it("lists the same courses as lib/part-pages.ts", () => {
+    expect([...PAGES_ACROSS_QUARTERS].sort()).toEqual([...partPages.PAGES_ACROSS_QUARTERS].sort());
+  });
+  it("judges the same as lib/part-pages.ts", () => {
+    const cases: [string, { quarter: number }[]][] = [
+      ["AE1110-I", [{ quarter: 1 }, { quarter: 1 }]],
+      ["WI1421LR", [{ quarter: 1 }, { quarter: 2 }]],
+      ["AE1240", [{ quarter: 1 }, { quarter: 2 }]],
+      ["AE1110-I", [{ quarter: 1 }]],
+      ["AE1110-I", []],
+    ];
+    for (const [code, parts] of cases) expect(partsHaveOwnPages(code, parts)).toBe(partPages.partsHaveOwnPages(code, parts));
   });
 });

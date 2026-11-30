@@ -16,6 +16,7 @@ export function ParallelLecturerColumns({
   own,
   onToggleOwn,
   savedBest,
+  named,
   rating,
   onRate,
 }: {
@@ -27,6 +28,8 @@ export function ParallelLecturerColumns({
   onToggleOwn: (id: string) => void;
   /** The best lecturer of the student's saved rating, if any. */
   savedBest: string | null;
+  /** Every lecturer of the course, to name a saved best lecturer this page does not offer (a part page). Defaults to `lecturers`. */
+  named?: Lecturer[];
   rating: Readonly<Record<string, number>>;
   /** Null puts that control back to not rated (a touch drag the browser cancelled to scroll). */
   onRate: (key: string) => (value: number | null) => void;
@@ -38,7 +41,7 @@ export function ParallelLecturerColumns({
   if (lecturers.length === 0) return null;
 
   const bestLecturer = lecturers.find((lecturer) => lecturer.id === best);
-  const savedLecturer = lecturers.find((lecturer) => lecturer.id === savedBest);
+  const savedLecturer = (named ?? lecturers).find((lecturer) => lecturer.id === savedBest);
   // Say it when posting moves the "best" mark to someone else, so it is not a surprise.
   const changed = bestLecturer && savedLecturer && savedLecturer.id !== bestLecturer.id;
   const others = lecturers.filter((lecturer) => lecturer.id !== best);

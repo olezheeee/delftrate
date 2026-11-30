@@ -160,6 +160,23 @@ describe("rateStates", () => {
     expect(Object.values(run([course({ parts, quarters: [1, 2], professorCount: 2 })]))).toEqual(["open", "open"]);
   });
 
+  it("counts the lecturers of each Calculus I part, because those parts have pages of their own", () => {
+    const parts = [
+      { id: "p1", name: "Calculus 1A", quarter: 1, lecturerIds: ["l1"] },
+      { id: "p2", name: "Calculus 1B", quarter: 2, lecturerIds: ["l1", "l2"] },
+    ];
+    // The count the dialog offers is the part's own lecturers, so a part with none open stays closed.
+    const states = run([course({ code: "WI1421LR", quarters: [1, 2], parts, professorCount: 2 })], { today: "2027-02-01" });
+    expect(states).toEqual({
+      [partScoreKey("WI1421LR", "Calculus 1A")]: "open",
+      [partScoreKey("WI1421LR", "Calculus 1B")]: "open",
+    });
+    const noLecturer = parts.map((part) => (part.id === "p2" ? { ...part, lecturerIds: [] } : part));
+    expect(run([course({ code: "WI1421LR", quarters: [1, 2], parts: noLecturer, professorCount: 2 })], { today: "2027-02-01" })).toEqual({
+      [partScoreKey("WI1421LR", "Calculus 1A")]: "open",
+    });
+  });
+
   it("judges a student of an older cohort by the previous course", () => {
     // New course in year 1 Q4, first taken by cohort 2026; a year-2 student took the old one in Q1.
     const states = run(
