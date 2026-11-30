@@ -36,6 +36,19 @@ async function addCourse(
   ]);
 }
 
+// Two parts (separate exams) for a course, both in its first quarter. Returns their ids.
+const parts: Record<string, string[]> = {};
+async function addParts(code: string): Promise<void> {
+  parts[code] = [];
+  for (const [position, name] of ["A", "B"].entries()) {
+    const { rows } = await db.query<{ id: string }>(
+      "insert into public.course_parts (course_id, name, position, quarter) values ($1, $2, $3, 1) returning id",
+      [courses[code], name, position + 1],
+    );
+    parts[code].push(rows[0].id);
+  }
+}
+
 // What submit_rating checks after the programme: one call, null when rateable.
 async function reason(code: string, today: string, user: string = student): Promise<string | null> {
   const { rows } = await db.query<{ r: string | null }>(
@@ -73,6 +86,11 @@ beforeAll(async () => {
   // Algorithm Design: new in 2026 (year 2, Q1), was CSE2310 (year 2, Q2).
   await addCourse("CSE21B", 2, [1], 2026, { code: "CSE2310", year: 2, quarters: [2] });
   await addCourse("ELEC", 3, [], null, null, true);
+  // Courses with parts: of an earlier year, of a later year, and new in the 2026 curriculum.
+  await addCourse("P1", 1, [1]);
+  await addCourse("P3", 3, [1]);
+  await addCourse("PNEW", 1, [1], 2026);
+  for (const code of ["P1", "P3", "PNEW"]) await addParts(code);
 });
 
 afterAll(async () => {
@@ -271,5 +289,58 @@ describe("submit_rating", () => {
   });
   it("refuses a same-year course with no quarters", async () => {
     await expect(rate("NONE")).rejects.toMatchObject({ code: "42501" });
+  });
+});
+
+describe("submit_part_rating", () => {
+  const rateParts = (code: string, user: string = student) =>
+    as(db, user, (tx) =>
+      tx.query(
+        "select public.submit_part_rating($1, $2, $3::uuid[], '{5,5}'::numeric[], '{5,5}'::numeric[], '{5,5}'::numeric[], 5, 5, 5)",
+        [courses[code], professor, parts[code]],
+      ),
+    );
+
+  it("saves the parts of a course of an earlier year", async () => {
+    await rateParts("P1");
+    const { rows } = await db.query("select 1 from public.part_ratings where user_id = $1 and course_id = $2", [
+      student,
+      courses.P1,
+    ]);
+    expect(rows).toHaveLength(2);
+  });
+  it("refuses the parts of a course that has not finished", async () => {
+    await expect(rateParts("P3")).rejects.toMatchObject({
+      code: "42501",
+      message: expect.stringMatching(/once it has finished/),
+    });
+  });
+  it("refuses the parts of a course of another curriculum, with the curriculum message", async () => {
+    await expect(rateParts("PNEW")).rejects.toMatchObject({
+      code: "42501",
+      message: expect.stringMatching(/own curriculum/),
+    });
+  });
+  it("still refuses another programme first", async () => {
+    const ae = await createUser(db, { programme: "AE", year: 3 });
+    await expect(rateParts("P1", ae)).rejects.toMatchObject({
+      code: "42501",
+      message: expect.stringMatching(/own programme/),
+    });
+  });
+});
+
+describe("submit_rating on a course with parts", () => {
+  it("still says the course is rated per part", async () => {
+    await expect(rate("P1")).rejects.toMatchObject({
+      code: "22023",
+      message: expect.stringMatching(/rated per part/),
+    });
+  });
+  it("gives the rateable reason first when the course has not finished", async () => {
+    await expect(rate("P3")).rejects.toMatchObject({
+      code: "42501",
+      message: expect.stringMatching(/once it has finished/),
+    });
   });
 });

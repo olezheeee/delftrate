@@ -21,8 +21,9 @@
 -- Signed-in users read courses with the table-wide grant, so they see the new columns.
 --
 -- There is one decision point for a rating: private.course_rateable_for, used by
--- submit_rating. private.course_finished_for (migration 1) stays as it was, for the ones
--- that need the plain rule.
+-- submit_rating and submit_part_rating. private.course_finished_for
+-- (20261130230001_rate_only_finished_courses.sql) stays as it was, for the ones that need
+-- the plain rule.
 --
 -- A student can no longer change their own year. The rating rules trust profiles.year, and
 -- the access rules of the first release let a user update it through the API:
@@ -131,9 +132,10 @@ $$;
 revoke execute on function private.finished_for_year(smallint, smallint[], smallint, date) from public;
 revoke execute on function private.course_rateable_for(uuid, uuid, date) from public;
 
--- Same as before, with the cohort rule: after the programme check, one call decides whether the
--- course is rateable for this student today, and says why not. A student who will never be
--- allowed (curriculum) is not told to wait. This replaces the finished check of migration 1.
+-- submit_rating as migration 20261130220002 left it (with its "rated per part" check), and the
+-- rateable rule: after the programme check, one call decides whether the course is rateable
+-- for this student today, and says why not. A student who will never be allowed (curriculum)
+-- is not told to wait. The grants of the function are kept by create or replace.
 create or replace function public.submit_rating(
   p_course_id uuid,
   p_professor_id uuid,
@@ -190,6 +192,10 @@ begin
     raise exception 'You can rate this course once it has finished.' using errcode = '42501';
   end if;
 
+  if exists (select 1 from public.course_parts cp where cp.course_id = p_course_id) then
+    raise exception 'This course is rated per part.' using errcode = '22023';
+  end if;
+
   -- A hidden professor gets the same answer as one who does not teach the course, so the
   -- message does not reveal that the professor exists.
   if not exists (
@@ -224,5 +230,146 @@ begin
     updated_at = now();
 end;
 $$;
-grant execute on function public.submit_rating(uuid, uuid, numeric, numeric, numeric, numeric, numeric, numeric)
-  to authenticated;
+
+-- submit_part_rating as migration 20261130220002 made it (migration 20261130220003 does not
+-- change it), with the same rateable rule in the same place. A course with parts is judged by
+-- the course's own year, quarters, first_cohort and predecessor, like any other course: the
+-- quarters of its parts are not used, so a student rates all parts of a course once the
+-- whole course has finished for them, not each part after its own exam. The grants are kept.
+create or replace function public.submit_part_rating(
+  p_course_id uuid,
+  p_professor_id uuid,
+  p_part_ids uuid[],
+  p_difficulty numeric[],
+  p_exam_level numeric[],
+  p_interest numeric[],
+  p_engagement numeric,
+  p_understanding numeric,
+  p_approachability numeric
+) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_scalars numeric[] := array[p_engagement, p_understanding, p_approachability];
+  v_reason text;
+begin
+  if v_user is null then
+    raise exception 'Sign in to rate a course.' using errcode = '42501';
+  end if;
+
+  if p_course_id is null or p_professor_id is null
+     or p_part_ids is null or p_difficulty is null or p_exam_level is null
+     or p_interest is null
+     or array_position(v_scalars, null) is not null
+     or cardinality(p_part_ids) = 0
+     or array_ndims(p_part_ids) is distinct from 1
+     or array_ndims(p_difficulty) is distinct from 1
+     or array_ndims(p_exam_level) is distinct from 1
+     or array_ndims(p_interest) is distinct from 1
+     or cardinality(p_difficulty) <> cardinality(p_part_ids)
+     or cardinality(p_exam_level) <> cardinality(p_part_ids)
+     or cardinality(p_interest) <> cardinality(p_part_ids)
+     or array_position(p_part_ids, null) is not null
+     or array_position(p_difficulty, null) is not null
+     or array_position(p_exam_level, null) is not null
+     or array_position(p_interest, null) is not null then
+    raise exception 'A rating needs a course, a professor, at least one part and all values.'
+      using errcode = '23502';
+  end if;
+
+  if (select count(distinct x) from unnest(p_part_ids) as x) <> cardinality(p_part_ids) then
+    raise exception 'Each part may appear once in a rating.' using errcode = '22023';
+  end if;
+
+  if exists (
+       select 1 from unnest(v_scalars || p_difficulty || p_exam_level || p_interest) as v
+       where not private.is_rating_value(v)
+     ) then
+    raise exception 'Every value must be between 0 and 10, in steps of 0.5.'
+      using errcode = '23514';
+  end if;
+
+  if not exists (
+    select 1
+    from public.courses c
+    join public.profiles u on u.programme_id = c.programme_id
+    where c.id = p_course_id and u.id = v_user
+  ) then
+    raise exception 'You can rate only courses of your own programme.'
+      using errcode = '42501';
+  end if;
+
+  -- Today's date in Amsterdam decides; see private.course_rateable_for.
+  v_reason := private.course_rateable_for(
+    p_course_id, v_user, (now() at time zone 'Europe/Amsterdam')::date
+  );
+  if v_reason = 'curriculum' then
+    raise exception 'You can rate only courses of your own curriculum.' using errcode = '42501';
+  elsif v_reason is not null then
+    raise exception 'You can rate this course once it has finished.' using errcode = '42501';
+  end if;
+
+  -- One student's posts wait for each other, so the mean below always sees all their parts.
+  perform 1 from public.profiles where id = v_user for no key update;
+
+  -- A hidden professor gets the same answer as one who does not teach the course, so the
+  -- message does not reveal that the professor exists.
+  if not exists (
+    select 1
+    from public.course_professors cp
+    join public.professors pr on pr.id = cp.professor_id
+    where cp.course_id = p_course_id
+      and cp.professor_id = p_professor_id
+      and not pr.hidden
+  ) then
+    raise exception 'This professor does not teach this course.' using errcode = '23503';
+  end if;
+
+  if (
+    select count(*) from public.course_parts cp
+    where cp.course_id = p_course_id and cp.id = any (p_part_ids)
+  ) <> cardinality(p_part_ids) then
+    raise exception 'This part does not belong to this course.' using errcode = '23503';
+  end if;
+
+  insert into public.part_ratings as r
+    (user_id, part_id, course_id, difficulty, exam_level, interest)
+  select v_user, x.part_id, p_course_id, x.difficulty, x.exam_level, x.interest
+  from unnest(p_part_ids, p_difficulty, p_exam_level, p_interest)
+    as x(part_id, difficulty, exam_level, interest)
+  on conflict (user_id, part_id) do update set
+    difficulty = excluded.difficulty,
+    exam_level = excluded.exam_level,
+    interest = excluded.interest,
+    updated_at = now();
+
+  -- The course-level rating: the mean over all of the student's part ratings of the course,
+  -- rounded half up to the nearest 0.5.
+  insert into public.subject_ratings as r
+    (user_id, course_id, difficulty, exam_level, interest)
+  select
+    v_user, p_course_id,
+    round(avg(pr.difficulty) * 2) / 2,
+    round(avg(pr.exam_level) * 2) / 2,
+    round(avg(pr.interest) * 2) / 2
+  from public.part_ratings pr
+  where pr.user_id = v_user and pr.course_id = p_course_id
+  on conflict (user_id, course_id) do update set
+    difficulty = excluded.difficulty,
+    exam_level = excluded.exam_level,
+    interest = excluded.interest,
+    updated_at = now();
+
+  insert into public.professor_ratings as r
+    (user_id, course_id, professor_id, engagement, understanding, approachability)
+  values
+    (v_user, p_course_id, p_professor_id, p_engagement, p_understanding, p_approachability)
+  on conflict (user_id, course_id, professor_id) do update set
+    engagement = excluded.engagement,
+    understanding = excluded.understanding,
+    approachability = excluded.approachability,
+    updated_at = now();
+end;
+$$;

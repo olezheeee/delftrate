@@ -4,6 +4,9 @@
 -- through the profile every subject rating and every professor rating the user gave. The
 -- scores and vote counts of the courses drop accordingly, and the vote counts in
 -- private.rating_counts count the deleted values as gone (their triggers fire on the cascade).
+-- The part ratings of the user (20261130220002_part_ratings.sql) go through the profile too.
+-- Their delete trigger (20261130220003_part_ratings_on_delete.sql) writes nothing back for a
+-- profile that is being deleted, so it does not get in the way.
 --
 -- The only other column that points at a user is changed_by in the change logs of manual
 -- votes and professor visibility. Both are already "on delete set null", so a deleted admin

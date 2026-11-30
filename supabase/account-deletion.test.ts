@@ -71,6 +71,44 @@ describe("delete_own_account()", () => {
     expect(await count("public.professor_ratings", stayer)).toBe(1);
   });
 
+  it("removes the part ratings of the user, and leaves those of others and their course ratings", async () => {
+    // A second course, with two parts, rated per part by both students.
+    const split = await one<string>(
+      "insert into public.courses (code, name, programme_id, year) values ('CSE2', 'Physics', 'CSE', 1) returning id",
+    );
+    await db.query("insert into public.course_professors (course_id, professor_id) values ($1, $2)", [split, ada]);
+    const part = (name: string, position: number) =>
+      one<string>(
+        "insert into public.course_parts (course_id, name, position, quarter) values ($1, $2, $3, 1) returning id",
+        [split, name, position],
+      );
+    const parts = [await part("A", 1), await part("B", 2)];
+    const ratePart = (userId: string, value: number) =>
+      rows(
+        userId,
+        "select public.submit_part_rating($1, $2, $3::uuid[], $4::numeric[], $4::numeric[], $4::numeric[], 5, 5, 5)",
+        [split, ada, parts, [value, value]],
+      );
+    await ratePart(leaver, 3);
+    await ratePart(stayer, 7);
+    expect(await count("public.part_ratings")).toBe(4);
+
+    // The delete trigger of part_ratings runs on the cascade and must not stop the delete.
+    await deleteAccount(leaver);
+
+    expect(await count("auth.users", leaver)).toBe(0);
+    expect(await count("public.part_ratings", leaver)).toBe(0);
+    expect(await count("public.subject_ratings", leaver)).toBe(0);
+    expect(await count("public.part_ratings", stayer)).toBe(2);
+    const kept = (
+      await db.query<Row>("select difficulty from public.subject_ratings where user_id = $1 and course_id = $2", [
+        stayer,
+        split,
+      ])
+    ).rows;
+    expect(kept.map((r) => Number(r.difficulty))).toEqual([7]);
+  });
+
   it("removes the leaver's entries from the Supabase audit log, and only theirs", async () => {
     // The test database has no Supabase audit log, so make a minimal one when it is missing.
     await db.exec(`create table if not exists auth.audit_log_entries (
