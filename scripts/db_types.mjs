@@ -24,6 +24,20 @@ const NULLABLE = {
   course_vote_distribution: ["professor_id"],
   course_subject_stats: ["difficulty", "exam_level", "interest"],
   course_professor_stats: ["engagement", "understanding", "approachability"],
+  // One list of two logs: each kind leaves the other's columns empty, and the admin, course
+  // or professor of a line may have been removed since.
+  admin_change_log: [
+    "changed_by_email",
+    "course_id",
+    "course_code",
+    "professor_id",
+    "professor_name",
+    "criterion",
+    "value",
+    "old_count",
+    "new_count",
+    "hidden",
+  ],
 };
 
 function fail(message) {
@@ -48,7 +62,9 @@ for (const [fn, columns] of Object.entries(NULLABLE)) {
   if (!block) fail(`The function ${fn} is missing from the generated types.`);
   let fixed = block[0];
   for (const column of columns) {
-    const line = new RegExp(`(\\n\\s+${column}: (?:number|string))(?! \\| null)`);
+    // A plain type, or an enum such as Database["public"]["Enums"]["criterion"]. The whole
+    // type must end the line, so " | null" is never put inside the enum's brackets.
+    const line = new RegExp(`(\\n\\s+${column}: (?:number|string|boolean|Database(?:\\["\\w+"\\])+))(?=\\r?\\n)`);
     if (!line.test(fixed)) fail(`The column ${column} of ${fn} is not where it was expected.`);
     fixed = fixed.replace(line, "$1 | null");
   }

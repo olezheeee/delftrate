@@ -56,7 +56,9 @@ function rate(userId: string | null, course: string, professor: string, values: 
   ]);
 }
 
-function setManualVotes(
+// Saves a count the way an up-to-date editor does: with the count that is stored now as the
+// expected one. The refusal of a stale count is tested in admin.test.ts.
+async function setManualVotes(
   userId: string | null,
   course: string,
   professor: string | null,
@@ -64,10 +66,14 @@ function setManualVotes(
   value: number,
   count: number,
 ) {
+  const { rows: found } = await db.query<{ count: number }>(
+    "select count from public.manual_votes where course_id = $1 and professor_id is not distinct from $2 and criterion = $3 and value = $4",
+    [course, professor, criterion, value],
+  );
   return rows(
     userId,
-    "select public.set_manual_votes(p_course_id => $1, p_professor_id => $2, p_criterion => $3, p_value => $4, p_count => $5)",
-    [course, professor, criterion, value, count],
+    "select public.set_manual_votes(p_course_id => $1, p_professor_id => $2, p_criterion => $3, p_value => $4, p_expected_count => $5, p_count => $6)",
+    [course, professor, criterion, value, found[0]?.count ?? 0, count],
   );
 }
 
@@ -465,8 +471,8 @@ describe("manual votes", () => {
 
     expect(await rows(student, "select * from public.manual_votes")).toEqual([]);
     expect(await rows(student, "select * from public.manual_vote_changes")).toEqual([]);
-    await expect(setManualVotes(student, cse, null, "difficulty", 5, 0)).rejects.toThrow(/row-level security/);
-    await expect(setManualVotes(student, cse, null, "interest", 5, 10)).rejects.toThrow(/row-level security/);
+    await expect(setManualVotes(student, cse, null, "difficulty", 5, 0)).rejects.toThrow(/Only admins/);
+    await expect(setManualVotes(student, cse, null, "interest", 5, 10)).rejects.toThrow(/Only admins/);
     await expect(
       rows(student, "insert into public.manual_votes (course_id, criterion, value, count) values ($1, 'interest', 5, 10)", [cse]),
     ).rejects.toThrow(/row-level security/);

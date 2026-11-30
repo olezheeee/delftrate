@@ -1,0 +1,17 @@
+/* Stays in view while scrolling, so unsaved votes in an editor far up the page are not missed. */
+.notice {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 10;
+  transform: translateX(-50%);
+  width: min(720px, calc(100% - 32px));
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px dashed #ffd27f;
+  border-radius: 10px;
+  background: var(--card-2);
+  color: #ffd27f;
+  font-size: 13.5px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+}

@@ -16,16 +16,16 @@ import {
 // The six things a student rates, in the order of the approved demo. `key` is the column
 // name in the database and the argument name of submit_rating() without its "p_".
 export const SUBJECT_CRITERIA = [
-  { key: "difficulty", label: "Difficulty", hint: "How hard the material is" },
-  { key: "exam_level", label: "Exam level", hint: "How tough the exam is" },
-  { key: "interest", label: "Interest", hint: "How interesting the subject is" },
-] as const satisfies readonly { key: keyof SubjectAverages; label: string; hint: string }[];
+  { key: "difficulty", label: "Difficulty", hint: "How hard the material is", low: "light work", high: "😭🙏" },
+  { key: "exam_level", label: "Exam level", hint: "How tough the exam is", low: "no prepp bby✅", high: "see u on resit🥀" },
+  { key: "interest", label: "Interest", hint: "How interesting the subject is", low: "doomscroll time💀", high: "🤩🤩🤩" },
+] as const satisfies readonly { key: keyof SubjectAverages; label: string; hint: string; low: string; high: string }[];
 
 export const PROFESSOR_CRITERIA = [
-  { key: "engagement", label: "Engagement", hint: "Makes lectures worth attending" },
-  { key: "understanding", label: "Understanding", hint: "Explains so it makes sense" },
-  { key: "approachability", label: "Approachability", hint: "Easy to reach and to ask" },
-] as const satisfies readonly { key: keyof ProfessorAverages; label: string; hint: string }[];
+  { key: "engagement", label: "Engagement", hint: "Makes lectures worth attending", low: "nah just skip atp", high: "tell me more bby😍" },
+  { key: "understanding", label: "Understanding", hint: "Explains so it makes sense", low: "speaking straight gibberish", high: "explain to me like i’m 5 and autistic" },
+  { key: "approachability", label: "Approachability", hint: "Easy to reach and to ask", low: "gl broski💀", high: "😇😇😇" },
+] as const satisfies readonly { key: keyof ProfessorAverages; label: string; hint: string; low: string; high: string }[];
 
 export type SheetSubject = {
   // The number of votes that counts towards the minimum.
@@ -104,4 +104,13 @@ export function buildCourseSheet(
     professors: sheetProfessors,
     startProfessorId: best?.professor_id ?? sheetProfessors[0]?.id ?? null,
   };
+}
+
+// The sheet started on the professor the address asks for, as a leaderboard row for one
+// professor links to that professor. An id that is not one of the visible professors (an old
+// link, a hidden professor or a typo) is ignored and the usual start stays.
+export function withStartProfessor(sheet: CourseSheet, requested: string | string[] | undefined): CourseSheet {
+  const id = typeof requested === "string" ? requested : undefined;
+  if (id === undefined || !sheet.professors.some((professor) => professor.id === id)) return sheet;
+  return { ...sheet, startProfessorId: id };
 }

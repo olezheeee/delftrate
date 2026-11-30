@@ -1,0 +1,237 @@
+/* Admin home, in the look of the account pages. */
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--gut);
+  gap: clamp(28px, 6vh, 64px);
+}
+.brand {
+  align-self: flex-start;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.brand em,
+.title em {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--accent);
+}
+.main {
+  width: 100%;
+  max-width: 880px;
+  min-width: 0;
+}
+.title {
+  margin: 10px 0 24px;
+  font-size: clamp(28px, 6vw, 40px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.section {
+  margin-bottom: 20px;
+  padding: clamp(18px, 4vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+.h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.label {
+  display: block;
+  padding: 0;
+  font-size: 13.5px;
+  color: hsl(var(--fg) / 0.75);
+}
+.stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+}
+.stat {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-2);
+}
+.big {
+  margin: 4px 0 0;
+  font-size: clamp(28px, 6vw, 38px);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.note {
+  margin: 12px 0 18px;
+  font-size: 12.5px;
+  color: hsl(var(--fg) / 0.5);
+}
+.tableWrap {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.table th,
+.table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+.table th:first-child {
+  text-align: left;
+  white-space: normal;
+  min-width: 160px;
+}
+.table thead th {
+  font-weight: 400;
+  font-size: 13px;
+  color: hsl(var(--fg) / 0.6);
+}
+.table tbody th {
+  font-weight: 400;
+}
+.input {
+  width: 100%;
+  height: 46px;
+  margin-top: 6px;
+  padding: 0 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--card-2);
+  font-size: 16px; /* below 16px, iOS zooms the page when the field gets focus */
+}
+.input::placeholder {
+  color: hsl(var(--fg) / 0.35);
+}
+.input:hover {
+  border-color: hsl(0 0% 100% / 0.3);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.filter {
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: none;
+  color: hsl(var(--fg) / 0.7);
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background 0.2s;
+}
+.filter:hover {
+  border-color: hsl(0 0% 100% / 0.3);
+}
+.filter[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: rgba(127, 208, 247, 0.16);
+  color: #fff;
+}
+.filter:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.count {
+  margin: 14px 0 8px;
+  font-size: 13px;
+  color: hsl(var(--fg) / 0.55);
+}
+.empty {
+  margin: 0;
+  padding: 18px 0;
+  color: hsl(var(--fg) / 0.65);
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.course {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  column-gap: 14px;
+  row-gap: 2px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--line);
+  transition: background 0.2s;
+}
+.course:hover {
+  background: hsl(0 0% 100% / 0.04);
+}
+.courseName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.courseMeta {
+  grid-column: 2;
+  font-size: 13px;
+  color: hsl(var(--fg) / 0.55);
+}
+.back {
+  font-size: 14px;
+  color: hsl(var(--fg) / 0.65);
+}
+.back:hover {
+  color: var(--accent);
+}
+.hidden {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hiddenItem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--line);
+}
+.hiddenCodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.hiddenCodes a {
+  color: var(--accent);
+}
+.more {
+  display: inline-block;
+  margin-top: 14px;
+  color: var(--accent);
+}
+.skeleton {
+  min-height: 240px;
+}
+@media (max-width: 480px) {
+  .course {
+    grid-template-columns: 1fr;
+  }
+  .courseMeta {
+    grid-column: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter,
+  .course {
+    transition: none;
+  }
+}
