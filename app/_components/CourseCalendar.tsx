@@ -243,9 +243,10 @@ export function CourseCalendar({
           <div
             className={styles.grid}
             style={{
+              "--split": layout.columnsPerQuarter,
               // The quarter names, the quarter rows, then the row of the Electives tile.
               gridTemplateRows: `auto${layout.rows > 0 ? ` repeat(${layout.rows}, minmax(84px, auto))` : ""}${electives.length > 0 ? " auto" : ""}`,
-            }}
+            } as CSSProperties}
           >
             {QUARTERS.map((quarter) => (
               <div
@@ -305,7 +306,7 @@ export function CourseCalendar({
                   <div
                     className={styles.parts}
                     style={{
-                      gridTemplateColumns: `repeat(${block.span}, minmax(0, 1fr))`,
+                      gridTemplateColumns: `repeat(${block.span * item.columnsPerQuarter}, minmax(0, 1fr))`,
                     }}
                   >
                     {item.tiles.map((tile) => (
@@ -316,6 +317,7 @@ export function CourseCalendar({
                         numbers={numbersOf(tile.item.course.code, tile.item.part)}
                         signedIn={signedIn}
                         className={`${styles.course} ${styles.part}`}
+                        narrow={tile.span < item.columnsPerQuarter}
                         style={cell(tile)}
                       />
                     ))}
@@ -371,6 +373,7 @@ function CourseLink({
   signedIn,
   className,
   style,
+  narrow = false,
 }: {
   course: CalendarCourse;
   // The part of the course this tile stands for, or null for the whole course.
@@ -380,6 +383,8 @@ function CourseLink({
   signedIn: boolean;
   className: string;
   style: CSSProperties;
+  // A part that shares its quarter with others: a tile narrower than a quarter.
+  narrow?: boolean;
 }) {
   // A rated course glows in the colour of its difficulty number. The glow is only for the eye.
   // A score that is not a finite number (a bad row) gets no glow instead of breaking the page.
@@ -394,6 +399,7 @@ function CourseLink({
       className={className}
       style={glow === null ? style : ({ ...style, "--glow": difficultyColour(glow) } as CSSProperties)}
       data-glow={glow === null ? undefined : ""}
+      data-narrow={narrow ? "" : undefined}
       aria-label={
         (part
           ? `${course.code} ${course.name}, part ${part.name}, quarter ${part.quarter}`

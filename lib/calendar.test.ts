@@ -68,7 +68,7 @@ describe("the layout of the calendar", () => {
 
   it("leaves out a course without quarters", () => {
     expect(shape([course("NONE", []), course("A", [2])])).toEqual({ rows: 1, blocks: ["A 0/1 1x1"] });
-    expect(layoutCalendar([])).toEqual({ rows: 0, blocks: [], electives: [] });
+    expect(layoutCalendar([])).toEqual({ rows: 0, blocks: [], columnsPerQuarter: 1, electives: [] });
   });
 
   it("keeps electives out of the blocks and lists them by name", () => {
@@ -87,6 +87,7 @@ describe("the layout of the calendar", () => {
     expect(layoutCalendar([elective("E1", "Apple", [])])).toEqual({
       rows: 0,
       blocks: [],
+      columnsPerQuarter: 1,
       electives: [expect.objectContaining({ code: "E1" })],
     });
   });
@@ -131,15 +132,16 @@ describe("the layout of the calendar", () => {
     ]);
     const block = layout.blocks[0].item;
     expect(block.isModule).toBe(true);
-    // Three parts stack in quarter 1; AE1110-II takes the top row of quarter 2 and then
-    // grows down into the free rows, like any course next to a taller neighbour.
+    // The three parts sit side by side in quarter 1, one sub-column each; AE1110-II fills
+    // the three sub-columns of quarter 2.
+    expect(block.columnsPerQuarter).toBe(3);
     expect(
       block.tiles.map((t) => `${t.item.course.code} ${t.item.part?.name ?? "-"} ${t.row}/${t.column} ${t.span}x${t.height}`),
     ).toEqual([
       "AE1110-I General 0/0 1x1",
-      "AE1110-I Aerodynamics 1/0 1x1",
-      "AE1110-I Flight mechanics 2/0 1x1",
-      "AE1110-II - 0/1 1x3",
+      "AE1110-I Aerodynamics 0/1 1x1",
+      "AE1110-I Flight mechanics 0/2 1x1",
+      "AE1110-II - 0/3 3x1",
     ]);
   });
 
@@ -176,6 +178,123 @@ describe("the layout of the calendar", () => {
     // Still drawn as a block of several tiles.
     expect(block.isModule).toBe(true);
     expect(block.tiles).toHaveLength(3);
+    expect(block.columnsPerQuarter).toBe(3);
+    expect(block.tiles.map((t) => `${t.row}/${t.column} ${t.span}x${t.height}`)).toEqual([
+      "0/0 1x1",
+      "0/1 1x1",
+      "0/2 1x1",
+    ]);
+  });
+
+  it("gives parts in different quarters one sub-column a quarter", () => {
+    const physics: CalendarCourse = {
+      ...course("AE1241", [3, 4]),
+      parts: [
+        { name: "Physics 1", quarter: 3 },
+        { name: "Physics 2", quarter: 4 },
+      ],
+    };
+    expect(layoutCalendar([physics]).blocks[0].item.columnsPerQuarter).toBe(1);
+    expect(layoutCalendar([course("A", [1])]).blocks[0].item.columnsPerQuarter).toBe(1);
+  });
+
+  it("draws Calculus I's two parts one in each of its quarters", () => {
+    const calculus: CalendarCourse = {
+      ...course("WI1421LR", [1, 2]),
+      parts: [
+        { name: "Part A", quarter: 1 },
+        { name: "Part B", quarter: 2 },
+      ],
+    };
+    const layout = layoutCalendar([calculus]);
+    expect(layout.blocks).toHaveLength(1);
+    const block = layout.blocks[0].item;
+    expect(block.code).toBe("WI1421LR");
+    expect(block.columnsPerQuarter).toBe(1);
+    expect(block.tiles.map((t) => `${t.item.part?.name} ${t.row}/${t.column} ${t.span}x${t.height}`)).toEqual([
+      "Part A 0/0 1x1",
+      "Part B 0/1 1x1",
+    ]);
+  });
+
+  it("shares a quarter out evenly when two quarters have different numbers of parts", () => {
+    const mixed: CalendarCourse = {
+      ...course("X1", [1, 2]),
+      parts: [
+        { name: "a", quarter: 1 },
+        { name: "b", quarter: 1 },
+        { name: "c", quarter: 2 },
+        { name: "d", quarter: 2 },
+        { name: "e", quarter: 2 },
+      ],
+    };
+    const block = layoutCalendar([mixed]).blocks[0].item;
+    expect(block.columnsPerQuarter).toBe(6);
+    expect(block.tiles.map((t) => `${t.item.part?.name} ${t.column}-${t.column + t.span - 1}`)).toEqual([
+      "a 0-2",
+      "b 3-5",
+      "c 6-7",
+      "d 8-9",
+      "e 10-11",
+    ]);
+  });
+
+  it("lets a whole course in a split course's quarter span all of it, in another row", () => {
+    const split: CalendarCourse = {
+      ...course("M-I", [1]),
+      parts: [
+        { name: "a", quarter: 1 },
+        { name: "b", quarter: 1 },
+      ],
+    };
+    const block = layoutCalendar([split, course("M-II", [1])]).blocks[0].item;
+    expect(block.columnsPerQuarter).toBe(2);
+    expect(block.tiles.map((t) => `${t.item.part?.name ?? "-"} ${t.row}/${t.column} ${t.span}x${t.height}`)).toEqual([
+      "a 0/0 1x1",
+      "b 0/1 1x1",
+      "- 1/0 2x1",
+    ]);
+  });
+
+  it("takes the largest columnsPerQuarter of the blocks for the layout", () => {
+    const split: CalendarCourse = {
+      ...course("AE1110-I", [1]),
+      parts: [
+        { name: "a", quarter: 1 },
+        { name: "b", quarter: 1 },
+        { name: "c", quarter: 1 },
+      ],
+    };
+    const layout = layoutCalendar([split, course("Z", [3])]);
+    expect(layout.blocks.map((b) => b.item.columnsPerQuarter).sort()).toEqual([1, 3]);
+    expect(layout.columnsPerQuarter).toBe(3);
+  });
+
+  it("never lets two tiles of a block share a cell or leave the block", () => {
+    const split = (code: string, quarter: number, n: number): CalendarCourse => ({
+      ...course(code, [quarter]),
+      parts: Array.from({ length: n }, (_, i) => ({ name: `p${i}`, quarter })),
+    });
+    const layout = layoutCalendar([
+      split("M-I", 1, 3),
+      course("M-II", [1, 2]),
+      split("M-III", 2, 2),
+      course("M-IV", [2]),
+    ]);
+    for (const b of layout.blocks) {
+      const width = b.span * b.item.columnsPerQuarter;
+      const cells = new Set<string>();
+      for (const t of b.item.tiles) {
+        expect(t.column + t.span).toBeLessThanOrEqual(width);
+        for (let row = t.row; row < t.row + t.height; row++) {
+          for (let column = t.column; column < t.column + t.span; column++) {
+            const key = `${row}/${column}`;
+            expect(cells.has(key), `${t.item.course.code} at ${key}`).toBe(false);
+            cells.add(key);
+          }
+        }
+      }
+    }
   });
 
   it("draws a course with a single part as the whole course", () => {
