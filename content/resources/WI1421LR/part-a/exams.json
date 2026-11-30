@@ -1,0 +1,253 @@
+{
+  "course": "WI1421LR",
+  "title": "Calculus I, Part A",
+  "available": true,
+  "summary": "One written exam of two hours, without a calculator: 9 multiple-choice questions with 8 answer options (A to H), where only the final answer counts. Q1 is always vectors and Q9 complex numbers; implicit differentiation, two or three integrals (at least one improper) and a mixing or other differential equation fill the middle. The sources do not say how this part combines with Part B into the course grade.",
+  "basis": {
+    "papers": [
+      {
+        "name": "Practice exam January 2020",
+        "year": 2020,
+        "kind": "practice",
+        "questions": 9,
+        "points": null,
+        "minutes": null
+      },
+      {
+        "name": "Exam January 2019",
+        "year": 2019,
+        "kind": "endterm",
+        "questions": 9,
+        "points": null,
+        "minutes": 120
+      },
+      {
+        "name": "Exam October 2018",
+        "year": 2018,
+        "kind": "endterm",
+        "questions": 9,
+        "points": null,
+        "minutes": 120
+      },
+      {
+        "name": "Exam January 2018",
+        "year": 2018,
+        "kind": "endterm",
+        "questions": 9,
+        "points": null,
+        "minutes": 120
+      },
+      {
+        "name": "Exam October 2017",
+        "year": 2017,
+        "kind": "endterm",
+        "questions": 9,
+        "points": null,
+        "minutes": 120
+      },
+      {
+        "name": "Exam January 2017",
+        "year": 2017,
+        "kind": "endterm",
+        "questions": 9,
+        "points": null,
+        "minutes": 120
+      },
+      {
+        "name": "Exam November 2016",
+        "year": 2016,
+        "kind": "endterm",
+        "questions": 9,
+        "points": null,
+        "minutes": 120
+      },
+      {
+        "name": "Exam January 2016",
+        "year": 2016,
+        "kind": "endterm",
+        "questions": 9,
+        "points": null,
+        "minutes": 120
+      },
+      {
+        "name": "Exam November 2015",
+        "year": 2015,
+        "kind": "endterm",
+        "questions": 9,
+        "points": null,
+        "minutes": 120
+      },
+      {
+        "name": "Exam January 2015",
+        "year": 2015,
+        "kind": "endterm",
+        "questions": 9,
+        "points": null,
+        "minutes": 120
+      },
+      {
+        "name": "Exam October 2014",
+        "year": 2014,
+        "kind": "endterm",
+        "questions": 9,
+        "points": null,
+        "minutes": 120
+      },
+      {
+        "name": "Exam January 2014",
+        "year": 2014,
+        "kind": "endterm",
+        "questions": 9,
+        "points": null,
+        "minutes": 120
+      },
+      {
+        "name": "Exam November 2013",
+        "year": 2013,
+        "kind": "endterm",
+        "questions": 9,
+        "points": null,
+        "minutes": 120
+      },
+      {
+        "name": "Exam January 2013",
+        "year": 2013,
+        "kind": "endterm",
+        "questions": 9,
+        "points": null,
+        "minutes": 120
+      },
+      {
+        "name": "Exam November 2012",
+        "year": 2012,
+        "kind": "endterm",
+        "questions": 9,
+        "points": null,
+        "minutes": 120
+      }
+    ],
+    "note": "Counts its 135 questions equally, as no points are printed. appearsIn for Limits and linearisation counts the 8 papers the guide lists for it. Question-type shares are an estimate: the 135 questions sorted by topic into five kinds. The practice exam gives no exam time and has no official answers in the folder. All papers predate the present course."
+  },
+  "format": {
+    "mode": "Written exam without a calculator, multiple choice with the final answer only",
+    "duration": "2 hours on every real paper; the January 2020 practice exam gives no exam time",
+    "structure": "9 questions with 8 options (A to H). Q1 is vectors and Q9 complex numbers in all 15 papers. In between come inverse trig, implicit differentiation, two or three integrals (at least one improper and, in 12 papers, a mixing problem near the end) and a first-order differential equation. About 4 of the 9 questions are easy.",
+    "grading": "Points per question and the grading formula are not printed in the papers, and how this part combines with Part B in the grade of WI1421LR is not stated.",
+    "aids": "No calculator in any paper. Formula sheet allowed from 2012 to January 2018, not allowed from October 2018 on."
+  },
+  "topicWeights": [
+    {
+      "topic": "Vectors: dot, cross and triple product",
+      "share": 11,
+      "appearsIn": 15,
+      "asks": "Q1 in every paper: the area of a triangle from three points, a parallelepiped volume with an unknown coordinate, a normal vector of a plane, or true-false rules for the products. Triangles in the plane need a third coordinate 0."
+    },
+    {
+      "topic": "Complex numbers",
+      "share": 11,
+      "appearsIn": 15,
+      "asks": "Q9 in every paper: a quotient of high powers such as (√3 - i)^7 / (1 + i √3)^6 in polar form. Roots of z^3 = 8 and an expression with the conjugate came once each."
+    },
+    {
+      "topic": "Inverse trig and hyperbolic functions",
+      "share": 10,
+      "appearsIn": 13,
+      "asks": "Simplify a composition such as cos(2 arctan x), sin(2 arcsin x) or tan(arccos x), usually Q2. The expression cos(2 arctan x) alone came in three papers. The practice exam asks for tanh x from a given sinh x."
+    },
+    {
+      "topic": "Implicit and chain-rule differentiation",
+      "share": 13,
+      "appearsIn": 15,
+      "asks": "The slope or tangent line of an implicitly defined curve at a point in every paper (usually Q3 to Q5), sometimes a horizontal or vertical tangent, and derivatives of inverse trig compositions."
+    },
+    {
+      "topic": "Limits and linearisation",
+      "share": 7,
+      "appearsIn": 8,
+      "asks": "Limits in 6 papers, in 4 of them two in one question (l'Hospital plus a conjugate), and a squeeze in the practice exam. A linearisation or differential in 3 papers: a root near a known value, or a small change."
+    },
+    {
+      "topic": "Integration by substitution",
+      "share": 10,
+      "appearsIn": 11,
+      "asks": "One or two integrals per paper with a substitution that changes the limits, for example e^{√x}/√x, (ln x)^2/x or e^{1/x}/x^2. Values repeat across years."
+    },
+    {
+      "topic": "Integration by parts",
+      "share": 10,
+      "appearsIn": 12,
+      "asks": "Integrals with ln, arctan or e^{-t} sin(t) by parts, or the substitution t = √x followed by parts. The integral of ln(x)/x^2 from 1 to e came in three papers."
+    },
+    {
+      "topic": "Improper integrals",
+      "share": 12,
+      "appearsIn": 15,
+      "asks": "At least one improper integral in every paper: the convergence of three integrals read from an answer grid (9 papers), or the value of one with an antiderivative and a limit."
+    },
+    {
+      "topic": "Separable and linear first-order equations",
+      "share": 7,
+      "appearsIn": 8,
+      "asks": "A separable or linear initial-value problem in 8 papers, such as x y' = y + x^2 sin(x), and the logistic equation in the practice exam."
+    },
+    {
+      "topic": "Mixing problems",
+      "share": 9,
+      "appearsIn": 12,
+      "asks": "A mixing problem in 12 papers, usually Q7 or Q8: the amount of salt after a time or the time to reach an amount, with constant volume or with a volume that changes."
+    }
+  ],
+  "questionTypes": [
+    {
+      "type": "Closed-form evaluation",
+      "share": 32,
+      "description": "A triangle area or volume, a complex quotient, an inverse trig simplification: one exact value from a standard routine."
+    },
+    {
+      "type": "Slope, limit or estimate",
+      "share": 20,
+      "description": "A tangent slope of an implicit curve, a limit with l'Hospital or a conjugate, or a value estimated by linearisation."
+    },
+    {
+      "type": "Integral evaluated",
+      "share": 19,
+      "description": "A definite integral by substitution, by parts, or by both together."
+    },
+    {
+      "type": "Convergence of improper integrals",
+      "share": 13,
+      "description": "Decide by comparison which integrals converge, or compute the value with a limit."
+    },
+    {
+      "type": "First-order equation",
+      "share": 16,
+      "description": "A separable or linear initial-value problem, a logistic equation or a mixing problem, read as an amount or a time."
+    }
+  ],
+  "recurring": [
+    "Q1 is vectors and Q9 is a complex quotient of high powers in all 15 papers; [[convert each base to polar form, subtract arguments when dividing and reduce the argument modulo 2 π]].",
+    "The slope or tangent line of an implicitly defined curve in every paper, usually Q3 to Q5.",
+    "At least one improper integral in every paper, often three integrals whose convergence is read from an answer grid.",
+    "A mixing problem in 12 papers, usually Q7 or Q8, with a changing volume in about half of them.",
+    "cos(2 arctan x) came in three papers, and the integral of ln(x)/x^2 from 1 to e also came in three.",
+    "Two limits in one question (l'Hospital plus a conjugate) in 4 papers, and one separable or linear initial-value problem in 8."
+  ],
+  "trends": [
+    "The formula sheet was banned from October 2018, so [[the standard formulas, antiderivatives and double-angle identities must be known by heart]].",
+    "The same implicit curve came back at a mirrored point in three papers, so the slope changes sign: recompute instead of recalling an old answer."
+  ],
+  "strategy": [
+    "Make Q1, Q2 and Q9 automatic: vectors, inverse trig and complex numbers cover about a third of every paper and are nearly all easy.",
+    "Substitute the given point into an implicit equation before solving for y'; it saves time and algebra.",
+    "Write V(t) first in a mixing problem and let it decide between separation and an integrating factor.",
+    "Check a differential-equation answer against the options by substituting the initial point.",
+    "With no calculator keep every answer exact, and compare it with the options in their rearranged form.",
+    "Learn the comparison routine for improper integrals: find every bad point, bound the bounded factors, and check the direction of the comparison before reading the grid."
+  ],
+  "pitfalls": [
+    "Giving the parallelogram area instead of the triangle area, or the wrong quadrant for a complex argument; the answer options always include these wrong values.",
+    "A wrong sign of a root in an inverse trig simplification, or a missing factor 2 or unchanged limits after t = √x.",
+    "Using the starting volume in a mixing problem when inflow and outflow differ.",
+    "Comparing an improper integral in the wrong direction, or missing a singularity inside the interval."
+  ]
+}

@@ -2,16 +2,20 @@
 // student-run archives hold for the course (Lightspace for Computer Science, the AE student
 // Drive and the Treasure cave for Aerospace), as links. No state: it only shows what it gets.
 import Link from "next/link";
-import type { CourseResources, ResourceKind } from "@/lib/resources";
+import { bookletHref, type CourseResources, type ResourceKind } from "@/lib/resources";
 import { materialWords } from "./material";
 import styles from "./Resources.module.css";
 
-// What the card needs to know about the booklets to link to them.
-export type BookletSummary = {
+// What the card needs to know about one pair of booklets to link to them.
+export type BookletPair = {
   knowledge: { topics: number; lectures: number } | null;
   // `noun` is what the papers are: "past papers", or "practice papers" when that is all there is.
   exams: { papers: number; noun: string } | null;
 };
+
+// The pair of the whole course, or (with `parts`) one pair per part, in order. With parts the
+// pair of the whole course is not shown.
+export type BookletSummary = BookletPair & { parts?: (BookletPair & { slug: string; name: string })[] };
 
 const GROUP_LABELS: Record<ResourceKind, string> = {
   lectures: "Lectures",
@@ -44,7 +48,6 @@ export function Resources({
   booklets: BookletSummary;
 }) {
   const total = resources?.groups.reduce((sum, group) => sum + group.items.length, 0) ?? 0;
-  const base = `/courses/${encodeURIComponent(code)}/booklet`;
 
   return (
     <section className={styles.block} aria-labelledby="resources-title">
@@ -55,37 +58,11 @@ export function Resources({
         {total > 0 && <span className={styles.count}>{plural(total, "item", "items")}</span>}
       </div>
 
-      {booklets.knowledge && (
-        <div className={styles.booklets}>
-          <Link href={`${base}/knowledge`} className={styles.booklet}>
-            <span className="mono">Booklet 1</span>
-            <b>What to know</b>
-            <small>
-              {plural(booklets.knowledge.topics, "topic", "topics")}, with the{" "}
-              {materialWords(booklets.knowledge.lectures).card}
-              {booklets.exams && booklets.exams.papers > 0 ? " and exam weight" : ""} of each
-            </small>
-          </Link>
-          {booklets.exams ? (
-            <Link href={`${base}/exams`} className={styles.booklet}>
-              <span className="mono">Booklet 2</span>
-              <b>{booklets.exams.papers > 0 ? "The exam" : "The assessment"}</b>
-              <small>
-                {booklets.exams.papers > 0
-                  ? `What ${booklets.exams.papers} ${booklets.exams.noun} ${booklets.exams.papers === 1 ? "shows" : "show"}, and how to prepare`
-                  : "How the course is assessed, and how to prepare"}
-              </small>
-            </Link>
-          ) : (
-            // No exams.json: nothing was known about the assessment, so there is no booklet to link to.
-            <div className={`${styles.booklet} ${styles.missing}`}>
-              <span className="mono">Booklet 2</span>
-              <b>No exam booklet</b>
-              <small>No past papers were summarised for this course.</small>
-            </div>
-          )}
-        </div>
-      )}
+      {booklets.parts && booklets.parts.length > 0
+        ? booklets.parts.map((part) => (
+            <BookletTiles key={part.slug} code={code} pair={part} part={part.slug} name={part.name} />
+          ))
+        : booklets.knowledge && <BookletTiles code={code} pair={booklets} />}
 
       {resources ? (
         <>
@@ -130,5 +107,41 @@ export function Resources({
         <p className={styles.empty}>No study material has been collected for this course yet.</p>
       )}
     </section>
+  );
+}
+
+// The two tiles of one pair of booklets, for the course or for one of its parts.
+function BookletTiles({ code, pair, part, name }: { code: string; pair: BookletPair; part?: string; name?: string }) {
+  if (!pair.knowledge) return null;
+  const kicker = (n: number) => (name ? `${name} · Booklet ${n}` : `Booklet ${n}`);
+  return (
+    <div className={styles.booklets}>
+      <Link href={bookletHref(code, "knowledge", part)} className={styles.booklet}>
+        <span className="mono">{kicker(1)}</span>
+        <b>What to know</b>
+        <small>
+          {plural(pair.knowledge.topics, "topic", "topics")}, with the {materialWords(pair.knowledge.lectures).card}
+          {pair.exams && pair.exams.papers > 0 ? " and exam weight" : ""} of each
+        </small>
+      </Link>
+      {pair.exams ? (
+        <Link href={bookletHref(code, "exams", part)} className={styles.booklet}>
+          <span className="mono">{kicker(2)}</span>
+          <b>{pair.exams.papers > 0 ? "The exam" : "The assessment"}</b>
+          <small>
+            {pair.exams.papers > 0
+              ? `What ${pair.exams.papers} ${pair.exams.noun} ${pair.exams.papers === 1 ? "shows" : "show"}, and how to prepare`
+              : "How the course is assessed, and how to prepare"}
+          </small>
+        </Link>
+      ) : (
+        // No exams.json: nothing was known about the assessment, so there is no booklet to link to.
+        <div className={`${styles.booklet} ${styles.missing}`}>
+          <span className="mono">{kicker(2)}</span>
+          <b>No exam booklet</b>
+          <small>No past papers were summarised for this {name ? "part" : "course"}.</small>
+        </div>
+      )}
+    </div>
   );
 }

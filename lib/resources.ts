@@ -476,6 +476,60 @@ export function crossCheck(code: string, knowledge: KnowledgeBooklet | null, exa
 }
 
 // ---------------------------------------------------------------------------
+// Booklets per part (parts.json): a course examined in parts may have a pair of booklets
+// for each part, in content/resources/<CODE>/<slug>/.
+// ---------------------------------------------------------------------------
+
+export type BookletPart = { slug: string; name: string };
+export type BookletParts = { course: string; parts: BookletPart[] };
+
+const PART_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+// The slug ends up in a file path and in an address: only a plain one may pass.
+export function isPartSlug(value: string): boolean {
+  return value.length <= 30 && PART_SLUG.test(value);
+}
+
+export function parseBookletParts(value: unknown): BookletParts {
+  const root = record(value, "parts", ["course", "parts"]);
+  const parts = list(root.parts, "parts", 2, 8, (raw, path): BookletPart => {
+    const part = record(raw, path, ["slug", "name"]);
+    const slug = text(part.slug, `${path}.slug`, 30, false);
+    if (!isPartSlug(slug)) fail(`${path}.slug`, "must be lower-case words joined by hyphens, such as part-a");
+    return { slug, name: text(part.name, `${path}.name`, 60) };
+  });
+  const slugs = new Set<string>();
+  for (const part of parts) {
+    if (slugs.has(part.slug)) fail("parts", `lists the slug "${part.slug}" twice`);
+    slugs.add(part.slug);
+  }
+  unique(parts.map((part) => part.name), "parts");
+  return { course: courseCode(root.course, "course"), parts };
+}
+
+// "/courses/WI1421LR/booklet/knowledge" for a course, "…/knowledge/part-a" for a part of it.
+export function bookletHref(code: string, kind: "knowledge" | "exams", part?: string | null): string {
+  const base = `/courses/${encodeURIComponent(code)}/booklet/${kind}`;
+  return part ? `${base}/${encodeURIComponent(part)}` : base;
+}
+
+// crossCheck for one part, and the title says which part it is.
+export function crossCheckPart(
+  code: string,
+  part: BookletPart,
+  knowledge: KnowledgeBooklet | null,
+  exams: ExamBooklet | null,
+): string[] {
+  const problems = crossCheck(code, knowledge, exams);
+  for (const [file, booklet] of [["knowledge.json", knowledge], ["exams.json", exams]] as const) {
+    if (booklet && !booklet.title.includes(part.name)) {
+      problems.push(`${part.slug}/${file}: the title "${booklet.title}" does not contain the part name "${part.name}"`);
+    }
+  }
+  return problems;
+}
+
+// ---------------------------------------------------------------------------
 // Numbers the pages show, derived from the booklets.
 // ---------------------------------------------------------------------------
 

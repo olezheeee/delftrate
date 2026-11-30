@@ -5,6 +5,8 @@ import {
   OTHER_TOPIC,
   papersNoun,
   topicStatistics,
+  bookletHref,
+  type BookletPart,
   type ExamBooklet,
   type Importance,
   type KnowledgeBooklet,
@@ -12,7 +14,7 @@ import {
 import { materialWords } from "../../../material";
 import { pencil } from "./colours";
 import { Badge, Bar, Pie, Swatch, scaleMax } from "./figures";
-import { Formula, Lines, Rests, Section, Sheet, courseHref, plural } from "./parts";
+import { Formula, Lines, Rests, Section, Sheet, plural } from "./parts";
 import styles from "./Sketch.module.css";
 
 const IMPORTANCE: Record<Importance, string> = {
@@ -21,7 +23,16 @@ const IMPORTANCE: Record<Importance, string> = {
   useful: "Useful",
 };
 
-export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBooklet; exams: ExamBooklet | null }) {
+export function SketchKnowledge({
+  knowledge,
+  exams,
+  part,
+}: {
+  knowledge: KnowledgeBooklet;
+  exams: ExamBooklet | null;
+  // The part of the course the booklets are about; null or absent for a course with one pair.
+  part?: BookletPart | null;
+}) {
   // With past papers a topic has a share of the exam points and a suggested number of
   // hours. Without them (a project) there is only the lecture time (or course material).
   // A course with no exams.json (no past papers were summarised) behaves as without past papers.
@@ -45,7 +56,7 @@ export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBook
       other={
         exams
           ? {
-              href: `${courseHref(knowledge.course)}/booklet/exams`,
+              href: bookletHref(knowledge.course, "exams", part?.slug),
               label: counted ? "The exam booklet" : "The assessment booklet",
             }
           : undefined
