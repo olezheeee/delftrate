@@ -38,11 +38,19 @@ async function Course({
   params: PageProps<"/courses/[code]">["params"];
   searchParams: PageProps<"/courses/[code]">["searchParams"];
 }) {
-  const code = decodeURIComponent((await params).code);
+  const { code: raw } = await params;
   // "?professor=<id>" opens the card on that professor, as a leaderboard row for one
   // professor asks for.
   const { professor } = await searchParams;
+  // Signed-out visitors go to the login page first, whatever the address holds.
   await requireUser();
+  // A broken escape in the address (such as %E0%A4%A) is a course that does not exist.
+  let code: string;
+  try {
+    code = decodeURIComponent(raw);
+  } catch {
+    notFound();
+  }
   const found = await getCourseSheet(code);
   if (!found) notFound();
   // The study material is keyed by the course code as the database spells it.
