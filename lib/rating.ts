@@ -208,6 +208,14 @@ export function ratingErrorMessage(error: { code?: string; message?: string }): 
   return "Your rating could not be saved. Please try again in a moment.";
 }
 
+// Turns an error of set_best_professor into a sentence. It is shown after "Your rating of X is saved, but
+// your choice of best lecturer is not.", so a lecturer no longer listed must not say that the rating was
+// not saved; every other error reads as for a rating.
+export function bestVoteErrorMessage(error: { code?: string; message?: string }): string {
+  if (error.code === "23503") return "This lecturer is no longer listed for this course.";
+  return ratingErrorMessage(error);
+}
+
 // The course card's slider state: a subject value under its key, a professor value
 // under "<professor id>:<key>".
 export function startingValues(own: OwnRating): Record<string, number> {

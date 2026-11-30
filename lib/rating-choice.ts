@@ -117,3 +117,25 @@ export function withoutLecturer(own: ReadonlySet<string>, id: string): Set<strin
   copy.delete(id);
   return copy;
 }
+
+// The best lecturer as it stands against the lecturers listed now. After a reload an admin may have
+// removed the one the student picked; keeping it would post a best lecturer the server refuses, while
+// no radio shows it as chosen. So it counts as not chosen until the student picks again.
+export function currentBest(lecturerIds: readonly string[], best: string | null): string | null {
+  return best !== null && lecturerIds.includes(best) ? best : null;
+}
+
+// The further lecturers after the best lecturer moves from `previous` to `next`. The new best leaves
+// them, since it is never in both. The previous best joins them when the student has rated it (now or
+// before), so those values stay ticked, on screen and in the post instead of vanishing without a word;
+// the student can still untick it.
+export function switchBest(
+  own: ReadonlySet<string>,
+  previous: string | null,
+  next: string,
+  hasValues: (id: string) => boolean,
+): Set<string> {
+  const result = withoutLecturer(own, next);
+  if (previous !== null && previous !== next && hasValues(previous)) result.add(previous);
+  return result;
+}

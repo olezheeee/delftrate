@@ -196,12 +196,11 @@ export async function getOwnRating(courseId: string, userId: string): Promise<Ow
     if (!isMissingTable(parts.error)) throw new Error(`Your part ratings could not be read: ${parts.error.message}`);
     console.error("Your part ratings left out: the table is missing.", parts.error.message);
   } else partData = parts.data;
-  // Without the best-lecturer table (an older database) there is no vote to start from.
-  let bestId: string | null = null;
-  if (bestVote.error) {
-    if (!isMissingTable(bestVote.error)) throw new Error(`Your best lecturer could not be read: ${bestVote.error.message}`);
-    console.error("Your best lecturer left out: the table is missing.", bestVote.error.message);
-  } else bestId = bestVote.data?.professor_id ?? null;
+  // No fallback for a missing best-lecturer table: getCourseSheet already reads taught_in_parallel from
+  // the same migration (20261130260001_best_lecturer.sql), so a course page cannot get here without it.
+  // That migration must be applied before this code runs.
+  if (bestVote.error) throw new Error(`Your best lecturer could not be read: ${bestVote.error.message}`);
+  const bestId: string | null = bestVote.data?.professor_id ?? null;
 
   return {
     subject: subject.data

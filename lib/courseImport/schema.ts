@@ -306,7 +306,12 @@ function validateCourse(
     }
   }
 
-  if (taughtInParallel) {
+  // Every part listed made it through validation. A dropped part would make the checks below judge a
+  // course that is not the one in the file.
+  const partsOk = raw.parts === undefined || (Array.isArray(raw.parts) && parts.length === raw.parts.length);
+  // Only on valid professors and parts: otherwise their own errors already say what is wrong, and these
+  // checks would add a second, misleading one (a professors string is not "fewer than 2 professors").
+  if (taughtInParallel && courseProfessorsOk && partsOk) {
     if (professors.length < 2) {
       fail("taughtInParallel needs at least 2 professors");
     }

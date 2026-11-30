@@ -4,6 +4,7 @@ import {
   MAX_LECTURERS,
   MAX_PARTS,
   NO_LECTURER,
+  bestVoteErrorMessage,
   isRatingValue,
   parseRating,
   postResultMessage,
@@ -199,6 +200,19 @@ describe("postResultMessage with bestNotSaved", () => {
     expect(postResultMessage({ ok: false, saved: ["a"], notSaved: ["b", "c"], error, bestNotSaved: true }, nameOf)).toBe(
       `Your rating of Dr A is saved, but your choice of best lecturer is not. ${error} Dr B and Dr C were not sent yet, so post again to save those ratings.`,
     );
+  });
+});
+
+describe("bestVoteErrorMessage", () => {
+  it("does not say the rating was not saved when the lecturer is no longer listed", () => {
+    expect(bestVoteErrorMessage({ code: "23503", message: "insert or update violates foreign key constraint" })).toBe(
+      "This lecturer is no longer listed for this course.",
+    );
+  });
+  it("reads every other error as for a rating", () => {
+    const error = { code: "22023", message: "This course does not take a best lecturer vote." };
+    expect(bestVoteErrorMessage(error)).toBe(ratingErrorMessage(error));
+    expect(bestVoteErrorMessage({ code: "XX000" })).toBe(ratingErrorMessage({ code: "XX000" }));
   });
 });
 

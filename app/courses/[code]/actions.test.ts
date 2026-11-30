@@ -54,6 +54,21 @@ it("stops with bestNotSaved when the vote fails, and reloads the page that is ou
   expect(refresh).toHaveBeenCalledTimes(1);
 });
 
+it("says only that the lecturer is gone when the vote is refused for a lecturer no longer listed", async () => {
+  rpc
+    .mockResolvedValueOnce({ error: null })
+    .mockResolvedValueOnce({ error: { code: "23503", message: "insert or update violates foreign key constraint" } });
+  const result = await submitRating(input({ bestProfessorId: B }));
+  expect(result).toMatchObject({
+    ok: false,
+    saved: [B],
+    notSaved: [A],
+    bestNotSaved: true,
+    error: "This lecturer is no longer listed for this course.",
+  });
+  expect(refresh).toHaveBeenCalledTimes(1);
+});
+
 it("rates the best lecturer first through the parts on a course with parts, then votes", async () => {
   const PART = "44444444-4444-4444-8444-444444444444";
   const result = await submitRating(

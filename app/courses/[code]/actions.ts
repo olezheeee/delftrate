@@ -3,7 +3,7 @@
 import { refresh, updateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
 import { SCORES_TAG } from "@/lib/calendar-scores";
-import { parseRating, ratingErrorMessage, type PostResult } from "@/lib/rating";
+import { bestVoteErrorMessage, parseRating, ratingErrorMessage, type PostResult } from "@/lib/rating";
 import { TOTALS_TAG } from "@/lib/site-totals";
 import { createClient } from "@/lib/supabase/server";
 
@@ -92,7 +92,7 @@ export async function submitRating(input: unknown): Promise<PostResult> {
           ok: false,
           saved: [...saved],
           notSaved: lecturers.slice(1).map((l) => l.professorId),
-          error: ratingErrorMessage(voteError),
+          error: bestVoteErrorMessage(voteError),
           bestNotSaved: true,
         };
         break;

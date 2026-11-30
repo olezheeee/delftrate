@@ -215,6 +215,18 @@ describe("validateCourseFiles", () => {
         check(file([course({ taughtInParallel: true, professors: twoProfessors, parts })])).errors.join(),
       ).toMatch(/taughtInParallel cannot be used on a course whose parts are all in one quarter/);
     });
+    it("adds no professor count error when the professors themselves are invalid", () => {
+      const errors = check(file([course({ taughtInParallel: true, professors: "A" })])).errors.join("\n");
+      expect(errors).toMatch(/professors must be/);
+      expect(errors).not.toMatch(/taughtInParallel/);
+    });
+    it("does not judge the quarters when a part was dropped by validation", () => {
+      // The mistyped Q2 part is refused on its own, so the two Q1 parts must not read as "all in one quarter".
+      const parts = [part("Part A", 1), part("Part B", 1), { name: "Part C", quarter: "2", professors: twoProfessors }];
+      const errors = check(file([course({ taughtInParallel: true, professors: twoProfessors, parts })])).errors.join("\n");
+      expect(errors).toMatch(/quarter must be an integer/);
+      expect(errors).not.toMatch(/taughtInParallel/);
+    });
     it("accepts a course whose parts are in different quarters", () => {
       const parts = [part("Part A", 1), part("Part B", 2)];
       const result = check(file([course({ taughtInParallel: true, professors: twoProfessors, parts })]));

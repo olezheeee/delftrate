@@ -57,6 +57,7 @@ import {
 } from "@/lib/rating";
 import {
   choiceSignature,
+  currentBest,
   initialBest,
   initialChoice,
   initialOwn,
@@ -65,7 +66,7 @@ import {
   parallelChoice,
   partKey,
   ratingProgress,
-  withoutLecturer,
+  switchBest,
 } from "@/lib/rating-choice";
 import type { CourseResources } from "@/lib/resources";
 import { VERDICT_LABELS, type Verdict } from "@/lib/score";
@@ -452,6 +453,7 @@ export function CourseCard({
   // stay in `rating` when one is unticked.
   // On a course taught in parallel it holds only the further ("own") lecturers; the best one is `best`.
   const parallel = course.taughtInParallel === true && part === null;
+  const lecturerIds = sheet.professors.map((p) => p.id);
   const [best, setBest] = useState<string | null>(() =>
     parallel
       ? initialBest(
@@ -486,12 +488,17 @@ export function CourseCard({
       return next;
     });
   };
-  // The best lecturer is one choice. It leaves the further lecturers, so it is never in both.
+  // The best lecturer is one choice. It leaves the further lecturers, so it is never in both. The
+  // previous best stays as a further lecturer when the student has rated it, so its values are not lost.
   const pickBest = (id: string) => {
     if (pending) return;
     setSubmittedFor(null);
     setFailure(null);
-    setChosen((current) => withoutLecturer(current, id));
+    const previous = currentBest(lecturerIds, best);
+    const hasValues = (lecturer: string) =>
+      ownRating.professors[lecturer] !== undefined ||
+      PROFESSOR_CRITERIA.some((c) => rating[lecturerKey(lecturer, c.key)] !== undefined);
+    setChosen((current) => switchBest(current, previous, id, hasValues));
     setBest(id);
   };
   const togglePart = (id: string) => {
@@ -517,9 +524,11 @@ export function CourseCard({
 
   const professor = sheet.professors.find((p) => p.id === professorId) ?? null;
   const combined = professor?.combined ?? null;
-  const lecturerIds = sheet.professors.map((p) => p.id);
+  // The best lecturer only while it is still listed: after a reload it may be gone, and then the student
+  // chooses again. Everything below uses this, never `best` itself.
+  const validBest = parallel ? currentBest(lecturerIds, best) : null;
   // The lecturers that are rated: in parallel mode nothing until a best lecturer is chosen.
-  const effective = parallel ? parallelChoice(best, chosen) : chosen;
+  const effective = parallel ? parallelChoice(validBest, chosen) : chosen;
   const hasParts = parts.length > 0;
   // Only a course with parts counts parts; without them every call is exactly as it was.
   const partChoice = hasParts ? { ids: parts.map((p) => p.id), chosen: chosenParts } : undefined;
@@ -529,7 +538,7 @@ export function CourseCard({
     rating,
     partChoice,
   );
-  const signature = choiceSignature(lecturerIds, effective, partChoice, parallel ? best : undefined);
+  const signature = choiceSignature(lecturerIds, effective, partChoice, parallel ? validBest : undefined);
   const submitted = submittedFor !== null && submittedFor === signature;
   const hasRating =
     ownRating.subject !== null ||
@@ -548,7 +557,7 @@ export function CourseCard({
   const unchanged =
     subjectUnchanged &&
     // A new best lecturer is a change even when every slider is as saved.
-    (!parallel || best === ownRating.best) &&
+    (!parallel || validBest === ownRating.best) &&
     lecturerIds
       .filter((id) => effective.has(id))
       .every((id) => {
@@ -563,7 +572,7 @@ export function CourseCard({
   // There is no delete: a lecturer unticked now keeps the earlier rating, only this post leaves it out.
   // In parallel mode nothing is posted until a best lecturer is chosen, so nothing is left out yet.
   const keptOut =
-    parallel && best === null
+    parallel && validBest === null
       ? []
       : sheet.professors.filter((p) => ownRating.professors[p.id] !== undefined && !effective.has(p.id));
   const keptOutParts = parts.filter((p) => ownRating.parts[p.id] !== undefined && !chosenParts.has(p.id));
@@ -646,7 +655,7 @@ export function CourseCard({
           })),
       }),
       // Sent only on a course taught in parallel; the best lecturer is first in `lecturers` (the server sorts it).
-      ...(parallel && { bestProfessorId: best }),
+      ...(parallel && { bestProfessorId: validBest }),
       lecturers: lecturerIds
         .filter((id) => effective.has(id))
         .map((id) => ({
@@ -994,7 +1003,7 @@ export function CourseCard({
                 {parallel ? (
                   <ParallelLecturerColumns
                     lecturers={sheet.professors}
-                    best={best}
+                    best={validBest}
                     onPickBest={pickBest}
                     own={chosen}
                     onToggleOwn={toggleLecturer}
