@@ -89,6 +89,8 @@ async function Part({
     coursePrevious: found.course.previous,
     studentYear: view?.year ?? profile.year,
     today: amsterdamDayOf(new Date()),
+    // The part has its own quarter, which decides when it opens.
+    parts: [part],
     professorCount: sheet.professors.length,
   });
   return (

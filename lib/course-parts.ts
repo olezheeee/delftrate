@@ -74,3 +74,17 @@ export function buildCourseParts(
       };
     });
 }
+
+// The lecturers the rating dialog offers. With every part open: all of the course's lecturers. While some
+// part is still closed (`closed` holds its id): only those who teach an open part, because the database
+// refuses a lecturer of closed parts only. The course page counts these for its lock and the card lists
+// them, so both use this one function and can never disagree.
+export function dialogLecturers<L extends { id: string }>(
+  professors: L[],
+  parts: readonly { id: string; lecturers: readonly { id: string }[] }[],
+  closed: Readonly<Record<string, unknown>>,
+): L[] {
+  const open = parts.filter((part) => !(part.id in closed));
+  if (open.length === parts.length) return professors;
+  return professors.filter((p) => open.some((part) => part.lecturers.some((l) => l.id === p.id)));
+}

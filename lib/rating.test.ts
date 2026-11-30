@@ -7,6 +7,7 @@ import {
   bestVoteErrorMessage,
   isRatingValue,
   parseRating,
+  partOpenings,
   postResultMessage,
   ratingErrorMessage,
   ratingLock,
@@ -486,5 +487,138 @@ describe("part messages and starting values", () => {
       best: null,
     });
     expect(values).toEqual({ "part:p1:difficulty": 1, "part:p1:exam_level": 2, "part:p1:interest": 3 });
+  });
+});
+
+describe("ratingLock for a course rated per part", () => {
+  // Calculus-like: year 1, quarters 1 and 2, one part in each quarter, a year-1 student.
+  const base = {
+    userProgramme: "AE",
+    courseProgramme: "AE",
+    courseYear: 1,
+    courseQuarters: [1, 2],
+    studentYear: 1,
+    professorCount: 2,
+    parts: [
+      { name: "Part A", quarter: 1 },
+      { name: "Part B", quarter: 2 },
+    ],
+  };
+
+  it("names the part that opens first while no part has finished", () => {
+    expect(ratingLock({ ...base, today: "2026-11-06" })).toEqual({ kind: "not-finished", part: "Part A", from: "2026-11-07" });
+  });
+
+  it("opens the course once its first part has finished", () => {
+    expect(ratingLock({ ...base, today: "2026-11-30" })).toBeNull();
+    expect(ratingLock({ ...base, today: "2027-01-30" })).toBeNull();
+  });
+
+  it("still asks for a lecturer when a part is open", () => {
+    expect(ratingLock({ ...base, today: "2026-11-30", professorCount: 0 })).toEqual({ kind: "no-professor" });
+  });
+
+  it("opens everything for a year-2 student", () => {
+    expect(ratingLock({ ...base, studentYear: 2, today: "2026-09-15" })).toBeNull();
+  });
+
+  it("keeps the later-year lock for a year-1 student on a year-2 course", () => {
+    expect(ratingLock({ ...base, courseYear: 2, today: "2026-11-30" })).toEqual({ kind: "later-year", year: 2 });
+  });
+
+  it("makes an older cohort wait for the old course, and refuses one without it", () => {
+    const older = { ...base, courseYear: 2, courseQuarters: [1], studentYear: 2, courseFirstCohort: 2026 };
+    const previous = { year: 2, quarters: [2] };
+    // Every part opens with the old course, so the message names the course, not a part.
+    expect(ratingLock({ ...older, coursePrevious: previous, today: "2026-11-30" })).toEqual({
+      kind: "not-finished",
+      from: "2027-01-30",
+    });
+    expect(ratingLock({ ...older, today: "2026-11-30" })).toEqual({ kind: "other-curriculum", cohort: 2026 });
+  });
+
+  it("opens the Q3 part of a Q3 and Q4 course in April", () => {
+    const ae = { ...base, courseQuarters: [3, 4], parts: [{ name: "Q3 part", quarter: 3 }, { name: "Q4 part", quarter: 4 }] };
+    expect(ratingLock({ ...ae, today: "2027-04-17" })).toBeNull();
+    expect(ratingLock({ ...ae, today: "2027-04-16" })).toEqual({ kind: "not-finished", part: "Q3 part", from: "2027-04-17" });
+  });
+
+  it("behaves as before without parts, or with an empty list", () => {
+    const without = { ...base, parts: undefined, today: "2026-11-30" };
+    expect(ratingLock(without)).toEqual({ kind: "not-finished", from: "2027-01-30" });
+    expect(ratingLock({ ...without, parts: [] })).toEqual({ kind: "not-finished", from: "2027-01-30" });
+  });
+});
+
+describe("ratingLockMessage with a part", () => {
+  it("names the part and the day it opens", () => {
+    expect(ratingLockMessage({ kind: "not-finished", part: "Calculus 1A", from: "2026-11-07" }, "AE")).toBe(
+      "You can rate Calculus 1A from 7 November, after its exam week.",
+    );
+  });
+
+  it("names the part without a day when none is ahead", () => {
+    expect(ratingLockMessage({ kind: "not-finished", part: "Calculus 1A", from: null }, "AE")).toBe(
+      "You can rate Calculus 1A once it has finished.",
+    );
+  });
+
+  it("is the same as before without a part", () => {
+    expect(ratingLockMessage({ kind: "not-finished", from: "2026-11-07" }, "AE")).toBe(
+      "You can rate this course from 7 November, after its exam week.",
+    );
+  });
+});
+
+describe("partOpenings", () => {
+  const args = {
+    courseYear: 1,
+    courseQuarters: [1, 2],
+    studentYear: 1,
+    parts: [
+      { id: "a", quarter: 1 },
+      { id: "b", quarter: 2 },
+    ],
+  };
+
+  it("has nothing open before any exam week is over, and gives the opening days", () => {
+    expect(partOpenings({ ...args, today: "2026-11-06" })).toEqual({
+      a: { open: false, from: "2026-11-07" },
+      b: { open: false, from: "2027-01-30" },
+    });
+  });
+
+  it("opens part A on 30 November and tells when part B opens", () => {
+    expect(partOpenings({ ...args, today: "2026-11-30" })).toEqual({
+      a: { open: true, from: null },
+      b: { open: false, from: "2027-01-30" },
+    });
+  });
+
+  it("opens both parts from 30 January", () => {
+    expect(partOpenings({ ...args, today: "2027-01-30" })).toEqual({
+      a: { open: true, from: null },
+      b: { open: true, from: null },
+    });
+  });
+});
+
+describe("ratingErrorMessage for parts", () => {
+  it("explains a part that has not finished", () => {
+    expect(ratingErrorMessage({ code: "42501", message: "You can rate this part once it has finished." })).toBe(
+      "This part has not finished yet. Reload the page to see the parts you can rate.",
+    );
+  });
+
+  it("explains a lecturer who teaches no finished part", () => {
+    expect(
+      ratingErrorMessage({ code: "42501", message: "You can rate this lecturer once a part they teach has finished." }),
+    ).toBe("This lecturer can be rated once a part they teach has finished. Reload the page.");
+  });
+
+  it("keeps the sentence for a course that has not finished", () => {
+    expect(ratingErrorMessage({ code: "42501", message: "You can rate this course once it has finished." })).toBe(
+      "You can rate this course once it has finished.",
+    );
   });
 });

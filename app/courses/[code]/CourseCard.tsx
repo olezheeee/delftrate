@@ -17,6 +17,13 @@
 // choice, because there is only one). The page passes the part's own sheet, one part in `parts` and an
 // own rating without a course-level subject. With `part` null nothing here changes.
 //
+// A course with parts opens part by part: a part can be rated from the day after the exam week of its own
+// quarter. The page passes `closedParts` (part id to the day it opens) for the parts that are not open yet.
+// The card then shows those parts disabled and builds the rating dialog from the open parts only: the part
+// choice, the progress, the post, and the lecturers who teach at least one open part (`dialogLecturers` in lib/course-parts.ts).
+// The card itself (the professor picker, "The parts", the best-lecturer chart) still shows everything.
+// With `closedParts` empty, which is the default, nothing here changes.
+//
 // A course taught in parallel (`course.taughtInParallel`: many lecturers teach the same material at the
 // same time, as in Calculus I and II) asks in its dialog first for the best lecturer the student has been
 // to (one choice, rated with the three sliders) and then, optionally, for further lecturers
@@ -43,7 +50,7 @@ import { programmeName } from "@/lib/auth/programmes";
 import { studyPlan, type CourseRanks, type Rank } from "@/lib/course-insights";
 import type { BestLecturerTally } from "@/lib/best-lecturer";
 import type { CourseDetails } from "@/lib/course-sheet-data";
-import type { CoursePart } from "@/lib/course-parts";
+import { dialogLecturers, type CoursePart } from "@/lib/course-parts";
 import { PROFESSOR_CRITERIA, SUBJECT_CRITERIA, type CourseSheet } from "@/lib/course-sheet";
 import {
   MAX_LECTURERS,
@@ -423,6 +430,7 @@ export function CourseCard({
   lock,
   part = null,
   bestTally = null,
+  closedParts = {},
   viewOnly = false,
 }: {
   course: CourseDetails;
@@ -437,6 +445,9 @@ export function CourseCard({
   part?: PartFocus | null;
   // The votes for the best lecturer; only the page of a course taught in parallel passes it.
   bestTally?: BestLecturerTally | null;
+  // The parts that cannot be rated yet, as part id to the day they open (null when not known). Empty: every
+  // part is open, and the card is as it always was.
+  closedParts?: Readonly<Record<string, string | null>>;
   // The owner is looking at the page as another student ("View as"): nothing may be posted from
   // this page, also not after the view has ended in another tab or run out.
   viewOnly?: boolean;
@@ -459,24 +470,24 @@ export function CourseCard({
   // stay in `rating` when one is unticked.
   // On a course taught in parallel it holds only the further ("own") lecturers; the best one is `best`.
   const parallel = course.taughtInParallel === true && part === null;
-  const lecturerIds = sheet.professors.map((p) => p.id);
+  // Only the open parts can be rated, and only a lecturer of an open part can be rated while some part is
+  // still closed; with every part open these are the plain `parts` and `sheet.professors`.
+  const openParts = parts.filter((p) => !(p.id in closedParts));
+  // The page counts the same list for the lock (lib/course-parts.ts).
+  const offered = dialogLecturers(sheet.professors, parts, closedParts);
+  const lecturerIds = offered.map((p) => p.id);
   const [best, setBest] = useState<string | null>(() =>
-    parallel
-      ? initialBest(
-          sheet.professors.map((p) => p.id),
-          ownRating.best,
-        )
-      : null,
+    parallel ? initialBest(lecturerIds, ownRating.best) : null,
   );
   const [chosen, setChosen] = useState<Set<string>>(() => {
-    const ids = sheet.professors.map((p) => p.id);
+    const ids = lecturerIds;
     const rated = Object.keys(ownRating.professors);
     return parallel ? initialOwn(ids, rated, initialBest(ids, ownRating.best)) : initialChoice(ids, rated);
   });
   // The parts the student took, for a course with parts; the ones they rated before start ticked.
   const [chosenParts, setChosenParts] = useState<Set<string>>(() =>
     initialPartChoice(
-      parts.map((p) => p.id),
+      openParts.map((p) => p.id),
       Object.keys(ownRating.parts),
     ),
   );
@@ -510,6 +521,8 @@ export function CourseCard({
   const togglePart = (id: string) => {
     // Like the lecturers: while a rating is on its way, the answer must belong to what was sent.
     if (pending) return;
+    // A part that has not finished yet cannot be chosen.
+    if (id in closedParts) return;
     setSubmittedFor(null);
     setFailure(null);
     setChosenParts((current) => {
@@ -537,7 +550,7 @@ export function CourseCard({
   const effective = parallel ? parallelChoice(validBest, chosen) : chosen;
   const hasParts = parts.length > 0;
   // Only a course with parts counts parts; without them every call is exactly as it was.
-  const partChoice = hasParts ? { ids: parts.map((p) => p.id), chosen: chosenParts } : undefined;
+  const partChoice = hasParts ? { ids: openParts.map((p) => p.id), chosen: chosenParts } : undefined;
   const { rated, total, left, complete, needsChoice, needsPart } = ratingProgress(
     lecturerIds,
     effective,
@@ -552,7 +565,7 @@ export function CourseCard({
   // The same numbers as the saved rating: posting would change nothing. For a course with parts the
   // subject is the chosen parts, each of which must have been saved with these values.
   const subjectUnchanged = hasParts
-    ? parts
+    ? openParts
         .filter((p) => chosenParts.has(p.id))
         .every((p) => {
           const ownPart = ownRating.parts[p.id];
@@ -574,15 +587,15 @@ export function CourseCard({
   // The server takes at most MAX_LECTURERS lecturers per post, so the dialog says so before posting.
   const tooMany =
     lecturerIds.filter((id) => effective.has(id)).length > MAX_LECTURERS ||
-    (hasParts && parts.filter((p) => chosenParts.has(p.id)).length > MAX_PARTS);
+    (hasParts && openParts.filter((p) => chosenParts.has(p.id)).length > MAX_PARTS);
   const canPost = !viewOnly && lock === null && complete && !pending && !unchanged && !tooMany;
   // There is no delete: a lecturer unticked now keeps the earlier rating, only this post leaves it out.
   // In parallel mode nothing is posted until a best lecturer is chosen, so nothing is left out yet.
   const keptOut =
     parallel && validBest === null
       ? []
-      : sheet.professors.filter((p) => ownRating.professors[p.id] !== undefined && !effective.has(p.id));
-  const keptOutParts = parts.filter((p) => ownRating.parts[p.id] !== undefined && !chosenParts.has(p.id));
+      : offered.filter((p) => ownRating.professors[p.id] !== undefined && !effective.has(p.id));
+  const keptOutParts = openParts.filter((p) => ownRating.parts[p.id] !== undefined && !chosenParts.has(p.id));
   const keptOutNames = [...keptOut.map((p) => p.name), ...keptOutParts.map((p) => p.name)];
   const keptOutList =
     keptOutNames.length > 1
@@ -606,7 +619,7 @@ export function CourseCard({
       return parallel ? "Choose the best lecturer you have been to, then rate them." : "Choose who taught you, then rate them.";
     if (!complete) return `${left} left to rate.`;
     if (tooMany) {
-      return hasParts && parts.filter((p) => chosenParts.has(p.id)).length > MAX_PARTS
+      return hasParts && openParts.filter((p) => chosenParts.has(p.id)).length > MAX_PARTS
         ? `Choose at most ${MAX_PARTS} parts per post.`
         : `Choose at most ${MAX_LECTURERS} lecturers per post.`;
     }
@@ -652,7 +665,7 @@ export function CourseCard({
           },
       // Sent only for a course with parts, so a course without them posts exactly what it did before.
       ...(hasParts && {
-        parts: parts
+        parts: openParts
           .filter((p) => chosenParts.has(p.id))
           .map((p) => ({
             partId: p.id,
@@ -1009,7 +1022,14 @@ export function CourseCard({
                 {part ? (
                   subjectSliders((key) => partKey(parts[0].id, key), (key) => `rate-part-${parts[0].id}-${key}`)
                 ) : hasParts ? (
-                  <PartColumns parts={parts} chosen={chosenParts} onToggle={togglePart} rating={rating} onRate={set} />
+                  <PartColumns
+                    parts={parts}
+                    chosen={chosenParts}
+                    onToggle={togglePart}
+                    closed={closedParts}
+                    rating={rating}
+                    onRate={set}
+                  />
                 ) : (
                   subjectSliders(
                     (key) => key,
@@ -1018,7 +1038,7 @@ export function CourseCard({
                 )}
                 {parallel ? (
                   <ParallelLecturerColumns
-                    lecturers={sheet.professors}
+                    lecturers={offered}
                     best={validBest}
                     onPickBest={pickBest}
                     own={chosen}
@@ -1029,7 +1049,7 @@ export function CourseCard({
                   />
                 ) : (
                   <LecturerColumns
-                    lecturers={sheet.professors}
+                    lecturers={offered}
                     chosen={chosen}
                     onToggle={toggleLecturer}
                     rating={rating}

@@ -72,8 +72,32 @@ describe("rateStates", () => {
     expect(run([one])).toEqual({ AE1111: "open" });
   });
 
-  it("does not show the parts of a Q1 and Q2 course as open before the whole course has finished", () => {
-    expect(run([twoParts()], { year: 1 })).toEqual({});
+  it("shows only the part whose own quarter has finished for a year-1 student", () => {
+    const key = partScoreKey("AE1111", "Part A");
+    expect(run([twoParts()], { year: 1 })).toEqual({ [key]: "open" });
+  });
+
+  it("shows no part as open before the first exam week is over", () => {
+    expect(run([twoParts()], { year: 1, today: "2026-11-06" })).toEqual({});
+  });
+
+  it("shows a rated part as done while the later part has no state yet", () => {
+    const a = partScoreKey("AE1111", "Part A");
+    const b = partScoreKey("AE1111", "Part B");
+    expect(run([twoParts()], { year: 1, ratedParts: ["p2"] })).toEqual({ [a]: "open", [b]: "done" });
+    expect(run([twoParts()], { year: 1 })[b]).toBeUndefined();
+  });
+
+  it("counts only the lecturers of the part while the course has not finished", () => {
+    const part = (lecturerCount: number) =>
+      twoParts({
+        professorCount: 2,
+        parts: [
+          { id: "p1", name: "Part A", quarter: 1, lecturerCount },
+          { id: "p2", name: "Part B", quarter: 2, lecturerCount: 1 },
+        ],
+      });
+    expect(run([part(0)], { year: 1 })).toEqual({});
   });
 
   it("shows a rated part as done while its sibling is open", () => {

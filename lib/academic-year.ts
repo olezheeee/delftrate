@@ -6,6 +6,8 @@
 //
 // A new academic year means adding the next calendar here AND in the database
 // function that mirrors it (a later migration, `private.quarter_finished_on`).
+// The cohort year below is also a constant in private.course_rateable_for and private.part_rateable_for;
+// a new year updates it in all three places.
 
 export type Quarter = 1 | 2 | 3 | 4
 
@@ -134,6 +136,32 @@ export function finishedFrom(args: CourseArgs): string | null {
   if (timing.year !== args.studentYear) return null
   if (timing.quarters.length === 0) return null
   return finishedOn(Math.max(...timing.quarters))
+}
+
+/**
+ * Why this part cannot be rated today, or null. A part is open when its whole course is, or, for a student
+ * judged by the course's own timing, from the day after the exam week of its own quarter. Mirrors
+ * private.part_rateable_for in the database.
+ */
+export function partRateableReason(
+  args: CourseArgs & { partQuarter: number; today: string },
+): 'curriculum' | 'finished' | null {
+  const whole = rateableReason(args)
+  if (whole !== 'finished') return whole
+  // A student of an older cohort took the old course, so a part's quarter of the new course means nothing:
+  // such a student waits for the whole course.
+  if (args.firstCohort != null && studentCohort(args.studentYear) < args.firstCohort) return 'finished'
+  return rateableReason({ ...args, quarters: [args.partQuarter], firstCohort: null, previously: null })
+}
+
+/**
+ * The day the part becomes rateable: for an older cohort the day of the whole course (through the old course),
+ * else the day after the exam week of the part's quarter, and null when the student is not of the course's year.
+ */
+export function partFinishedFrom(args: CourseArgs & { partQuarter: number }): string | null {
+  if (args.firstCohort != null && studentCohort(args.studentYear) < args.firstCohort) return finishedFrom(args)
+  if (args.courseYear !== args.studentYear) return null
+  return finishedOn(args.partQuarter)
 }
 
 /**

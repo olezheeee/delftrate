@@ -5,6 +5,8 @@ import {
   finishedFrom,
   finishedOn,
   formatDay,
+  partFinishedFrom,
+  partRateableReason,
   rateableReason,
   studentCohort,
   yearPosition,
@@ -163,5 +165,52 @@ describe('formatDay', () => {
   it('writes day and month name', () => {
     expect(formatDay('2026-11-07')).toBe('7 November')
     expect(formatDay('2027-01-30')).toBe('30 January')
+  })
+})
+
+describe('partRateableReason and partFinishedFrom', () => {
+  // A Calculus-like course: year 1, quarters 1 and 2, one part in each.
+  const calculus = { courseYear: 1, quarters: [1, 2], studentYear: 1 }
+
+  it('keeps a part closed for a year-1 student until its own quarter has finished', () => {
+    expect(partRateableReason({ ...calculus, partQuarter: 1, today: '2026-11-06' })).toBe('finished')
+    expect(partRateableReason({ ...calculus, partQuarter: 1, today: '2026-11-07' })).toBeNull()
+    expect(partRateableReason({ ...calculus, partQuarter: 2, today: '2026-11-30' })).toBe('finished')
+    expect(partRateableReason({ ...calculus, partQuarter: 2, today: '2027-01-30' })).toBeNull()
+  })
+
+  it('opens every part of an earlier-year course', () => {
+    expect(partRateableReason({ ...calculus, studentYear: 2, partQuarter: 2, today: '2026-09-15' })).toBeNull()
+  })
+
+  it('never opens a part of a later-year course early', () => {
+    expect(partRateableReason({ courseYear: 2, quarters: [1], studentYear: 1, partQuarter: 1, today: '2027-06-30' })).toBe(
+      'finished',
+    )
+  })
+
+  it('opens a Q3 part of a Q3 and Q4 course in April', () => {
+    const ae = { courseYear: 1, quarters: [3, 4], studentYear: 1, partQuarter: 3 }
+    expect(partRateableReason({ ...ae, today: '2027-04-16' })).toBe('finished')
+    expect(partRateableReason({ ...ae, today: '2027-04-17' })).toBeNull()
+  })
+
+  it('makes an older cohort wait for the whole course, through the old one', () => {
+    const older = { ...calculus, studentYear: 2, courseYear: 2, quarters: [1], firstCohort: 2026 }
+    const previously = { year: 2, quarters: [2] }
+    // The new course's Q1 is over, but this student took the old course in Q2.
+    expect(partRateableReason({ ...older, previously, partQuarter: 1, today: '2026-11-30' })).toBe('finished')
+    expect(partRateableReason({ ...older, previously, partQuarter: 1, today: '2027-01-30' })).toBeNull()
+    expect(partFinishedFrom({ ...older, previously, partQuarter: 1 })).toBe('2027-01-30')
+  })
+
+  it('says curriculum for an older cohort without an old course', () => {
+    const older = { courseYear: 2, quarters: [1], studentYear: 2, firstCohort: 2026, partQuarter: 1 }
+    expect(partRateableReason({ ...older, today: '2026-11-30' })).toBe('curriculum')
+  })
+
+  it('gives the day after the exam week of the part, and null for a student of another year', () => {
+    expect(partFinishedFrom({ ...calculus, partQuarter: 2 })).toBe('2027-01-30')
+    expect(partFinishedFrom({ ...calculus, studentYear: 2, partQuarter: 2 })).toBeNull()
   })
 })

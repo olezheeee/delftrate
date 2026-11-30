@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCourseParts, isMissingTable, type PartRow, type PartStatsRow } from "./course-parts";
+import { buildCourseParts, dialogLecturers, isMissingTable, type PartRow, type PartStatsRow } from "./course-parts";
 
 const profs = [
   { id: "a", name: "Anna" },
@@ -71,5 +71,23 @@ describe("isMissingTable", () => {
     expect(isMissingTable({ code: "" })).toBe(false);
     expect(isMissingTable({})).toBe(false);
     expect(isMissingTable(null)).toBe(false);
+  });
+});
+
+describe("dialogLecturers", () => {
+  const parts = [
+    { id: "q1", lecturers: [{ id: "a" }] },
+    { id: "q2", lecturers: [{ id: "b" }] },
+  ];
+  it("offers every lecturer when no part is closed, also for a course without parts", () => {
+    expect(dialogLecturers(profs, parts, {})).toBe(profs);
+    expect(dialogLecturers(profs, [], {})).toBe(profs);
+  });
+  it("offers only the lecturers of open parts while a part is closed", () => {
+    expect(dialogLecturers(profs, parts, { q2: "2027-01-30" }).map((p) => p.id)).toEqual(["a"]);
+    expect(dialogLecturers(profs, parts, { q2: null })).toEqual([profs[0]]);
+  });
+  it("offers nobody when every part is closed", () => {
+    expect(dialogLecturers(profs, parts, { q1: null, q2: null })).toEqual([]);
   });
 });

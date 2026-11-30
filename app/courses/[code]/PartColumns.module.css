@@ -49,6 +49,15 @@
   background: var(--glass-pick);
   color: hsl(var(--fg));
 }
+/* A part that cannot be rated yet: dimmed, no pointer, no hover lift. */
+.toggle:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.toggle:disabled:hover {
+  border-color: var(--glass-edge-soft);
+  background: var(--glass-inner);
+}
 .toggle:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
