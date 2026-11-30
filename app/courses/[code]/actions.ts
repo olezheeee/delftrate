@@ -44,7 +44,7 @@ export async function submitRating(input: unknown): Promise<PostResult> {
       // 42501): the page would send the user to the login page and lose the sliders.
       outOfDate =
         error.code === "23503" ||
-        (error.code === "42501" && /own programme|once it has finished/i.test(error.message));
+        (error.code === "42501" && /own programme|own curriculum|once it has finished/i.test(error.message));
       signedOut = error.code === "42501" && !outOfDate;
       result = {
         ok: false,

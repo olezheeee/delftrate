@@ -148,7 +148,11 @@
 }
 .quarter {
   position: relative;
+  /* The row is 12 + 18 + 2 = 32px high: the line height is fixed so the "now" label can
+     sit exactly below it (--quarter-row, used by .nowLabel). */
+  --quarter-row: 32px;
   padding: 12px 14px 2px;
+  line-height: 18px;
 }
 .lane {
   border: 1px solid var(--line);
@@ -476,7 +480,9 @@
 }
 .nowLabel {
   position: absolute;
-  top: 4px;
+  /* Just below the row of the quarter names (32px, see .quarter), so it never covers "Q3"
+     when the line is only a few pixels into the column. 4px of air under that row. */
+  top: 36px;
   left: 6px;
   padding: 1px 6px;
   border-radius: 999px;

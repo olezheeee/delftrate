@@ -71,6 +71,30 @@ describe("delete_own_account()", () => {
     expect(await count("public.professor_ratings", stayer)).toBe(1);
   });
 
+  it("removes the leaver's entries from the Supabase audit log, and only theirs", async () => {
+    // The test database has no Supabase audit log, so make a minimal one when it is missing.
+    await db.exec(`create table if not exists auth.audit_log_entries (
+      id uuid, payload json, created_at timestamptz, ip_address varchar(64) default ''
+    )`);
+    await db.query(
+      `insert into auth.audit_log_entries (id, payload, created_at) values
+        (gen_random_uuid(), $1::json, now()),
+        (gen_random_uuid(), $2::json, now()),
+        (gen_random_uuid(), $3::json, now())`,
+      [
+        JSON.stringify({ actor_id: leaver, action: "login" }),
+        JSON.stringify({ action: "user_signedup", traits: { user_id: leaver, provider: "email" } }),
+        JSON.stringify({ actor_id: stayer, action: "login" }),
+      ],
+    );
+
+    await deleteAccount(leaver);
+
+    const left = await db.query<{ payload: { actor_id: string } }>("select payload from auth.audit_log_entries");
+    expect(left.rows).toHaveLength(1);
+    expect(left.rows[0].payload.actor_id).toBe(stayer);
+  });
+
   it("lowers the vote counts and averages of the course", async () => {
     await rate(leaver, 2);
     await rate(stayer, 6);

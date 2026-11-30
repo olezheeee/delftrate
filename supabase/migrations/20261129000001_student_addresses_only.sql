@@ -10,6 +10,10 @@
 -- "a@student.tudelft.nl.evil.com" and "a@studenttudelft.nl" are all refused. The check
 -- ignores capitals.
 --
+-- The name may not contain a "+": one student, one account. "name+1@student.tudelft.nl"
+-- would be delivered to the same mailbox as "name@student.tudelft.nl", so a plus tag would
+-- let one student make any number of accounts.
+--
 -- An account without an address is allowed: the test helpers make them, and phone and
 -- anonymous sign-ins are switched off in this project, so the API cannot make one.
 --
@@ -21,7 +25,7 @@ language plpgsql
 set search_path = ''
 as $$
 declare
-  pattern constant text := '^[^@]+@student\.tudelft\.nl$';
+  pattern constant text := '^[^@+]+@student\.tudelft\.nl$';
 begin
   if new.email is not null
     and (tg_op = 'INSERT' or new.email is distinct from old.email)

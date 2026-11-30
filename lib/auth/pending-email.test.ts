@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PENDING_EMAIL_COOKIE_OPTIONS, readPendingEmail } from "./pending-email";
+import { isSecureRequest, pendingEmailCookieOptions, readPendingEmail } from "./pending-email";
 
 describe("readPendingEmail", () => {
   it("returns a normal address, trimmed and lowercased", () => {
@@ -25,13 +25,38 @@ describe("readPendingEmail", () => {
   });
 });
 
-describe("PENDING_EMAIL_COOKIE_OPTIONS", () => {
+describe("pendingEmailCookieOptions", () => {
   it("is httpOnly, lax, site-wide and lives one hour", () => {
-    expect(PENDING_EMAIL_COOKIE_OPTIONS).toMatchObject({
+    expect(pendingEmailCookieOptions(true)).toMatchObject({
       httpOnly: true,
       sameSite: "lax",
       path: "/",
       maxAge: 3600,
     });
+  });
+
+  it("passes secure through", () => {
+    expect(pendingEmailCookieOptions(true).secure).toBe(true);
+    expect(pendingEmailCookieOptions(false).secure).toBe(false);
+  });
+});
+
+describe("isSecureRequest", () => {
+  const headersOf = (proto: string | null) => ({
+    get: (name: string) => (name === "x-forwarded-proto" ? proto : null),
+  });
+
+  it("is true for https", () => {
+    expect(isSecureRequest(headersOf("https"))).toBe(true);
+  });
+
+  it("reads the first of several values", () => {
+    expect(isSecureRequest(headersOf("https, http"))).toBe(true);
+    expect(isSecureRequest(headersOf("http, https"))).toBe(false);
+  });
+
+  it("is false for http or a missing header", () => {
+    expect(isSecureRequest(headersOf("http"))).toBe(false);
+    expect(isSecureRequest(headersOf(null))).toBe(false);
   });
 });

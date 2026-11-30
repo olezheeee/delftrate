@@ -9,6 +9,9 @@
 -- votes and professor visibility. Both are already "on delete set null", so a deleted admin
 -- stays in the log as "unknown" and no personal link is left.
 --
+-- The log of sign-in events kept by Supabase Auth (auth.audit_log_entries) holds the email
+-- address too, so the entries of the account are removed with it, when that table exists.
+--
 -- An admin may delete their own account too, unless they are the last admin: the site must
 -- never be left without one.
 create function public.delete_own_account() returns void
@@ -31,6 +34,17 @@ begin
   then
     raise exception 'You are the last admin, so your account cannot be deleted. Make another account an admin first.'
       using errcode = 'P0001';
+  end if;
+
+  -- Supabase keeps a log of sign-in events in auth.audit_log_entries, and its rows hold the
+  -- email address of the person (traits.user_id and actor_id point at the account). Deleting
+  -- the account would leave that address behind, so the rows of this user go first. The table
+  -- may be missing (the test database has none), hence the check and the dynamic SQL.
+  -- Not yet checked on a hosted Supabase project: look at the payload there before relying on it.
+  if to_regclass('auth.audit_log_entries') is not null then
+    execute 'delete from auth.audit_log_entries
+      where payload->>''actor_id'' = $1 or payload->''traits''->>''user_id'' = $1'
+    using v_user::text;
   end if;
 
   delete from auth.users u where u.id = v_user;

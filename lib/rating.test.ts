@@ -189,6 +189,9 @@ describe("ratingErrorMessage", () => {
       "You can rate only courses of your own programme.",
     );
     expect(ratingErrorMessage({ code: "42501", message: "Sign in to rate a course." })).toBe("Sign in to rate a course.");
+    expect(ratingErrorMessage({ code: "42501", message: "You can rate only courses of your own curriculum." })).toBe(
+      "You can rate only courses of your own curriculum.",
+    );
     expect(ratingErrorMessage({ code: "42501", message: "You can rate this course once it has finished." })).toBe(
       "You can rate this course once it has finished.",
     );

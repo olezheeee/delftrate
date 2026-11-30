@@ -177,9 +177,11 @@ describe("profiles", () => {
     ]);
   });
 
-  it("a user changes their year, but not the admin flag or the programme", async () => {
-    await rows(student, "update public.profiles set year = 3 where id = $1", [student]);
-    expect(await one("select year from public.profiles where id = $1", [student])).toBe(3);
+  it("a user changes neither their year, nor the admin flag, nor the programme", async () => {
+    await expect(rows(student, "update public.profiles set year = 3 where id = $1", [student])).rejects.toThrow(
+      /permission denied/,
+    );
+    expect(await one("select year from public.profiles where id = $1", [student])).toBe(2);
 
     await expect(rows(student, "update public.profiles set is_admin = true where id = $1", [student])).rejects.toThrow(
       /permission denied/,
@@ -188,8 +190,10 @@ describe("profiles", () => {
       rows(student, "update public.profiles set programme_id = 'AE' where id = $1", [student]),
     ).rejects.toThrow(/permission denied/);
 
-    // Someone else's row is simply not there to update.
-    await rows(student, "update public.profiles set year = 5 where id = $1", [other]);
+    // Someone else's row: no update right on the column at all.
+    await expect(rows(student, "update public.profiles set year = 5 where id = $1", [other])).rejects.toThrow(
+      /permission denied/,
+    );
     expect(await one("select year from public.profiles where id = $1", [other])).toBe(2);
   });
 });
@@ -1664,6 +1668,7 @@ describe("student addresses only", () => {
       "someone@student.tudelft.nl.evil.com",
       "someone@studenttudelft.nl",
       "someone@evil.com@student.tudelft.nl",
+      "someone+2@student.tudelft.nl",
     ]) {
       await expect(insert(email), email).rejects.toThrow(/student addresses/);
     }

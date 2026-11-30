@@ -25,10 +25,11 @@ async function addCourse(code: string, year: number, quarters: number[], firstCo
   ]);
 }
 
-async function finished(code: string, today: string): Promise<boolean> {
+// What submit_rating checks after the programme: the curriculum, then the finished rule.
+async function finished(code: string, today: string, user: string = student): Promise<boolean> {
   const { rows } = await db.query<{ ok: boolean }>(
-    "select private.course_finished_for($1, $2, $3::date) as ok",
-    [courses[code], student, today],
+    "select private.course_in_curriculum_for($1, $2) and private.course_finished_for($1, $2, $3::date) as ok",
+    [courses[code], user, today],
   );
   return rows[0].ok;
 }
@@ -118,21 +119,21 @@ describe("private.course_finished_for", () => {
   });
   it("lets a year-1 student rate a 2026 course after its exam week", async () => {
     const first = await createUser(db, { programme: "CSE", year: 1 });
-    const on = async (day: string) =>
-      (await db.query<{ ok: boolean }>("select private.course_finished_for($1, $2, $3::date) as ok", [
-        courses.NEW1,
-        first,
-        day,
-      ])).rows[0].ok;
+    const on = (day: string) => finished("NEW1", day, first);
     expect(await on("2027-01-29")).toBe(false);
     expect(await on("2027-01-30")).toBe(true);
   });
   it("is false for a missing course or student", async () => {
-    const { rows } = await db.query<{ ok: boolean }>(
-      "select private.course_finished_for(gen_random_uuid(), $1, '2027-03-01') as ok",
+    const { rows } = await db.query<{ ok: boolean; inside: boolean }>(
+      `select private.course_finished_for(gen_random_uuid(), $1, '2027-03-01') as ok,
+              private.course_in_curriculum_for(gen_random_uuid(), $1) as inside`,
       [student],
     );
-    expect(rows[0].ok).toBe(false);
+    expect(rows[0]).toEqual({ ok: false, inside: false });
+    expect(
+      (await db.query<{ ok: boolean }>("select private.course_in_curriculum_for($1, gen_random_uuid()) as ok", [courses.Y1]))
+        .rows[0].ok,
+    ).toBe(false);
   });
   it("agrees with courseFinished in lib/academic-year.ts on every day of the year", async () => {
     const { rows } = await db.query<{ day: string }>(
@@ -152,6 +153,20 @@ describe("private.course_finished_for", () => {
   });
 });
 
+describe("profiles", () => {
+  it("lets a student make their profile, but not change the year afterwards", async () => {
+    const { rows } = await db.query<{ id: string }>("insert into auth.users default values returning id");
+    const id = rows[0].id;
+    await as(db, id, (tx) =>
+      tx.query("insert into public.profiles (id, programme_id, year) values ($1, 'CSE', 1)", [id]),
+    );
+    await expect(
+      as(db, id, (tx) => tx.query("update public.profiles set year = 5 where id = $1", [id])),
+    ).rejects.toThrow(/permission denied/);
+    expect((await db.query<{ year: number }>("select year from public.profiles where id = $1", [id])).rows[0].year).toBe(1);
+  });
+});
+
 describe("submit_rating", () => {
   it("saves a rating for a course of an earlier year", async () => {
     await rate("Y1");
@@ -164,10 +179,10 @@ describe("submit_rating", () => {
       message: expect.stringMatching(/once it has finished/),
     });
   });
-  it("refuses a course new in the 2026 curriculum to a year-2 student", async () => {
+  it("refuses a course new in the 2026 curriculum to a year-2 student, with the curriculum message", async () => {
     await expect(rate("NEW1")).rejects.toMatchObject({
       code: "42501",
-      message: expect.stringMatching(/once it has finished/),
+      message: expect.stringMatching(/own curriculum/),
     });
   });
   it("refuses a same-year course with no quarters", async () => {

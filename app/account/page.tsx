@@ -51,6 +51,7 @@ async function Account() {
             </button>
           </p>
         </form>
+        <DeleteAccount />
       </>
     );
   }

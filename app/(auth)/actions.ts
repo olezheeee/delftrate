@@ -3,11 +3,15 @@
 // The actions behind the account forms. Each one checks its input again on the server,
 // talks to Supabase Auth with the server client (which stores the session in cookies) and
 // either redirects or hands a message back to the form.
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/app/ui/form";
 import { authErrorMessage, emailSentMomentAgo } from "@/lib/auth/errors";
-import { PENDING_EMAIL_COOKIE, PENDING_EMAIL_COOKIE_OPTIONS } from "@/lib/auth/pending-email";
+import {
+  PENDING_EMAIL_COOKIE,
+  isSecureRequest,
+  pendingEmailCookieOptions,
+} from "@/lib/auth/pending-email";
 import { safeNextPath, SIGNED_IN_HOME } from "@/lib/auth/routes";
 import {
   normalizeEmail,
@@ -29,7 +33,11 @@ const GENERIC_PROBLEM = "Something went wrong on our side.";
 // The address goes to the next page in a short-lived cookie, not in the page address, so it
 // stays out of browser history and request logs.
 async function rememberEmail(email: string): Promise<void> {
-  (await cookies()).set(PENDING_EMAIL_COOKIE, email, PENDING_EMAIL_COOKIE_OPTIONS);
+  (await cookies()).set(
+    PENDING_EMAIL_COOKIE,
+    email,
+    pendingEmailCookieOptions(isSecureRequest(await headers())),
+  );
 }
 
 async function forgetEmail(): Promise<void> {

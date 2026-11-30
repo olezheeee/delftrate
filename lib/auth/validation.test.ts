@@ -33,10 +33,16 @@ describe("email", () => {
     expect(normalizeEmail(42)).toBe("");
   });
 
-  it.each(["a@student.tudelft.nl", "s.student@student.tudelft.nl", "first.last+tag@student.tudelft.nl"])(
+  it.each(["a@student.tudelft.nl", "s.student@student.tudelft.nl", "first.last@student.tudelft.nl"])(
     "accepts %s",
     (email) => expect(emailError(email)).toBeUndefined(),
   );
+
+  it("refuses a student address with a + part", () => {
+    expect(studentEmailError("first.last+tag@student.tudelft.nl")).toBe(
+      "Use your student address without a + part.",
+    );
+  });
 
   it("accepts a student address in capitals once it is normalised", () => {
     expect(studentEmailError(normalizeEmail("  A@Student.TUDelft.nl "))).toBeUndefined();

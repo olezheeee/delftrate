@@ -43,6 +43,10 @@ export function studentEmailError(email: string): string | undefined {
   if (email.slice(email.indexOf("@") + 1) !== STUDENT_EMAIL_DOMAIN) {
     return `Use your TU Delft student address, ending in @${STUDENT_EMAIL_DOMAIN}.`;
   }
+  // One student, one account: "name+1@..." would reach the same mailbox as "name@...".
+  if (email.slice(0, email.indexOf("@")).includes("+")) {
+    return "Use your student address without a + part.";
+  }
 }
 
 export function passwordError(password: string): string | undefined {

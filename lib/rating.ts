@@ -131,6 +131,7 @@ export function ratingErrorMessage(error: { code?: string; message?: string }): 
   switch (error.code) {
     case "42501":
       if (/own programme/i.test(message)) return "You can rate only courses of your own programme.";
+      if (/own curriculum/i.test(message)) return "You can rate only courses of your own curriculum.";
       if (/once it has finished/i.test(message)) return NOT_FINISHED;
       if (/sign in/i.test(message)) return "Sign in to rate a course.";
       break;
