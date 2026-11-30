@@ -24,8 +24,25 @@ describe("the real course files", () => {
     ]);
     for (const part of course.parts) expect(part.professors).toEqual(course.professors);
   });
-  it("flag exactly Calculus I and Calculus II as taught in parallel", () => {
-    expect(courses.filter((c) => c.taughtInParallel).map((c) => c.code).sort()).toEqual(["WI1402LR", "WI1421LR"]);
+  it("flag exactly Calculus I, Calculus II and the CSE Calculus as taught in parallel", () => {
+    expect(courses.filter((c) => c.taughtInParallel).map((c) => c.code).sort()).toEqual([
+      "CSE12A",
+      "WI1402LR",
+      "WI1421LR",
+    ]);
+  });
+  it("give the CSE Calculus its nine lecturers", () => {
+    expect(find("CSE12A").professors).toEqual([
+      "Dr. M.P.T. Caspers",
+      "Y.M.A. Moreno Alonso",
+      "F. Yu",
+      "D. Toshniwal",
+      "Y. Murakami",
+      "D. Kurowicka",
+      "N. de Kleijn PhD",
+      "B. van den Dries",
+      "Dr. N.D. Verhulst",
+    ]);
   });
   it("give each AE1110-I part one lecturer", () => {
     expect(find("AE1110-I").parts.map((p) => [p.name, p.professors])).toEqual([

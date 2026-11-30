@@ -34,7 +34,8 @@
       "name": "Calculus",
       "year": 1,
       "quarters": [2],
-      "professors": ["N. de Kleijn PhD", "Dr. C.O. Smet"],
+      "taughtInParallel": true,
+      "professors": ["Dr. M.P.T. Caspers", "Y.M.A. Moreno Alonso", "F. Yu", "D. Toshniwal", "Y. Murakami", "D. Kurowicka", "N. de Kleijn PhD", "B. van den Dries", "Dr. N.D. Verhulst"],
       "firstCohort": 2026,
       "previously": { "code": "CSE1200", "year": 1, "quarters": [2] }
     },

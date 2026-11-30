@@ -64,7 +64,7 @@ allows automated collection.
 - `elective` (optional): `true` for an elective. Leave it out for other courses (`false` means
   the same as leaving it out). An elective may have `"quarters": []`.
 - `taughtInParallel` (optional): `true` when several lecturers teach the same material at the
-  same time (Calculus I and II). The rating then asks which lecturer was the best the student
+  same time (the Calculus courses). The rating then asks which lecturer was the best the student
   went to, and the course page shows those votes. Leave it out for other courses (`false` means
   the same as leaving it out). Refused with fewer than 2 professors, and refused on a course
   whose parts (at least 2) are all in one quarter, because those parts have pages of their own.
