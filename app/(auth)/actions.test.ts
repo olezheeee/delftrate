@@ -386,6 +386,24 @@ describe("resetPassword", () => {
     );
   });
 
+  it.each([
+    ["the session cannot start", () =>
+      mocks.startSession.mockResolvedValue({ supabase: state.cookieClient, error: { message: "boom" } })],
+    ["the code check returns no session", () =>
+      state.authAuth.verifyOtp.mockResolvedValue({ data: { user: { id: "user-1" }, session: null }, error: null })],
+  ])("says the password was not changed and clears the used code when %s", async (_case, arrange) => {
+    arrange();
+
+    const result = await call(resetPassword, resetFields);
+
+    expect(result).toEqual({
+      error: expect.stringMatching(/Your password was not changed\. Send a new code to try again\./),
+      values: { email: EMAIL },
+    });
+    expect(state.cookieClient.auth.updateUser).not.toHaveBeenCalled();
+    expect(state.cookieClient.auth.signOut).not.toHaveBeenCalled();
+  });
+
   it("answers a resend with a notice and sends the email on the auth client", async () => {
     const result = await call(resetPassword, {
       email: EMAIL,
@@ -420,7 +438,9 @@ describe("completeRegistration", () => {
     expect(state.cookieClient.rpc).not.toHaveBeenCalled();
   });
 
-  it("cancels the registration and does not redirect when the session cannot start", async () => {
+  // The cookie client may still be signed in as someone else (an earlier visitor of this
+  // browser): nothing may be removed or signed out on their behalf.
+  it("leaves the cookie client alone and says the account is not finished when the session cannot start", async () => {
     mocks.startSession.mockResolvedValue({
       supabase: state.cookieClient,
       error: { message: "boom" },
@@ -428,9 +448,40 @@ describe("completeRegistration", () => {
 
     const result = await call(completeRegistration, completeFields);
 
-    expect(result).toHaveProperty("error");
-    expect(state.cookieClient.rpc).toHaveBeenCalledWith("cancel_unfinished_registration");
+    expect(result).toEqual({
+      error: expect.stringMatching(/confirmed, but your account is not finished/),
+      values: { email: EMAIL },
+    });
+    expect(state.cookieClient.rpc).not.toHaveBeenCalled();
+    expect(state.cookieClient.auth.signOut).not.toHaveBeenCalled();
     expect(state.cookieClient.auth.updateUser).not.toHaveBeenCalled();
+    expect(mocks.createClient).not.toHaveBeenCalled();
+    expect(state.authAuth.signUp).not.toHaveBeenCalled();
+  });
+
+  it("leaves the cookie client alone when the code check returns no session", async () => {
+    state.authAuth.verifyOtp.mockResolvedValue({
+      data: { user: { id: "user-1" }, session: null },
+      error: null,
+    });
+
+    const result = await call(completeRegistration, completeFields);
+
+    expect(result).toMatchObject({ error: expect.stringMatching(/not finished/) });
+    expect(mocks.startSession).not.toHaveBeenCalled();
+    expect(mocks.createClient).not.toHaveBeenCalled();
+    expect(state.cookieClient.rpc).not.toHaveBeenCalled();
+    expect(state.cookieClient.auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it("cancels the registration as the new student and signs out when the profile cannot be saved", async () => {
+    state.cookieClient.insert.mockResolvedValue({ error: { code: "42501" } });
+
+    const result = await call(completeRegistration, completeFields);
+
+    expect(result).toMatchObject({ error: expect.stringMatching(/No account was created/) });
+    expect(state.cookieClient.rpc).toHaveBeenCalledWith("cancel_unfinished_registration");
+    expect(state.cookieClient.auth.signOut).toHaveBeenCalledWith({ scope: "local" });
   });
 
   it("answers a resend with a notice and sends the email on the auth client", async () => {

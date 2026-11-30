@@ -39,6 +39,11 @@ function field(formData: FormData, name: string): string {
 
 const GENERIC_PROBLEM = "Something went wrong on our side.";
 
+// Said when the code was accepted (the address is confirmed) but the account could be
+// neither finished nor removed again.
+const UNFINISHED_ACCOUNT =
+  'Your email address is confirmed, but your account is not finished. Use "Forgot your password?" on the login page to get in and finish it.';
+
 // True when the Turnstile token that came with the form is valid.
 async function passesBotCheck(formData: FormData): Promise<boolean> {
   const ip = clientIp(await headers());
@@ -145,16 +150,18 @@ export async function completeRegistration(
   const userId = verified.data.user?.id;
 
   // The auth client keeps no session, so the session from the code check goes to the cookie
-  // client, which signs the student in and does everything below. Without a session the
-  // cookie client is still used, but it can do nothing for this student: that counts as "no
-  // userId" below.
-  let supabase = await createClient();
-  let signedIn = false;
-  if (verified.data.session) {
-    const started = await startSession(verified.data.session);
-    supabase = started.supabase;
-    signedIn = !started.error;
+  // client, which signs the student in and does everything below.
+  const started = verified.data.session ? await startSession(verified.data.session) : null;
+  if (!started || started.error) {
+    // The cookie client is not signed in as this student. It may still hold the session of
+    // whoever used this browser before, so nothing more is done with it: no clean-up and
+    // no sign-out, which would act on that other account.
+    return {
+      error: `${GENERIC_PROBLEM} ${UNFINISHED_ACCOUNT}`,
+      values: { email },
+    };
   }
+  const supabase = started.supabase;
 
   // The address is confirmed and the user is signed in. The database forgot whatever
   // password the shell had in that same moment (see the migration that adds
@@ -165,7 +172,7 @@ export async function completeRegistration(
   // saved the whole account is removed again (see the migration that adds
   // cancel_unfinished_registration).
   let problem: string | null = null;
-  if (!userId || !signedIn) {
+  if (!userId) {
     problem = GENERIC_PROBLEM;
   } else {
     const updated = await supabase.auth.updateUser({ password });
@@ -191,7 +198,7 @@ export async function completeRegistration(
   if (cancelled.error || !cancelled.data) {
     // The account could not be removed either. Say what is true and how to get in.
     return {
-      error: `${problem} Your email address is confirmed, but your account is not finished. Use "Forgot your password?" on the login page to get in and finish it.`,
+      error: `${problem} ${UNFINISHED_ACCOUNT}`,
       values: { email },
     };
   }
@@ -302,9 +309,14 @@ export async function resetPassword(_previous: FormState, formData: FormData): P
   const verified = await auth.auth.verifyOtp({ email, token: code, type: "recovery" });
   if (verified.error) return { error: authErrorMessage(verified.error, "reset"), values };
   // The code is used up. The session goes to the cookie client, which signs the user in.
-  if (!verified.data.session) return { error: GENERIC_PROBLEM, values };
+  // If that fails, the used code is taken out of the form, as after a failed updateUser.
+  const notChanged = {
+    error: `${GENERIC_PROBLEM} Your password was not changed. Send a new code to try again.`,
+    values: { email: normalizeEmail(input.email) },
+  };
+  if (!verified.data.session) return notChanged;
   const { supabase, error: sessionError } = await startSession(verified.data.session);
-  if (sessionError) return { error: GENERIC_PROBLEM, values };
+  if (sessionError) return notChanged;
 
   // Now store the new password.
   const updated = await supabase.auth.updateUser({ password });
