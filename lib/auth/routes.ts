@@ -1,7 +1,8 @@
 // Which pages are open to whom. Used by the proxy and by the sign-in forms.
 
-// Where a user lands after signing in when no other page was asked for.
-export const SIGNED_IN_HOME = "/account";
+// Where a user lands after signing in, registering or resetting the password when no other
+// page was asked for: the course calendar.
+export const SIGNED_IN_HOME = "/";
 
 // Pages that exist to get an account or a session. A signed-in user has no use for them.
 const AUTH_PATHS = ["/login", "/register", "/verify", "/forgot-password", "/reset-password"];
