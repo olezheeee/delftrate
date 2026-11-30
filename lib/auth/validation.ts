@@ -32,7 +32,7 @@ export function emailError(email: string): string | undefined {
 export const STUDENT_EMAIL_DOMAIN = "student.tudelft.nl";
 
 // Only TU Delft student addresses can get a new account. The database enforces the same rule
-// (supabase/migrations/20261129000001_student_addresses_only.sql), so keep the two in step.
+// (supabase/migrations/20261130230000_student_addresses_only.sql), so keep the two in step.
 // It is checked only where an account is made: logging in and resetting a password accept
 // any address, so an account made before the rule can still get in.
 // The address is already trimmed and lower-cased by normalizeEmail.

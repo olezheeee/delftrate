@@ -19,6 +19,78 @@ export type Database = {
   }
   public: {
     Tables: {
+      course_part_professors: {
+        Row: {
+          course_id: string
+          part_id: string
+          professor_id: string
+        }
+        Insert: {
+          course_id: string
+          part_id: string
+          professor_id: string
+        }
+        Update: {
+          course_id?: string
+          part_id?: string
+          professor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_part_professors_course_id_professor_id_fkey"
+            columns: ["course_id", "professor_id"]
+            isOneToOne: false
+            referencedRelation: "course_professors"
+            referencedColumns: ["course_id", "professor_id"]
+          },
+          {
+            foreignKeyName: "course_part_professors_part_id_course_id_fkey"
+            columns: ["part_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "course_parts"
+            referencedColumns: ["id", "course_id"]
+          },
+          {
+            foreignKeyName: "course_part_professors_professor_id_fkey"
+            columns: ["professor_id"]
+            isOneToOne: false
+            referencedRelation: "professors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      course_parts: {
+        Row: {
+          course_id: string
+          id: string
+          name: string
+          position: number
+          quarter: number
+        }
+        Insert: {
+          course_id: string
+          id?: string
+          name: string
+          position: number
+          quarter: number
+        }
+        Update: {
+          course_id?: string
+          id?: string
+          name?: string
+          position?: number
+          quarter?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_parts_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       course_professors: {
         Row: {
           course_id: string
@@ -55,7 +127,11 @@ export type Database = {
           created_at: string
           first_cohort: number | null
           id: string
+          is_elective: boolean
           name: string
+          previous_code: string | null
+          previous_quarters: number[] | null
+          previous_year: number | null
           programme_id: string
           quarters: number[]
           year: number
@@ -65,7 +141,11 @@ export type Database = {
           created_at?: string
           first_cohort?: number | null
           id?: string
+          is_elective?: boolean
           name: string
+          previous_code?: string | null
+          previous_quarters?: number[] | null
+          previous_year?: number | null
           programme_id: string
           quarters?: number[]
           year: number
@@ -75,7 +155,11 @@ export type Database = {
           created_at?: string
           first_cohort?: number | null
           id?: string
+          is_elective?: boolean
           name?: string
+          previous_code?: string | null
+          previous_quarters?: number[] | null
+          previous_year?: number | null
           programme_id?: string
           quarters?: number[]
           year?: number
@@ -173,6 +257,54 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "course_professors"
             referencedColumns: ["course_id", "professor_id"]
+          },
+        ]
+      }
+      part_ratings: {
+        Row: {
+          course_id: string
+          created_at: string
+          difficulty: number
+          exam_level: number
+          interest: number
+          part_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          difficulty: number
+          exam_level: number
+          interest: number
+          part_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          difficulty?: number
+          exam_level?: number
+          interest?: number
+          part_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "part_ratings_part_id_course_id_fkey"
+            columns: ["part_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "course_parts"
+            referencedColumns: ["id", "course_id"]
+          },
+          {
+            foreignKeyName: "part_ratings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -403,6 +535,25 @@ export type Database = {
           value: number | null
         }[]
       }
+      calendar_course_parts: {
+        Args: never
+        Returns: {
+          code: string
+          name: string
+          position: number
+          quarter: number
+        }[]
+      }
+      calendar_part_scores: {
+        Args: never
+        Returns: {
+          code: string
+          load: number | null
+          part: string
+          score: number | null
+          teach: number | null
+        }[]
+      }
       calendar_scores: {
         Args: never
         Returns: {
@@ -413,6 +564,17 @@ export type Database = {
         }[]
       }
       cancel_unfinished_registration: { Args: never; Returns: boolean }
+      course_part_stats: {
+        Args: { p_course_id: string }
+        Returns: {
+          difficulty: number | null
+          enough_votes: boolean
+          exam_level: number | null
+          interest: number | null
+          part_id: string
+          votes: number
+        }[]
+      }
       delete_own_account: { Args: never; Returns: undefined }
       course_professor_stats: {
         Args: { p_course_id?: string }
@@ -484,6 +646,20 @@ export type Database = {
           students: number
           votes: number
         }[]
+      }
+      submit_part_rating: {
+        Args: {
+          p_approachability: number
+          p_course_id: string
+          p_difficulty: number[]
+          p_engagement: number
+          p_exam_level: number[]
+          p_interest: number[]
+          p_part_ids: string[]
+          p_professor_id: string
+          p_understanding: number
+        }
+        Returns: undefined
       }
       submit_rating: {
         Args: {

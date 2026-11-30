@@ -5,6 +5,7 @@ import {
   finishedFrom,
   finishedOn,
   formatDay,
+  rateableReason,
   studentCohort,
   yearPosition,
 } from './academic-year'
@@ -79,6 +80,34 @@ describe('courseFinished with firstCohort', () => {
   it('gives no finish day to a student outside the cohort', () => {
     expect(finishedFrom({ courseYear: 1, studentYear: 1, quarters: [2], firstCohort: 2026 })).toBe('2027-01-30')
     expect(finishedFrom({ courseYear: 2, studentYear: 2, quarters: [2], firstCohort: 2026 })).toBeNull()
+  })
+})
+
+describe('courseFinished with a predecessor', () => {
+  // Algorithm Design: new in 2026 (year 2, Q1), was CSE2310 (year 2, Q2).
+  const cse21b = { courseYear: 2, quarters: [1], firstCohort: 2026, previously: { year: 2, quarters: [2] } }
+  it('lets a year-3 student rate it: they took the old course last year', () => {
+    expect(courseFinished({ ...cse21b, studentYear: 3, today: '2026-09-01' })).toBe(true)
+  })
+  it('lets a year-2 student rate it when the old course ends (Q2), not the new one (Q1)', () => {
+    expect(courseFinished({ ...cse21b, studentYear: 2, today: '2026-11-30' })).toBe(false)
+    expect(courseFinished({ ...cse21b, studentYear: 2, today: '2027-01-29' })).toBe(false)
+    expect(courseFinished({ ...cse21b, studentYear: 2, today: '2027-01-30' })).toBe(true)
+    expect(finishedFrom({ ...cse21b, studentYear: 2 })).toBe('2027-01-30')
+  })
+  it('keeps a year-1 student on the new course: not in 2026-2027 at all', () => {
+    expect(courseFinished({ ...cse21b, studentYear: 1, today: '2027-06-30' })).toBe(false)
+    expect(rateableReason({ ...cse21b, studentYear: 1, today: '2027-06-30' })).toBe('finished')
+  })
+  it('refuses an older cohort without a predecessor, as a curriculum matter', () => {
+    const args = { courseYear: 2, quarters: [1], firstCohort: 2026, studentYear: 2, today: '2027-03-01' }
+    expect(rateableReason(args)).toBe('curriculum')
+    expect(rateableReason({ ...args, previously: null })).toBe('curriculum')
+    expect(rateableReason({ ...args, courseYear: 1, studentYear: 1 })).toBeNull()
+  })
+  it('ignores the predecessor for a student in the new cohort', () => {
+    const args = { ...cse21b, studentYear: 1, courseYear: 1, today: '2026-11-07' }
+    expect(courseFinished(args)).toBe(true)
   })
 })
 

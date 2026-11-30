@@ -73,6 +73,7 @@ async function Course({
     courseYear: found.course.year,
     courseQuarters: found.course.quarters,
     courseFirstCohort: found.course.firstCohort,
+    coursePrevious: found.course.previous,
     studentYear: profile.year,
     today: amsterdamDayOf(new Date()),
     professorCount: found.sheet.professors.length,
@@ -83,6 +84,7 @@ async function Course({
       sheet={withStartProfessor(found.sheet, professor)}
       ranks={found.ranks}
       details={found.details}
+      parts={found.parts}
       ownRating={ownRating}
       lock={lock}
       resources={material.resources}

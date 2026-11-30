@@ -3,19 +3,57 @@
 // on its own (calendar.test.ts).
 import { PROGRAMMES, YEARS, type ProgrammeId } from "./auth/programmes";
 
+// A separate exam of a course, drawn in the quarter it is taken in (AE1241 Physics has one
+// in quarter 3 and one in quarter 4).
+export type CalendarPart = { name: string; quarter: number };
+
 export type CalendarCourse = {
   code: string;
   name: string;
   programme: string;
   year: number;
   quarters: number[];
+  // An elective is chosen from a list instead of having a fixed place: the calendar shows
+  // one "Electives" tile for all of them (layoutCalendar leaves them out of the blocks).
+  elective?: boolean;
+  // The parts of a course graded from separate exams, in order. Missing or empty: the
+  // course is drawn as one tile.
+  parts?: readonly CalendarPart[];
 };
+
+// What the calendar draws: a whole course, or one part of a course.
+export type CalendarTile = { course: CalendarCourse; part: CalendarPart | null };
+
+// The key of a part in the scores, next to the plain course codes. A course code holds only
+// letters, digits and hyphens, so a key with "::" can never be the same as a code.
+export function partScoreKey(code: string, part: string): string {
+  return `${code}::${part}`;
+}
 
 // The ratings of a course as the calendar shows them next to its name, each out of 10:
 // the overall difficulty (higher is harder), the subject's load, and the teaching score of
 // the course's default professor. Each is null until its block has enough votes; the score needs both blocks.
 // They come from the database function calendar_scores().
 export type CourseNumbers = { score: number | null; load: number | null; teach: number | null };
+
+// The numbers of a part's tile, and whether its load and score are those of the whole course.
+export type PartNumbers = CourseNumbers & { borrowed: boolean };
+
+// The numbers a part's tile shows. calendar_part_scores() counts only ratings of the part
+// itself, so a course that has just been split into parts would lose the numbers it had
+// from earlier student ratings and manual votes. So while a part has no load of its own,
+// its tile shows the load and score of the whole course, and its teaching value is the
+// part's own lecturer's when there is one, otherwise the course's. Once the part has its own
+// load, every number on the tile is its own.
+export function partNumbers(course: CourseNumbers | undefined, part: CourseNumbers | undefined): PartNumbers {
+  if (part && part.load !== null) return { ...part, borrowed: false };
+  return {
+    score: course?.score ?? null,
+    load: course?.load ?? null,
+    teach: part?.teach ?? course?.teach ?? null,
+    borrowed: !!course && (course.score !== null || course.load !== null),
+  };
+}
 
 // The colours of the numbers of a course. They stay inside the site's own colours: the
 // light blue of the accent for what is good for the student, white in the middle, and the
@@ -78,18 +116,25 @@ export function parseChoice(input: { programme?: unknown; year?: unknown }): Cho
 export type Placed<T> = { item: T; row: number; column: number; span: number; height: number };
 
 // Courses of one module are drawn together, as on the Aerospace curriculum sheet: AE1110-I
-// and AE1110-II belong to AE1110. A course on its own is a block of one.
+// and AE1110-II belong to AE1110. The parts of one course are kept together the same way.
+// A course on its own, without parts, is a block of one tile.
 export type CalendarBlock = {
-  // The module code, or the course's own code for a course that stands alone.
+  // The module code for a block of several courses, otherwise the course's own code.
   code: string;
+  // True when the block has more than one tile.
   isModule: boolean;
   firstQuarter: number;
   lastQuarter: number;
-  // The courses inside, placed in a grid that starts at this block's first quarter.
-  courses: Placed<CalendarCourse>[];
+  // The tiles inside, placed in a grid that starts at this block's first quarter.
+  tiles: Placed<CalendarTile>[];
 };
 
-export type CalendarLayout = { rows: number; blocks: Placed<CalendarBlock>[] };
+export type CalendarLayout = {
+  rows: number;
+  blocks: Placed<CalendarBlock>[];
+  // The electives of the year, by name. They have no block of their own.
+  electives: CalendarCourse[];
+};
 
 type Span = { first: number; last: number };
 
@@ -141,35 +186,53 @@ function byQuarterThenCode<T extends { code: string }>(a: T & Span, b: T & Span)
   return a.first - b.first || b.last - a.last || a.code.localeCompare(b.code);
 }
 
-// Lays out the courses of one programme and year. Courses without quarters are left out:
-// there is nowhere to draw them.
+// Lays out the courses of one programme and year. Electives are returned apart, by name.
+// Other courses without quarters are left out: there is nowhere to draw them. A course with
+// parts is drawn as one tile per part, each in the quarter of its exam.
 export function layoutCalendar(courses: CalendarCourse[]): CalendarLayout {
-  const groups = new Map<string, CalendarCourse[]>();
+  const electives = courses
+    .filter((course) => course.elective)
+    .sort((a, b) => a.name.localeCompare(b.name) || a.code.localeCompare(b.code));
+  const groups = new Map<string, CalendarTile[]>();
   for (const course of courses) {
-    if (course.quarters.length === 0) continue;
+    if (course.elective || course.quarters.length === 0) continue;
     const code = moduleCode(course.code);
-    groups.set(code, [...(groups.get(code) ?? []), course]);
+    // A single part is drawn as the whole course: the course data needs at least two parts,
+    // but the database does not, and one part over the course's quarters says nothing more.
+    const tiles: CalendarTile[] =
+      course.parts && course.parts.length > 1
+        ? course.parts.map((part) => ({ course, part }))
+        : [{ course, part: null }];
+    groups.set(code, [...(groups.get(code) ?? []), ...tiles]);
   }
 
   const blocks = [...groups.entries()]
-    .flatMap(([code, members]) =>
-      // A module needs at least two courses; one course alone keeps its own code.
-      members.length > 1 ? [{ code, members }] : members.map((course) => ({ code: course.code, members: [course] })),
-    )
-    .map(({ code, members }) => {
-      const spans = members.map((course) => ({ course, code: course.code, ...stretch(course.quarters) }));
+    .map(([moduleName, tiles]) => {
+      // The module code only for a block of several courses (AE1110-I and AE1110-II).
+      // A block of one course keeps its own code, also when its parts make it several tiles.
+      const courseCount = new Set(tiles.map((tile) => tile.course.code)).size;
+      const code = courseCount > 1 ? moduleName : tiles[0].course.code;
+      // `order` keeps the parts of a course in their own order when everything else is equal.
+      const spans = tiles.map((tile, order) => ({
+        tile,
+        order,
+        code: tile.course.code,
+        ...(tile.part ? { first: tile.part.quarter, last: tile.part.quarter } : stretch(tile.course.quarters)),
+      }));
       const first = Math.min(...spans.map((s) => s.first));
       const last = Math.max(...spans.map((s) => s.last));
       const inside = pack(
-        spans.sort(byQuarterThenCode).map((s) => ({ item: s.course, span: { first: s.first, last: s.last } })),
+        spans
+          .sort((a, b) => byQuarterThenCode(a, b) || a.order - b.order)
+          .map((s) => ({ item: s.tile, span: { first: s.first, last: s.last } })),
         first,
       );
       const block: CalendarBlock = {
         code,
-        isModule: members.length > 1,
+        isModule: tiles.length > 1,
         firstQuarter: first,
         lastQuarter: last,
-        courses: inside.placed,
+        tiles: inside.placed,
       };
       return { block, code, first, last };
     })
@@ -180,7 +243,7 @@ export function layoutCalendar(courses: CalendarCourse[]): CalendarLayout {
     blocks.map((b) => ({ item: b.block, span: { first: b.first, last: b.last } })),
     1,
   );
-  return { rows, blocks: placed };
+  return { rows, blocks: placed, electives };
 }
 
 // Where a click on a course leads. The course sheet needs an account, so a signed-out

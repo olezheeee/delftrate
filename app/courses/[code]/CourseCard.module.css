@@ -863,3 +863,25 @@
     transition: none;
   }
 }
+
+/* "The parts": one entry per part inside one block, each with its own bars. */
+.partItem {
+  padding-bottom: var(--s-12);
+}
+.partItem + .partItem {
+  padding-top: var(--s-12);
+  border-top: 1px solid var(--glass-edge-soft);
+}
+.partItem:last-child {
+  padding-bottom: var(--s-0);
+}
+.partName {
+  margin: var(--s-0);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.partMeta {
+  margin: var(--s-0);
+  color: hsl(var(--fg) / 0.6);
+  overflow-wrap: anywhere;
+}

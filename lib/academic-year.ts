@@ -91,28 +91,49 @@ type CourseArgs = {
   studentYear: number
   /** First cohort that takes this course; null or absent means every cohort. */
   firstCohort?: number | null
+  /** The old course this one replaced: when an older cohort took it. Used only for older cohorts. */
+  previously?: { year: number; quarters: readonly number[] } | null
+}
+
+/**
+ * The year and quarters that decide when this student has taken the course, or null when the
+ * student's cohort never takes it (older than firstCohort, and no predecessor).
+ */
+function timingFor(args: CourseArgs): { year: number; quarters: readonly number[] } | null {
+  const { courseYear, quarters, studentYear, firstCohort, previously } = args
+  if (firstCohort != null && studentCohort(studentYear) < firstCohort) {
+    return previously ? { year: previously.year, quarters: previously.quarters } : null
+  }
+  return { year: courseYear, quarters }
+}
+
+/** Why the course cannot be rated today, or null when it can: "curriculum" never will be, "finished" is not yet. */
+export function rateableReason(args: CourseArgs & { today: string }): 'curriculum' | 'finished' | null {
+  const timing = timingFor(args)
+  if (timing === null) return 'curriculum'
+  const { year, quarters } = timing
+  const { studentYear, today } = args
+  if (year < studentYear) return null
+  if (year > studentYear) return 'finished'
+  if (quarters.length === 0) return 'finished'
+  // Outside this calendar we cannot tell. A new year's dates must be added to
+  // ACADEMIC_YEAR_2026 (and the database function) before it starts.
+  if (today < YEAR.start || today >= YEAR.nextStart) return 'finished'
+  return today >= finishedOn(Math.max(...quarters)) ? null : 'finished'
 }
 
 /** True when the course may be rated: it is finished, or from an earlier year of the programme. */
 export function courseFinished(args: CourseArgs & { today: string }): boolean {
-  const { courseYear, quarters, studentYear, today, firstCohort } = args
-  if (firstCohort != null && studentCohort(studentYear) < firstCohort) return false
-  if (courseYear < studentYear) return true
-  if (courseYear > studentYear) return false
-  if (quarters.length === 0) return false
-  // Outside this calendar we cannot tell. A new year's dates must be added to
-  // ACADEMIC_YEAR_2026 (and the database function) before it starts.
-  if (today < YEAR.start || today >= YEAR.nextStart) return false
-  return today >= finishedOn(Math.max(...quarters))
+  return rateableReason(args) === null
 }
 
 /** The day from which the course becomes rateable, or null when it never will this year or already is. */
 export function finishedFrom(args: CourseArgs): string | null {
-  const { courseYear, quarters, studentYear, firstCohort } = args
-  if (firstCohort != null && studentCohort(studentYear) < firstCohort) return null
-  if (courseYear !== studentYear) return null
-  if (quarters.length === 0) return null
-  return finishedOn(Math.max(...quarters))
+  const timing = timingFor(args)
+  if (timing === null) return null
+  if (timing.year !== args.studentYear) return null
+  if (timing.quarters.length === 0) return null
+  return finishedOn(Math.max(...timing.quarters))
 }
 
 /**

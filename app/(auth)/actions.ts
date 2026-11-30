@@ -231,6 +231,7 @@ export async function login(_previous: FormState, formData: FormData): Promise<F
   // The auth client keeps no session: the cookie client does, so the student stays signed in.
   const started = await startSession(data.session);
   if (started.error) return { error: GENERIC_PROBLEM, values };
+  await forgetEmail();
   redirect(safeNextPath(field(formData, "next")));
 }
 
@@ -238,6 +239,7 @@ export async function logout(): Promise<void> {
   const supabase = await createClient();
   // "local" ends this browser's session only; the user stays signed in on other devices.
   await supabase.auth.signOut({ scope: "local" });
+  await forgetEmail();
   redirect("/");
 }
 

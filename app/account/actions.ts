@@ -43,8 +43,11 @@ export async function deleteAccount(_previous: FormState, formData: FormData): P
   const supabase = await createClient();
   const { error } = await supabase.rpc("delete_own_account");
   if (error) {
-    // The database words its own refusals (not signed in, last admin); anything else is ours.
-    const known = error.code === "42501" || error.message.startsWith("You are the last admin");
+    // Only the two refusals that delete_own_account() raises itself are shown. Any other
+    // error (including other 42501 errors, such as a permission denied) is ours to hide.
+    console.error("delete_own_account failed", error);
+    const known =
+      error.message.startsWith("Sign in to delete") || error.message.startsWith("You are the last admin");
     return {
       error: known ? error.message : "Your account could not be deleted. Please try again in a moment.",
     };

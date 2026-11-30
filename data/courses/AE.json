@@ -21,7 +21,12 @@
       "name": "Introduction to Aerospace Engineering-I",
       "year": 1,
       "quarters": [1],
-      "professors": ["J M Hoekstra", "F Scarano", "J A Melkert"]
+      "professors": ["J M Hoekstra", "F Scarano", "J A Melkert"],
+      "parts": [
+        { "name": "General", "quarter": 1, "professors": ["J M Hoekstra"] },
+        { "name": "Aerodynamics", "quarter": 1, "professors": ["F Scarano"] },
+        { "name": "Flight mechanics", "quarter": 1, "professors": ["J A Melkert"] }
+      ]
     },
     {
       "code": "AE1110-II",
@@ -97,7 +102,11 @@
       "name": "Physics",
       "year": 1,
       "quarters": [3, 4],
-      "professors": ["A Bombelli"]
+      "professors": ["A Bombelli"],
+      "parts": [
+        { "name": "Physics exam Q3", "quarter": 3, "professors": ["A Bombelli"] },
+        { "name": "Physics exam Q4", "quarter": 4, "professors": ["A Bombelli"] }
+      ]
     },
     {
       "code": "AE1130-I",

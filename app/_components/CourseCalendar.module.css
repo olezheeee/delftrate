@@ -498,3 +498,53 @@
   left: auto;
   right: 6px;
 }
+
+/* The Electives tile: a full-width row under the quarter blocks, styled like a course. */
+.electives {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: hsl(210 12% 8% / 0.74);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s var(--ease),
+    background 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+.electives:hover,
+.electives:focus-visible {
+  border-color: var(--accent);
+  background: hsl(200 60% 12%);
+  transform: translateY(-2px);
+}
+.electivesTitle {
+  font-size: 15px;
+  font-weight: 600;
+}
+.electivesCount {
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.electivesHint {
+  margin-left: auto;
+  font-size: 13px;
+  color: hsl(var(--fg) / 0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .electives {
+    transition: none;
+  }
+  .electives:hover,
+  .electives:focus-visible {
+    transform: none;
+  }
+}

@@ -1,4 +1,4 @@
--- DelftRate schema, part 15: only TU Delft student addresses can have an account.
+-- DelftRate schema: only TU Delft student addresses can have an account.
 --
 -- The forms refuse other addresses (lib/auth/validation.ts), but the forms are not the
 -- door: anyone can call Supabase Auth directly with the public key. So the database

@@ -1,0 +1,88 @@
+/* The part choice and a row of three face sliders per chosen part. */
+.body2 {
+  font-size: 14px;
+  line-height: 20px;
+}
+.caption {
+  font-size: 12px;
+  line-height: 16px;
+}
+.heading {
+  margin: var(--s-16) var(--s-4) var(--s-4);
+  font-weight: 500;
+  color: hsl(var(--fg) / 0.6);
+}
+.hint {
+  margin: var(--s-0) var(--s-4) var(--s-8);
+  color: hsl(var(--fg) / 0.6);
+}
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+}
+.toggle {
+  max-width: 100%;
+  padding: var(--s-8) var(--s-12);
+  border: 1px solid var(--glass-edge-soft);
+  border-radius: 9999px;
+  background: var(--glass-inner);
+  color: hsl(var(--fg) / 0.6);
+  font-family: var(--sans);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color 300ms var(--ease),
+    border-color 300ms var(--ease),
+    background 300ms var(--ease);
+}
+.toggle:hover {
+  border-color: var(--glass-edge);
+  background: var(--glass-inner-hover);
+}
+/* Chosen: the brighter glass and the accent edge, so it reads without colour alone too (the
+   state is also in aria-pressed). */
+.toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--glass-pick);
+  color: hsl(var(--fg));
+}
+.toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.note {
+  margin: var(--s-16) var(--s-4) var(--s-0);
+  color: hsl(var(--fg) / 0.6);
+}
+
+/* One row of three per part, parts one under another, nothing scrolls sideways. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-16);
+  margin-top: var(--s-16);
+}
+.partRow {
+  min-width: 0;
+}
+.rowName {
+  margin: var(--s-0) var(--s-4) var(--s-8);
+  font-weight: 500;
+  color: hsl(var(--fg));
+  overflow-wrap: anywhere;
+}
+
+/* The quarter under the part name on its toggle, and the lecturers under the name of a chosen part. */
+.toggleCaption {
+  display: block;
+  font-weight: 400;
+  color: hsl(var(--fg) / 0.6);
+}
+.rowWith {
+  margin: calc(var(--s-4) * -1) var(--s-4) var(--s-8);
+  color: hsl(var(--fg) / 0.6);
+  overflow-wrap: anywhere;
+}
