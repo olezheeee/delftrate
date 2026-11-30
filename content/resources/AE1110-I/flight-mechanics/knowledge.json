@@ -1,0 +1,124 @@
+{
+  "course": "AE1110-I",
+  "title": "Introduction to Aerospace Engineering-I, Flight mechanics",
+  "ects": 2,
+  "summary": "The flight mechanics part of Introduction to Aerospace Engineering-I: the equations of motion of a symmetric aircraft with their assumptions, level flight and the flight envelope, climb, glide, range and endurance with the optimum lift coefficient for each task, and the static stability and control of the aircraft. It appears in almost every paper and carries more exam points than any other part.",
+  "basis": {
+    "lectures": 0,
+    "description": "A handwritten 48-page course summary from 2017 in the folder. Time shares count its pages by topic (pages that cover two topics were split by area), rescaled to this part's topics: equations of motion, climb and glide, stability and control. No lecture slides or reader were available.",
+    "caveat": "The 2017 summary is of the course coded AE1110-I; some papers carry the old code AE1101. Spaceflight (AE1110-II) is not included. The split of the course into General, Aerodynamics and Flight mechanics, and the topic each part holds, is an assumption: the sources do not give the course's own division. So is the 2 EC of this part: the 5 EC were divided by the mean of each part's time and exam share (36.5 percent), rounded so the parts add up to 5 EC; the study guide gives no split."
+  },
+  "topics": [
+    {
+      "name": "Equations of motion and level flight",
+      "lectures": [
+        "Summary pages 7, 35 to 40 and 43 to 48"
+      ],
+      "timeShare": 53,
+      "importance": "essential",
+      "know": [
+        "Angles: pitch θ = α + γ, with flight path angle γ, angle of attack α and thrust angle α_T",
+        "Equations of motion, symmetric flight: [[T cos(α_T) - D - W sin(γ) = (W/g) dV/dt]] and [[L + T sin(α_T) - W cos(γ) = (W/g) V dγ/dt]]",
+        "Assumptions to name: flat non-rotating Earth, symmetric, steady (dV/dt = 0), straight (dγ/dt = 0), and small γ or α_T = 0",
+        "Steady horizontal flight: [[T = D, L = W, V = √((W/S)(2/ρ)(1/C_L))]] and D = (C_D/C_L) W",
+        "Stall speed V_min = √((W/S)(2/ρ)(1/C_{L,max})); drag against speed is D = k_1 V^2 + k_2 / V^2",
+        "Minimum drag: [[C_L = √(C_{D0} / k), C_D = 2 C_{D0}, (L/D)_max = 1 / (2 √(C_{D0} k))]]; power required P_r = D V = W √((W/S)(2/ρ)) C_D / C_L^{3/2}",
+        "Speed stability: above the minimum-drag speed a disturbance corrects itself; below it the aircraft keeps decelerating",
+        "Flight envelope: stall line, V_MO (EAS), M_MO and ceiling; load-factor diagram with limit loads; turn n = 1/cos(φ), loop n = 1 + V^2/(g R)"
+      ],
+      "do": [
+        "Draw the free-body and kinematic diagrams and write both equations of motion with the assumptions",
+        "Find C_L, C_D, drag and required thrust or power in cruise",
+        "Find C_{L,max} from a stall speed in EAS or IAS, and the stall TAS at altitude",
+        "Find the maximum TAS at altitude and decide whether V_MO or M_MO is the active limit",
+        "Find the load factor in a turn or at the bottom of a loop, and the minimum speed of a tilt-rotor",
+        "Decide whether a climb at a given speed is speed stable by comparing its C_L with the minimum-drag value"
+      ],
+      "pitfalls": [
+        "Using the local density with a stall speed given in IAS or EAS; that speed goes with ρ_0",
+        "Leaving out one of the named assumptions, which costs points",
+        "Forgetting that mass in lb must be converted and multiplied by g",
+        "Treating the diagrams as optional: the free-body and the kinematic diagram are separate sub-questions with points of their own"
+      ]
+    },
+    {
+      "name": "Climb, glide, range and endurance",
+      "lectures": [
+        "Summary pages 41 to 46"
+      ],
+      "timeShare": 32,
+      "importance": "important",
+      "know": [
+        "Excess thrust sets the climb angle and excess power the rate of climb: [[T - D = W sin(γ), L = W cos(γ), RC = V sin(γ) = (P_a - P_r) / W]]",
+        "Glide (T = 0): [[tan(γ) = D/L = C_D/C_L]], distance = h L/D; the shallowest glide is at (L/D)_max, and weight changes the speed but not the angle or distance",
+        "Flaps lower (L/D)_max and make the glide steeper",
+        "Range maximises distance per kg of fuel V/F; endurance minimises the fuel flow F",
+        "Propeller specific range V/F = η_pr / (c_P D); jet V/F = V / (c_T D)",
+        "Optimum C_L: [[max C_L/C_D at C_L = √(C_{D0}/k), max C_L^3/C_D^2 at C_L = √(3 C_{D0}/k) with C_D = 4 C_{D0}, max C_L^{1/2}/C_D at C_L = √(C_{D0}/(3k))]]",
+        "Max C_L/C_D gives jet endurance, propeller range, jet max climb angle and min glide angle; max C_L^3/C_D^2 gives propeller endurance, max RC and min sink rate; max C_L^{1/2}/C_D gives jet range",
+        "With altitude V_min rises and max RC falls; the absolute ceiling is where RC_max = 0 and the service ceiling where it drops to a small specified value"
+      ],
+      "do": [
+        "Read the rate of climb from a P-V diagram as the largest gap between P_a and P_r, and the minimum sink at minimum P_r",
+        "Derive the optimum C_L by setting the derivative of the ratio to zero, then compute V, P_r, RC or γ",
+        "Solve a climb at given thrust: D = T - W sin(γ), L = W cos(γ), solve the quadratic in C_L and reject a root above C_{L,max}",
+        "Find the best C_L for a polar with a linear term, C_D = C_{D0} + k_1 C_L + k_2 C_L^2",
+        "Find what a lower weight does to the speed, the power required and the rate of climb",
+        "Find the glide angle after an engine failure with flaps up and down, and compare it with a given glide slope"
+      ],
+      "pitfalls": [
+        "Thinking that a lower weight changes the glide angle; it changes only the speed",
+        "Mixing up C_D at minimum power (4 C_{D0}) and at minimum drag (2 C_{D0})",
+        "Keeping a root of the quadratic in C_L that lies above C_{L,max}; that root cannot be flown",
+        "Mixing up which optimum belongs to range and which to endurance, for a jet and for a propeller"
+      ]
+    },
+    {
+      "name": "Stability and control",
+      "lectures": [
+        "Summary pages 6 to 8"
+      ],
+      "timeShare": 15,
+      "importance": "important",
+      "know": [
+        "Controls: elevator (pitch), ailerons (roll), rudder (yaw) and throttle; an aircraft has 6 degrees of freedom",
+        "Static stability: after a disturbance the first reaction is back towards equilibrium; dynamic stability is the motion over time",
+        "Longitudinal static stability needs [[C_{m,α} < 0]] for any configuration, with trim (C_m = 0) at a positive α",
+        "Moment about the cg: C_{m,cg} = C_{m,ac,wb} + C_{L,wb} l_cg / c̄ - C_{L,h} V_H, with tail volume [[V_H = S_h l_h / (S c̄)]]",
+        "Tail angle of attack α_h = α - ε + i_h with downwash ε = ε_0 + (dε/dα) α",
+        "Stability derivative [[C_{m,α} = a l_cg / c̄ - a_t V_H (1 - dε/dα)]]",
+        "Neutral point: [[l_np / c̄ = (a_t / a) V_H (1 - dε/dα)]]; the cg must stay in front of it; static margin = l_np - l_cg",
+        "Canard: l_np / c̄ = (a_c / a) V_c with V_c = S_c l_c / (S c̄) and l_np in front of the wing AC; the canard lift ahead of the cg destabilises, and a larger canard moves the neutral point forward"
+      ],
+      "do": [
+        "Derive C_{m,α} and l_np from a force and moment diagram",
+        "Find the minimum tail area for a given cg range, and the tail incidence i_h for trim",
+        "Explain static margin to a pilot: never load the cg behind the neutral point",
+        "Weigh a larger tail: more stability and cg range, but more weight and drag",
+        "Find the neutral point and the static margin for given tail dimensions and decide whether the aircraft is stable",
+        "Derive the canard version, where the signs of the canard term flip"
+      ],
+      "pitfalls": [
+        "Mixing the units of a and a_t (one per degree, the other per radian)",
+        "Keeping the conventional-tail signs for a canard, where the signs flip",
+        "Allowing a cg behind the neutral point: it must never be loaded there",
+        "Forgetting that for a canard the neutral point lies in front of the wing aerodynamic centre"
+      ]
+    }
+  ],
+  "prerequisites": [
+    "The atmosphere and the airspeeds from the General part: density, TAS, EAS and Mach number",
+    "Lift and drag coefficients, the drag polar and the induced drag of a wing from the Aerodynamics part",
+    "Thrust and power from an engine, from the Propulsion topic of the General part",
+    "Calculus: differentiating a ratio and setting it to zero to find an optimum",
+    "Free-body diagrams and equilibrium of forces and moments"
+  ],
+  "practical": null,
+  "studyAdvice": [
+    "Equations of motion, climb and glide are about three quarters of this part's exam points and 31 percent of all points in the course, and equations of motion appear in 16 of 17 papers. Practise the free-body and kinematic diagrams, the three assumptions and the three optimum-C_L derivations until they are automatic.",
+    "Make a table of the optimum C_L for each task (jet and propeller, range, endurance, climb, glide) and rebuild it from the derivative, so you can derive it under pressure.",
+    "Solve climb questions in the same order every time: thrust or power, then D = T - W sin(γ), L = W cos(γ), then the quadratic in C_L, rejecting a root above C_{L,max}.",
+    "Learn the stability derivation by heart, for the tail and the canard. It gives about 11 percent of all points from only 4 percent of the course summary.",
+    "Keep unit discipline: kts, ft and lb are converted before g enters, and the answers of the introductory problem need three significant digits."
+  ]
+}

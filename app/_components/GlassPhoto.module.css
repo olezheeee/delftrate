@@ -1,0 +1,34 @@
+/* Dimmed, so the text on the glass stays readable. */
+.photo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-size: cover;
+  background-position: 62% 50%;
+  filter: brightness(0.55);
+  pointer-events: none;
+}
+.photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.15) 0%, rgb(0 0 0 / 0) 35%, rgb(0 0 0 / 0.6) 100%);
+}
+
+/* Glass over plain black would look wrong, so the photo goes with the glass (see globals.css). */
+@media (prefers-reduced-transparency: reduce) {
+  .photo {
+    display: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .photo {
+    display: none;
+  }
+}
+/* On paper the page is white with black text (globals.css); a dark photo would sit behind it. */
+@media print {
+  .photo {
+    display: none;
+  }
+}

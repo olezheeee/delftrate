@@ -1,0 +1,297 @@
+{
+  "programme": "CSE",
+  "academicYear": "2026-2027",
+  "courses": [
+    {
+      "code": "CSE11A",
+      "name": "Reasoning and Logic",
+      "year": 1,
+      "quarters": [1],
+      "professors": ["S. Hugtenburg MSc BSc", "Dr. N. Yorke-Smith", "Dr.ir. S. Dumančić"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE1300", "year": 1, "quarters": [1] }
+    },
+    {
+      "code": "CSE11B",
+      "name": "Introduction to Programming",
+      "year": 1,
+      "quarters": [1],
+      "professors": ["Ir. T.A.R. Overklift Vaupel Klein", "Prof.dr. A.E. Zaidman"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE1100", "year": 1, "quarters": [1] }
+    },
+    {
+      "code": "CSE11C",
+      "name": "Computer Organisation",
+      "year": 1,
+      "quarters": [1],
+      "professors": ["Ir. O.W. Visser", "Dr. A.J. Power", "A. Asadi PhD"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE1400", "year": 1, "quarters": [1] }
+    },
+    {
+      "code": "CSE12A",
+      "name": "Calculus",
+      "year": 1,
+      "quarters": [2],
+      "taughtInParallel": true,
+      "professors": ["Dr. M.P.T. Caspers", "Y.M.A. Moreno Alonso", "F. Yu", "D. Toshniwal", "Y. Murakami", "D. Kurowicka", "N. de Kleijn PhD", "B. van den Dries", "Dr. N.D. Verhulst"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE1200", "year": 1, "quarters": [2] }
+    },
+    {
+      "code": "CSE12B",
+      "name": "Human Computer Interaction & AI-Assisted Prototyping",
+      "year": 1,
+      "quarters": [2],
+      "professors": ["Dr.ir. U.K. Gadiraju", "Ir. T.A.R. Overklift Vaupel Klein", "Dr. M.L. Tielman", "J.J. Koorn"],
+      "firstCohort": 2026
+    },
+    {
+      "code": "CSE12C",
+      "name": "Data Management",
+      "year": 1,
+      "quarters": [2],
+      "professors": ["Dr. C. Lofi", "Dr. A. Katsifodimos", "Dr. A.J. Power"],
+      "firstCohort": 2026
+    },
+    {
+      "code": "CSE13A",
+      "name": "Linear Algebra",
+      "year": 1,
+      "quarters": [3],
+      "professors": ["Dr. E. Emsiz", "Dr. W.M. Schouten-Straatman"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE1205", "year": 1, "quarters": [3] }
+    },
+    {
+      "code": "CSE13B",
+      "name": "Software Design and Engineering",
+      "year": 1,
+      "quarters": [3],
+      "professors": ["Dr.ir. M.J.G. Olsthoorn", "F. Mulder", "T.V. Aerts MSc"],
+      "firstCohort": 2026
+    },
+    {
+      "code": "CSE13C",
+      "name": "Algorithms and Data Structures",
+      "year": 1,
+      "quarters": [3],
+      "professors": ["I.D. van Kreveld", "Dr.ing. M. Khosla"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE1305", "year": 1, "quarters": [3] }
+    },
+    {
+      "code": "CSE14A",
+      "name": "Probability Theory and Statistics",
+      "year": 1,
+      "quarters": [4],
+      "professors": ["Dr. N.D. Verhulst", "Dr. C.O. Smet"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE1210", "year": 1, "quarters": [4] }
+    },
+    {
+      "code": "CSE14B",
+      "name": "Computer Networks",
+      "year": 1,
+      "quarters": [4],
+      "professors": ["Prof.dr.ir. F.A. Kuipers", "Ir. O.W. Visser", "Dr. T. Shreedhar"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE1405", "year": 1, "quarters": [4] }
+    },
+    {
+      "code": "CSE100",
+      "name": "Collaborative Development Project",
+      "year": 1,
+      "quarters": [4],
+      "professors": ["Dr. C.E. Brandt", "I.C. de Bruin MSc", "Prof.dr. O.E. Scharenborg"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE1105", "year": 1, "quarters": [2] }
+    },
+    {
+      "code": "CSE21B",
+      "name": "Algorithm Design",
+      "year": 2,
+      "quarters": [1],
+      "professors": ["S. Hugtenburg MSc BSc", "Prof.dr. M.M. de Weerdt", "Dr. E. Demirović"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE2310", "year": 2, "quarters": [2] }
+    },
+    {
+      "code": "CSE21C",
+      "name": "Operating Systems",
+      "year": 2,
+      "quarters": [1],
+      "professors": ["Dr. J.E.A.P. Decouchant", "Dr. K. Atasu"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE2430", "year": 2, "quarters": [3] }
+    },
+    {
+      "code": "CSE22A",
+      "name": "Machine Learning",
+      "year": 2,
+      "quarters": [2],
+      "professors": ["Dr.ir. J.H. Krijthe", "Dr. M.A. Migut", "E. Congeduti"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE2510", "year": 2, "quarters": [1] }
+    },
+    {
+      "code": "CSE22B",
+      "name": "Theoretical Foundations of Computer Science",
+      "year": 2,
+      "quarters": [2],
+      "professors": ["I.D. van Kreveld", "Prof.dr. M.T.J. Spaan", "S. Hugtenburg MSc BSc", "Dr. J.W. Böhmer"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE2315", "year": 2, "quarters": [3] }
+    },
+    {
+      "code": "CSE22C",
+      "name": "Concepts of Programming Languages",
+      "year": 2,
+      "quarters": [2],
+      "professors": ["T.V. Aerts MSc", "Dr. S.S. Chakraborty", "F. Mulder"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE2120", "year": 2, "quarters": [3] }
+    },
+    {
+      "code": "CSE23A",
+      "name": "Computer Security",
+      "year": 2,
+      "quarters": [3],
+      "professors": ["Dr.ir. H.J. Griffioen", "Dr. E.A. Markatou", "Dr. A. Voulimeneas", "Prof.dr. G. Smaragdakis PhD"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE3220", "year": 3, "quarters": [3] }
+    },
+    {
+      "code": "CSE200",
+      "name": "Software Project",
+      "year": 2,
+      "quarters": [4],
+      "professors": ["Ir. T.A.R. Overklift Vaupel Klein", "I.C. de Bruin MSc", "Dr.ir. H. Wang", "Ir. O.W. Visser", "Dr. M. Skrodzki"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE2000", "year": 2, "quarters": [4] }
+    },
+    {
+      "code": "CSE300",
+      "name": "Research Project",
+      "year": 3,
+      "quarters": [4],
+      "professors": ["Prof.dr. M.M. de Weerdt", "S. Tan PhD", "Dr. J.C. van Gemert", "F.W. Gerritsen"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE3000", "year": 3, "quarters": [2, 4] }
+    },
+    {
+      "code": "CSE2215",
+      "name": "Computer Graphics",
+      "year": 2,
+      "quarters": [2],
+      "professors": ["Dr. R. Marroquim", "Prof.dr. E. Eisemann", "Dr. rer. nat. C.J. Peters MSc"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE2215", "year": 2, "quarters": [2] },
+      "elective": true
+    },
+    {
+      "code": "CSE2520",
+      "name": "Big Data Processing",
+      "year": 2,
+      "quarters": [],
+      "professors": ["Dr. B. Özkan", "Prof.dr.ir. D. Spinellis PhD"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE2520", "year": 2, "quarters": [1] },
+      "elective": true
+    },
+    {
+      "code": "CSE2425",
+      "name": "Embedded Software",
+      "year": 2,
+      "quarters": [],
+      "professors": ["Dr. Q. Wang", "Prof.dr. K.G. Langendoen"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE2425", "year": 2, "quarters": [2] },
+      "elective": true
+    },
+    {
+      "code": "CSE3100",
+      "name": "Functional Programming",
+      "year": 2,
+      "quarters": [],
+      "professors": ["Dr. J.G.H. Cockx", "I.C. de Bruin MSc"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE3100", "year": 3, "quarters": [3] },
+      "elective": true
+    },
+    {
+      "code": "CSE3130",
+      "name": "Introduction to Quantum Computer Science",
+      "year": 2,
+      "quarters": [],
+      "professors": ["Dr. T.J. Coopmans", "Prof.dr. S.D.C. Wehner"],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE3130", "year": 3, "quarters": [3] },
+      "elective": true
+    },
+    {
+      "code": "CSE-AIIA",
+      "name": "AI for Information Access",
+      "year": 2,
+      "quarters": [],
+      "professors": [],
+      "firstCohort": 2026,
+      "elective": true
+    },
+    {
+      "code": "CSE-AASE",
+      "name": "AI-augmented Software Engineering",
+      "year": 2,
+      "quarters": [],
+      "professors": [],
+      "firstCohort": 2026,
+      "elective": true
+    },
+    {
+      "code": "CSE-ARN",
+      "name": "Automated Reasoning and Negotiation",
+      "year": 2,
+      "quarters": [],
+      "professors": [],
+      "firstCohort": 2026,
+      "elective": true
+    },
+    {
+      "code": "CSE-BINF",
+      "name": "Bioinformatics",
+      "year": 2,
+      "quarters": [],
+      "professors": [],
+      "firstCohort": 2026,
+      "elective": true
+    },
+    {
+      "code": "CSE-DLGA",
+      "name": "Deep Learning and Gen AI",
+      "year": 2,
+      "quarters": [],
+      "professors": [],
+      "firstCohort": 2026,
+      "elective": true
+    },
+    {
+      "code": "CSE-FSIP",
+      "name": "Fundamentals of Signal and Information Processing",
+      "year": 2,
+      "quarters": [],
+      "professors": [],
+      "firstCohort": 2026,
+      "elective": true
+    },
+    {
+      "code": "CSE-MCS",
+      "name": "Modern Communication Systems",
+      "year": 2,
+      "quarters": [],
+      "professors": [],
+      "firstCohort": 2026,
+      "elective": true
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "course": "AE2135-I",
+  "source": {
+    "name": "Treasure cave",
+    "title": "Structural Analysis & Design",
+    "url": "https://aerotreasurecave.thinkific.com/",
+    "retrieved": "2026-11-29"
+  },
+  "groups": [
+    {
+      "kind": "exams",
+      "items": [
+        {
+          "title": "Sample test I",
+          "url": "https://import.cdn.thinkific.com/207856/Sampletest-191113-220829.pdf",
+          "section": "Treasure cave / Test I",
+          "size": "200 KB"
+        },
+        {
+          "title": "Test I November 2017",
+          "url": "https://import.cdn.thinkific.com/207856/2017testIexam-191113-220829.pdf",
+          "section": "Treasure cave / Test I",
+          "size": "718 KB"
+        },
+        {
+          "title": "Test I November 2018",
+          "url": "https://import.cdn.thinkific.com/207856/2018testIsolutions-191113-220829.pdf",
+          "section": "Treasure cave / Test I",
+          "size": "117 KB"
+        },
+        {
+          "title": "Sample test II",
+          "url": "https://import.cdn.thinkific.com/207856/SampletestII-191201-234118.pdf",
+          "section": "Treasure cave / Test II",
+          "size": "165 KB"
+        },
+        {
+          "title": "Test II December 2017",
+          "url": "https://import.cdn.thinkific.com/207856/2017testIIexam-191201-234026.pdf",
+          "section": "Treasure cave / Test II",
+          "size": "461 KB"
+        },
+        {
+          "title": "Test II December 2018",
+          "url": "https://import.cdn.thinkific.com/207856/2018testIIexam-191201-234026.pdf",
+          "section": "Treasure cave / Test II",
+          "size": "243 KB"
+        },
+        {
+          "title": "Sample test III",
+          "url": "https://import.cdn.thinkific.com/207856/SampletestIII-191215-215853.pdf",
+          "section": "Treasure cave / Test III",
+          "size": "181 KB"
+        },
+        {
+          "title": "Sample test IV",
+          "url": "https://import.cdn.thinkific.com/207856/SampletestIV-191215-215924.pdf",
+          "section": "Treasure cave / Test III",
+          "size": "124 KB"
+        },
+        {
+          "title": "Test III January 2018",
+          "url": "https://import.cdn.thinkific.com/207856/2018testIIIexam-191215-215652.pdf",
+          "section": "Treasure cave / Test III",
+          "size": "527 KB"
+        },
+        {
+          "title": "Test III January 2019",
+          "url": "https://import.cdn.thinkific.com/207856/2019testIIIexam-191215-215652.pdf",
+          "section": "Treasure cave / Test III",
+          "size": "197 KB"
+        },
+        {
+          "title": "Exam February 2018",
+          "url": "https://import.cdn.thinkific.com/207856/2018Februaryexam-191123-184239.pdf",
+          "section": "Treasure cave / Final exam",
+          "size": "7 MB"
+        },
+        {
+          "title": "Resit April 2018",
+          "url": "https://import.cdn.thinkific.com/207856/2018Aprilexam-191123-184239.pdf",
+          "section": "Treasure cave / Final exam",
+          "size": "780 KB"
+        },
+        {
+          "title": "Exam January 2019",
+          "url": "https://import.cdn.thinkific.com/207856/2019Januaryexam-191123-184239.pdf",
+          "section": "Treasure cave / Final exam",
+          "size": "423 KB"
+        },
+        {
+          "title": "Resit April 2019",
+          "url": "https://import.cdn.thinkific.com/207856/2019Aprilexam-191123-184239.pdf",
+          "section": "Treasure cave / Final exam",
+          "size": "760 KB"
+        }
+      ]
+    },
+    {
+      "kind": "solutions",
+      "items": [
+        {
+          "title": "Sample test I - solution manual",
+          "url": "https://drive.google.com/file/d/1zAoe1eOr_D9KUggvyfkbuXL11iQ4yZ_1/view",
+          "section": "Treasure cave / Test I"
+        },
+        {
+          "title": "Test I November 2017 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2017testIsolutions-191113-220829.pdf",
+          "section": "Treasure cave / Test I",
+          "size": "3 MB"
+        },
+        {
+          "title": "Test I November 2018 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2018testIexam-191113-220829.pdf",
+          "section": "Treasure cave / Test I",
+          "size": "3 MB"
+        },
+        {
+          "title": "Sample test II - solution manual",
+          "url": "https://drive.google.com/file/d/1BSjcsp2fOi30ktkEW1UCniiYY1B0zd54/view",
+          "section": "Treasure cave / Test II"
+        },
+        {
+          "title": "Test II December 2017 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2017testIIsolutions-191201-234026.pdf",
+          "section": "Treasure cave / Test II",
+          "size": "3 MB"
+        },
+        {
+          "title": "Test II December 2018 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2018testIIsolutions-191201-234026.pdf",
+          "section": "Treasure cave / Test II",
+          "size": "8 MB"
+        },
+        {
+          "title": "Sample test III - solution manual",
+          "url": "https://drive.google.com/file/d/1HiuUpHIgVBuX4YcCp1Ig5Q6Ni41zmd53/view",
+          "section": "Treasure cave / Test III"
+        },
+        {
+          "title": "Sample test IV - solution manual",
+          "url": "https://drive.google.com/file/d/1M4J_IT1FZz4CHTzk7G54NNwF9FnMcUJ4/view",
+          "section": "Treasure cave / Test III"
+        },
+        {
+          "title": "Test III January 2018 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2018testIIIsolutions-191215-215652.pdf",
+          "section": "Treasure cave / Test III",
+          "size": "5 MB"
+        },
+        {
+          "title": "Test III January 2019 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2019testIIIsolutions-191215-215652.pdf",
+          "section": "Treasure cave / Test III",
+          "size": "6 MB"
+        },
+        {
+          "title": "Exam February 2018 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2018Februarysolutions-191123-184239.pdf",
+          "section": "Treasure cave / Final exam",
+          "size": "9 MB"
+        },
+        {
+          "title": "Resit April 2018 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2018Aprilsolutions-191123-184239.pdf",
+          "section": "Treasure cave / Final exam",
+          "size": "9 MB"
+        },
+        {
+          "title": "Exam January 2019 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2019Januarysolutions-191123-184239.pdf",
+          "section": "Treasure cave / Final exam",
+          "size": "11 MB"
+        },
+        {
+          "title": "Resit April 2019 - answers",
+          "url": "https://import.cdn.thinkific.com/207856/2019Aprilsolutions-191123-184239.pdf",
+          "section": "Treasure cave / Final exam",
+          "size": "4 MB"
+        }
+      ]
+    },
+    {
+      "kind": "notes",
+      "items": [
+        {
+          "title": "Summary I 2019-2020",
+          "url": "https://drive.google.com/file/d/1QgVIwJT9SBJrehm817AG9rniKxzVTNkR/view",
+          "section": "Treasure cave / Test I"
+        },
+        {
+          "title": "Summary II 2019-2020 - Christmas edition",
+          "url": "https://drive.google.com/file/d/10d66zvJPBmLTN25JNjIWbFxNhU43ojvq/view",
+          "section": "Treasure cave / Test II"
+        },
+        {
+          "title": "Exercise graveyard II",
+          "url": "https://drive.google.com/file/d/1n33fBVkmaoNnxiEu_s7OLoIHBTpFAYse/view",
+          "section": "Treasure cave / Test II"
+        },
+        {
+          "title": "Summary III 2019-2020 - Christmas edition",
+          "url": "https://drive.google.com/file/d/1fc6LiIssBnssLp-_nfOzNd7Fprzaj4O7/view",
+          "section": "Treasure cave / Test III"
+        },
+        {
+          "title": "Summary 2019-2020 - Remastered",
+          "url": "https://drive.google.com/file/d/1Q9EcorSJ1mFE8PBt7qgjvFtafcDth685/view",
+          "section": "Treasure cave / Final exam"
+        }
+      ]
+    }
+  ]
+}

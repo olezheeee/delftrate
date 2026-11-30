@@ -1,0 +1,77 @@
+// The page of a course whose parts are separate subjects (AE1110-I): no rating of its own, only a
+// link to the page of each part, then the study material. Nothing here has state.
+import Link from "next/link";
+import { programmeName } from "@/lib/auth/programmes";
+import { loadColour } from "@/lib/calendar";
+import type { CoursePart } from "@/lib/course-parts";
+import type { CourseDetails } from "@/lib/course-sheet-data";
+import { partPagePath } from "@/lib/part-pages";
+import type { CourseResources } from "@/lib/resources";
+import { oneDecimal, quartersText } from "../course-card-text";
+import { Resources, type BookletSummary } from "./Resources";
+import cardStyles from "./CourseCard.module.css";
+import styles from "./PartIndex.module.css";
+
+export function PartIndex({
+  course,
+  parts,
+  resources,
+  booklets,
+}: {
+  course: CourseDetails;
+  parts: CoursePart[];
+  resources: CourseResources | null;
+  booklets: BookletSummary;
+}) {
+  return (
+    <main className={cardStyles.card}>
+      <header className={cardStyles.head}>
+        <Link
+          href={`/?programme=${course.programme}&year=${course.year}`}
+          className={`${cardStyles.back} ${cardStyles.body2}`}
+        >
+          ← Calendar
+        </Link>
+        <p className={`${cardStyles.meta} ${cardStyles.caption}`}>
+          {course.code} · {programmeName(course.programme)} · Year {course.year}
+          {course.quarters.length > 0 && ` · ${quartersText(course.quarters)}`}
+        </p>
+        <h1 className={`${cardStyles.title} ${cardStyles.heading1}`}>{course.name}</h1>
+        <p className={`${styles.lead} ${cardStyles.body2}`}>Each part of this course is rated on its own page.</p>
+      </header>
+
+      <section className={cardStyles.block} aria-labelledby="parts-title">
+        <div className={cardStyles.blockHead}>
+          <h2 className={`${cardStyles.mono} ${cardStyles.caption} ${cardStyles.label}`} id="parts-title">
+            The parts
+          </h2>
+        </div>
+        <div className={styles.list}>
+          {parts.map((part) => (
+            <Link key={part.id} href={partPagePath(course.code, part.name)} className={styles.part}>
+              <span>
+                <span className={`${styles.name} ${cardStyles.body2}`}>
+                  {part.name}
+                </span>
+                <span className={`${styles.meta} ${cardStyles.caption}`}>
+                  Q{part.quarter}
+                  {part.lecturers.length > 0 && !part.everyLecturer && ` · ${part.lecturers.map((l) => l.name).join(", ")}`}
+                </span>
+              </span>
+              {part.load !== null ? (
+                <b className={`${styles.load} ${cardStyles.mono} ${cardStyles.title1}`} style={{ color: loadColour(part.load) }}>
+                  <small className={cardStyles.caption}>Load</small>
+                  {oneDecimal(part.load)}
+                </b>
+              ) : (
+                <span className={`${styles.waiting} ${cardStyles.caption}`}>Not enough votes yet</span>
+              )}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <Resources code={course.code} resources={resources} booklets={booklets} />
+    </main>
+  );
+}

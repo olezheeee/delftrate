@@ -1,0 +1,195 @@
+{
+  "course": "AE1205",
+  "source": {
+    "name": "AE student Drive and Treasure cave",
+    "title": "AE1205 Python",
+    "url": "https://drive.google.com/drive/folders/1yZ6LdfMdE_o4rR659d9kfaiMGeQH9r9z",
+    "retrieved": "2026-11-29"
+  },
+  "groups": [
+    {
+      "kind": "lectures",
+      "items": [
+        {
+          "title": "Course reader v4.1 - Programming and Scientific Computing in Python",
+          "url": "https://drive.google.com/file/d/1_EUuGeuNfOCEUHgZ_jYGFg58F-FWhQ98/view",
+          "size": "4 MB"
+        },
+        {
+          "title": "Assignment programs 2017 - bounce, catapult, ISA calculator, mastermind (4 files)",
+          "section": "Assignments 2017",
+          "url": "https://drive.google.com/drive/folders/1ZCENdx6rSe9UDgS6jFpaDsOPEZZlUf2C"
+        },
+        {
+          "title": "Assignment programs 2017 - Caesar cipher, programs and coded texts (18 files)",
+          "section": "Assignments 2017",
+          "url": "https://drive.google.com/drive/folders/1a_Bii8MVHZtbill2B0lcEHiitBpxHyvv"
+        },
+        {
+          "title": "Assignment programs 2018 - Four in a row with minimax (3 files)",
+          "section": "Assignments 2018",
+          "url": "https://drive.google.com/drive/folders/1NjRlFHQ2AXJClota6-3iElq60N2Fn9o9"
+        },
+        {
+          "title": "Assignment programs 2018 - Animal guessing game and hints (6 files)",
+          "section": "Assignments 2018",
+          "url": "https://drive.google.com/drive/folders/1FXLCeXp5HSFlT6mh0ltKUDd_YPZoUYQ_"
+        },
+        {
+          "title": "Assignment programs 2018 - Project Euler problems (11 programs)",
+          "section": "Assignments 2018",
+          "url": "https://drive.google.com/drive/folders/1GVzSbTvlBIoX-yOdboAasHNfwLog4Ekd"
+        },
+        {
+          "title": "Assignment programs 2018 - Exercises lecture 3 - dice, Mandelbrot, sieve (4 programs)",
+          "section": "Assignments 2018",
+          "url": "https://drive.google.com/drive/folders/10q6DxWAMbykSUoqEPVPcRIw2A_qbCFue"
+        },
+        {
+          "title": "Assignment programs 2018 - Game of Life - program and pattern files",
+          "section": "Assignments 2018",
+          "url": "https://drive.google.com/drive/folders/19Zj8FsDcDMicYic_AFKb9Gw9-iQ0OxMw"
+        },
+        {
+          "title": "Assignment programs 2018 - ISA calculator - four versions (4 programs)",
+          "section": "Assignments 2018",
+          "url": "https://drive.google.com/drive/folders/1p1_tiZUCP5EQ1wxO6Z8ecApG_XnfdydV"
+        },
+        {
+          "title": "Assignment programs 2018 - Re-entry simulation (2 programs)",
+          "section": "Assignments 2018",
+          "url": "https://drive.google.com/drive/folders/1j7TYmsmbzpZ4arfkgJkDB7mcm8NVzWgK"
+        },
+        {
+          "title": "Assignment programs 2018 - Rockets and missiles game - program, images and sounds",
+          "section": "Assignments 2018",
+          "url": "https://drive.google.com/drive/folders/11D25U40v9TuhEBcezAc7fLlSq07Ez7w4"
+        },
+        {
+          "title": "Assignment programs 2018 - Swinging pendula (2 files)",
+          "section": "Assignments 2018",
+          "url": "https://drive.google.com/drive/folders/18XuPXSlb56GFR-Hl1IqF57qagPrAlmYK"
+        }
+      ]
+    },
+    {
+      "kind": "exams",
+      "items": [
+        {
+          "title": "Practice exam January 2012",
+          "section": "Past Exams",
+          "url": "https://drive.google.com/file/d/1tas_N126SZfdt19x52sNPDPsJihIaKdS/view",
+          "size": "588 KB"
+        },
+        {
+          "title": "Exam April 2012",
+          "section": "Past Exams",
+          "url": "https://drive.google.com/file/d/1WsFvOnf_UEBCEo1PaINPBIR0M4GjYVjo/view",
+          "size": "339 KB"
+        },
+        {
+          "title": "Exam July 2014",
+          "section": "Past Exams",
+          "url": "https://drive.google.com/file/d/1PZo4NDnDh2pqfj7D1jCDK0GkwIYpY7a6/view",
+          "size": "30 KB"
+        },
+        {
+          "title": "Exam June 2015",
+          "section": "Past Exams",
+          "url": "https://drive.google.com/file/d/1m9BwGkBU19pJ3gCIDhwd6k8dYHCP7-u1/view",
+          "size": "108 KB"
+        },
+        {
+          "title": "Exam, undated (filed as 2015 August)",
+          "section": "Past Exams",
+          "url": "https://drive.google.com/file/d/1OGPkMsKfSgmttpZRFo-ortJhOBWKU8Vw/view",
+          "size": "966 KB"
+        },
+        {
+          "title": "Exam, undated (filed as 2016 June)",
+          "section": "Past Exams",
+          "url": "https://drive.google.com/file/d/1P3cchEzXIjNKNHeHX7q4U7sLB6-RLsez/view",
+          "size": "932 KB"
+        },
+        {
+          "title": "Exam August 2015 (filed as 2016 August)",
+          "section": "Past Exams",
+          "url": "https://drive.google.com/file/d/1YX07E0a2E2xxUIIyZv52SXuVWbIOrEeK/view",
+          "size": "940 KB"
+        },
+        {
+          "title": "Exam July 2016 (filed as 2017 July)",
+          "section": "Past Exams",
+          "url": "https://drive.google.com/file/d/11fSQOxiaeEsUuTAxH0zuviqK7xU39DNH/view",
+          "size": "876 KB"
+        },
+        {
+          "title": "Exam August 2017",
+          "section": "Past Exams",
+          "url": "https://drive.google.com/file/d/14LqzWn_Kj71O2KFy_fXybW51nPW9GA-g/view",
+          "size": "937 KB"
+        },
+        {
+          "title": "Exam July 2018",
+          "section": "Treasure cave",
+          "url": "https://import.cdn.thinkific.com/207856/2018July-200603-015729.pdf",
+          "size": "3 MB"
+        },
+        {
+          "title": "Exam August 2018",
+          "section": "Treasure cave",
+          "url": "https://import.cdn.thinkific.com/207856/2018August-200603-015731.pdf",
+          "size": "1 MB"
+        }
+      ]
+    },
+    {
+      "kind": "solutions",
+      "items": [
+        {
+          "title": "Exam June 2015 - answers",
+          "section": "Treasure cave",
+          "url": "https://import.cdn.thinkific.com/207856/2015Juneanswers-200603-015555.pdf",
+          "size": "106 KB"
+        },
+        {
+          "title": "Exam July 2018 - answers",
+          "section": "Past Exams",
+          "url": "https://drive.google.com/file/d/1nrxDO71dQjLLIz9LH7KunX56akEDbC7W/view",
+          "size": "67 KB"
+        },
+        {
+          "title": "Practice exam - answers (question paper missing)",
+          "section": "Past Exams",
+          "url": "https://drive.google.com/file/d/19i6v8sltuZjc4n5L2UYfGHyjPT9JuvZN/view",
+          "size": "49 KB"
+        },
+        {
+          "title": "Exam solutions 2016 - Python programs (4 files)",
+          "section": "Exam solutions",
+          "url": "https://drive.google.com/drive/folders/1My09wKDNf8Q7LNUm0IKvRehEU4PK96vi"
+        },
+        {
+          "title": "Exam July 2016 - Part IV solution programs (folder python 2017, 4 files)",
+          "section": "Exam solutions",
+          "url": "https://drive.google.com/drive/folders/1uail0xJf5dovtcZVmtFJy346j4pjmGI8"
+        },
+        {
+          "title": "Exam August 2017 - Part IV solution programs (3 files)",
+          "section": "Exam solutions/python 2017",
+          "url": "https://drive.google.com/drive/folders/1alSKCXpVDvWwU8E1lwd_5b4dSbbZESB9"
+        }
+      ]
+    },
+    {
+      "kind": "notes",
+      "items": [
+        {
+          "title": "Summary / solution manual",
+          "section": "Treasure cave",
+          "url": "https://drive.google.com/file/d/1GSIosuOpG515Iyv3EctAU6a3aEEG2NXd/view"
+        }
+      ]
+    }
+  ]
+}

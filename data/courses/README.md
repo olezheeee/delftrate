@@ -1,0 +1,122 @@
+# Course data
+
+One JSON file per programme: `AE.json` (Sahil) and `CSE.json` (Oleg). Only edit
+your own file, so our changes never collide.
+
+## Where the data comes from
+
+The lists are compiled **by hand**, from the public study guide
+(https://studiegids.tudelft.nl) or from an export the programme gives us. Do not
+scrape the site or use a script or bot to collect it. TU Delft's site
+disclaimer says its texts "may not be copied or changed or used in any other
+way, without written permission in advance", and nothing there explicitly
+allows automated collection.
+
+## File format
+
+```json
+{
+  "programme": "AE",
+  "academicYear": "2026-2027",
+  "courses": [
+    {
+      "code": "AE1101",
+      "name": "Introduction to Aerospace Engineering I",
+      "year": 1,
+      "quarters": [1, 2],
+      "professors": ["Dr. Jane Doe", "Prof. John Smith"]
+    },
+    {
+      "code": "CSE21B",
+      "name": "Algorithm Design",
+      "year": 2,
+      "quarters": [1],
+      "firstCohort": 2026,
+      "previously": { "code": "CSE2310", "year": 2, "quarters": [2] },
+      "professors": ["Dr. Jane Doe"]
+    }
+  ]
+}
+```
+
+(That course is only an example.) The rules:
+
+- `programme`: `AE` or `CSE`, and it must match the file name.
+- `academicYear`: like `2026-2027`; the second year is the first plus one. Both
+  files must say the same year.
+- `code`: uppercase letters, digits and hyphens only. `ae1101` is an error.
+  Each code may appear once across all files.
+- `name`: not empty. Extra spaces are cleaned up for you.
+- `year`: 1, 2 or 3 (bachelor year).
+- `quarters`: at least one of 1, 2, 3, 4, no repeats; the quarters the home-page calendar shows the course in. Only an elective (see `elective`) may have an empty list, `[]`, when its quarters are not known yet.
+- `professors`: at least one name, no repeats within a course. Only an elective may have an empty list, `[]`, when its lecturers are not known yet; such a course is shown but cannot be rated until a professor is listed.
+- `firstCohort` (optional): a whole year between 2000 and 2100. Write it only for a course that
+  students who started in an earlier year never took, for example `2026` for a course new in the
+  2026-2027 curriculum. Only students who started in that year or later can rate it. Leave it out
+  for every other course.
+- `previously` (optional, only together with `firstCohort`): the old course a new course
+  replaced, for example `{ "code": "CSE2310", "year": 2, "quarters": [2] }`. `code` is written
+  like any course code, `year` is 1, 2 or 3, and `quarters` is a list like the one above, not
+  empty. Students who started earlier took that old course, so they may rate the new one, and
+  the site judges when they took it by the old year and quarters. A course with `firstCohort`
+  but without `previously` cannot be rated by students who started earlier. No other keys
+  inside `previously`.
+- `elective` (optional): `true` for an elective. Leave it out for other courses (`false` means
+  the same as leaving it out). An elective may have `"quarters": []`.
+- `taughtInParallel` (optional): `true` when several lecturers teach the same material at the
+  same time (the Calculus courses). The rating then asks which lecturer was the best the student
+  went to, and the course page shows those votes. Leave it out for other courses (`false` means
+  the same as leaving it out). Refused with fewer than 2 professors, and refused on a course
+  whose parts (at least 2) are all in one quarter, because those parts have pages of their own.
+- `parts` (optional): the separate exams of a course, see below.
+- No other keys. A typo such as `profesors` is reported as an error.
+
+## Courses with separate exams (parts)
+
+Some courses are graded from separate exams. Give each exam a part, and
+students can rate each one on its own. The home-page calendar shows each part
+in the quarter of its exam, so `quarter` should be the exam's quarter. Add
+`parts` to the course:
+
+```json
+"parts": [
+  { "name": "General", "quarter": 1, "professors": ["J M Hoekstra"] },
+  { "name": "Aerodynamics", "quarter": 1, "professors": ["F Scarano"] }
+]
+```
+
+- `parts` is optional. Leave it out for a normal course. When present it needs
+  at least 2 parts (one part would just be the course itself).
+- `name`: not empty, and different from the other parts of the course
+  ("General" and "general" count as the same).
+- `quarter`: one of the course's own `quarters`.
+- `professors`: at least one name, no repeats within the part, and every name
+  must also be in the course's own `professors` list.
+- The same lecturer may appear in several parts.
+- When every part of a course is in the same quarter, each part is a subject of its own: it gets
+  its own page at `/courses/<code>/part/<slug>` (the slug is the name in lower case with hyphens,
+  such as `flight-mechanics`), rated on its own. Renaming such a part changes its address. Parts in
+  different quarters share the course page.
+- When it is not known which lecturers teach which part, list every lecturer of the course on each
+  part. The site then names no lecturer for that part, and the part's score uses the best-rated of
+  them, the same as the course's.
+- No other keys in a part.
+- An elective may have parts too; since every part's `quarter` must be one of the
+  course's `quarters`, an elective whose quarters are not known yet (`[]`) cannot.
+- A course with parts follows the same rating rules as any other course: `firstCohort`,
+  `previously` and the course's own `year` and `quarters` decide who may rate it and when.
+
+## Writing professors
+
+Write the full name as the study guide shows it, and write the same person the
+same way in every course (same title, same initials, same spelling). The
+loader matches professors on the exact name, so "Dr. Jane Doe" and "J. Doe"
+become two different people. Two spellings that differ only in capitals
+("Dr. Jane Doe" and "Dr. Jane doe") are reported as an error.
+
+## Checking your file
+
+Run `npm test`. One test reads the real files in this folder and fails with a
+message naming the file and course (for example
+`AE.json, course #3 (AE1101): year must be 1, 2 or 3`). Fix every message and
+run it again.

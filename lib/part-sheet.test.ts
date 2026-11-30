@@ -1,0 +1,111 @@
+import { describe, expect, it } from "vitest";
+import type { CoursePart } from "./course-parts";
+import type { CourseSheet, SheetProfessor } from "./course-sheet";
+import { borrowsCourseNumbers, NO_PART_RANKS, ownRatingForPart, partDetails, partSheet } from "./part-sheet";
+import type { OwnRating } from "./rating";
+import { load } from "./score";
+import type { CourseVoteDetails } from "./vote-details";
+
+const subjectAverages = { difficulty: 6, exam_level: 7, interest: 5 };
+const professor = (id: string, teachValue: number | null, votes = 30): SheetProfessor => ({
+  id,
+  name: id,
+  votes,
+  averages:
+    teachValue === null ? null : { engagement: teachValue, understanding: teachValue, approachability: teachValue },
+  teach: teachValue,
+  combined: null,
+});
+const courseSheet: CourseSheet = {
+  subject: { votes: 100, averages: { difficulty: 3, exam_level: 3, interest: 3 }, load: 3 },
+  professors: [professor("a", 6), professor("b", 9), professor("c", null, 2)],
+  startProfessorId: "b",
+};
+const part = (over: Partial<CoursePart> = {}): CoursePart => ({
+  id: "part-1",
+  name: "Aerodynamics",
+  quarter: 1,
+  lecturers: [{ id: "a", name: "a" }, { id: "c", name: "c" }],
+  everyLecturer: false,
+  votes: 12,
+  averages: subjectAverages,
+  load: load(subjectAverages),
+  ...over,
+});
+
+describe("partSheet", () => {
+  it("keeps only the part's lecturers, in the sheet's order", () => {
+    expect(partSheet(courseSheet, part()).professors.map((p) => p.id)).toEqual(["a", "c"]);
+  });
+  it("uses the part's own votes, averages and load", () => {
+    const sheet = partSheet(courseSheet, part());
+    expect(sheet.subject).toEqual({ votes: 12, averages: subjectAverages, load: load(subjectAverages) });
+  });
+  it("combines the part with each lecturer who has averages", () => {
+    const [a, c] = partSheet(courseSheet, part()).professors;
+    expect(a.combined?.score).toEqual(expect.any(Number));
+    expect(a.combined?.verdict).toEqual(expect.any(String));
+    expect(c.combined).toBeNull();
+  });
+  it("has no combined score when the part has no averages", () => {
+    const sheet = partSheet(courseSheet, part({ averages: null, load: null, votes: 1 }));
+    expect(sheet.subject.averages).toBeNull();
+    expect(sheet.professors.every((p) => p.combined === null)).toBe(true);
+  });
+  it("starts on the best rated lecturer of the part", () => {
+    const both = part({ lecturers: [{ id: "a", name: "a" }, { id: "b", name: "b" }] });
+    expect(partSheet(courseSheet, both).startProfessorId).toBe("b");
+  });
+  it("starts on the first lecturer when nobody has enough votes, and on null without lecturers", () => {
+    expect(partSheet(courseSheet, part({ lecturers: [{ id: "c", name: "c" }] })).startProfessorId).toBe("c");
+    expect(partSheet(courseSheet, part({ lecturers: [] })).startProfessorId).toBeNull();
+  });
+});
+
+describe("partDetails", () => {
+  it("removes the subject block and the other lecturers, and keeps the part's lecturers' charts", () => {
+    const details: CourseVoteDetails = {
+      subject: { difficulty: { total: 1, distribution: [] } },
+      a: { engagement: { total: 1, distribution: [] } },
+      b: { engagement: { total: 1, distribution: [] } },
+    };
+    expect(Object.keys(partDetails(details, part()))).toEqual(["a"]);
+  });
+});
+
+describe("ownRatingForPart", () => {
+  const values = { difficulty: 1, exam_level: 2, interest: 3 };
+  const lecturer = { engagement: 4, understanding: 5, approachability: 6 };
+  const own: OwnRating = {
+    subject: values,
+    parts: { "part-1": values, "part-2": { ...values, interest: 9 } },
+    professors: { a: lecturer, b: lecturer },
+    best: null,
+  };
+  it("drops the subject, the other parts and the other lecturers", () => {
+    expect(ownRatingForPart(own, part())).toEqual({
+      subject: null,
+      parts: { "part-1": values },
+      professors: { a: lecturer },
+      best: null,
+    });
+  });
+  it("has no parts when this part was not rated", () => {
+    expect(ownRatingForPart({ ...own, parts: {} }, part()).parts).toEqual({});
+  });
+});
+
+describe("borrowsCourseNumbers", () => {
+  it("is true when the part has no load and the course has one", () => {
+    expect(borrowsCourseNumbers(part({ load: null, averages: null }), courseSheet)).toBe(true);
+  });
+  it("is false when the part has its own load or the course has none", () => {
+    expect(borrowsCourseNumbers(part(), courseSheet)).toBe(false);
+    const empty = { ...courseSheet, subject: { votes: 0, averages: null, load: null } };
+    expect(borrowsCourseNumbers(part({ load: null }), empty)).toBe(false);
+  });
+});
+
+it("has no ranks for a part", () => {
+  expect(NO_PART_RANKS.available).toBe(false);
+});

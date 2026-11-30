@@ -1,0 +1,67 @@
+{
+  "course": "WI2180-II",
+  "source": {
+    "name": "Treasure cave",
+    "title": "Probability and Statistics",
+    "url": "https://aerotreasurecave.thinkific.com/",
+    "retrieved": "2026-11-29"
+  },
+  "groups": [
+    {
+      "kind": "exams",
+      "items": [
+        {
+          "title": "Exam November 2013",
+          "url": "https://import.cdn.thinkific.com/207856/MEKdASMkQUaTffY0Zxwh_November2013-1570998156590.pdf",
+          "section": "Treasure cave",
+          "size": "209 KB"
+        },
+        {
+          "title": "Exam January 2014",
+          "url": "https://import.cdn.thinkific.com/207856/Hoh1PZbhReuC5QgFfy3o_January2014-1570998156590.pdf",
+          "section": "Treasure cave",
+          "size": "226 KB"
+        },
+        {
+          "title": "Exam November 2014",
+          "url": "https://import.cdn.thinkific.com/207856/UbvieYPRSUWT432vJgWB_November2014-1570998156590.pdf",
+          "section": "Treasure cave",
+          "size": "359 KB"
+        },
+        {
+          "title": "Exam January 2015",
+          "url": "https://import.cdn.thinkific.com/207856/9Y8rWCVS7SYGmrUf8inN_January2015-1570998156590.pdf",
+          "section": "Treasure cave",
+          "size": "222 KB"
+        },
+        {
+          "title": "Exam October 2015 (version A)",
+          "url": "https://import.cdn.thinkific.com/207856/3DfMyjQhSKuQ9dR41jpW_November2015A-1570998156590.pdf",
+          "section": "Treasure cave",
+          "size": "253 KB"
+        },
+        {
+          "title": "Exam January 2016 (version A)",
+          "url": "https://import.cdn.thinkific.com/207856/CxaE988BSSmFNR43LNFO_January2016A-1570998156588.pdf",
+          "section": "Treasure cave",
+          "size": "200 KB"
+        }
+      ]
+    },
+    {
+      "kind": "notes",
+      "items": [
+        {
+          "title": "Summary I",
+          "url": "https://drive.google.com/file/d/17EoonoHfKTljfVokykEpHYJlF95s-bX7/view",
+          "section": "Treasure cave"
+        },
+        {
+          "title": "Summary II",
+          "url": "https://drive.google.com/file/d/1LsE0cmc-Sj3IaMIWlAyYrmqdfEX6GsAQ/view",
+          "section": "Treasure cave"
+        }
+      ]
+    }
+  ]
+}

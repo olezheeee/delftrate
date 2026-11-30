@@ -1,0 +1,342 @@
+{
+  "course": "AE1108-I",
+  "title": "Aerospace Materials",
+  "ects": 3,
+  "summary": "The structure and properties of the materials used in aircraft and spacecraft: crystals, glasses and polymers, stiffness and composites, plasticity, fracture, fatigue, heat and creep, corrosion and sustainability, with material selection on Ashby charts as a thread through the course. The student summary behind this booklet follows the Ashby textbook. The sources name no lectures, labs or assignments; the four past papers are written exams of 8 to 10 questions, mixing true/false or multiple-choice statements, short explanations and calculations.",
+  "basis": {
+    "lectures": 0,
+    "description": "Time shares count the 47 content pages (pages 2 to 48, without the title page and the 4-page formula list) of a 14-chapter student summary of the course (Sidekick Purzel, 2018), whose sections follow the Ashby textbook. No lecture slides or reader were available.",
+    "caveat": "The material is old: the papers run from 2013 to 2020. Pages are an estimate of teaching time, not lecture hours. Phase diagrams and the ageing of Al alloys are examined (2013) but missing from the summary, so that topic's share is too low. Electrical, magnetic and optical properties are outside the exam scope."
+  },
+  "topics": [
+    {
+      "name": "Atomic structure: crystals, glasses, polymers",
+      "lectures": [
+        "Summary sections 4.6 to 4.8",
+        "Ashby chapter 4"
+      ],
+      "timeShare": 6,
+      "importance": "essential",
+      "know": [
+        "Bonding types: metallic, ionic (metal with non-metal), covalent, and secondary van der Waals or hydrogen bonds between polymer chains",
+        "Close-packed metals: [[FCC stacks ABCABC and CPH (HCP) stacks ABAB]]; BCC is not close-packed and its densest planes are the {110} planes",
+        "Unit cell: the smallest group of atoms that describes the packing. Grain: a region with one lattice orientation. Grain boundary: disordered, mobile and reactive atoms",
+        "Defects: vacancies, solute atoms, edge dislocations and grain boundaries. A solid solution is substitutional or interstitial and leaves the host crystal structure unchanged",
+        "Glass is amorphous: [[no long-range order, so no grains and no grain boundaries]]; it has a glass transition temperature T_g, not a sharp melting point",
+        "[[Thermoplastic: no crosslinks; elastomer: few crosslinks and T_g below room temperature; thermoset: many crosslinks and T_g above room temperature]]. A thermoset cannot be reshaped or melted",
+        "Semi-crystalline describes chain packing and thermoplastic the lack of crosslinks, so a polymer can be both. Below T_g a polymer is glassy and stiff, above it rubbery; rubber has a Poisson ratio near 0.5",
+        "Modulus is set by bonding, not microstructure: [[E = S / a_0, with S the bond stiffness and a_0 the atom spacing]]. Dislocations, grain size and precipitates change yield strength, never E"
+      ],
+      "do": [
+        "Count atoms per unit cell: [[BCC 2, FCC 4, HCP 6]] (corner atoms count 1/8, edge 1/4, face 1/2, body 1)",
+        "Sketch the modulus of a polymer against temperature and explain the drop at T_g for amorphous and semi-crystalline types",
+        "Mark defects on a crystal sketch and name the polymer class from a description of its crosslinks and T_g",
+        "Explain why a glass has no grain boundaries and why amorphous polymers deform by chain sliding, not dislocations"
+      ],
+      "pitfalls": [
+        "Treating semi-crystalline and thermoplastic as opposites: one describes chain packing, the other the absence of crosslinks",
+        "Saying the crystalline and amorphous fractions of a polymer differ in composition: they are the same molecules packed differently (false in both 2020 papers)",
+        "Letting dislocations, grain size or precipitates change E: they change the yield strength only"
+      ]
+    },
+    {
+      "name": "Elastic properties, composites and foams",
+      "lectures": [
+        "Summary sections 4.1 to 4.5 and 4.8.1 to 4.9",
+        "Ashby chapter 4"
+      ],
+      "timeShare": 11,
+      "importance": "important",
+      "know": [
+        "Loading modes: tension, compression, bending, torsion and internal pressure. Elastic constants E, G, K and ν, linear up to the elastic limit",
+        "Must-know relations: [[σ = F / A_0, ε = ΔL / L_0, σ = E ε, τ = G γ, ν = - ε_t / ε]]",
+        "Isotropic relations: [[G = E / (2 (1 + ν)), K = E / (3 (1 - 2 ν))]]; metals have ν near 1/3 (G about 3/8 E, K about E), elastomers ν near 1/2 (K much larger than E)",
+        "3D Hooke's law: ε_1 = (σ_1 - ν σ_2 - ν σ_3) / E, with a strain set to 0 where that direction is constrained. Thermal strain ε_T = α ΔT; elastic energy per volume σ^2 / (2 E)",
+        "A composite is matrix plus reinforcement. Its properties lie between those of the constituents: [[no property of a composite exceeds both constituents]]",
+        "Rule of mixtures with f the reinforcement fraction: [[density = f ρ_r + (1 - f) ρ_m; upper bound E = f E_r + (1 - f) E_m; lower bound E = E_r E_m / (f E_m + (1 - f) E_r)]]",
+        "Upper bound: load parallel to the fibres (equal strain). Lower bound: load perpendicular (equal stress). Short fibres in random in-plane orientation give the same properties in every in-plane direction",
+        "Foams: relative density ρ~ / ρ_s, with open (connected) or closed (sealed) cells. [[Foam modulus E = E_s (ρ~ / ρ_s)^2]] from cell-wall bending; a closed-cell foam conducts less heat than its solid"
+      ],
+      "do": [
+        "Find the fibre fraction of a unidirectional ply from its modulus or strength: f is about E_UD / E_f or σ_UD / σ_f when the matrix is neglected",
+        "Work out a cross-ply skin: only the plies along the load carry it, and the strain to failure is the fibre failure strain",
+        "Find the range of f that gives a target modulus by solving each bound for f",
+        "Place a foamed metal as new bubbles on the E-density chart: density scales linearly with relative density, E with its square",
+        "Decide whether a fibre is brittle: if σ_f / E equals its failure strain there is no plasticity"
+      ],
+      "pitfalls": [
+        "Naming only the failure strain when asked about brittleness: the 2013 key wants both E and strength named",
+        "Believing a composite property can exceed both constituents (false in 2017)",
+        "Scaling the foam modulus linearly with density instead of with the square of relative density"
+      ]
+    },
+    {
+      "name": "Material families, charts and selection",
+      "lectures": [
+        "Summary chapters 1 to 3, 5 and 7",
+        "Ashby chapters 1 to 3, 5 and 7"
+      ],
+      "timeShare": 26,
+      "importance": "essential",
+      "know": [
+        "Six families: metals, ceramics, glasses, polymers, elastomers and hybrids (composites, foams, sandwiches)",
+        "Property charts are log-log bubble charts with one bubble per material class; specific properties show as guide lines",
+        "Design translation: [[function, constraints, objective, free variable]]. Screening with hard limits removes materials and the material index ranks the rest",
+        "Fully dense steels all have about the same E, because bonding and not alloying sets the modulus",
+        "The shape factor Φ compares a section with a solid square of equal area; its maximum is limited by the material (buckling, manufacture). With the shape free the beam index becomes (Φ E)^{1/2} / ρ, so the mass falls by a factor Φ^{-1/2}",
+        "Stiffness: [[tie δ = F L_0 / (A E); beam S = C_1 E I / L^3; buckling F_crit = n^2 π^2 E I / L^2]], with C_1 and n depending on supports and load",
+        "Bending: [[σ / y = M / I = E κ]], with I = b h^3 / 12 for a rectangle and π R^4 / 4 for a circle",
+        "Minimum-mass indices, stiffness-limited: [[tie E / ρ, beam E^{1/2} / ρ, panel E^{1/3} / ρ]]. Strength-limited: [[tie σ_y / ρ, beam σ_y^{2/3} / ρ, panel σ_y^{1/2} / ρ, spring σ_y^2 / E]]"
+      ],
+      "do": [
+        "Derive an index in steps: sketch the component, write the objective m = ρ times volume, write the constraint, solve it for the free variable, substitute, and group the properties so that m is proportional to 1/M",
+        "Turn a geometric limit (d at most d_max, R at most R_max) into a minimum E or σ_f, screen with it first and rank what is left by the index",
+        "Draw the guide line on the chart: [[slope 1 for E / ρ, 2 for E^{1/2} / ρ, 3 for E^{1/3} / ρ]]; materials above and left of it are better",
+        "Derive the panel case with span L and width b fixed and depth free: E d^3 is constant, so the index is E^{1/3} / ρ and E_min = W L^3 / (4 b δ d_max^3)",
+        "Compare materials for a beam or a post with the index, then name other factors: cost, corrosion, fabrication, toughness"
+      ],
+      "pitfalls": [
+        "Using the wrong index for the free dimension: [[width free E / ρ, square section free E^{1/2} / ρ, depth free E^{1/3} / ρ]]",
+        "Ranking by the index before screening with the geometry limit",
+        "Trusting a printed key blindly: the 2017 key prints a length in one sub-question that does not match the question"
+      ]
+    },
+    {
+      "name": "Stress-strain, plasticity and testing",
+      "lectures": [
+        "Summary sections 4.3, 6.0 and 6.1",
+        "Ashby chapters 4 and 6"
+      ],
+      "timeShare": 6,
+      "importance": "important",
+      "know": [
+        "Tensile test: the specimen is pulled at a constant displacement rate, so elongation is imposed and force is measured. Engineering stress uses A_0 and strain uses L_0",
+        "Yield or 0.2% proof stress, ultimate tensile strength (UTS) and failure strain (ductility); necking starts beyond the strain at UTS",
+        "Work hardening: stress keeps rising after yield. Unloading follows a line of slope E: elastic strain recovers and plastic strain stays",
+        "[[Plastic strain = total strain - σ / E]]; hardness is the indentation load over the indent area (Vickers), [[H = F / A]]",
+        "True against engineering values, valid up to necking: [[σ_t = σ_n (1 + ε_n), ε_t = ln(1 + ε_n)]]",
+        "Charpy test: a notched sample is hit by a falling pendulum and the energy the hammer loses is the impact energy absorbed (toughness)",
+        "Polymers depend strongly on temperature: brittle when cold, large elongation when warm"
+      ],
+      "do": [
+        "Read E from the slope and the elongation at the proof stress as an elastic plus a plastic part: ΔL = L_0 (0.002 + σ_{0.2} / E)",
+        "Find the gauge length after unloading, L_0 (1 + plastic strain), and the 0.2% proof stress on a linear hardening branch",
+        "Find the true stress at UTS from the engineering values",
+        "Describe each test in one line: what is imposed, what is measured and which property it gives"
+      ],
+      "pitfalls": [
+        "Counting the elastic part as permanent: after unloading only the plastic part of the elongation remains",
+        "Using the true-stress formulas beyond necking"
+      ]
+    },
+    {
+      "name": "Strengthening and heat treatment of metals",
+      "lectures": [
+        "Summary section 6.2",
+        "Ashby chapter 6 and a phase-diagram guided learning"
+      ],
+      "timeShare": 2,
+      "importance": "important",
+      "know": [
+        "Plastic flow is dislocation glide on slip planes, so strengthening means putting obstacles in the way of dislocations",
+        "Four mechanisms: [[solid solution, precipitates, work hardening, grain boundaries]]; finer grains mean more boundary area",
+        "Yield shear strength adds the contributions: [[τ_y = τ_i + τ_ss + τ_ppt + τ_wh + τ_gb]]",
+        "Contributions: τ_ss = α G √c, [[τ_ppt = G b / L]] with precipitate spacing L, τ_wh = α G b √ρ_d, and [[τ_gb = k_p / √D]] with grain size D",
+        "Cold work raises σ_y and UTS, lowers ductility, stretches the grains along the deformation (anisotropy) and leaves E unchanged. [[Percentage cold work = (A_0 - A_1) / A_0 times 100%]]",
+        "A phase diagram gives the phases at a composition and temperature; fractions come from the [[lever rule: fraction of α = (C_θ - C_0) / (C_θ - C_α)]]",
+        "Precipitation hardening: [[solution heat treatment, quench, ageing]] (natural T3x, artificial T6). Stretching after the quench adds dislocations as nucleation sites: more, finer precipitates (T39 stronger than T351)"
+      ],
+      "do": [
+        "Read the phases of an Al-Cu alloy at each temperature on slow cooling, and the phase fractions with the lever rule",
+        "Give the homogenisation window (about 450 to 600 °C, best just below the 548 °C eutectic) and the solution treatment (just below 600 °C, heated slowly enough to dissolve all Al2Cu before passing 548 °C)",
+        "Explain a change in strength by naming dislocations and the obstacle that stops them",
+        "Explain why ceramic nanoparticles keep a high-temperature alloy strong: they are stable precipitates that pin dislocations"
+      ],
+      "pitfalls": [
+        "Heating fast past 548 °C with undissolved Al2Cu: it melts locally although the solidus of the alloy is near 600 °C",
+        "Explaining strengthening without the word dislocations: the 2013 key gives no points for it",
+        "Relying on the summary alone: phase diagrams are examined (2013) but missing from it, so study them in the textbook"
+      ]
+    },
+    {
+      "name": "Fracture mechanics and brittle fracture",
+      "lectures": [
+        "Summary chapters 8 and 10",
+        "Ashby chapters 8 and 10"
+      ],
+      "timeShare": 13,
+      "importance": "important",
+      "know": [
+        "UTS is the highest stress an undamaged sample carries before necking; fracture toughness K_1c links the failure stress to the size of an existing crack",
+        "[[K_1 = Y σ √(π c)]], with fast fracture when K_1 reaches K_1c; also K_1c = √(E G_c), and the energy release rate must reach 2 γ",
+        "Failure and crack size: [[failure stress = K_1c / (Y √(π c)); critical crack length c_crit = K_1c^2 / (Y^2 π σ^2)]]",
+        "c is the half-length of an internal (penny or through) crack and the full length of an edge crack",
+        "Small cracks: yield first. Large cracks: fracture first. Yield before break is the safe design; plastic zone radius r_y = K_1^2 / (π σ_y^2) for Y = 1",
+        "Stress concentration at holes and notches: [[K_sc = 1 + α (c / ρ)^{1/2}]], with α 2 in tension and 0.5 in bending or torsion; a circular hole gives 3",
+        "Ceramics and glasses are brittle and fail from pre-existing flaws: strength falls with volume (Weibull), and compressive strength is far above tensile because compression closes cracks",
+        "Glass fibres (3.5 GPa) and window glass (7 MPa) differ in flaw size, not composition. Tempered glass has a compressive surface layer and shatters into small pieces. NDT and proof tests bound the largest crack present"
+      ],
+      "do": [
+        "Find the critical crack length or failure stress for an alloy and a working stress, converting mm to m",
+        "Size a thin-walled pressure vessel from the hoop stress, [[σ = p R / t]], and check survival with a found crack and with a proof test",
+        "Find the maximum load of a plate with a hole before local yield, using the stress concentration",
+        "Compare alloys by critical crack length and, with a growth rate, by cycles to failure"
+      ],
+      "pitfalls": [
+        "Using the full crack length 2c for an internal crack",
+        "Mixing up UTS and K_1c: UTS answers for an undamaged sample, K_1c for a cracked one",
+        "Leaving mm in a formula that needs m"
+      ]
+    },
+    {
+      "name": "Fatigue",
+      "lectures": [
+        "Summary chapter 9",
+        "Ashby chapters 9 and 10"
+      ],
+      "timeShare": 6,
+      "importance": "essential",
+      "know": [
+        "High-cycle fatigue: peak stress below yield (Basquin). Low-cycle fatigue: above yield, with plastic strain (Coffin)",
+        "Amplitude, mean and ratio: [[σ_a = (σ_max - σ_min) / 2, σ_m = (σ_max + σ_min) / 2, R = σ_min / σ_max]]",
+        "Life laws: [[Basquin Δσ N_f^b = C_1]] for high-cycle and [[Coffin Δε_pl N_f^c = C_2]] for low-cycle fatigue",
+        "S-N curve: steels have an endurance limit, Al alloys do not. An S-N curve needs one more parameter (R, mean, max or min stress) to rebuild the load; notches (K_t) lower the curve",
+        "Failure within a fraction of one cycle is quasi-static, not fatigue. Cycles to failure are fixed, so lifetime is cycles divided by frequency",
+        "Fracture surface: initiation point, striation (beach-mark) zone, final fast fracture. R = 1 is static and shows no striations",
+        "Mean stress and damage: [[Goodman: Δσ(σ_m) = Δσ(0) (1 - σ_m / σ_ts)]] and [[Miner: Σ N_i / N_{f,i} = 1]]",
+        "Cracked parts: no growth below ΔK_th, Paris growth [[dc/dN = A ΔK^m]] with [[ΔK = Y Δσ √(π c)]], fast fracture when K_max = K_1c"
+      ],
+      "do": [
+        "Correct for mean stress with Goodman, then add the life fractions of blocks of different amplitude with Miner",
+        "Find the Basquin exponent from two S-N points, b = ln(Δσ_1 / Δσ_2) / ln(N_2 / N_1), and extrapolate to 10^9 cycles",
+        "Count the cycles from the detectable to the critical crack, (c_crit - c_det) / (dc/dN) at a constant growth rate",
+        "Read a fracture surface and decide whether a failure was static or fatigue, and explain why shot peening helps: compressive surface stress clamps cracks shut"
+      ],
+      "pitfalls": [
+        "Applying Goodman to the life fractions: Goodman shifts the stress, while Miner is used directly at the same mean stress",
+        "Mixing up cycles to failure and lifetime when the frequency changes: ten times the frequency gives the same cycles and a ten times shorter life",
+        "Using the peak-to-peak range where the amplitude is needed (a factor 2)"
+      ]
+    },
+    {
+      "name": "Thermal properties",
+      "lectures": [
+        "Summary chapter 11",
+        "Ashby chapter 12"
+      ],
+      "timeShare": 6,
+      "importance": "useful",
+      "know": [
+        "Reference temperatures: melting T_m, glass transition T_g, and the maximum and minimum service temperature",
+        "Heat capacity C_p (J/kg K), expansion α (1/K), conductivity λ (W/m K) and diffusivity a (m^2/s)",
+        "Conductivity governs steady-state heat flow; diffusivity governs transient flow, meaning how fast a temperature change spreads",
+        "[[α = ΔL / (L_0 ΔT)]] and [[heat flux q = λ (T_1 - T_2) / x]] in W/m^2: know the units",
+        "[[Diffusivity a = λ / (ρ C_p)]], so it needs λ, ρ and C_p, not α. Since ρ C_p is about 2 to 3 million J/m^3 K for all solids, C_p is roughly inversely proportional to ρ",
+        "Thermal shock: a sudden surface temperature change with constrained strain, σ = E α ΔT / (1 - ν), which fractures brittle materials"
+      ],
+      "do": [
+        "Choose a bimetal strip: two metals far apart in α, such as copper or brass with steel",
+        "Work out the heat lost through a wall, Q = q A t, and how insulation with a lower λ reduces it",
+        "Compare foams and wood: metal foams conduct heat better and withstand higher temperatures than wood or polymer foams; wood has low λ and α, different along and across the grain"
+      ],
+      "pitfalls": [
+        "Using α to work out diffusivity",
+        "Forgetting the units of heat flux (W/m^2), or mixing up heat flux and the heat Q through the wall"
+      ]
+    },
+    {
+      "name": "Creep, diffusion and high temperature",
+      "lectures": [
+        "Summary chapter 12",
+        "Ashby chapter 13"
+      ],
+      "timeShare": 11,
+      "importance": "important",
+      "know": [
+        "Creep is time-dependent strain under constant stress at high temperature and needs diffusion of atoms. The load is constant, not cyclic, so it is not fatigue at high temperature",
+        "Onset at about 0.35 T_m for metals and 0.45 T_m for ceramics (the summary's figures); polymers creep near room temperature",
+        "Stages: primary, steady-state (secondary) and tertiary creep, ending in creep rupture at time t_f",
+        "Steady-state creep: [[rate = C σ^n exp(-Q / (R T))]], with R = 8.314 J/mol K and T in kelvin",
+        "Power-law creep has n of about 3 to 8; diffusional flow has n about 1 at low stress, with viscous flow rate = σ / (3 η)",
+        "Creep resistance: more solid solution, more stable precipitates, fewer grain boundaries (large grains, single crystals)",
+        "Diffusion: atoms jump into vacancies over an activation barrier. [[Fick's law J = -D dc/dx, with D = D_0 exp(-Q_d / (R T))]]"
+      ],
+      "do": [
+        "Divide two states so that C cancels: [[at the same T the rate ratio is (σ_1 / σ_2)^n; at the same σ it is exp(-Q/R (1/T_3 - 1/T_2))]]",
+        "Read n as the slope of log rate against log stress, and Q from two temperatures at an equal rate: n ln(σ_1 / σ_2) = (Q / R)(1/T_1 - 1/T_2)",
+        "Find an extension as rate times time times length, and the remaining life as the remaining allowable extension over the new rate",
+        "Find the actual load from a measured extension ratio, and the temperature change that keeps the creep rate constant"
+      ],
+      "pitfalls": [
+        "Using Celsius in the Arrhenius term: temperatures must be in kelvin",
+        "Computing C instead of dividing two states",
+        "Comparing stresses directly when a question states an equivalence between alloys: the 2020 January key ignores it, so know both readings"
+      ]
+    },
+    {
+      "name": "Durability: corrosion, oxidation, degradation",
+      "lectures": [
+        "Summary chapter 13",
+        "Ashby chapter 17"
+      ],
+      "timeShare": 9,
+      "importance": "important",
+      "know": [
+        "Electrochemical corrosion needs [[anode, cathode, electrolyte and a closed electrical circuit]]; the anode dissolves, so only electrical conductors (metals) corrode this way",
+        "Potential difference is the driving force (thermodynamics); corrosion current density i_corr is the rate (kinetics)",
+        "Galvanic couple: make the anode area large so that its current density stays low",
+        "Pitting in Al alloys: intermetallic particles such as Mg2Si act as anodes bonded to the matrix; pits start fatigue cracks and are more dangerous than uniform corrosion",
+        "Tafel plot: i_corr sits where the anodic and cathodic branches cross; a cathodic inhibitor shifts only the cathodic branch and lowers i_corr",
+        "[[Oxidation kinetics: linear Δm = k_l t, parabolic Δm^2 = k_p t]]. Oxidation also happens in space; in hot oxidising zones Al2O3 (already an oxide) is preferred over SiC",
+        "Polymers: UV photons break bonds. LOI is the percentage of oxygen needed to sustain burning; cabin polymers need a high LOI, above 21%",
+        "Half-reactions in neutral aerated water: [[M → M^{2+} + 2 e^{-}]] at the anode and [[H2O + O + 2 e^{-} → 2 OH^{-}]] at the cathode"
+      ],
+      "do": [
+        "Explain why an alloy pits in moist air",
+        "Read i_corr before and after an inhibitor on a Tafel plot",
+        "Select polymers for a cabin by their LOI"
+      ],
+      "pitfalls": [
+        "Answering the wrong corrosion question: one paper calls corrosion only for metals false, another asks why it needs a conductor. Answer what is asked",
+        "Crediting only electrolyte and oxygen for pitting in Al: the intermetallic particles matter (false in 2017)"
+      ]
+    },
+    {
+      "name": "Materials and the environment",
+      "lectures": [
+        "Summary chapter 14",
+        "Ashby chapter 20"
+      ],
+      "timeShare": 4,
+      "importance": "useful",
+      "know": [
+        "Sustainability: [[meeting present needs without reducing the ability of future generations to meet theirs]]",
+        "Life phases: material, manufacture, transport, use and disposal; one phase usually dominates (eco-audit)",
+        "Embodied energy: [[the energy needed to produce 1 kg of material in usable form]], in MJ/kg",
+        "Eco-audit: [[life energy = material + manufacture + transport + use + disposal]]",
+        "Thermosets cannot be remelted, so more thermosets make recycling worse, not better",
+        "3P: [[people, planet, prosperity]]; none may be sacrificed for the others",
+        "Critical (strategic) materials have few supplier countries. Consumption growing r percent a year doubles in about 70 / r years"
+      ],
+      "do": [
+        "Run the five-factor sustainability analysis: materials, environment, society, regulation, design",
+        "Write a short essay on a technology transition, such as electric passenger aircraft (resit 2020)",
+        "Name the life phase that dominates the footprint of a product"
+      ],
+      "pitfalls": [
+        "Saying that more thermosets solve the recycling problem (false in January 2020)"
+      ]
+    }
+  ],
+  "prerequisites": [],
+  "practical": null,
+  "studyAdvice": [
+    "Drill material-index derivations: one full question in every paper from 2017 on, often two. Practise the short derivation for tie, beam and panel with each free dimension, plus the limit that sets a minimum E or strength",
+    "Make fatigue and crack calculations routine: together 19% of all exam points, and fatigue alone is 12% of the points from 6% of the summary. Practise Goodman, Miner, Basquin from two points, the critical crack length and ΔK against the threshold until they need no thought",
+    "Do not skip structure and polymer concepts: they are the largest exam topic (14% of the points) from only 6% of the summary, in the true/false statements and in question 3 of every paper",
+    "Derive both composite bounds yourself and practise reading property windows on the E-density chart. For creep work only with ratios and in kelvin: it was worth 10 points in 2017 and in January 2020, and the 2017 question is rated hard",
+    "Study the phase diagram and the heat treatment of Al alloys from the textbook: it was worth 20 points in 2013 and is not in the summary at all",
+    "Collect the short-answer points: corrosion, LOI, thermal properties and sustainability need only definitions and one-line reasons, and make up 10 to 26 of 100 scaled points per paper",
+    "Rarely or not yet examined: acoustic properties, torsion and buckling formulas, Weibull calculations (only the size effect is asked), oxidation kinetics, Nernst and Faraday calculations, Fick's law, thermal shock, plastic zone size, Coffin's law, Paris-law integration, exponential growth"
+  ]
+}

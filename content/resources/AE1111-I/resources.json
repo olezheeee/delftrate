@@ -1,0 +1,54 @@
+{
+  "course": "AE1111-I",
+  "source": {
+    "name": "AE student Drive",
+    "title": "AE1111-I Exploring Aerospace Engineering",
+    "url": "https://drive.google.com/drive/folders/1CtAt-uk3wdCDRnNInV1DeyzTdcUrXpog",
+    "retrieved": "2026-11-29"
+  },
+  "groups": [
+    {
+      "kind": "links",
+      "items": [
+        {
+          "title": "Design tools 2017 - Excel sheets for wing lift, drag, flight envelope and Mars flight, plus wing data and drawings",
+          "url": "https://drive.google.com/drive/folders/18sWgXc4nxI0T14bVzWoTDNYK7KWpvgP5"
+        }
+      ]
+    },
+    {
+      "kind": "lectures",
+      "items": [
+        {
+          "title": "Project manual 2017/2018",
+          "url": "https://drive.google.com/file/d/18Sl3FV3KyvbavETai8WWjQUTOU7DhRJb/view",
+          "size": "3 MB"
+        }
+      ]
+    },
+    {
+      "kind": "exams",
+      "items": [
+        {
+          "title": "Practice test 2020 - with answers",
+          "url": "https://drive.google.com/file/d/1Zs76FCLkDt_oozLIWUzBR10orXn015SS/view",
+          "size": "1 MB"
+        }
+      ]
+    },
+    {
+      "kind": "textbooks",
+      "items": [
+        {
+          "title": "Introduction to Flight - J. D. Anderson"
+        },
+        {
+          "title": "Elements of Airplane Performance, 2nd edition - G. J. J. Ruijgrok"
+        },
+        {
+          "title": "The Physics of Solar Cells - J. Nelson"
+        }
+      ]
+    }
+  ]
+}

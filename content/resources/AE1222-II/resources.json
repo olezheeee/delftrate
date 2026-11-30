@@ -1,0 +1,121 @@
+{
+  "course": "AE1222-II",
+  "source": {
+    "name": "AE student Drive and Treasure cave",
+    "title": "AE1222-II ADSEE I",
+    "url": "https://drive.google.com/drive/folders/1SIBtcGd1d2C2rV9IgYWPioDM27vzzVax",
+    "retrieved": "2026-11-29"
+  },
+  "groups": [
+    {
+      "kind": "links",
+      "items": [
+        {
+          "title": "Aircraft tutorial I - Excel sheet",
+          "url": "https://aerotreasurecave.thinkific.com/courses/take/1styear",
+          "section": "Treasure cave / ADSEE I - exam 26-02-20"
+        },
+        {
+          "title": "Aircraft tutorial II - Excel sheet",
+          "url": "https://aerotreasurecave.thinkific.com/courses/take/1styear",
+          "section": "Treasure cave / ADSEE I - exam 04-03-20"
+        },
+        {
+          "title": "Drawing exam - Excel sheet",
+          "url": "https://aerotreasurecave.thinkific.com/courses/take/1styear",
+          "section": "Treasure cave / ADSEE I - drawing exam 07-04-20"
+        }
+      ]
+    },
+    {
+      "kind": "lectures",
+      "items": [
+        {
+          "title": "Spacecraft (bus) Design and Sizing - reader",
+          "url": "https://drive.google.com/file/d/1FS1UUV_47ELr6BrjvlHXIvTm9V9uLbN0/view",
+          "size": "19 MB"
+        },
+        {
+          "title": "Launch Vehicle Design and Sizing - reader",
+          "url": "https://drive.google.com/file/d/1aePKZPyQr_JlrZrG1CVa_BcYlLrf4xLU/view",
+          "size": "11 MB"
+        },
+        {
+          "title": "Workbook - problems and solutions",
+          "url": "https://drive.google.com/file/d/1UbsBwBhXcwk4bxqJRcW1-UN2-GC-aMUx/view",
+          "size": "938 KB"
+        }
+      ]
+    },
+    {
+      "kind": "solutions",
+      "items": [
+        {
+          "title": "Aircraft tutorial I - solution manual",
+          "url": "https://drive.google.com/file/d/1Vw4RIv7jsd6qzGQnm8uzBzWVT2QegsDN/view",
+          "section": "Treasure cave / ADSEE I - exam 26-02-20"
+        },
+        {
+          "title": "Aircraft tutorial II - solution manual",
+          "url": "https://drive.google.com/file/d/1DuHObXHPay1TfTqZQLfcqkEp4eUEJEuo/view",
+          "section": "Treasure cave / ADSEE I - exam 04-03-20"
+        },
+        {
+          "title": "Drawing exam - solution manual",
+          "url": "https://drive.google.com/file/d/1Cn16G2zHFF6U_xbbAY-34VewBqamuaf-/view",
+          "section": "Treasure cave / ADSEE I - drawing exam 07-04-20"
+        },
+        {
+          "title": "Drawing exam - jet example",
+          "url": "https://drive.google.com/file/d/1CZEdPZu3y1pj0t0k-wI00dC2LaYEtmbH/view",
+          "section": "Treasure cave / ADSEE I - drawing exam 07-04-20"
+        },
+        {
+          "title": "Spacecraft tutorial I - solution manual",
+          "url": "https://drive.google.com/file/d/1UcAmXWUP_vuDp9mVzi5w0TfTBQLisG7R/view",
+          "section": "Treasure cave / ADSEE I - exam 28-04-20"
+        },
+        {
+          "title": "Spacecraft tutorial II - solution manual",
+          "url": "https://drive.google.com/file/d/1OcdIcM7HstAtpDxD_ffD3Wbd7pU7O0Ax/view",
+          "section": "Treasure cave / ADSEE I - exam 08-05-20"
+        },
+        {
+          "title": "Spacecraft tutorial III - solution manual",
+          "url": "https://drive.google.com/file/d/1AkJS8BmPYsjrzgR-Ic9oA2NUy378eU-o/view",
+          "section": "Treasure cave / ADSEE I - exam 26-05-20"
+        },
+        {
+          "title": "Spacecraft tutorial IV - solution manual",
+          "url": "https://drive.google.com/file/d/1TgAoZsNUJ0B8ji74oSKyi40grnH9k24s/view",
+          "section": "Treasure cave / ADSEE I - exam 12-06-20"
+        }
+      ]
+    },
+    {
+      "kind": "notes",
+      "items": [
+        {
+          "title": "Summary I",
+          "url": "https://drive.google.com/file/d/1Pb-uoA7moaOjzu5ybmBKu6SLSz2pP-1q/view",
+          "section": "Treasure cave / ADSEE I - exam 28-04-20"
+        },
+        {
+          "title": "Summary II",
+          "url": "https://drive.google.com/file/d/1TkbZHOcKPQKrC1qW4hFEmnliyZqWWnVV/view",
+          "section": "Treasure cave / ADSEE I - exam 08-05-20"
+        },
+        {
+          "title": "Summary III",
+          "url": "https://drive.google.com/file/d/1jUMSfgg1e7SxwXa__x55nvC1is4deXZM/view",
+          "section": "Treasure cave / ADSEE I - exam 26-05-20"
+        },
+        {
+          "title": "Summary IV",
+          "url": "https://drive.google.com/file/d/1VUj8P1moInCWLwItHVRfl-vBGyX-PQGE/view",
+          "section": "Treasure cave / ADSEE I - exam 12-06-20"
+        }
+      ]
+    }
+  ]
+}

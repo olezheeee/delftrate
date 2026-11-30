@@ -1,0 +1,302 @@
+{
+  "course": "WI1403LR",
+  "title": "Linear Algebra",
+  "ects": 5,
+  "summary": "Linear algebra following Lay, Linear Algebra and Its Applications: linear systems and matrices, determinants, orthogonality and least squares, then eigenvalues, linear differential equations and symmetric matrices with quadratic forms. The sources say nothing about how the course is taught; the exam is written, takes 3 hours, requires reasoned answers and allows a graphing calculator.",
+  "basis": {
+    "lectures": 0,
+    "description": "Time shares count the 61 content pages of a 2019 student summary of Lay, each page counted under its section header. No lecture slides or reader were available. Topics not in the summary but examined are added from the exam solutions and marked as not in the summary.",
+    "caveat": "The material is a student summary from 2019 and exam papers from 2003 to 2015 (course code wi1277LR up to 2008, WI1403LR since). Section numbers are the summary's, with the matching Lay sections. Page counts are not teaching hours, so check the current course for how time is divided."
+  },
+  "topics": [
+    {
+      "name": "Linear systems and row reduction",
+      "lectures": [
+        "Summary sections 1.1 to 1.5 (Lay 1.1 to 1.5)"
+      ],
+      "timeShare": 15,
+      "importance": "essential",
+      "know": [
+        "A system has no solution, exactly one or infinitely many; echelon and reduced echelon form, pivot positions and pivot columns",
+        "Basic variables sit in the pivot columns and free variables in the other columns, so [[the number of free variables is the number of unknowns minus the number of pivots]]",
+        "Ax = b as a vector equation x_1 a_1 + ... + x_n a_n = b: [[it is consistent exactly when b is in the span of the columns of A]]",
+        "Consistent: [[no echelon row of the form (0 ... 0 | b) with b not 0]]. Unique solution: consistent and a pivot in every column of A",
+        "For an m × n matrix A these are equivalent (Theorem 4): [[Ax = b is consistent for every b, Col A = R^m, and A has a pivot in every row]]",
+        "Homogeneous Ax = 0 has a nontrivial solution iff there is a free variable; the solution set of Ax = b is one particular solution plus all solutions of Ax = 0",
+        "Parametric vector form [[x = p + t_1 v_1 + ... + t_k v_k]], where the v_i are a basis of Nul A",
+        "Under- and overdetermined systems (examined as true/false): m < n and consistent gives infinitely many solutions; m > n gives at most n pivots, so some b makes the system inconsistent"
+      ],
+      "do": [
+        "Find the values of parameters such as α and β for which a system is inconsistent, has a unique solution or has a given number of free variables (19 of 22 papers)",
+        "Write the general solution in parametric vector form",
+        "Decide true or false on under- and overdetermined systems and give a short proof",
+        "Decide whether Col A = R^m for some value of a parameter"
+      ],
+      "pitfalls": [
+        "Dividing by an expression that can be 0 while row reducing: check separately the case where the parameter kills a pivot",
+        "Stopping before a full echelon form, so the last row (0 0 0 α + c | β + d) is never read; the 2010 solutions note that students skip the last row operation",
+        "Forgetting the allowed answers to a parameter question: for all values, for no value, or not possible to determine"
+      ]
+    },
+    {
+      "name": "Linear transformations",
+      "lectures": [
+        "Summary sections 1.7 to 1.8 (Lay 1.8, 1.9 and 5.4)"
+      ],
+      "timeShare": 6,
+      "importance": "important",
+      "know": [
+        "Linear: [[T(cu + dv) = cT(u) + dT(v)]] for all u, v, c, d; in particular T(0) = 0",
+        "Every linear T from R^n to R^m is x → Ax with a unique standard matrix [[A = (T(e_1) ... T(e_n))]]",
+        "One-to-one: T(x) = 0 only for x = 0. Onto: every b is an image. For the standard matrix: one-to-one means independent columns (a pivot in every column), onto means the columns span R^m (a pivot in every row)",
+        "Rotation through φ counter-clockwise: [[matrix with rows (cos φ, -sin φ) and (sin φ, cos φ)]]; for clockwise replace φ by -φ",
+        "Matrices in R^2, given by their rows: reflection in the x_2-axis (-1, 0), (0, 1); in the x_1-axis (1, 0), (0, -1); in the line x_2 = x_1 (0, 1), (1, 0); in the line x_2 = -x_1 (0, -1), (-1, 0); projection on the x_1-axis (1, 0), (0, 0)",
+        "First T_1, then T_2: [[the matrix is A_2 A_1]], so the map applied first stands on the right",
+        "Matrix relative to bases B (domain) and C (codomain): its columns are the C-coordinates of T(b_j), so that [[the C-coordinates of T(x) equal M times the B-coordinates of x]]",
+        "B-matrix and standard matrix, with P = (b_1 ... b_n): [[[T]_B = P^-1 A P]] and A = P [T]_B P^-1"
+      ],
+      "do": [
+        "Compose a rotation, reflection, shear and projection in R^2 in a given order and give the matrix by tracking e_1 and e_2",
+        "For a map such as T(x) = (u · x) v: prove linearity, find the standard matrix, decide one-to-one and onto",
+        "Find the matrix of a reflection or projection in a plane from S(b_1) = b_1, S(b_2) = b_2, S(b_3) = -b_3 (2003, 2008, 2009)",
+        "Polynomial maps such as T(p) = p(2) + t p(t): image, matrix, a polynomial not in the range (2003 to 2007; not in the summary)"
+      ],
+      "pitfalls": [
+        "Multiplying the matrices of a composite in the order the maps are applied instead of in reverse",
+        "Clockwise versus counter-clockwise: read the direction asked for in the question before filling in the rotation matrix"
+      ]
+    },
+    {
+      "name": "Matrix algebra and inverses",
+      "lectures": [
+        "Summary sections 2.1 to 2.3 (Lay 2.1 to 2.3)"
+      ],
+      "timeShare": 11,
+      "importance": "important",
+      "know": [
+        "AB = (Ab_1 ... Ab_p): each column of AB is a combination of the columns of A",
+        "In general AB is not BA, and AB = AC does not imply B = C",
+        "Transpose and inverse of a product: [[(AB)^T = B^T A^T, (AB)^-1 = B^-1 A^-1, (A^T)^-1 = (A^-1)^T]]",
+        "The 2 × 2 inverse: [[inverse of (a b; c d) is 1/(ad - bc) times (d -b; -c a)]]",
+        "Inverse by row reduction: reduce the matrix A augmented with I until it reads I augmented with A^-1",
+        "Invertible Matrix Theorem for a square n × n matrix A: [[A invertible iff det A is not 0 iff A has n pivots iff Ax = 0 only trivially]], iff the columns are independent, iff Col A = R^n, iff rank A = n, iff 0 is not an eigenvalue",
+        "(A + B)(A - B) = A^2 - AB + BA - B^2, equal to A^2 - B^2 only if AB = BA (a true/false favourite)",
+        "LU factorisation: L is unit lower triangular with the row multipliers, U is the echelon form (once, in the 2018 August set)"
+      ],
+      "do": [
+        "Find the values of k for which a 3 × 3 matrix is invertible",
+        "Solve matrix equations for X or A, for example from a given inverse of a multiple of a transpose",
+        "Find B from column relations: if column 2 of AB is c_2 = a_1 + a_2 + 5 a_3, then column 2 of B is (1, 1, 5)",
+        "Compute an LU factorisation of a small matrix"
+      ],
+      "pitfalls": [
+        "Treating matrices as if they commute: (A + B)(A - B) = A^2 - B^2 is false in general (2003 August, 2006 August, 2015 June)",
+        "Cancelling A in AB = AC (2004 August, 2007 June)"
+      ]
+    },
+    {
+      "name": "Independence, subspaces and rank",
+      "lectures": [
+        "Summary sections 1.6 and 2.4 to 2.5 (Lay 1.7, 2.8 and 2.9)"
+      ],
+      "timeShare": 13,
+      "importance": "essential",
+      "know": [
+        "Linearly independent: [[x_1 v_1 + ... + x_p v_p = 0 has only the trivial solution]]; more vectors than entries means dependent, and a set containing 0 is dependent",
+        "Subspace: [[contains 0 and is closed under addition and scalar multiplication]]",
+        "Col A, Nul A and Row A; a basis is an independent spanning set and the dimension is the number of vectors in a basis; coordinates relative to a basis B",
+        "Bases: Col A is [[the pivot columns of A itself]], Nul A the vectors of the parametric solution of Ax = 0, Row A the nonzero rows of an echelon form",
+        "Rank theorem for an m × n matrix: [[rank A + dim Nul A = n]], and dim Row A = dim Col A = rank A",
+        "Row equivalent matrices keep Nul A and all column relations: b_1 + 2 b_2 - b_3 - b_5 = 0 puts (1, 2, -1, 0, -1) in Nul A",
+        "Basis theorem for dim H = p: any p independent vectors in H form a basis, and so do any p vectors that span H",
+        "Coordinates: x = P_B times the coordinate vector of x, with P_B = (b_1 ... b_p); for polynomials work with coordinate vectors in the basis 1, t, t^2"
+      ],
+      "do": [
+        "Find bases of Col A and Nul A after row reduction (17 typed papers)",
+        "Find the value of h for which given vectors are dependent",
+        "Give a basis of Nul A from given relations between the columns of a row-equivalent matrix, finishing with the basis theorem",
+        "Find the rank and dim Nul A from the size of the matrix; find polynomial bases through coordinate vectors (2006 and 2007)"
+      ],
+      "pitfalls": [
+        "Using the columns of the echelon form as a basis of Col A: take the matching columns of the original A",
+        "Writing Nul A = {v} instead of Span{v} (the 2007 August remarks)"
+      ]
+    },
+    {
+      "name": "Determinants",
+      "lectures": [
+        "Summary sections 3.1 to 3.3 (Lay 3.1 to 3.3)"
+      ],
+      "timeShare": 10,
+      "importance": "important",
+      "know": [
+        "Cofactor expansion along any row or column; for a triangular matrix [[det is the product of the diagonal]]",
+        "Row operations: replacement keeps det, a swap changes the sign, scaling a row by k multiplies det by k; the same holds for columns",
+        "Invertibility test: [[det A is not 0 iff A is invertible]]",
+        "For n × n matrices: [[det(AB) = det A det B, det(A^T) = det A, det(A^-1) = 1/det A, det(kA) = k^n det A]]",
+        "Used in true/false: det(A^T A) = (det A)^2 ≥ 0, and an orthogonal matrix has det A = 1 or -1",
+        "Volume of a parallelepiped is |det(a_1 a_2 a_3)|, and [[vol T(S) = |det A| vol S]]",
+        "Triangle with vertices v_1, v_2, v_3: area = 1/2 |det(v_2 - v_1, v_3 - v_1)|",
+        "Inverse formula and Cramer's rule, rarely examined: A^-1 = adj A / det A and x_i = det A_i(b) / det A"
+      ],
+      "do": [
+        "Find a parameter from a given volume: set |det| equal to the volume and solve both signs",
+        "Find the volume or area of the image T(S) from the standard matrix of T",
+        "Find the determinant of products, powers, transposes and inverses from given values, and use column operations such as det(a, b, 3a + 2c) = 2 det(a, b, c)",
+        "Evaluate patterned 4 × 4 determinants and the area of a triangle"
+      ],
+      "pitfalls": [
+        "Forgetting the absolute value in a volume question, so one value of the parameter is lost"
+      ]
+    },
+    {
+      "name": "Orthogonality and projections",
+      "lectures": [
+        "Summary sections 4.1 to 4.4 (Lay 6.1 to 6.4)"
+      ],
+      "timeShare": 13,
+      "importance": "essential",
+      "know": [
+        "Inner product, length ||v|| = √(v · v), distance and unit vectors; orthogonal complement W^{⊥}, with W and W^{⊥} meeting only in 0",
+        "Orthogonal sets of nonzero vectors are independent; [[an orthogonal matrix is square with orthonormal columns, so U^-1 = U^T]], and it preserves length",
+        "Complements: [[(Row A)^{⊥} = Nul A, (Col A)^{⊥} = Nul A^T, dim W + dim W^{⊥} = n]]",
+        "u is perpendicular to v iff ||u + v||^2 = ||u||^2 + ||v||^2 iff ||u + v|| = ||u - v||; parallelogram law: ||u + v||^2 + ||u - v||^2 = 2||u||^2 + 2||v||^2",
+        "Orthogonal decomposition y = ŷ + z with ŷ in W and z in W^{⊥}; ŷ is the closest point of W. With an orthogonal basis only: [[ŷ = (y·u_1)/(u_1·u_1) u_1 + ... + (y·u_p)/(u_p·u_p) u_p]]",
+        "Gram-Schmidt: [[v_1 = x_1 and v_2 = x_2 - (x_2·v_1)/(v_1·v_1) v_1]]; v_3 subtracts the projections onto v_1 and v_2",
+        "Projection matrices: onto a line Span{u} it is u u^T / (u·u); onto W with orthonormal basis U = (u_1 ... u_p) it is U U^T. Reflection in W: [[refl(y) = 2 proj(y) - y]]",
+        "For orthogonal P and x = Py: ||x||^2 = y^T P^T P y = ||y||^2"
+      ],
+      "do": [
+        "Project b onto W = Span{u, v}, applying Gram-Schmidt first if u and v are not orthogonal, and check that b minus the projection is perpendicular to W",
+        "Find the standard matrix of the projection onto a line or a plane",
+        "Find a basis of W^{⊥} or of (Row A)^{⊥} by solving u · x = 0",
+        "Reflect a vector in W through its projection"
+      ],
+      "pitfalls": [
+        "Using the projection formula with a non-orthogonal basis: compute u · v first (the 2013 August solution stresses this)"
+      ]
+    },
+    {
+      "name": "Least squares and linear models",
+      "lectures": [
+        "Summary sections 4.5 to 4.6 (Lay 6.5 and 6.6)"
+      ],
+      "timeShare": 7,
+      "importance": "essential",
+      "know": [
+        "x̂ minimises ||b - Ax|| and always exists; the least-squares solutions are the ordinary solutions of Ax = b̂, where b̂ is the projection of b on Col A",
+        "[[Normal equations: A^T A x̂ = A^T b]], so x̂ = (A^T A)^-1 A^T b if the columns of A are independent",
+        "The solution is unique iff the columns of A are independent; otherwise there are infinitely many (a particular solution plus Nul A)",
+        "Residual e = b - A x̂ and least-squares error ||e||; b̂ = A x̂",
+        "Design matrix: one row per data point, one column per parameter; for y = β_0 + β_1 x + β_2 x^2 the row is (1, x_i, x_i^2) and b holds the y_i. A model only has to be [[linear in the parameters, not in the data]]",
+        "Shortcut: when b is in Col A, or b̂ is given, solve Ax = b̂ directly; [[if c is in Col A then the projection of c is c itself]]",
+        "Log transform for power laws, for example ln z = a ln x - b ln y (2013 August)"
+      ],
+      "do": [
+        "Fit lines, parabolas, β_1 cos(ω t) + β_2 sin(2 ω t), β_0 + β_1 sin t + β_2 t and similar models (18 typed papers)",
+        "Give one component of the residual vector from given fitted parameters (short answer, 2014 and 2015)",
+        "Count the least-squares solutions, or find them without the normal equation by using that c is in Col A",
+        "Prove that rank A < n gives infinitely many least-squares solutions, since Ax = b̂ is consistent with a free variable (2014 June)"
+      ],
+      "pitfalls": [
+        "In a column for a term such as β_3 u v, the entry is the product u_i v_i",
+        "Using degrees in a model with cos(ω t): the angles are in radians (2014 June)",
+        "Not saying in the answer that the projection of c is c when c is in Col A"
+      ]
+    },
+    {
+      "name": "Eigenvalues and diagonalisation",
+      "lectures": [
+        "Summary sections 5.1 to 5.4 (Lay 5.1 to 5.6)"
+      ],
+      "timeShare": 10,
+      "importance": "essential",
+      "know": [
+        "[[Ax = λ x with x not 0]]; the eigenspace is E_λ = Nul(A - λ I); a triangular matrix has its eigenvalues on the diagonal",
+        "Characteristic equation det(A - λ I) = 0; for a 2 × 2 matrix [[λ^2 - (tr A) λ + det A = 0]]",
+        "[[det A is the product of the eigenvalues and tr A is their sum]] (with multiplicity). The same eigenvector belongs to A^-1 (1/λ), A^k (λ^k) and cA (c λ); A^T has the same eigenvalues",
+        "Diagonalisation: [[A = P D P^-1 iff the columns of P are n independent eigenvectors]]; then A^k = P D^k P^-1",
+        "Multiplicities (Theorem 7): [[1 ≤ dim E_λ ≤ mult(λ)]]; A is diagonalisable iff the dimensions of the eigenspaces add up to n",
+        "Eigenvectors of distinct eigenvalues are independent; similar matrices A = P B P^-1 have the same characteristic polynomial; complex eigenvalues come in conjugate pairs",
+        "Discrete system x_{k+1} = A x_k (not in the summary): x_k = c_1 λ_1^k v_1 + c_2 λ_2^k v_2; all |λ| < 1 is an attractor, all |λ| > 1 a repellor, mixed a saddle point",
+        "Rotation-scaling matrix C with rows (a, -b) and (b, a): λ = a ± bi, r = √(a^2 + b^2), a rotation through φ with tan φ = b/a"
+      ],
+      "do": [
+        "Diagonalise a 2 × 2 or 3 × 3 matrix and give P and D",
+        "Solve multiplicity puzzles: an n × n matrix with some multiplicities and eigenspace dimensions given",
+        "Find the parameter for which λ (often 0) is an eigenvalue",
+        "Describe a discrete system and its Markov limit (2003 to 2009; Lay 5.6, not in the summary)",
+        "Use the change of variable x = P y to turn A into B = P^-1 A P"
+      ],
+      "pitfalls": [
+        "Assuming dim E_λ = mult(λ) for a matrix that is not symmetric: the answer is then that it cannot be determined (2014 August)"
+      ]
+    },
+    {
+      "name": "Systems of differential equations",
+      "lectures": [
+        "Summary section 5.5 (Lay 5.7)"
+      ],
+      "timeShare": 7,
+      "importance": "essential",
+      "know": [
+        "x' = Ax: each eigenpair gives a solution v e^{λ t}, and sums of solutions are solutions (superposition)",
+        "General solution with real eigenvalues: [[x(t) = c_1 v_1 e^{λ_1 t} + c_2 v_2 e^{λ_2 t}]]; the initial value problem fixes c from (v_1 v_2) c = x(0)",
+        "Decoupling: x = P y turns the system into y' = D y",
+        "The origin is [[an attractor if all λ < 0, a repellor if all λ > 0, a saddle point if the signs are opposite]]",
+        "Complex pair λ = a ± bi with eigenvector v for a + bi: the real solutions are the real and imaginary part of v e^{λ t}, that is (Re v cos bt - Im v sin bt) e^{at} and (Re v sin bt + Im v cos bt) e^{at}",
+        "Spiral point for a 2 × 2 matrix iff [[(tr A)^2 - 4 det A < 0]]; inward if Re λ < 0, outward if Re λ > 0",
+        "Direction (not in the summary): x'(t_0) = A x(t_0); at e_1 the velocity is the first column (a_11, a_21), so a_21 > 0 is counter-clockwise and a_21 < 0 clockwise",
+        "A symmetric A has only real eigenvalues, so it never gives a spiral point; with x = P y and y' = B y, A = P B P^-1 gives x' = A x"
+      ],
+      "do": [
+        "Solve an initial value problem or find the general solution for a 2 × 2 matrix, then classify the origin (21 of 22 typed papers)",
+        "Sketch the phase portrait: straight trajectories on the eigenspaces with arrows, other curves bending towards the dominant eigenspace",
+        "Find the parameter for which the origin is a spiral point, or show it is never one",
+        "Find the direction of the spiral and the velocity at a given point"
+      ],
+      "pitfalls": [
+        "Using the discrete-system criteria, comparing |λ| with 1, for x' = Ax: here the sign of λ or of Re λ decides (the 2007 August remarks)"
+      ]
+    },
+    {
+      "name": "Symmetric matrices and quadratic forms",
+      "lectures": [
+        "Summary sections 6.1 to 6.2 (Lay 7.1 and 7.2)"
+      ],
+      "timeShare": 8,
+      "importance": "essential",
+      "know": [
+        "For a symmetric A, [[eigenvectors from different eigenspaces are orthogonal]]; A is orthogonally diagonalisable iff A is symmetric",
+        "Spectral theorem: real eigenvalues, dim E_λ equal to the multiplicity, orthogonal eigenspaces",
+        "Orthogonal diagonalisation: [[A = P D P^T with P^-1 = P^T]], the columns of P being orthonormal eigenvectors in the order of D",
+        "Quadratic form Q(x) = x^T A x; in R^2 the off-diagonal entry is half the cross coefficient, so a x_1^2 + 2b x_1 x_2 + c x_2^2 has matrix rows (a, b) and (b, c)",
+        "Principal axes theorem: with x = P y, [[Q = λ_1 y_1^2 + ... + λ_n y_n^2]]; the principal axes are the columns of P",
+        "Classification: [[all λ > 0 positive definite, all λ < 0 negative definite, mixed signs indefinite]]; zero eigenvalues give semidefinite",
+        "With two eigenvalues, [[E_{λ_2} is the orthogonal complement of E_{λ_1}]]; with only one eigenvalue λ, E_λ = R^n and A = λ I",
+        "Spectral decomposition A = λ_1 u_1 u_1^T + ... + λ_n u_n u_n^T (rarely examined)"
+      ],
+      "do": [
+        "Given one eigenspace of a symmetric 3 × 3 matrix, find the other (every paper from 2010 to 2015)",
+        "Remove the cross terms of Q and give the orthogonal P (the rotational energy of a spinning body)",
+        "Reconstruct A = P D P^T, or show that A is symmetric because its eigenspaces are orthogonal and fill R^n",
+        "Classify Q and sketch the level curve Q = c as an ellipse or hyperbola (2003 to 2008)"
+      ],
+      "pitfalls": [
+        "Leaving the columns of P unnormalised: every official solution of this question warns about it",
+        "Choosing vectors for the missing eigenspace that are not perpendicular to each other: apply Gram-Schmidt"
+      ]
+    }
+  ],
+  "prerequisites": [],
+  "practical": null,
+  "studyAdvice": [
+    "Master the differential-equations question and the symmetric-matrix question first: together they took 34 percent of the exam points in 2013 to 2015, and both follow a fixed procedure you can learn.",
+    "Least squares and projections together took 26 percent of the points in 2013 to 2015. Practise Gram-Schmidt inside a projection and setting up design matrices for unusual models.",
+    "Drill the short-answer question: it is 25 of 90 points in 2015, with no partial credit for working, and items come back between papers.",
+    "Learn the definitions word for word: [[linear transformation, orthogonal matrix, similar matrices]] and linear independence each come back, with the recurring true/false statements.",
+    "Least squares and differential equations are only 7 percent of the summary pages each but about 15 and 14 percent of the exam points, so study load by pages understates them.",
+    "Practise bases of Col A and Nul A with the rank theorem: they appear in 17 of 22 papers, often as sub-items inside a system or least-squares question.",
+    "Read the older-only topics once: discrete dynamical systems (last in 2009) and maps on polynomial spaces (last in 2007) carried full questions before 2010."
+  ]
+}

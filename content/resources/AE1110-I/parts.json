@@ -1,0 +1,8 @@
+{
+  "course": "AE1110-I",
+  "parts": [
+    { "slug": "general", "name": "General" },
+    { "slug": "aerodynamics", "name": "Aerodynamics" },
+    { "slug": "flight-mechanics", "name": "Flight mechanics" }
+  ]
+}

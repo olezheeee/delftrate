@@ -1,0 +1,214 @@
+{
+  "course": "AE1110-I",
+  "title": "Introduction to Aerospace Engineering-I, Aerodynamics",
+  "available": true,
+  "summary": "The part of the exam that tests flow equations, compressible flow and wings. The aerodynamics problem mixes easy pressure-coefficient work and a wind-tunnel or nozzle calculation with a hard chain from airfoil lift slope to wing C_L/C_D. Compressible flow appeared in 16 of 17 papers. About 27 percent of all exam points belong to this part.",
+  "basis": {
+    "papers": [
+      {
+        "name": "Resit January 2020",
+        "year": 2020,
+        "kind": "resit",
+        "questions": 4,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Exam January 2019",
+        "year": 2019,
+        "kind": "other",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam November 2018",
+        "year": 2018,
+        "kind": "endterm",
+        "questions": 4,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Resit January 2018",
+        "year": 2018,
+        "kind": "resit",
+        "questions": 4,
+        "points": 100,
+        "minutes": 240
+      },
+      {
+        "name": "Resit January 2017",
+        "year": 2017,
+        "kind": "resit",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Exam November 2016",
+        "year": 2016,
+        "kind": "endterm",
+        "questions": 4,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Resit January 2016",
+        "year": 2016,
+        "kind": "resit",
+        "questions": 4,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Exam October 2015",
+        "year": 2015,
+        "kind": "endterm",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Resit January 2015",
+        "year": 2015,
+        "kind": "resit",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Exam October 2014",
+        "year": 2014,
+        "kind": "endterm",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Resit January 2014",
+        "year": 2014,
+        "kind": "resit",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Exam October 2013",
+        "year": 2013,
+        "kind": "endterm",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Resit January 2013",
+        "year": 2013,
+        "kind": "resit",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Exam November 2012",
+        "year": 2012,
+        "kind": "endterm",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Resit January 2012",
+        "year": 2012,
+        "kind": "resit",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      },
+      {
+        "name": "Resit January 2011",
+        "year": 2011,
+        "kind": "resit",
+        "questions": 5,
+        "points": 90,
+        "minutes": null
+      },
+      {
+        "name": "Exam November 2010",
+        "year": 2010,
+        "kind": "endterm",
+        "questions": 5,
+        "points": 100,
+        "minutes": null
+      }
+    ],
+    "note": "17 papers of 2010 to 2020 with solutions; January 2020 has only its solutions, and its Problem 1 weight of 30 is inferred. Each paper holds all three parts, so questions and points are those of the whole paper. Shares are this part's topic points over 460 of the 1690 points counted; unscored sub-parts got equal splits (48 percent of points), so shares are approximate. Question types are a rough estimate for this part. All papers are older than the present course."
+  },
+  "format": {
+    "mode": "Written exam with open numeric questions and derivations; the aerodynamics problem is on its own answer sheet since 2018",
+    "duration": "3 hours on the November 2018 and January 2019 sheets (13:30 to 16:30); the January 2018 sheet shows 13:30 to 17:30",
+    "structure": "One paper of 4 problems and 100 points since January 2016 (5 problems before). This part's topics fill the aerodynamics problem, which carried 25 points on the 2018 and 2019 papers.",
+    "grading": "The grade formula and pass mark are not stated in the papers. Problem 1 answers must be given in three significant digits.",
+    "aids": "A programmable calculator is allowed if its memory is cleared or it is in test mode; constants, ISA data and the drag polar are printed on the paper."
+  },
+  "topicWeights": [
+    {
+      "topic": "Compressible flow and nozzles",
+      "share": 41,
+      "appearsIn": 16,
+      "asks": "A supersonic wind tunnel (reservoir pressure and temperature, throat speed, area ratio), a rocket nozzle with its own γ and R, and the speed from a stagnation or measured temperature. The Mach 3 tunnel came back three times with the same numbers."
+    },
+    {
+      "topic": "Airfoils and finite wings",
+      "share": 35,
+      "appearsIn": 12,
+      "asks": "Airfoil lift slope from two points, Prandtl-Glauert on an airfoil, critical Mach number from C_{p,min}, then the move to a finite wing: induced angle, wing lift slope, C_L, wing C_D and C_L/C_D with a profile polar. The hardest aerodynamics question."
+    },
+    {
+      "topic": "Flow equations and viscous flow",
+      "share": 24,
+      "appearsIn": 12,
+      "asks": "Euler to Bernoulli with assumptions, C_p = 1 at the stagnation point, local speed and pressure from C_p, test-section Reynolds number and contraction ratio of a wind tunnel, and where the boundary layer becomes turbulent."
+    }
+  ],
+  "questionTypes": [
+    {
+      "type": "Numerical calculation from given data",
+      "share": 60,
+      "description": "A tunnel or nozzle, the speed from a temperature, the speed and pressure from C_p, or the chain from airfoil slope to wing C_D."
+    },
+    {
+      "type": "Derivation or proof from a template",
+      "share": 25,
+      "description": "Euler to Bernoulli with assumptions, C_p = 1 at the stagnation point, the critical Mach number from the intersection of two curves."
+    },
+    {
+      "type": "Short explanation or definition",
+      "share": 15,
+      "description": "Why a thicker airfoil lowers the critical Mach number, laminar against turbulent boundary layer, why dimples lower drag."
+    }
+  ],
+  "recurring": [
+    "A compressible-flow question appeared in 16 of 17 papers: a supersonic tunnel, a rocket nozzle or the speed from a measured temperature, solved with the energy equation.",
+    "The Mach 3 tunnel with a sea-level test section came back three times with the same numbers: reservoir pressure and temperature, throat speed and area ratio.",
+    "A pressure-coefficient question: derive [[C_p = 1 at the stagnation point]] from Bernoulli, find the local speed or pressure, or the critical Mach number from C_{p,min}.",
+    "The finite-wing chain appeared in 12 of 17 papers: airfoil lift slope from two points, Prandtl-Glauert, induced angle, wing lift slope, C_L, and wing C_D with a profile polar.",
+    "Wind-tunnel questions give the test-section speed, the Reynolds number and the contraction ratio."
+  ],
+  "trends": [
+    "Multiple-choice parts appeared only in 2011 to 2015; recent papers are all open questions.",
+    "Since 2018 the aerodynamics problem has its own answer sheet and lecturer."
+  ],
+  "strategy": [
+    "Take the easy pressure-coefficient parts first and leave the finite-wing chain for last: it is the hardest question of the part.",
+    "Know the compressible-flow toolkit by heart: energy equation, isentropic ratios, stagnation ratios and throat conditions.",
+    "Check M above 0.3 or a change in temperature before using Bernoulli; if so use the energy equation.",
+    "Practise the chain from airfoil to wing end to end, in degrees throughout, and with the solutions' remark that Prandtl-Glauert is strictly valid only for airfoils."
+  ],
+  "pitfalls": [
+    "Using Bernoulli where [[M is above 0.3]] or the temperature changes.",
+    "Using 1.4 and 287 for a rocket gas, which has its own γ and R, or using Celsius in the energy equation.",
+    "Mixing degrees and radians in lift slopes and the induced angle: the 57.3 belongs only to degrees.",
+    "Forgetting that a wing has two surfaces in friction drag, or taking another length than the mean chord S/b in its Reynolds number."
+  ]
+}
