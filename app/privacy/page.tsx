@@ -7,12 +7,14 @@ import styles from "./page.module.css";
 export const metadata: Metadata = { title: "Privacy — DelftRate" };
 
 // The region of the Supabase project (production is in Frankfurt, see SETUP.md).
-const SUPABASE_REGION = "EU, Frankfurt (Germany)";
+const SUPABASE_REGION = "Frankfurt, Germany (European Union).";
 
-// PLACEHOLDERS: the two texts below are not known yet and must be replaced before launch. They
-// are shown in the page on purpose, so nobody can miss them.
+// The region where Resend processes the data.
+const RESEND_REGION = "Ireland (European Union).";
+
+// PLACEHOLDERS: the text below is not known yet and must be replaced before launch. It is shown
+// in the page on purpose, so nobody can miss it.
 const PLACEHOLDERS = {
-  mailRegion: "[PLACEHOLDER: where the email provider processes the data]",
   contact: "[PLACEHOLDER: contact address]",
 };
 
@@ -95,8 +97,7 @@ export default function PrivacyPage() {
             Supabase, for the database and sign-in. Region: {SUPABASE_REGION}
           </li>
           <li>
-            Resend, the email provider that sends the verification codes. Region:{" "}
-            <Placeholder>{PLACEHOLDERS.mailRegion}</Placeholder>
+            Resend, the email provider that sends the verification codes. Region: {RESEND_REGION}
           </li>
           <li>
             Vercel, which hosts the site. It receives every request to the site, including your
