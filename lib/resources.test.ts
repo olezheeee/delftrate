@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   ContentError,
+  bookletHref,
   crossCheck,
+  crossCheckPart,
+  isPartSlug,
+  parseBookletParts,
   isCourseCode,
   markedParts,
   parseExamBooklet,
@@ -391,5 +395,67 @@ describe("the statistics of a topic", () => {
         [null, null],
       ]);
     }
+  });
+});
+
+const PARTS = {
+  course: "WI1421LR",
+  parts: [
+    { slug: "part-a", name: "Part A" },
+    { slug: "part-b", name: "Part B" },
+  ],
+};
+
+describe("the manifest of booklets per part", () => {
+  it("accepts a valid file and returns it unchanged", () => {
+    expect(parseBookletParts(PARTS)).toEqual(PARTS);
+  });
+
+  it("refuses an unknown key, one part, a bad slug, a repeated slug and names that clash", () => {
+    expect(() => parseBookletParts({ ...PARTS, extra: 1 })).toThrow(ContentError);
+    expect(() => parseBookletParts(change(PARTS, "parts.0.extra", 1))).toThrow(ContentError);
+    expect(() => parseBookletParts({ ...PARTS, parts: [PARTS.parts[0]] })).toThrow(/2 to 8/);
+    for (const slug of ["Part A", "part_a", "-a", "a--b", "../x", "a".repeat(31)]) {
+      expect(() => parseBookletParts(change(PARTS, "parts.0.slug", slug)), slug).toThrow(ContentError);
+    }
+    expect(() => parseBookletParts(change(PARTS, "parts.1.slug", "part-a"))).toThrow(/twice/);
+    expect(() => parseBookletParts(change(PARTS, "parts.1.name", "PART a"))).toThrow(/twice/);
+    expect(() => parseBookletParts(change(PARTS, "parts.0.name", "Part [[A]]"))).toThrow(ContentError);
+    expect(() => parseBookletParts(change(PARTS, "course", "wi"))).toThrow(ContentError);
+  });
+});
+
+describe("a part slug", () => {
+  it("is lower-case words joined by hyphens, so it is safe in a file path", () => {
+    for (const slug of ["part-a", "a", "half-2"]) expect(isPartSlug(slug), slug).toBe(true);
+    for (const slug of ["", "Part-a", "part--a", "part/a", "..", "part-a-", "a".repeat(31)]) {
+      expect(isPartSlug(slug), slug).toBe(false);
+    }
+  });
+});
+
+describe("the address of a booklet", () => {
+  it("is the course's booklet without a part, and the part's with one", () => {
+    expect(bookletHref("WI1421LR", "knowledge")).toBe("/courses/WI1421LR/booklet/knowledge");
+    expect(bookletHref("WI1421LR", "exams", null)).toBe("/courses/WI1421LR/booklet/exams");
+    expect(bookletHref("WI1421LR", "knowledge", "part-a")).toBe("/courses/WI1421LR/booklet/knowledge/part-a");
+    expect(bookletHref("A B/C", "exams", "part-a")).toBe("/courses/A%20B%2FC/booklet/exams/part-a");
+  });
+});
+
+describe("the two booklets of a part", () => {
+  const part = { slug: "part-a", name: "Part A" };
+  const knowledge = parseKnowledgeBooklet({ ...KNOWLEDGE, title: "Operating Systems, Part A" });
+  const exams = parseExamBooklet({ ...EXAMS, title: "Operating Systems, Part A" });
+
+  it("belong together when both titles carry the part name", () => {
+    expect(crossCheckPart("CSE21C", part, knowledge, exams)).toEqual([]);
+    expect(crossCheckPart("CSE21C", part, knowledge, null)).toEqual([]);
+  });
+
+  it("are refused when a title lacks the part name, or by the checks of a course", () => {
+    expect(crossCheckPart("CSE21C", { slug: "part-b", name: "Part B" }, knowledge, exams)).toHaveLength(2);
+    expect(crossCheckPart("CSE21C", part, parseKnowledgeBooklet(KNOWLEDGE), null)).toHaveLength(1);
+    expect(crossCheckPart("CSE21B", part, knowledge, exams)).toHaveLength(2);
   });
 });

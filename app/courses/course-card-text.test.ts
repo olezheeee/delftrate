@@ -25,7 +25,8 @@ const entry = (
 describe("course card text", () => {
   it("formats numbers", () => {
     expect(oneDecimal(6.04)).toBe("6.0");
-    expect(oneDecimal(null)).toBe("–");
+    expect(oneDecimal(null)).toBe("?");
+    expect(oneDecimal(undefined)).toBe("?");
     expect(votesText(1)).toBe("1 vote");
     expect(votesText(0)).toBe("0 votes");
     expect(countText(1)).toBe("1 course");
@@ -43,11 +44,26 @@ describe("course card text", () => {
         "subject load 6.8, professor 8.0",
     );
     expect(cardLabel(entry(null, "Dr. Jansen", null, { load: 5 }))).toBe(
-      "Calculus, CSE1200, CSE year 1, Dr. Jansen, not enough votes yet, 42 votes, subject load 5.0",
+      "Calculus, CSE1200, CSE year 1, Dr. Jansen, not enough votes yet, 42 votes, subject load 5.0, " +
+        "not enough votes yet for professor",
+    );
+    expect(cardLabel(entry(null, null, null, { load: 5 }))).toBe(
+      "Calculus, CSE1200, CSE year 1, no professor listed, no score without a professor, 42 votes, subject load 5.0",
     );
     expect(cardLabel(entry(null, null))).toBe(
-      "Calculus, CSE1200, CSE year 1, no professor listed, no score without a professor, 42 votes",
+      "Calculus, CSE1200, CSE year 1, no professor listed, no score without a professor, 42 votes, " +
+        "not enough votes yet for subject load",
     );
+  });
+  it("says in words what the card shows as a question mark", () => {
+    const label = cardLabel(entry(null, "Dr. Jansen", null, { teach: 7 }));
+    expect(label).toMatch(/professor 7\.0, not enough votes yet for subject load$/);
+    expect(label).not.toContain("?");
+  });
+  it("says \"not enough votes yet\" once when no number has enough votes", () => {
+    const label = cardLabel(entry(null, "Dr. Jansen"));
+    expect(label).toBe("Calculus, CSE1200, CSE year 1, Dr. Jansen, not enough votes yet, 42 votes");
+    expect(label).not.toContain("?");
   });
   it("names the professor a search found", () => {
     const found = { name: "Dr. Bakker" } as SheetProfessor;
