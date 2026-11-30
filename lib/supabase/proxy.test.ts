@@ -2,9 +2,15 @@ import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The Supabase client is replaced: each test says who is signed in and whether they are an admin.
-const session = vi.hoisted(() => ({ userId: null as string | null, isAdmin: false }));
+const session = vi.hoisted(() => ({
+  userId: null as string | null,
+  isAdmin: false,
+  options: null as { cookieOptions?: unknown } | null,
+}));
 vi.mock("@supabase/ssr", () => ({
-  createServerClient: () => ({
+  createServerClient: (_url: string, _key: string, options: { cookieOptions?: unknown }) => {
+    session.options = options;
+    return {
     auth: {
       getClaims: async () => ({ data: session.userId ? { claims: { sub: session.userId } } : null }),
     },
@@ -16,9 +22,11 @@ vi.mock("@supabase/ssr", () => ({
       };
       return query;
     },
-  }),
+    };
+  },
 }));
 
+import { SIGNED_IN_HOME } from "@/lib/auth/routes";
 import { isAdminAddress, isAdminPath, updateSession } from "./proxy";
 
 describe("isAdminPath", () => {
@@ -54,8 +62,10 @@ describe("isAdminAddress", () => {
 
 const NOT_FOUND = "/__not-found";
 
-async function visit(path: string, method = "GET") {
-  const response = await updateSession(new NextRequest(`http://localhost${path}`, { method }));
+async function visit(path: string, method = "GET", headers: Record<string, string> = {}) {
+  const response = await updateSession(
+    new NextRequest(`http://localhost${path}`, { method, headers }),
+  );
   const rewrite = response.headers.get("x-middleware-rewrite");
   const location = response.headers.get("location");
   return {
@@ -65,12 +75,49 @@ async function visit(path: string, method = "GET") {
   };
 }
 
+// The whole address a request is redirected to, or null.
+async function redirectTarget(path: string): Promise<string | null> {
+  const response = await updateSession(new NextRequest(`http://localhost${path}`));
+  return response.headers.get("location");
+}
+
 describe("updateSession", () => {
   beforeEach(() => {
     process.env.NEXT_PUBLIC_SUPABASE_URL = "http://supabase.test";
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "test-key";
     session.userId = null;
     session.isAdmin = false;
+  });
+
+  it("sets the session cookies HttpOnly, and Secure only over https", async () => {
+    await visit("/");
+    expect(session.options?.cookieOptions).toEqual({ httpOnly: true, sameSite: "lax", secure: false });
+    await visit("/", "GET", { "x-forwarded-proto": "https" });
+    expect(session.options?.cookieOptions).toEqual({ httpOnly: true, sameSite: "lax", secure: true });
+  });
+
+  it("sends a signed-in visitor on the login page to where next points", async () => {
+    session.userId = "user-1";
+    expect(await redirectTarget("/login?next=%2Fcourses%2FTI1234%3Ftab%3D2")).toBe(
+      "http://localhost/courses/TI1234?tab=2",
+    );
+  });
+
+  it("falls back to the signed-in home for a next that leaves the site or is missing", async () => {
+    session.userId = "user-1";
+    for (const path of [
+      "/login",
+      "/login?next=https%3A%2F%2Fevil.test",
+      "/login?next=%2F%2Fevil.test",
+      "/login?next=%2Flogin",
+    ]) {
+      expect(await redirectTarget(path)).toBe(`http://localhost${SIGNED_IN_HOME}`);
+    }
+  });
+
+  it("ignores next on the other auth pages", async () => {
+    session.userId = "user-1";
+    expect(await visit("/register?next=%2Fcourses")).toMatchObject({ redirectedTo: SIGNED_IN_HOME });
   });
 
   it("answers 404 to a signed-in non-admin, also for an encoded /admin and for a POST", async () => {

@@ -13,7 +13,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/app/ui/form";
 import { clientIp } from "@/lib/auth/client-ip";
-import { authErrorMessage, emailSentMomentAgo } from "@/lib/auth/errors";
+import { authErrorMessage, emailRateLimited } from "@/lib/auth/errors";
 import {
   PENDING_EMAIL_COOKIE,
   isSecureRequest,
@@ -86,8 +86,8 @@ function shellPassword(): string {
 async function startShell(email: string): Promise<string | null> {
   const auth = await createAuthClient();
   const { error } = await auth.signUp({ email, password: shellPassword() });
-  // Asking again within a minute is not a failure: the code sent a moment ago still works.
-  if (error && !emailSentMomentAgo(error)) return authErrorMessage(error, "register");
+  // A send limit is not a failure here: it is answered exactly like a sent email (see emailRateLimited).
+  if (error && !emailRateLimited(error)) return authErrorMessage(error, "register");
   return null;
 }
 
@@ -105,7 +105,7 @@ export async function register(_previous: FormState, formData: FormData): Promis
   const failure = await startShell(result.data.email);
   if (failure) return { error: failure, values: input };
   // The same answer for an address that already has an account: Supabase sends nothing
-  // then, and the next page says so. That is also why "asked again within a minute" is not
+  // then, and the next page says so. That is also why a send limit is not
   // shown above: Supabase says it only for an address without an account.
   await rememberEmail(result.data.email);
   redirect("/verify");
@@ -169,11 +169,11 @@ export async function completeRegistration(
     if (refused) return { error: refused, values };
     const auth = await createAuthClient();
     const { error } = await auth.resend({ type: "signup", email: result.data.email });
-    if (error && !emailSentMomentAgo(error)) {
+    if (error && !emailRateLimited(error)) {
       return { error: authErrorMessage(error, "resend"), values };
     }
     // One answer for every address, so it has to be true for all of them: a new code was
-    // sent, or one was sent less than a minute ago, or the address is not waiting at all.
+    // sent, or a send limit stopped it, or the address is not waiting at all.
     return {
       notice:
         "If this address is waiting to be confirmed, we send it a new code, at most once a minute. When the new code arrives, the earlier one no longer works.",
@@ -307,12 +307,26 @@ export async function login(_previous: FormState, formData: FormData): Promise<F
   redirect(safeNextPath(field(formData, "next")));
 }
 
-export async function logout(): Promise<void> {
+async function endSession(): Promise<void> {
   const supabase = await createClient();
   // "local" ends this browser's session only; the user stays signed in on other devices.
   await supabase.auth.signOut({ scope: "local" });
   await forgetEmail();
+}
+
+// Without JavaScript the form posts here and the redirect is a full page load.
+export async function logout(): Promise<void> {
+  await endSession();
   redirect("/");
+}
+
+// With JavaScript the form calls this instead and the browser then loads "/" itself
+// (window.location): a redirect from the action is a soft navigation, which keeps the
+// client state of the pages just left, so the next person to sign in on this browser could
+// see the previous person's unsaved input (see preserving-ui-state.md, "State and
+// authentication"). See LogoutForm.
+export async function logoutWithoutRedirect(): Promise<void> {
+  await endSession();
 }
 
 export async function requestPasswordReset(
@@ -327,13 +341,13 @@ export async function requestPasswordReset(
 
   const auth = await createAuthClient();
   const { error } = await auth.resetPasswordForEmail(result.data.email);
-  // Asking again within a minute is not a failure: the code sent a moment ago still works.
-  if (error && !emailSentMomentAgo(error)) {
+  // A send limit is not a failure here: it is answered exactly like a sent email (see emailRateLimited).
+  if (error && !emailRateLimited(error)) {
     return { error: authErrorMessage(error, "forgot"), values: input };
   }
   // The same answer whether or not the address has an account, so this form cannot be
-  // used to find out who is registered. That is also why "asked again within a minute" is
-  // not shown above: Supabase says it only for an address that has an account.
+  // used to find out who is registered. That is also why a send limit is not shown above:
+  // Supabase says it only for an address that has an account.
   await rememberEmail(result.data.email);
   redirect("/reset-password");
 }
@@ -353,7 +367,7 @@ export async function resetPassword(_previous: FormState, formData: FormData): P
     if (refused) return { error: refused, values };
     const auth = await createAuthClient();
     const { error } = await auth.resetPasswordForEmail(result.data.email);
-    if (error && !emailSentMomentAgo(error)) {
+    if (error && !emailRateLimited(error)) {
       return { error: authErrorMessage(error, "forgot"), values };
     }
     // One answer whether or not the address has an account, true in every case: a new code

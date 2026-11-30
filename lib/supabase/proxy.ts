@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isAuthPath, isPublicPath, SIGNED_IN_HOME } from "@/lib/auth/routes";
+import { isSecureRequest } from "@/lib/auth/pending-email";
+import { isAuthPath, isPublicPath, safeNextPath, SIGNED_IN_HOME } from "@/lib/auth/routes";
 import type { Database } from "./database.types";
 import { supabaseEnv } from "./env";
 
@@ -42,6 +43,8 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   const { url, key } = supabaseEnv();
 
   const supabase = createServerClient<Database>(url, key, {
+    // See createClient in server.ts.
+    cookieOptions: { httpOnly: true, sameSite: "lax", secure: isSecureRequest(request.headers) },
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -107,9 +110,13 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   }
 
   if (signedIn && isAuthPath(pathname)) {
-    const home = request.nextUrl.clone();
-    home.pathname = SIGNED_IN_HOME;
-    home.search = "";
+    // A signed-in visitor who follows a link to the login page (with ?next=) goes on to
+    // where the link was meant to lead. safeNextPath refuses addresses that leave the site.
+    const target =
+      pathname === "/login"
+        ? safeNextPath(request.nextUrl.searchParams.get("next"))
+        : SIGNED_IN_HOME;
+    const home = new URL(target, request.nextUrl);
     return redirectKeepingCookies(home, response);
   }
 

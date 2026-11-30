@@ -94,6 +94,9 @@ async function Course({
   });
   return (
     <CourseCard
+      // Keyed by the user: the card keeps the ratings in state, and another person signing in
+      // on this browser must not see the previous person's values.
+      key={user.id}
       course={found.course}
       sheet={withStartProfessor(found.sheet, professor)}
       ranks={found.ranks}

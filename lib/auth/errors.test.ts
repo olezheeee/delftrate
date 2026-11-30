@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BOT_CHECK_FAILED } from "./turnstile";
-import { authErrorMessage, emailSentMomentAgo } from "./errors";
+import { authErrorMessage, emailRateLimited } from "./errors";
 
 describe("messages for errors from Supabase Auth", () => {
   it("does not say which of email and password was wrong", () => {
@@ -22,15 +22,17 @@ describe("messages for errors from Supabase Auth", () => {
     expect(authErrorMessage({ status: 429 }, "login")).toMatch(/Too many attempts/);
   });
 
-  it("recognises an email refused only because one was sent a moment ago", () => {
+  it("recognises an email refused because of a send limit", () => {
     const soon = "For security purposes, you can only request this after 42 seconds.";
-    expect(emailSentMomentAgo({ code: "over_email_send_rate_limit", status: 429, message: soon })).toBe(true);
-    expect(emailSentMomentAgo({ status: 429, message: soon })).toBe(true);
-    // The hourly limit of the whole site, too many attempts, and anything else are real failures.
-    expect(emailSentMomentAgo({ code: "over_email_send_rate_limit", status: 429, message: "email rate limit exceeded" })).toBe(false);
-    expect(emailSentMomentAgo({ code: "over_request_rate_limit", status: 429 })).toBe(false);
-    expect(emailSentMomentAgo({ code: "unexpected_failure", status: 500, message: soon })).toBe(false);
-    expect(emailSentMomentAgo({})).toBe(false);
+    expect(emailRateLimited({ code: "over_email_send_rate_limit", status: 429, message: soon })).toBe(true);
+    expect(emailRateLimited({ status: 429, message: soon })).toBe(true);
+    // The hourly limit of the whole site is a send limit as well.
+    expect(emailRateLimited({ code: "over_email_send_rate_limit", status: 429, message: "email rate limit exceeded" })).toBe(true);
+    expect(emailRateLimited({ code: "over_email_send_rate_limit" })).toBe(true);
+    // Too many attempts and anything else are real failures.
+    expect(emailRateLimited({ code: "over_request_rate_limit", status: 429 })).toBe(false);
+    expect(emailRateLimited({ code: "unexpected_failure", status: 500, message: soon })).toBe(false);
+    expect(emailRateLimited({})).toBe(false);
   });
 
   it("asks the visitor to wait for the bot check when it failed", () => {

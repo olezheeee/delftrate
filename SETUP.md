@@ -296,10 +296,12 @@ The length of the code and of the password are also written in `lib/auth/validat
 
 ### Keys for the site
 
-The site reads four variables. Locally they go into `.env.local` (copy `.env.example`); on the hosting they go into its environment settings.
+The site reads six variables. Locally they go into `.env.local` (copy `.env.example`); on the hosting they go into its environment settings.
 
 | Variable | Where it comes from |
 |---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase, Project Settings > API (or Connect), the project URL. For the local stack, `npx supabase status -o env` prints it as API_URL. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase, Project Settings > API Keys, the `sb_publishable_...` key. For the local stack, `npx supabase status -o env` prints it as PUBLISHABLE_KEY. |
 | `SUPABASE_SECRET_KEY` | Supabase, Project Settings > API Keys, the `sb_secret_...` key. For the local stack, `npx supabase status -o env` prints it as SECRET_KEY (see "Running the site on your computer"). |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare dashboard, Turnstile: add a widget for the site's domain (not `localhost`: local runs use the test key), then copy the site key. Locally, `.env.example` has Cloudflare's test key, which works on any address. |
 | `TURNSTILE_SECRET_KEY` | The same Turnstile widget, the secret key. This is also the secret you enter under Attack Protection in Supabase. Locally, `.env.example` has Cloudflare's test secret. |
@@ -367,7 +369,7 @@ Production is the live site students use. It is three services and a domain: a S
 | Database and sign-in | Supabase project `delftrate-prod` (suggested name) | region eu-central-1 (Frankfurt), same as development |
 | Development database | Supabase project `delftrate-dev`, ref `kajuxdduoupzsfusydly` | eu-central-1 (Frankfurt) |
 | Site | Vercel project | deploys the `main` branch |
-| Email | Resend | sends from `<your-domain>` (email task, pull request #39) |
+| Email | Resend | sends from `<your-domain>` (see "4. Domain") |
 | Domain | `<your-domain>` | points at Vercel |
 
 The region goes into the privacy statement. `app/privacy/page.tsx` still has a placeholder for it (`PLACEHOLDERS.region`). Once production exists, fill it in as "EU, Frankfurt (Germany)", through a pull request.
@@ -441,7 +443,7 @@ Not verified: how long a paused free Supabase project can still be resumed (Supa
 
    Then check the totals as described there.
 7. Set the dashboard settings: see "2. Sign-in and email on production" below.
-8. Make the first admin, but only after email works (it needs the domain verified in Resend, #39; before that only the Resend account's own address gets a code). The person registers on the production site with their TU Delft address (@student.tudelft.nl or @tudelft.nl), including programme and year. Then, in the SQL Editor of the production project, run the `update public.profiles set is_admin = true ...` statement from "Making someone an admin" (in "The database"). Check first that the SQL Editor is open on the production project and not on development: the project name is at the top. Further admins are made the same way.
+8. Make the first admin, but only after email works (it needs the domain verified in Resend (see "4. Domain"); before that only the Resend account's own address gets a code). The person registers on the production site with their TU Delft address (@student.tudelft.nl or @tudelft.nl), including programme and year. Then, in the SQL Editor of the production project, run the `update public.profiles set is_admin = true ...` statement from "Making someone an admin" (in "The database"). Check first that the SQL Editor is open on the production project and not on development: the project name is at the top. Further admins are made the same way.
 
 ### 2. Sign-in and email on production
 
@@ -451,7 +453,7 @@ Do this subsection in this order: the settings, then the registration check, the
 
    | Where | Setting | Value |
    |---|---|---|
-   | Emails, SMTP Settings | Sender email | an address on `<your-domain>`, for example `noreply@<your-domain>`, once the domain is verified in Resend (#39). Not `onboarding@resend.dev` |
+   | Emails, SMTP Settings | Sender email | an address on `<your-domain>`, for example `noreply@<your-domain>`, once the domain is verified in Resend (see "4. Domain"). Not `onboarding@resend.dev` |
    | Rate Limits | Emails sent per hour | higher than development, for launch (decided in #38). Every new student needs at least one email, so it must cover the busiest hour; Oleg sets the number |
    | URL Configuration | Site URL | `https://<your-domain>` |
    | URL Configuration | Redirect URLs | `https://<your-domain>/**` |
@@ -460,7 +462,7 @@ Do this subsection in this order: the settings, then the registration check, the
 
    Our emails carry a code, not a link, so the site URL is in no email today. Set it anyway, so Supabase never builds a link to localhost.
 2. Make the Management API call from "Sign-in and email settings" (`security_sb_forwarded_for_enabled`) once for production, with the production ref as `PROJECTREF`. Without it, Supabase counts every student as one address, so the whole site shares one set of limits (30 per 5 minutes). `CLIENT_IP_HEADER` in Vercel (subsection 3) is the other half of this.
-3. Do the registration check below. It needs working email, so steps 3 and 4 may have to wait until the domain is verified in Resend (subsection 4 and #39). Do them before launch either way.
+3. Do the registration check below. It needs working email, so steps 3 and 4 may have to wait until the domain is verified in Resend (subsection 4). Do them before launch either way.
 4. Switch on CAPTCHA protection: the three **Attack Protection** rows of "Sign-in and email settings". The captcha secret is the secret key of the production Turnstile widget, the same value as `TURNSTILE_SECRET_KEY` in Vercel's Production environment (subsection 3), never Cloudflare's test secret. Do this before the site's address is shared with anyone.
 
 **Check that the registration migration is on production.** Registration has two steps. Step 1 makes an unconfirmed account with a random password nobody knows. Step 2 confirms the address with the code and only then saves the real password (see `app/(auth)/actions.ts`). The migration `forget_password_on_confirmation` makes the database forget the old password at the moment of confirmation, so a request that stops between the two leaves an account nobody can log in to by password. Both calls run inside one request on the server, so you cannot stop between them on the site. The migration tests (`supabase/database.test.ts`) prove the behaviour. On production, check it once, in two parts.
@@ -473,7 +475,7 @@ select tgname from pg_trigger where tgname = 'forget_password_on_confirmation';
 
 It must return one row. If it returns none, the migration is missing: go back to step 4 of subsection 1.
 
-Then the interrupted registration itself. This plays a stranger who makes an account with a password of their own, and an owner who only enters the code. You need a TU Delft address that has no account yet and whose mail you can read, and email must work (#39). CAPTCHA protection must still be off (step 4 above comes after this); with it on, steps 1 and 3 are refused with a captcha error. If you repeat the check later, switch CAPTCHA protection off only for these few minutes and on again straight after. Run these in Git Bash or the Mac Terminal (not cmd), with the production ref and publishable key filled in.
+Then the interrupted registration itself. This plays a stranger who makes an account with a password of their own, and an owner who only enters the code. You need a TU Delft address that has no account yet and whose mail you can read, and email must work (see "4. Domain"). CAPTCHA protection must still be off (step 4 above comes after this); with it on, steps 1 and 3 are refused with a captcha error. If you repeat the check later, switch CAPTCHA protection off only for these few minutes and on again straight after. Run these in Git Bash or the Mac Terminal (not cmd), with the production ref and publishable key filled in.
 
 1. Make an unconfirmed account with a password you know:
 
@@ -550,7 +552,27 @@ If step 3 logs in, stop: the migration is not working on production, and the sit
 3. Wait until both show "Valid Configuration". Vercel issues the HTTPS certificate by itself and renews it; there is nothing to buy or upload.
 4. Open `https://<your-domain>`. The browser shows the lock. `http://` redirects to `https://` automatically.
 
-The same domain sends the email through Resend. Those records (SPF, DKIM and DMARC, and the MX record Resend asks for) are added in the same DNS zone. Which ones, and their values, belong to the email task, pull request #39. Do not remove or change records you did not add. After the domain is verified in Resend, change the sender in Supabase (subsection 2). After the domain works, set Site URL and Redirect URLs (subsection 2) if you have not yet.
+The same domain sends the email through Resend. Do not remove or change DNS records you did not add.
+
+**Email through Resend.** Do this once the domain works. Never put a real key or address in a file in the repository.
+1. In Resend, add the domain `<your-domain>` and choose the region closest to the Supabase project (Ireland or Frankfurt). Resend then lists the DNS records to add at the registrar. Use the exact values it shows; they can differ per account:
+   - the DKIM record, a TXT record on `resend._domainkey`;
+   - on the `send` subdomain, the SPF record (TXT) and the MX record;
+   - optionally a `_dmarc` TXT record (for example `v=DMARC1; p=none;`), so receivers know what to do with mail that fails the checks.
+2. Wait until Resend shows the domain as "Verified". Create an API key in Resend with permission to send only, and keep it in your password manager.
+3. In the Supabase production project, open Authentication, Emails, SMTP Settings and switch on custom SMTP:
+
+   | Field | Value |
+   |---|---|
+   | Host | `smtp.resend.com` |
+   | Port | `465` |
+   | Username | `resend` |
+   | Password | the Resend API key from step 2 |
+   | Sender email | `noreply@<your-domain>` |
+   | Sender name | `DelftRate` (shows as `DelftRate <noreply@<your-domain>>`) |
+
+4. In Supabase, Authentication, Rate Limits, set "Emails sent per hour" to 30 (the number used in the settings table above; raise it for launch as decided there).
+5. Check that email arrives: register on the production site with a TU Delft address you can read (@student.tudelft.nl or @tudelft.nl) that has no account yet, and see that the code arrives, in the inbox and not in spam. After the domain is verified, set Site URL and Redirect URLs (subsection 2) if you have not yet.
 
 ### 5. Deploying a release
 
