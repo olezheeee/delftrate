@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   IDLE,
   TAP_QUIET_MS,
+  blocksTouchScroll,
   gestureStep,
   type GestureContext,
   type GestureEvent,
@@ -376,5 +377,39 @@ describe("lost pointer capture", () => {
     const lost = gestureStep(down.state, ev("lost", "mouse", 100, 0, { id: 2 }), absolute, ctx());
     expect(lost.state).toBe(down.state);
     expect(lost.effects).toEqual({});
+  });
+});
+
+describe("blocksTouchScroll", () => {
+  it("does not block scrolling while a touch is still undecided", () => {
+    const { state } = run(absolute, [ev("down", "touch", 100, 100), ev("move", "touch", 103, 103)]);
+    expect(state.pending).not.toBeNull();
+    expect(blocksTouchScroll(state)).toBe(false);
+  });
+  it("blocks scrolling once a touch is decided to be a drag", () => {
+    const { state } = run(absolute, [ev("down", "touch", 100, 100), ev("move", "touch", 120, 100)]);
+    expect(blocksTouchScroll(state)).toBe(true);
+    const pen = run(absolute, [ev("down", "pen", 100, 100), ev("move", "pen", 120, 100)]);
+    expect(blocksTouchScroll(pen.state)).toBe(true);
+  });
+  it("does not block scrolling for a touch that turned out to be a scroll", () => {
+    const { state } = run(absolute, [ev("down", "touch", 100, 100), ev("move", "touch", 102, 130)]);
+    expect(blocksTouchScroll(state)).toBe(false);
+  });
+  it("does not block scrolling for a mouse drag", () => {
+    const { state } = run(absolute, [ev("down", "mouse", 100, 100, { buttons: 1 }), ev("move", "mouse", 120, 100, { buttons: 1 })]);
+    expect(state.drag).not.toBeNull();
+    expect(blocksTouchScroll(state)).toBe(false);
+  });
+  it("stops blocking when the drag ends or is cancelled", () => {
+    for (const end of ["up", "cancel"] as const) {
+      const { state } = run(absolute, [
+        ev("down", "touch", 100, 100),
+        ev("move", "touch", 120, 100),
+        ev("move", "touch", 140, 100),
+        ev(end, "touch", 140, 100),
+      ]);
+      expect(blocksTouchScroll(state)).toBe(false);
+    }
   });
 });

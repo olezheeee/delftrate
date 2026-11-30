@@ -9,10 +9,11 @@ import styles from "./SliderTile.module.css";
  *
  *   export function FaceSlider(props: SliderProps) {
  *     const fx = useRef<HTMLDivElement>(null);
- *     const g = useRatingGesture(props, fx);
+ *     const input = useRef<HTMLDivElement>(null);
+ *     const g = useRatingGesture(props, fx, input);
  *     return (
  *       <SliderTile gesture={g} {...props}>
- *         <div className={styles.input} data-slider-input="main"
+ *         <div ref={input} className={styles.input} data-slider-input="main"
  *              {...g.bind({ valueAt: (p) => valueFromTrack(p.x, p.rect.left, p.rect.width, FACE_INSET) })}>
  *           <div ref={fx} className={styles.fx}>…</div>
  *           <span className={styles.line}>…</span>

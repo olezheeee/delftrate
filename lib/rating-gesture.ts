@@ -61,6 +61,15 @@ export type GestureEffects = {
 
 type Step = { state: GestureState; effects: GestureEffects };
 
+/**
+ * Whether the page must not scroll under the finger right now. From the move that decides a
+ * touch is a drag, the control owns the finger: iOS can still start a pan later otherwise and
+ * take the drag away. A mouse never scrolls by dragging, so it is never blocked.
+ */
+export function blocksTouchScroll(state: GestureState): boolean {
+  return state.drag !== null && state.drag.pointer !== "mouse";
+}
+
 export function gestureStep(
   state: GestureState,
   event: GestureEvent,

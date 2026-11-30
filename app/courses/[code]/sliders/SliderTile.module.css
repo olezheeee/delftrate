@@ -153,29 +153,10 @@
   min-width: 0;
 }
 
-@media (max-width: 520px) {
+/* One tile per row on a phone: each takes the next three rows, so they do not all overlap. */
+@media (max-width: 640px) {
   .tile {
-    padding: var(--s-8);
-  }
-
-  .label {
-    font-size: 12px;
-    line-height: 16px;
-  }
-
-  .hint {
-    font-size: 11px;
-    line-height: 14px;
-  }
-
-  .value {
-    font-size: 20px;
-    line-height: 24px;
-  }
-
-  .captions {
-    font-size: 11px;
-    line-height: 14px;
+    grid-row: auto / span 3;
   }
 }
 
