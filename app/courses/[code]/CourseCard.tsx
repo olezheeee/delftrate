@@ -77,8 +77,10 @@ import {
   scaleFor,
   type CourseVoteDetails,
 } from "@/lib/vote-details";
+import { courseNote } from "@/lib/course-notes";
 import { quartersText } from "../course-card-text";
 import { submitRating } from "./actions";
+import { hasSavedRating, rateButtonText, submitButtonText } from "./rate-button";
 import { Fireworks } from "./Fireworks";
 import { BestLecturer } from "./BestLecturer";
 import { LecturerColumns } from "./LecturerColumns";
@@ -421,6 +423,7 @@ export function CourseCard({
   lock,
   part = null,
   bestTally = null,
+  viewOnly = false,
 }: {
   course: CourseDetails;
   sheet: CourseSheet;
@@ -434,6 +437,9 @@ export function CourseCard({
   part?: PartFocus | null;
   // The votes for the best lecturer; only the page of a course taught in parallel passes it.
   bestTally?: BestLecturerTally | null;
+  // The owner is looking at the page as another student ("View as"): nothing may be posted from
+  // this page, also not after the view has ended in another tab or run out.
+  viewOnly?: boolean;
 }) {
   const [professorId, setProfessorId] = useState(sheet.startProfessorId);
   const [rateOpen, setRateOpen] = useState(false);
@@ -540,18 +546,17 @@ export function CourseCard({
   );
   const signature = choiceSignature(lecturerIds, effective, partChoice, parallel ? validBest : undefined);
   const submitted = submittedFor !== null && submittedFor === signature;
-  const hasRating =
-    ownRating.subject !== null ||
-    Object.keys(ownRating.parts).length > 0 ||
-    Object.keys(ownRating.professors).length > 0;
+  const note = courseNote(course.code);
+  const saved = hasSavedRating(ownRating, part !== null, parts.map((p) => p.id));
+  const rateText = rateButtonText(saved, part !== null);
   // The same numbers as the saved rating: posting would change nothing. For a course with parts the
   // subject is the chosen parts, each of which must have been saved with these values.
   const subjectUnchanged = hasParts
     ? parts
         .filter((p) => chosenParts.has(p.id))
         .every((p) => {
-          const saved = ownRating.parts[p.id];
-          return saved !== undefined && SUBJECT_CRITERIA.every((c) => saved[c.key] === rating[partKey(p.id, c.key)]);
+          const ownPart = ownRating.parts[p.id];
+          return ownPart !== undefined && SUBJECT_CRITERIA.every((c) => ownPart[c.key] === rating[partKey(p.id, c.key)]);
         })
     : ownRating.subject !== null && SUBJECT_CRITERIA.every((c) => ownRating.subject?.[c.key] === rating[c.key]);
   const unchanged =
@@ -561,14 +566,16 @@ export function CourseCard({
     lecturerIds
       .filter((id) => effective.has(id))
       .every((id) => {
-        const saved = ownRating.professors[id];
-        return saved !== undefined && PROFESSOR_CRITERIA.every((c) => saved[c.key] === rating[lecturerKey(id, c.key)]);
+        const ownLecturer = ownRating.professors[id];
+        return (
+          ownLecturer !== undefined && PROFESSOR_CRITERIA.every((c) => ownLecturer[c.key] === rating[lecturerKey(id, c.key)])
+        );
       });
   // The server takes at most MAX_LECTURERS lecturers per post, so the dialog says so before posting.
   const tooMany =
     lecturerIds.filter((id) => effective.has(id)).length > MAX_LECTURERS ||
     (hasParts && parts.filter((p) => chosenParts.has(p.id)).length > MAX_PARTS);
-  const canPost = lock === null && complete && !pending && !unchanged && !tooMany;
+  const canPost = !viewOnly && lock === null && complete && !pending && !unchanged && !tooMany;
   // There is no delete: a lecturer unticked now keeps the earlier rating, only this post leaves it out.
   // In parallel mode nothing is posted until a best lecturer is chosen, so nothing is left out yet.
   const keptOut =
@@ -631,6 +638,8 @@ export function CourseCard({
   );
 
   const post = () => {
+    // Never posted from a "View as" page, whatever the cookie says by now.
+    if (viewOnly) return;
     if (!canPost) return;
     const input = {
       courseId: course.id,
@@ -739,6 +748,7 @@ export function CourseCard({
               Part of <Link href={part.courseHref}>{course.name}</Link>
             </p>
           )}
+          {note !== null && <p className={`${styles.courseNote} ${styles.body2}`}>{note}</p>}
         </header>
 
         <section className={styles.score} aria-label="Overall difficulty">
@@ -782,11 +792,12 @@ export function CourseCard({
           <button
             type="button"
             className={styles.rate}
-            aria-label={part ? "Rate this part" : "Rate this course"}
+            data-rated={saved ? "" : undefined}
+            aria-label={rateText.ariaLabel}
             aria-haspopup="dialog"
             onClick={() => setRateOpen(true)}
           >
-            Rate
+            {rateText.label}
           </button>
           {/* Posting closes the dialog, so the confirmation is said here, on the card. A failure shows
               in the dialog, and here too when the student closed it while saving. Always in the page,
@@ -971,6 +982,11 @@ export function CourseCard({
             </p>
           ) : (
             <>
+              {viewOnly && (
+                <p role="status" className={`${styles.status} ${styles.body2}`}>
+                  You are viewing this page as another student. Ratings are not saved.
+                </p>
+              )}
               <div className={styles.strip} data-complete={complete ? "" : undefined}>
                 <span className={`${styles.stripText} ${styles.body2}`}>
                   {rated} of {total} rated
@@ -1031,7 +1047,7 @@ export function CourseCard({
                     disabled={!complete}
                     aria-disabled={!canPost || undefined}
                   >
-                    {pending ? "Saving…" : hasRating ? "Update rating" : "Post rating"}
+                    {submitButtonText(pending, saved)}
                   </button>
                 </div>
                 {/* Any kept-out name, a lecturer's or a part's, gets the note. */}

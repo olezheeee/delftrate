@@ -1,0 +1,45 @@
+/* Fixed at the bottom, above the page but out of the way. Same glass as the top bar. On the home
+   page the play button of the background video sits in the bottom right corner (40px wide,
+   16px from the edges), so on a narrow screen the bar stays above it. */
+.bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--glass-accent-edge);
+  border-radius: 999px;
+  background: rgba(8, 10, 12, 0.85);
+  backdrop-filter: blur(18px) saturate(140%);
+  font-size: 13px;
+  line-height: 1.3;
+  transform: translateX(-50%);
+}
+.stop {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--card-2);
+  color: var(--accent);
+  cursor: pointer;
+}
+.stop:hover {
+  border-color: var(--glass-accent-edge);
+}
+.spacer {
+  height: 84px;
+}
+@media (max-width: 760px) {
+  .bar {
+    bottom: max(68px, env(safe-area-inset-bottom));
+  }
+  .spacer {
+    height: 140px;
+  }
+}

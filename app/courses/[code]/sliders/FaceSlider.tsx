@@ -15,7 +15,9 @@ import styles from "./FaceSlider.module.css";
 export function FaceSlider(props: SliderProps) {
   // The element the zone tremble and bounce play on (a child of the input, which must not move).
   const fx = useRef<HTMLDivElement>(null);
-  const g = useRatingGesture(props, fx);
+  // The input element, for the touchmove listener that keeps a decided drag from scrolling.
+  const input = useRef<HTMLDivElement>(null);
+  const g = useRatingGesture(props, fx, input);
   const { value, scale, rated, following } = g;
   const shape = faceShape(value, scale);
   const { asleep, mood, look, sweat, stars } = shape;
@@ -36,6 +38,7 @@ export function FaceSlider(props: SliderProps) {
   return (
     <SliderTile gesture={g} {...props}>
       <div
+        ref={input}
         className={inputClass}
         data-slider-input="main"
         {...g.bind({

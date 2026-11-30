@@ -9,6 +9,8 @@ type CookieClientFake = {
   auth: Record<string, Fn>;
   from: Fn;
   insert: Fn;
+  // The end of from("profiles").select().eq(): the profile read after signing in.
+  maybeSingle: Fn;
   rpc: Fn;
 };
 
@@ -112,7 +114,7 @@ beforeEach(() => {
   state.authAuth.resend.mockResolvedValue({ data: {}, error: null });
   state.authAuth.resetPasswordForEmail.mockResolvedValue({ data: {}, error: null });
   state.authAuth.signInWithPassword.mockResolvedValue({
-    data: { session: SESSION },
+    data: { user: { id: "user-1" }, session: SESSION },
     error: null,
   });
   state.authAuth.verifyOtp.mockResolvedValue({
@@ -122,14 +124,17 @@ beforeEach(() => {
 
   // The cookie client also gets spies for the five Auth calls, to prove they are never used.
   const insert = vi.fn().mockResolvedValue({ error: null });
+  const maybeSingle = vi.fn().mockResolvedValue({ data: { id: "user-1" }, error: null });
+  const select = vi.fn(() => ({ eq: vi.fn(() => ({ maybeSingle })) }));
   state.cookieClient = {
     auth: {
       ...fakeAuth(),
       updateUser: vi.fn().mockResolvedValue({ error: null }),
       signOut: vi.fn().mockResolvedValue({ error: null }),
     },
-    from: vi.fn(() => ({ insert })),
+    from: vi.fn(() => ({ insert, select })),
     insert,
+    maybeSingle,
     rpc: vi.fn().mockResolvedValue({ data: true, error: null }),
   };
 
@@ -358,6 +363,38 @@ describe("login", () => {
     });
   });
 
+  it("lands on the calendar when the account has a profile", async () => {
+    await expect(call(login, fields)).rejects.toThrow("REDIRECT:" + SIGNED_IN_HOME);
+
+    expect(state.cookieClient.from).toHaveBeenCalledWith("profiles");
+  });
+
+  it("sends an account without a profile to the account page to finish it", async () => {
+    state.cookieClient.maybeSingle.mockResolvedValue({ data: null, error: null });
+
+    await expect(call(login, fields)).rejects.toThrow("REDIRECT:/account");
+  });
+
+  it("lands on the calendar when the profile cannot be read", async () => {
+    state.cookieClient.maybeSingle.mockResolvedValue({ data: null, error: { message: "down" } });
+
+    await expect(call(login, fields)).rejects.toThrow("REDIRECT:" + SIGNED_IN_HOME);
+  });
+
+  it("goes to the page that was asked for, with or without a profile", async () => {
+    state.cookieClient.maybeSingle.mockResolvedValue({ data: null, error: null });
+
+    await expect(call(login, { ...fields, next: "/courses/AE1110" })).rejects.toThrow(
+      "REDIRECT:/courses/AE1110",
+    );
+  });
+
+  it("still refuses a page outside the site that was asked for", async () => {
+    await expect(call(login, { ...fields, next: "//evil.example" })).rejects.toThrow(
+      "REDIRECT:" + SIGNED_IN_HOME,
+    );
+  });
+
   it("returns the generic error and does not redirect when the session cannot start", async () => {
     mocks.startSession.mockResolvedValue({
       supabase: state.cookieClient,
@@ -417,6 +454,12 @@ describe("resetPassword", () => {
     expect(mocks.startSession.mock.invocationCallOrder[0]).toBeLessThan(
       state.cookieClient.auth.updateUser.mock.invocationCallOrder[0],
     );
+  });
+
+  it("sends an account without a profile to the account page to finish it", async () => {
+    state.cookieClient.maybeSingle.mockResolvedValue({ data: null, error: null });
+
+    await expect(call(resetPassword, resetFields)).rejects.toThrow("REDIRECT:/account");
   });
 
   it.each([

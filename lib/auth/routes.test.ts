@@ -22,6 +22,15 @@ describe("public pages", () => {
 });
 
 describe("the page to return to after signing in", () => {
+  it("a user who signs in without asking for a page lands on the calendar", () => {
+    expect(SIGNED_IN_HOME).toBe("/");
+    expect(safeNextPath(undefined)).toBe("/");
+  });
+
+  it("a page to return to is still honoured", () => {
+    expect(safeNextPath("/courses/AE1111-II")).toBe("/courses/AE1111-II");
+  });
+
   it("keeps a path inside the site, with its query", () => {
     expect(safeNextPath("/courses/CSE1100?tab=professor")).toBe("/courses/CSE1100?tab=professor");
     expect(safeNextPath("/")).toBe("/");

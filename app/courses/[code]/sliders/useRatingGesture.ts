@@ -1,10 +1,11 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent, RefObject } from "react";
 import { MAX, MIN, entersZone, keyStep, zoneFor, type Scale, type Zone } from "@/lib/dial";
 import {
   IDLE,
+  blocksTouchScroll,
   gestureStep,
   type GestureEffects,
   type GestureEvent,
@@ -93,6 +94,9 @@ function pointerKind(type: string): PointerKind {
  * child of the input element, never the input element or an ancestor of it: pointer positions
  * are measured from the input element, which must not move.
  *
+ * `input` is the control's ref to the input element itself. The hook listens to `touchmove` on
+ * it, which React's own onTouchMove cannot do: that one is passive and cannot stop a scroll.
+ *
  * What this returns holds no ref, on purpose. The React compiler's lint treats an object as a
  * ref once any part of it is used as one (passed to `ref=`), and then flags every later read of
  * it during render (`g.rated`, `g.bind(…)`). So the control owns the fx ref and passes it in, and
@@ -100,7 +104,11 @@ function pointerKind(type: string): PointerKind {
  * refs this hook keeps (`stateRef`, `committed`, `fx`) are read only inside event handlers and
  * effects; `bind()` only creates the handlers.
  */
-export function useRatingGesture(props: SliderProps, fx: RefObject<Element | null>): RatingGesture {
+export function useRatingGesture(
+  props: SliderProps,
+  fx: RefObject<Element | null>,
+  input: RefObject<HTMLElement | null>,
+): RatingGesture {
   const { id, value, onChange, scale = "quality" } = props;
   const [pressed, setPressed] = useState(false);
   const [following, setFollowing] = useState(false);
@@ -116,6 +124,20 @@ export function useRatingGesture(props: SliderProps, fx: RefObject<Element | nul
   useLayoutEffect(() => {
     committed.current = value;
   }, [value]);
+
+  // Once a touch or pen drag is clearly sideways (see blocksTouchScroll), the browser must not
+  // pan under the finger: a non-passive touchmove that cancels the scroll keeps the drag with
+  // the control. A vertical swipe, or a drag at a slant, is not blocked, so it still scrolls.
+  // The pointermove of a move comes before its touchmove, so the state is already up to date.
+  useEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    function onTouchMove(event: TouchEvent) {
+      if (event.cancelable && blocksTouchScroll(stateRef.current)) event.preventDefault();
+    }
+    el.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => el.removeEventListener("touchmove", onTouchMove);
+  }, [input]);
 
   function commit(next: number) {
     const previous = committed.current;

@@ -1,8 +1,8 @@
 // What the course list shows: one entry per course with everything a card, the search, the
-// programme chips and the sort need. Built from the rows of the database through
+// filters and the sort need. Built from the rows of the database through
 // buildCourseSheet, so the minimum of votes and the hidden professors are handled in one
 // place. No React and no database here, so it is tested on its own.
-import { PROGRAMMES, programmeName } from "./auth/programmes";
+import { PROGRAMMES, programmeName, YEARS, type ProgrammeId } from "./auth/programmes";
 import { buildCourseSheet, type CourseSheet, type SheetProfessor } from "./course-sheet";
 import { tidy, type ProfessorStatsRow, type SubjectStatsRow, type Verdict } from "./score";
 
@@ -94,7 +94,6 @@ export function buildCourseList(
     });
 }
 
-export type ProgrammeFilter = "ALL" | string;
 export type CourseSort = "hardest" | "easiest" | "most" | "az";
 
 // Lower case without accents, so "muller" finds "Müller".
@@ -142,12 +141,70 @@ export function matchedProfessor(entry: CourseListEntry, query: string): SheetPr
   return best;
 }
 
-export function filterCourses(
-  entries: readonly CourseListEntry[],
-  filter: { programme: ProgrammeFilter; query: string },
-): CourseListEntry[] {
+// The bands of the two score filters, by the whole part of the number the card shows.
+export const SCORE_BANDS = [
+  { id: "0-2", label: "0–2", from: 0, to: 2 },
+  { id: "3-4", label: "3–4", from: 3, to: 4 },
+  { id: "5-6", label: "5–6", from: 5, to: 6 },
+  { id: "7-8", label: "7–8", from: 7, to: 8 },
+  { id: "9-10", label: "9–10", from: 9, to: 10 },
+] as const;
+export type ScoreBand = (typeof SCORE_BANDS)[number]["id"];
+
+export type CourseFilters = {
+  programme: ProgrammeId | null;
+  year: number | null;
+  difficulty: ScoreBand | null;
+  teaching: ScoreBand | null;
+};
+
+export const NO_FILTERS: CourseFilters = { programme: null, year: null, difficulty: null, teaching: null };
+
+// The band of a score as the card shows it: the one decimal on the card, cut to its whole part,
+// so a card that says 8.6 is in "7–8" and 2.5 in "0–2", the bands their own numbers fall in.
+// Rounding to a whole number would move them up a band the card does not name.
+export function bandOf(value: number): ScoreBand {
+  const whole = Math.floor(Number(value.toFixed(1)));
+  const band = SCORE_BANDS.find((candidate) => whole >= candidate.from && whole <= candidate.to);
+  // Scores run from 0 to 10; anything outside lands in the nearest end.
+  return band?.id ?? (whole < 0 ? SCORE_BANDS[0].id : SCORE_BANDS[SCORE_BANDS.length - 1].id);
+}
+
+// Reads the filters from an address. Anything the page does not offer is dropped, so a
+// hand-edited address cannot filter on a value nobody can pick.
+export function parseFilters(params: { get(name: string): string | null }): CourseFilters {
+  const programme = PROGRAMMES.find((candidate) => candidate.id === params.get("programme"))?.id ?? null;
+  const yearText = params.get("year");
+  const year = YEARS.find((candidate) => String(candidate) === yearText) ?? null;
+  const band = (name: string): ScoreBand | null =>
+    SCORE_BANDS.find((candidate) => candidate.id === params.get(name))?.id ?? null;
+  return { programme, year, difficulty: band("difficulty"), teaching: band("teaching") };
+}
+
+// The address without the leading "?", in a fixed order so the same filters give the same link.
+export function filtersSearch(filters: CourseFilters): string {
+  const parts: string[] = [];
+  if (filters.programme) parts.push(`programme=${filters.programme}`);
+  if (filters.year !== null) parts.push(`year=${filters.year}`);
+  if (filters.difficulty) parts.push(`difficulty=${filters.difficulty}`);
+  if (filters.teaching) parts.push(`teaching=${filters.teaching}`);
+  return parts.join("&");
+}
+
+export function hasFilters(filters: CourseFilters): boolean {
+  return filtersSearch(filters) !== "";
+}
+
+// A chosen score band leaves out the courses that have no such score yet.
+export function applyFilters(entries: readonly CourseListEntry[], filters: CourseFilters): CourseListEntry[] {
+  const inBand = (value: number | null | undefined, band: ScoreBand | null) =>
+    band === null || (value !== null && value !== undefined && bandOf(value) === band);
   return entries.filter(
-    (entry) => (filter.programme === "ALL" || entry.programme === filter.programme) && matchesQuery(entry, filter.query),
+    (entry) =>
+      (filters.programme === null || entry.programme === filters.programme) &&
+      (filters.year === null || entry.year === filters.year) &&
+      inBand(entry.score, filters.difficulty) &&
+      inBand(entry.professor?.teach, filters.teaching),
   );
 }
 
@@ -170,20 +227,4 @@ export function sortCourses(entries: readonly CourseListEntry[], sort: CourseSor
     az: (a: CourseListEntry, b: CourseListEntry) => a.name.localeCompare(b.name) || byCode(a, b),
   }[sort];
   return [...entries].sort(compare);
-}
-
-// For the filter chips: how many courses each chip would show with the current search.
-export function programmeCounts(
-  entries: readonly CourseListEntry[],
-  query: string,
-): { id: ProgrammeFilter; label: string; count: number }[] {
-  const matching = entries.filter((entry) => matchesQuery(entry, query));
-  return [
-    { id: "ALL", label: "All", count: matching.length },
-    ...PROGRAMMES.map((programme) => ({
-      id: programme.id as ProgrammeFilter,
-      label: programme.id as string,
-      count: matching.filter((entry) => entry.programme === programme.id).length,
-    })),
-  ];
 }

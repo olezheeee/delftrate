@@ -133,8 +133,10 @@
    own box; the page itself never does. */
 .scroll {
   overflow-x: auto;
-  margin: -4px;
-  padding: 4px;
+  /* Room for the outer glow of a tile to be rated or rated (data-rate): overflow-x makes
+     this box clip on both axes, and a glow is cut off at its edge. */
+  margin: -24px;
+  padding: 24px;
 }
 .grid {
   display: grid;
@@ -260,6 +262,47 @@
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--glow) 26%, transparent),
     0 0 16px -2px color-mix(in srgb, var(--glow) 20%, transparent);
+}
+/* The ring says what the student can do with the tile: green when it is ready for their
+   rating, blue when they rated it. The faint difficulty tint stays in the background. The
+   glow is static, so reduced motion needs nothing more, and the text and base colour are
+   unchanged, so contrast stays. It is much stronger than the difficulty glow so that it
+   reads at a glance. Hover and focus keep the ring. */
+.course[data-rate="open"],
+.course[data-rate="open"]:hover,
+.course[data-rate="open"]:focus-visible {
+  border-color: var(--rate-open);
+  box-shadow:
+    inset 0 0 0 1px var(--rate-open),
+    0 0 10px 0 color-mix(in srgb, var(--rate-open) 85%, transparent),
+    0 0 22px -2px color-mix(in srgb, var(--rate-open) 55%, transparent);
+}
+.course[data-rate="done"],
+.course[data-rate="done"]:hover,
+.course[data-rate="done"]:focus-visible {
+  border-color: var(--rate-done);
+  box-shadow:
+    inset 0 0 0 1px var(--rate-done),
+    0 0 10px 0 color-mix(in srgb, var(--rate-done) 85%, transparent),
+    0 0 22px -2px color-mix(in srgb, var(--rate-done) 55%, transparent);
+}
+/* The legend's key to the rings. */
+.rateSwatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+.rateSwatch[data-rate="open"] {
+  border-color: var(--rate-open);
+  background: var(--rate-open);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--rate-open) 70%, transparent);
+}
+.rateSwatch[data-rate="done"] {
+  border-color: var(--rate-done);
+  background: var(--rate-done);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--rate-done) 70%, transparent);
 }
 .text {
   display: flex;

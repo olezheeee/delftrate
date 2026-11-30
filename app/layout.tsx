@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Suspense } from "react";
+import { ViewAsBar } from "./_components/ViewAsBar";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -23,7 +25,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Reads a cookie, so it is rendered per request behind its own boundary. It shows only
+            for the one account that is using "View as". */}
+        <Suspense fallback={null}>
+          <ViewAsBar />
+        </Suspense>
+      </body>
     </html>
   );
 }
