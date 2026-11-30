@@ -221,6 +221,38 @@ export type Database = {
           },
         ]
       }
+      professor_visibility_changes: {
+        Row: {
+          changed_at: string
+          changed_by: string | null
+          hidden: boolean
+          id: number
+          professor_id: string
+        }
+        Insert: {
+          changed_at?: string
+          changed_by?: string | null
+          hidden: boolean
+          id?: never
+          professor_id: string
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string | null
+          hidden?: boolean
+          id?: never
+          professor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professor_visibility_changes_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       professors: {
         Row: {
           created_at: string
@@ -339,6 +371,44 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_activity: {
+        Args: never
+        Returns: {
+          last_30_days: number
+          last_7_days: number
+          programme_id: string
+          programme_name: string
+          ratings: number
+          registrations: number
+          today: number
+        }[]
+      }
+      admin_change_log: {
+        Args: { p_course_id?: string; p_limit?: number }
+        Returns: {
+          changed_at: string
+          changed_by_email: string | null
+          course_code: string | null
+          course_id: string | null
+          criterion: Database["public"]["Enums"]["criterion"] | null
+          hidden: boolean | null
+          kind: string
+          new_count: number | null
+          old_count: number | null
+          professor_id: string | null
+          professor_name: string | null
+          value: number | null
+        }[]
+      }
+      calendar_scores: {
+        Args: never
+        Returns: {
+          code: string
+          load: number | null
+          score: number | null
+          teach: number | null
+        }[]
+      }
       cancel_unfinished_registration: { Args: never; Returns: boolean }
       course_professor_stats: {
         Args: { p_course_id?: string }
@@ -356,6 +426,17 @@ export type Database = {
           votes: number
         }[]
       }
+      course_ranks: {
+        Args: { p_course_id: string }
+        Returns: {
+          lighter_load: number | null
+          professor_id: string | null
+          score_of: number | null
+          score_rank: number | null
+          teach_of: number | null
+          teach_rank: number | null
+        }[]
+      }
       course_subject_stats: {
         Args: { p_course_id?: string }
         Returns: {
@@ -370,6 +451,15 @@ export type Database = {
           votes: number
         }[]
       }
+      course_vote_distribution: {
+        Args: { p_course_id: string }
+        Returns: {
+          criterion: Database["public"]["Enums"]["criterion"]
+          professor_id: string | null
+          value: number
+          votes: number
+        }[]
+      }
       is_admin: { Args: never; Returns: boolean }
       min_votes: { Args: never; Returns: number }
       set_manual_votes: {
@@ -377,10 +467,19 @@ export type Database = {
           p_count: number
           p_course_id: string
           p_criterion: Database["public"]["Enums"]["criterion"]
+          p_expected_count: number
           p_professor_id?: string
           p_value: number
         }
         Returns: undefined
+      }
+      site_totals: {
+        Args: never
+        Returns: {
+          courses: number
+          students: number
+          votes: number
+        }[]
       }
       submit_rating: {
         Args: {

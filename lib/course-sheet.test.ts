@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCourseSheet } from "./course-sheet";
+import { buildCourseSheet, withStartProfessor } from "./course-sheet";
 import type { ProfessorStatsRow, SubjectStatsRow } from "./score";
 
 const COURSE = "c";
@@ -47,8 +47,8 @@ describe("the course sheet", () => {
     });
     expect(sheet.professors).toHaveLength(1);
     expect(sheet.professors[0]).toMatchObject({ id: "a", name: "Ada", votes: 10, teach: 9 });
-    // 0.6 * 9 + 0.25 * 6 + 0.15 * (10 - 8)
-    expect(sheet.professors[0].combined?.score).toBeCloseTo(7.2);
+    // 0.65 * 8 + 0.23 * (10 - 9) + 0.12 * (10 - 6)
+    expect(sheet.professors[0].combined?.score).toBeCloseTo(5.91);
     expect(sheet.professors[0].combined?.verdict).toBe("hard-well-taught");
   });
 
@@ -83,5 +83,19 @@ describe("the course sheet", () => {
     ]);
     expect(sheet.professors.map((p) => p.id)).toEqual(["a"]);
     expect(sheet.startProfessorId).toBe("a");
+  });
+
+  it("starts on the professor the address asks for, if that professor is visible", () => {
+    const hidden = { id: "h", name: "Hidden", hidden: true };
+    const sheet = buildCourseSheet([ADA, BOB, hidden], subject(10, [5, 5, 5]), [
+      professor("a", 10, 7),
+      professor("b", 10, 9),
+    ]);
+    expect(withStartProfessor(sheet, "a").startProfessorId).toBe("a");
+    expect(withStartProfessor(sheet, "b").startProfessorId).toBe("b");
+    expect(withStartProfessor(sheet, "h")).toBe(sheet);
+    expect(withStartProfessor(sheet, "nobody")).toBe(sheet);
+    expect(withStartProfessor(sheet, undefined)).toBe(sheet);
+    expect(withStartProfessor(sheet, ["a", "b"])).toBe(sheet);
   });
 });
