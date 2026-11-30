@@ -52,14 +52,15 @@ it("draws a removed course without a link, with its tag and a hidden sentence", 
 
 it("links a course that moved to its new page and shows the new name and rate state", () => {
   const out = grid();
-  expect(out).toContain('href="/courses/CSE12C"');
+  // With where the student is, so "← Calendar" on the course page comes back to this old calendar.
+  expect(out).toContain('href="/courses/CSE12C?from=1-old"');
   expect(out).toContain("CSE1505");
   expect(out).toContain("Now Data Management");
   expect(out).toContain('data-rate="open"');
 });
 
 it("sends a signed-out visitor through the login page", () => {
-  expect(grid(false)).toContain(`href="/login?next=${encodeURIComponent("/courses/CSE12C")}"`);
+  expect(grid(false)).toContain(`href="/login?next=${encodeURIComponent("/courses/CSE12C?from=1-old")}"`);
 });
 
 it("marks the pressed pill of the switch", () => {

@@ -13,6 +13,7 @@ import { partOpenings, ratingLock, type OwnRating } from "@/lib/rating";
 import { partForProfessor, partPagePath, partsHaveOwnPages } from "@/lib/part-pages";
 import { sameLecturers } from "@/lib/part-sheet";
 import { getCourseMaterial } from "@/lib/resources-data";
+import { calendarBackHref, calendarFrom, parseCalendarFrom } from "@/lib/calendar-return";
 import { CourseCard } from "./CourseCard";
 import { bookletSummary } from "./booklet-summary";
 import { PartIndex } from "./PartIndex";
@@ -55,7 +56,9 @@ async function Course({
   const { code: raw } = await params;
   // "?professor=<id>" opens the card on that professor, as a leaderboard row for one
   // professor asks for.
-  const { professor } = await searchParams;
+  // "?from=<year>-<curriculum>": where on the calendar the student opened the course, for "← Calendar".
+  const { professor, from } = await searchParams;
+  const place = parseCalendarFrom(from);
   // Signed-out visitors go to the login page first, whatever the address holds. The
   // programme decides whether the user may rate, so an account without a profile is sent
   // to finish it first.
@@ -96,6 +99,8 @@ async function Course({
           mine={mine}
           lecturers={found.sheet.professors}
           sharedLecturers={sameLecturers(found.parts)}
+          calendarHref={calendarBackHref(found.course.programme, found.course.year, place)}
+          from={place ? calendarFrom(place.year, place.curriculum) : null}
         />
       </>
     );
@@ -172,6 +177,7 @@ async function Course({
         resources={material.resources}
         booklets={bookletSummary(material)}
         bestTally={found.best}
+        calendarHref={calendarBackHref(found.course.programme, found.course.year, place)}
       />
     </>
   );

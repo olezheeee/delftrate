@@ -426,19 +426,32 @@ export function softHyphens(text: string): string {
   });
 }
 
+// A course page's address with where on the calendar it was opened from (`from`, made by calendarFrom in
+// lib/calendar-return.ts), so its "← Calendar" link leads back there. Without one the address is unchanged.
+export function withCalendarFrom(path: string, from?: string | null): string {
+  return from ? `${path}${path.includes("?") ? "&" : "?"}from=${encodeURIComponent(from)}` : path;
+}
+
 // Where a click on a course leads. The course sheet needs an account, so a signed-out
 // visitor goes to the login page first and lands on the course afterwards.
-export function courseHref(code: string, signedIn: boolean): string {
-  const path = `/courses/${encodeURIComponent(code)}`;
+export function courseHref(code: string, signedIn: boolean, from?: string | null): string {
+  const path = withCalendarFrom(`/courses/${encodeURIComponent(code)}`, from);
   return signedIn ? path : `/login?next=${encodeURIComponent(path)}`;
 }
 
 // Where a tile leads: a part of a course whose parts are separate subjects opens its own page;
 // any other tile opens the course. Signed out, through the login page, as courseHref.
-export function tileHref(course: CalendarCourse, part: CalendarPart | null, signedIn: boolean): string {
-  const path =
+export function tileHref(
+  course: CalendarCourse,
+  part: CalendarPart | null,
+  signedIn: boolean,
+  from?: string | null,
+): string {
+  const path = withCalendarFrom(
     part && partsHaveOwnPages(course.code, course.parts ?? [])
       ? partPagePath(course.code, part.name)
-      : `/courses/${encodeURIComponent(course.code)}`;
+      : `/courses/${encodeURIComponent(course.code)}`,
+    from,
+  );
   return signedIn ? path : `/login?next=${encodeURIComponent(path)}`;
 }

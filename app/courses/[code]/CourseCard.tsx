@@ -49,6 +49,7 @@ import {
 } from "react";
 import { difficultyColour, loadColour, teachColour } from "@/lib/calendar";
 import { programmeName } from "@/lib/auth/programmes";
+import { calendarBackHref } from "@/lib/calendar-return";
 import { studyPlan, type CourseRanks, type Rank } from "@/lib/course-insights";
 import type { BestLecturerTally } from "@/lib/best-lecturer";
 import type { CourseDetails } from "@/lib/course-sheet-data";
@@ -434,6 +435,7 @@ export function CourseCard({
   closedParts = {},
   wholeOpen = true,
   viewOnly = false,
+  calendarHref,
 }: {
   course: CourseDetails;
   sheet: CourseSheet;
@@ -459,6 +461,9 @@ export function CourseCard({
   // The owner is looking at the page as another student ("View as"): nothing may be posted from
   // this page, also not after the view has ended in another tab or run out.
   viewOnly?: boolean;
+  // Where "← Calendar" leads: the calendar the student opened the page from (lib/calendar-return.ts).
+  // Defaults to the course's own programme and year.
+  calendarHref?: string;
 }) {
   const [professorId, setProfessorId] = useState(sheet.startProfessorId);
   const [rateOpen, setRateOpen] = useState(false);
@@ -787,7 +792,10 @@ export function CourseCard({
       <main ref={card} className={styles.card}>
 
         <header className={styles.head}>
-          <Link href={`/?programme=${course.programme}&year=${course.year}`} className={`${styles.back} ${styles.body2}`}>
+          <Link
+            href={calendarHref ?? calendarBackHref(course.programme, course.year, null)}
+            className={`${styles.back} ${styles.body2}`}
+          >
             ← Calendar
           </Link>
           <p className={`${styles.meta} ${styles.caption}`}>

@@ -22,6 +22,7 @@ import {
   type OldTile,
   type OldYearView,
 } from "@/lib/old-curriculum";
+import { calendarFrom } from "@/lib/calendar-return";
 import type { RateStates } from "@/lib/rating-states";
 import styles from "./CourseCalendar.module.css";
 import oldStyles from "./OldCurriculum.module.css";
@@ -105,6 +106,8 @@ export function OldCurriculumGrid({
 }) {
   const { layout } = view;
   const electives = layout.electives;
+  // Carried by every course link, so the course page's "← Calendar" leads back to this old calendar.
+  const from = calendarFrom(year, "old");
   const [electivesOpen, setElectivesOpen] = useState(false);
   const electivesTile = useRef<HTMLButtonElement>(null);
 
@@ -164,6 +167,7 @@ export function OldCurriculumGrid({
                   numbers={numbersOf(tile.target.code)}
                   rateStates={rateStates}
                   signedIn={signedIn}
+                  from={from}
                   className={`${styles.course} ${inModule ? styles.part : styles.block}`}
                   style={tileStyle}
                 />
@@ -216,6 +220,7 @@ export function OldCurriculumGrid({
           courses={electives}
           numbersOf={numbersOf}
           signedIn={signedIn}
+          from={from}
           oldTiles={view.tiles}
         />
       )}
@@ -229,6 +234,7 @@ function OldCourseLink({
   numbers,
   rateStates,
   signedIn,
+  from,
   className,
   style,
 }: {
@@ -236,6 +242,7 @@ function OldCourseLink({
   numbers: PartNumbers | null;
   rateStates: RateStates | null;
   signedIn: boolean;
+  from: string | null;
   className: string;
   style: CSSProperties;
 }) {
@@ -248,7 +255,7 @@ function OldCourseLink({
   return (
     // No prefetch: the course sheet needs an account (see CourseCalendar).
     <Link
-      href={courseHref(target.code, signedIn)}
+      href={courseHref(target.code, signedIn, from)}
       prefetch={false}
       className={className}
       style={glow === null ? style : ({ ...style, "--glow": difficultyColour(glow) } as CSSProperties)}

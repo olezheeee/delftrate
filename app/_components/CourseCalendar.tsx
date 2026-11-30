@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { amsterdamDayOf, yearPosition } from "@/lib/academic-year";
+import { calendarFrom } from "@/lib/calendar-return";
 import { PROGRAMMES, YEARS, programmeName } from "@/lib/auth/programmes";
 import {
   blockRows,
@@ -146,6 +147,8 @@ export function CourseCalendar({
 
   const old = choice.programme ? oldCurricula[choice.programme] : undefined;
   const curriculum = shownCurriculum(old, choice.year, requested);
+  // Carried by every course link, so the course page's "← Calendar" leads back to this year and curriculum.
+  const from = calendarFrom(choice.year, curriculum);
   const oldView = useMemo(() => {
     if (curriculum !== "old" || !old || !courses || !choice.programme || !choice.year) return null;
     return oldYearView(old, courses, choice.programme, choice.year);
@@ -386,6 +389,7 @@ export function CourseCalendar({
                     numbers={numbersOf(course.code)}
                     rateState={rateOf(course.code)}
                     signedIn={signedIn}
+                    from={from}
                     className={`${styles.block} ${styles.course}`}
                     style={style}
                   />
@@ -411,6 +415,7 @@ export function CourseCalendar({
                         numbers={numbersOf(tile.item.course.code, tile.item.part)}
                         rateState={rateOf(tile.item.course.code, tile.item.part)}
                         signedIn={signedIn}
+                        from={from}
                         className={`${styles.course} ${styles.part}`}
                         narrow={tile.span < item.columnsPerQuarter}
                         style={{
@@ -464,6 +469,7 @@ export function CourseCalendar({
           courses={electives}
           numbersOf={numbersOf}
           signedIn={signedIn}
+          from={from}
         />
       )}
 
@@ -480,6 +486,7 @@ function CourseLink({
   numbers,
   rateState,
   signedIn,
+  from,
   className,
   style,
   narrow = false,
@@ -492,6 +499,8 @@ function CourseLink({
   // Green ring: the student may rate it now. Blue ring: they have rated it.
   rateState?: RateState;
   signedIn: boolean;
+  // Where on the calendar the student is, so the course page can lead back there (lib/calendar-return.ts).
+  from: string | null;
   className: string;
   style: CSSProperties;
   // A part that shares its quarter with others: a tile narrower than a quarter.
@@ -505,7 +514,7 @@ function CourseLink({
     // No prefetch: the course sheet needs an account, and for a signed-out visitor every
     // prefetch would only be answered with the login page.
     <Link
-      href={tileHref(course, part, signedIn)}
+      href={tileHref(course, part, signedIn, from)}
       prefetch={false}
       className={className}
       style={glow === null ? style : ({ ...style, "--glow": difficultyColour(glow) } as CSSProperties)}
