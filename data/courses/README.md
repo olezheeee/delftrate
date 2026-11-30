@@ -88,6 +88,9 @@ in the quarter of its exam, so `quarter` should be the exam's quarter. Add
 - `professors`: at least one name, no repeats within the part, and every name
   must also be in the course's own `professors` list.
 - The same lecturer may appear in several parts.
+- When it is not known which lecturers teach which part, list every lecturer of the course on each
+  part. The site then names no lecturer for that part, and the part's score uses the best-rated of
+  them, the same as the course's.
 - No other keys in a part.
 - An elective may have parts too; since every part's `quarter` must be one of the
   course's `quarters`, an elective whose quarters are not known yet (`[]`) cannot.

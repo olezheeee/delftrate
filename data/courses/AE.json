@@ -72,6 +72,10 @@
         "M V Gnann",
         "A Geyer",
         "C O Smet"
+      ],
+      "parts": [
+        { "name": "Part A", "quarter": 1, "professors": ["M B van Hoven", "V Vaniushkina", "Balagué Guardia", "T Akkaya", "V Lenz", "S Jain", "H Yoldas", "M V Gnann", "A Geyer", "C O Smet"] },
+        { "name": "Part B", "quarter": 2, "professors": ["M B van Hoven", "V Vaniushkina", "Balagué Guardia", "T Akkaya", "V Lenz", "S Jain", "H Yoldas", "M V Gnann", "A Geyer", "C O Smet"] }
       ]
     },
     {
