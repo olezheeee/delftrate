@@ -1,0 +1,21 @@
+{
+  "course": "AE1111-II",
+  "source": {
+    "name": "AE student Drive",
+    "title": "AE1111-II Engineering Drawing",
+    "url": "https://drive.google.com/drive/folders/1w93i5BjmdzUJLB4H-PSZYIq5_vWSJaZF",
+    "retrieved": "2026-11-29"
+  },
+  "groups": [
+    {
+      "kind": "lectures",
+      "items": [
+        {
+          "title": "CATIA V5 basics",
+          "url": "https://drive.google.com/file/d/1v6rGfIK3nlVR6h0hdkGERUIGbVXILn6V/view",
+          "size": "28 MB"
+        }
+      ]
+    }
+  ]
+}

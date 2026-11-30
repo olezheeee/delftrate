@@ -1,0 +1,349 @@
+{
+  "course": "WI2180-II",
+  "title": "Probability and Statistics",
+  "ects": 4,
+  "summary": "Probability basics (rules, independence, conditioning and Bayes' rule), random variables (discrete and continuous distributions, expectation, joint densities, the normal distribution, the law of large numbers and the central limit theorem) and statistics (descriptive statistics, estimators and maximum likelihood, confidence intervals, hypothesis tests, least-squares regression). The exam is one three-hour paper of 25 multiple-choice questions. The archive holds no lecture slides, reader or book, so how the course is taught is not known.",
+  "basis": {
+    "lectures": 0,
+    "description": "Six past papers from 2013 to 2016 with official answer keys and worked explanations. Time shares count the 150 multiple-choice questions of the six papers (25 each, one point each); versions A and B of the October 2015 and January 2016 papers have the same questions and count once. Topic list and formulas are derived from what the papers test.",
+    "caveat": "The papers are from 2013 to 2016 and carry the codes wi2207LR (2013 and January 2014) and WI2180LR-II (from November 2014); no later paper was available. No slides, reader or book were available, so a topic that the papers never test is missing and the shares describe the exam, not teaching time. The official explanations refer to a course textbook that is not in the archive. The course may differ today."
+  },
+  "prerequisites": [
+    "Integration, including integrals over a triangle for joint densities, for expectations and distribution functions",
+    "Derivatives and logarithms, to maximise a log-likelihood and to minimise an MSE",
+    "Reading a value from the standard normal and t tables",
+    "Sums of series and the binomial coefficient, for pmf computations"
+  ],
+  "practical": null,
+  "studyAdvice": [
+    "Master estimators and maximum likelihood first: they are 18 of the 150 questions and 2 to 4 in every paper, and the steps never change: linearity for the bias, [[MSE = Var + bias^2]], and the derivative of the log-likelihood.",
+    "Drill the routine of confidence intervals, t quantiles and test errors: 22 questions, each one formula plus one table lookup.",
+    "Practise sums of normals and the central limit theorem: 18 questions, in every paper. Get the mean and variance of the total right, then standardise with the standard deviation.",
+    "Know the table of distributions cold: Bin, Geo, Pois, Exp, U, N and Gam with [[mean and variance]] and when each one applies.",
+    "Practise joint densities and transformations by hand, 37 questions in all, and sketch the support every time.",
+    "Collect the quick wins: probability rules, Bayes' rule and descriptive statistics are 36 questions, mostly one or two steps. Check each answer against the six options, since a wrong option often matches a typical slip."
+  ],
+  "topics": [
+    {
+      "name": "Probability rules and independence",
+      "lectures": [
+        "16 questions in the six past papers"
+      ],
+      "timeShare": 11,
+      "importance": "important",
+      "know": [
+        "Sample space, events, complement, union and intersection; a Venn diagram helps with overlaps",
+        "Equally likely outcomes: P(A) = favourable / total; two dice have 36 ordered outcomes",
+        "[[P(A^c) = 1 - P(A)]] and [[P(A or B) = P(A) + P(B) - P(A and B)]], with inclusion-exclusion for three events",
+        "Independence: [[P(A and B) = P(A) P(B)]], equivalently P(A|B) = P(A); then A and B^c, and A^c and B^c, are independent too",
+        "Symmetry: every position in a shuffled deck is equally likely to hold a given card; for a completely arbitrary point, a probability is a ratio of areas"
+      ],
+      "do": [
+        "Count outcomes of dice sums and card draws: sum 4 has 3 outcomes, sum 5 has 4, sum 7 has 6; two cards of the same suit has chance 12/51",
+        "Find the probability of at least one of n independent events as [[1 - (1 - p)^n]]",
+        "Find the probability of only A with P(A and not B) = P(A) - P(A and B)",
+        "Work out a geometric probability, such as a dart landing closer to the centre of a disc than to its border",
+        "Test independence of given events pair by pair"
+      ],
+      "pitfalls": [
+        "Disjoint events are not the same as independent events",
+        "'At least one' is easier through the complement of 'none' than through the union rule"
+      ]
+    },
+    {
+      "name": "Conditional probability and Bayes",
+      "lectures": [
+        "7 questions in the six past papers"
+      ],
+      "timeShare": 5,
+      "importance": "important",
+      "know": [
+        "[[P(A|B) = P(A and B) / P(B)]] and the multiplication rule P(A and B) = P(A|B) P(B)",
+        "Law of total probability over a partition B_1, ..., B_k: [[P(A) = Σ P(A|B_i) P(B_i)]]",
+        "Bayes' rule reverses the conditioning, from P(test|state) to P(state|test): [[P(B|A) = P(A|B) P(B) / (P(A|B) P(B) + P(A|B^c) P(B^c))]]",
+        "Chain rule for sequential draws: [[P(A_1 and A_2 and A_3) = P(A_1) P(A_2|A_1) P(A_3|A_1 and A_2)]]",
+        "If A lies inside C then A and C is just A, so P(A|A or B) = P(A) / P(A or B)"
+      ],
+      "do": [
+        "Compute the false-alarm probability of a scanner or spam filter with Bayes' rule",
+        "Use total probability over customer groups, as in an insurance renewal question",
+        "Reason with orderings, such as the 3! = 6 equally likely age orders of three children",
+        "Condition on the maximum when drawing without replacement"
+      ],
+      "pitfalls": [
+        "In P(A|A or B) the numerator is P(A), not P(A and B)",
+        "Leaving the total probability out of the denominator of Bayes' rule"
+      ]
+    },
+    {
+      "name": "Discrete distributions and the Poisson process",
+      "lectures": [
+        "13 questions in the six past papers"
+      ],
+      "timeShare": 9,
+      "importance": "essential",
+      "know": [
+        "Probability mass function p(a) = P(X = a), with all values adding up to 1",
+        "Binomial counts successes in n independent trials: [[P(X = k) = C(n, k) p^k (1-p)^{n-k}, E[X] = np, Var(X) = np(1-p)]]",
+        "Geometric counts trials up to and including the first success: [[P(X = k) = (1-p)^{k-1} p, P(X > k) = (1-p)^k, E[X] = 1/p]]",
+        "Poisson counts rare events in a fixed period: [[P(X = k) = μ^k e^{-μ} / k!, E[X] = Var(X) = μ]]",
+        "Poisson process with intensity λ: [[the count in [0, t] is Pois(λ t) and the waiting times between events are iid Exp(λ)]]; counts in disjoint intervals are independent"
+      ],
+      "do": [
+        "Pick the named distribution: random guessing on a multiple-choice test is binomial with p = 1/3, repeating until it works is geometric",
+        "Work out the success probability of one trial first; it may itself come from another distribution",
+        "Use the complement or a short sum of pmf values for 'two or more' and 'fewer than 3'",
+        "Recover n and p of a binomial from its mean and variance: 1 - p = Var / E and n = E / p",
+        "Find the distribution of the sum or the maximum of two independent geometric variables"
+      ],
+      "pitfalls": [
+        "'Mean 10 hours' means rate 1/10: it is Exp(1/10), not Exp(10)",
+        "A question about the time between events asks for P(T > t) = e^{-λ t}, not for a Poisson count"
+      ]
+    },
+    {
+      "name": "Continuous distributions and transformations",
+      "lectures": [
+        "14 questions in the six past papers"
+      ],
+      "timeShare": 9,
+      "importance": "essential",
+      "know": [
+        "Density: f ≥ 0 and ∫ f = 1; a density may exceed 1",
+        "Distribution function F(a) = P(X ≤ a) is non-decreasing and right-continuous, tends to 0 at -∞ and to 1 at ∞",
+        "Exponential: [[f = λ e^{-λ x}, F = 1 - e^{-λ x}, E = 1/λ, Var = 1/λ^2]]; uniform on (a, b): E = (a + b)/2 and Var = (b - a)^2 / 12",
+        "The exponential is memoryless; the gamma distribution with integer α is a sum of α iid exponentials",
+        "The t-distribution is symmetric with heavier tails and a lower peak than N(0, 1)",
+        "Maximum and minimum of n iid variables: [[F_max(x) = F(x)^n and P(min > x) = (1 - F(x))^n]]; the minimum of n Exp(λ) is Exp(n λ)"
+      ],
+      "do": [
+        "Find the distribution of Y = g(X): write F_Y(y) = P(g(X) ≤ y), solve the inequality for X and use F_X",
+        "Compute an interval probability as F(b) - F(a), and find c from P(X > c) = q as c = -ln(q) / λ for an exponential",
+        "Simulate a variable with the inverse transform: X = F^-1(U) for U uniform on (0, 1)",
+        "Find the density of the sum of two iid Exp(λ) variables, which is λ^2 s e^{-λ s} for s > 0",
+        "Work with a maximum or minimum of a sample through F, not through f"
+      ],
+      "pitfalls": [
+        "A decreasing g flips the inequality: P(-ln X ≤ y) = P(X ≥ e^{-y})",
+        "Mixing up rate and mean of an exponential: mean 700 hours is λ = 1/700"
+      ]
+    },
+    {
+      "name": "Expectation and variance",
+      "lectures": [
+        "14 questions in the six past papers"
+      ],
+      "timeShare": 9,
+      "importance": "essential",
+      "know": [
+        "Change-of-variable formula: [[E[g(X)] = Σ g(a) p(a), or ∫ g(x) f(x) dx]], without finding the distribution of g(X)",
+        "Linearity E[X + Y] = E[X] + E[Y] holds always, independent or not",
+        "[[Var(X) = E[X^2] - (E[X])^2]], and for a change of units E[aX + b] = aE[X] + b and Var(aX + b) = a^2 Var(X)",
+        "Bernoulli: E = p and Var = p(1-p); discrete uniform on 1, ..., n: E = (n + 1) / 2",
+        "Jensen's inequality: [[for convex g, E[g(X)] ≥ g(E[X])]], strict if g is strictly convex and Var(X) > 0",
+        "Chebyshev's inequality: [[P(|Y - E[Y]| ≥ a) ≤ Var(Y) / a^2]]"
+      ],
+      "do": [
+        "Compute E[√X], E[X^4] or E[e^X] for a given pmf or density",
+        "Rewrite E[X^2 - X] as Var(X) + (E[X])^2 - E[X]",
+        "Find the distribution of |X - Y| for two Bernoulli variables: it is Bernoulli with p' = 2p(1-p)",
+        "Read σ from a graph of F with Chebyshev's inequality"
+      ],
+      "pitfalls": [
+        "Expectation of g(X) is not g of the expectation unless g is linear; Jensen's inequality only gives the direction for a convex g"
+      ]
+    },
+    {
+      "name": "Joint distributions and covariance",
+      "lectures": [
+        "9 questions in the six past papers"
+      ],
+      "timeShare": 6,
+      "importance": "important",
+      "know": [
+        "Joint density f(x, y) ≥ 0 with a double integral of 1; the support is often a triangle such as 0 < x < y",
+        "Marginal density: [[f_X(x) = ∫ f(x, y) dy]]; expectation of g(X, Y) is a double integral against f",
+        "Independent if and only if [[f(x, y) = f_X(x) f_Y(y)]], and then the support must be a rectangle",
+        "Uniform on a region has density 1 / area",
+        "[[Cov(X, Y) = E[XY] - E[X]E[Y]]] and ρ = Cov(X, Y) / √(Var(X) Var(Y)), which lies between -1 and 1",
+        "[[Var(X + Y) = Var(X) + Var(Y) + 2 Cov(X, Y)]] (minus sign for X - Y), and Cov(aX + bY, Y) = a Cov(X, Y) + b Var(Y)"
+      ],
+      "do": [
+        "Sketch the support first and read the integration limits from it",
+        "Compute P((X, Y) in A) by integrating f over A within the support",
+        "Find the joint distribution function F(a, b) as an area fraction for a uniform density",
+        "Compute a covariance from a joint density: marginals, then E[X], E[Y] and E[XY]",
+        "Use P(X < Y) = λ / (λ + μ) for independent exponentials with rates λ and μ"
+      ],
+      "pitfalls": [
+        "On a triangular support the inner limits depend on the outer variable; integrating over the whole unit square gives a wrong answer",
+        "Calling variables independent when only the density looks like a product, but the support is not a rectangle"
+      ]
+    },
+    {
+      "name": "Normal distribution, LLN and CLT",
+      "lectures": [
+        "18 questions in the six past papers"
+      ],
+      "timeShare": 12,
+      "importance": "essential",
+      "know": [
+        "N(μ, σ^2) takes the variance as its second parameter",
+        "Standardising: [[P(X ≤ x) = P(Z ≤ (x - μ) / σ)]] and P(Z ≤ -z) = P(Z ≥ z)",
+        "Independent normals: [[Σ a_i X_i is N(Σ a_i μ_i, Σ a_i^2 σ_i^2)]]; correlated normals add 2 a_i a_j Cov terms",
+        "Sample mean: [[E[X̄_n] = μ and Var(X̄_n) = σ^2 / n]]",
+        "Law of large numbers: X̄_n tends to μ, a relative frequency tends to the probability, and the empirical distribution function F_n(a) tends to F(a)",
+        "Central limit theorem: [[P(X_1 + ... + X_n ≤ s) ≈ P(Z ≤ (s - n μ) / (σ√n))]]; the mean is about N(μ, σ^2 / n)"
+      ],
+      "do": [
+        "Find the probability that the total weight of 50 pills stays below a limit, from the mean and variance of one pill",
+        "Give the distribution of a difference of two independent heights",
+        "Approximate Bin(100, 1/2) with a normal distribution",
+        "Find the LLN limit of an average of indicators 1{X_i ≤ 2}: it is P(X ≤ 2)",
+        "Add 2 ρ σ_X σ_Y to the variance of a sum of correlated normals"
+      ],
+      "pitfalls": [
+        "Standardising with the variance instead of the standard deviation σ√n",
+        "Reading N(2, 9) as standard deviation 9: the standard deviation is 3",
+        "Forgetting the covariance term for correlated variables"
+      ]
+    },
+    {
+      "name": "Descriptive statistics",
+      "lectures": [
+        "13 questions in the six past papers"
+      ],
+      "timeShare": 9,
+      "importance": "important",
+      "know": [
+        "Ordered data x_{(1)} ≤ ... ≤ x_{(n)}; location by sample mean and median, spread by sample variance, MAD and IQR",
+        "Median: [[x_{((n+1)/2)} for odd n]], and [[the average of x_{(n/2)} and x_{(n/2+1)} for even n]]",
+        "[[Sample variance: s^2 = (1 / (n-1)) Σ (x_i - x̄)^2]]; for 0/1 data s^2 = n / (n-1) times (x̄ - x̄^2)",
+        "MAD is the median of |x_i - median|; the empirical quantile sits at position p(n+1), so for n = 31 the quartiles are x_{(8)} and x_{(24)} and the median is x_{(16)}",
+        "Boxplot: smallest value, lower quartile, median, upper quartile, largest value",
+        "[[F_n(a) = number of x_i ≤ a divided by n]] and histogram height = number in bin / (n times bin width)",
+        "A right-skewed distribution has mode < median < mean, because the mean is pulled into the tail"
+      ],
+      "do": [
+        "Match data or histograms to a model: symmetric suggests normal, mass at 0 with a long right tail suggests an exponential with λ ≈ 1 / x̄",
+        "Read the IQR from a boxplot",
+        "Work out the height of a histogram bar when the total area is 1",
+        "Read the sign and strength of a correlation from a scatterplot"
+      ],
+      "pitfalls": [
+        "Forgetting to sort before taking a median or quantile",
+        "Dividing by n instead of n - 1 in the sample variance",
+        "With n = 31, 17 values lie between the quartiles, so 'exactly half the data lies in the box' is false"
+      ]
+    },
+    {
+      "name": "Estimators and maximum likelihood",
+      "lectures": [
+        "18 questions in the six past papers"
+      ],
+      "timeShare": 12,
+      "importance": "essential",
+      "know": [
+        "An estimator T is a random variable built from the sample; an estimate is its value for the data",
+        "Unbiased: [[E[T] = θ]] for every θ, and then MSE equals the variance",
+        "Bias and mean squared error: [[bias(T) = E[T] - θ and MSE(T) = Var(T) + bias(T)^2]]",
+        "Relative efficiency of unbiased T_1 with respect to T_2 is Var(T_2) / Var(T_1); the smaller MSE is more efficient",
+        "Linear estimator Σ c_i X_i of independent variables: E = μ times Σ c_i, Var = σ^2 times Σ c_i^2",
+        "Maximum M of n iid U(0, θ): [[F_M(m) = (m/θ)^n and E[M] = n θ / (n + 1)]]",
+        "MLE recipe: [[L(θ) = ∏ f_θ(x_i)]], then l = ln L and l'(θ) = 0",
+        "MLEs examined: Bernoulli gives x̄; exponential with mean θ gives x̄; geometric gives n / Σ x_i; f = 2 θ x e^{-θ x^2} gives n / Σ x_i^2; f = θ / x^2 for x ≥ θ gives min x_i"
+      ],
+      "do": [
+        "Find the bias of a linear estimator with linearity of expectation",
+        "Find the value of a free parameter a that minimises the MSE: differentiate in a and set the derivative to 0",
+        "Get E[M] of a maximum or minimum estimator: F_M = F^n, differentiate, then integrate",
+        "Write the likelihood of discrete data by counting how often each value occurs, such as p^3 (1 - 2p)^2",
+        "Plug the data into the formula only at the end"
+      ],
+      "pitfalls": [
+        "Reporting E[T] instead of the bias E[T] - θ; for Bin(4, p) with E[X_i] = 4p the bias of (X_1 + X_2 + X_3)/4 is 2p, not 3p",
+        "Setting l'(θ) = 0 when the support depends on θ: L is monotone there, so the MLE is the sample minimum or maximum"
+      ]
+    },
+    {
+      "name": "Confidence intervals and the t-distribution",
+      "lectures": [
+        "11 questions in the six past papers"
+      ],
+      "timeShare": 7,
+      "importance": "important",
+      "know": [
+        "Confidence interval procedure: in repeated samples about 100(1 - α) percent of the intervals contain μ",
+        "A computed interval is fixed: μ is in it or not, and no probability is left",
+        "Known σ: [[x̄ ± z_{α/2} σ / √n]] with z_{0.05} = 1.645 for 90 percent and z_{0.025} = 1.96 for 95 percent",
+        "Unknown σ, normal data: [[x̄ ± t_{n-1, α/2} s / √n]], because (X̄ - μ) / (S / √n) has a t(n-1) distribution",
+        "Table values used in the papers: t_{5, 0.025} = 2.571, t_{7, 0.025} = 2.365, t_{8, 0.025} = 2.306, t_{10, 0.05} = 1.812, t_{23, 0.025} = 2.069",
+        "Symmetry: t_{k, 1-α} = -t_{k, α}, so P(-c < T < c) = 0.95 gives c = t_{k, 0.025}",
+        "The width grows with the confidence level and with σ and shrinks with n; two normal samples with equal variance give a pooled t(n + m - 2)"
+      ],
+      "do": [
+        "Compute an interval from n, the sample mean and the sample standard deviation, rounding only at the end",
+        "Take the square root of a given sample variance before dividing by √n",
+        "Find a quantile c from a probability statement about a t variable, using symmetry",
+        "Give the distribution of a studentised mean such as 3(X̄_9 - μ) / S_9, which is t(8)"
+      ],
+      "pitfalls": [
+        "Using n instead of n - 1 degrees of freedom",
+        "Using z when σ is estimated: the wrong option is always listed",
+        "Saying μ lies in a computed interval with 90 percent probability"
+      ]
+    },
+    {
+      "name": "Hypothesis testing",
+      "lectures": [
+        "11 questions in the six past papers"
+      ],
+      "timeShare": 7,
+      "importance": "important",
+      "know": [
+        "Null H_0, alternative H_1, test statistic T and critical region K",
+        "Type I error: reject H_0 while it is true. Type II error: do not reject while H_1 is true",
+        "Error probabilities: [[P(type I) = P(T in K | H_0) and P(type II) = P(T not in K | H_1)]]",
+        "The significance level α bounds the type I error; a smaller α gives a smaller critical region and rejection is less likely",
+        "p-value: [[P(T ≥ t | H_0) right-tailed, P(T ≤ t | H_0) left-tailed]]; reject H_0 when the p-value is at most α",
+        "Normal mean with known σ: under H_0 X̄_n is N(μ_0, σ^2 / n); the minimum of n Exp(λ_0) observations has P(min > v) = e^{-n λ_0 v}"
+      ],
+      "do": [
+        "Write the distribution of the test statistic under H_0, and under H_1 for a type II error",
+        "Decide the tail from H_1: large values support a larger mean or a smaller rate",
+        "Use a single exponential observation directly with P(X ≤ x) = 1 - e^{-λ x}",
+        "Compute α, a type II error or a p-value for a given rejection rule"
+      ],
+      "pitfalls": [
+        "Computing a type II error under H_0 instead of under the H_1 parameter",
+        "Taking the wrong tail for a p-value",
+        "In statement questions: a smaller α makes rejection less likely, and type II means not rejecting a false H_0"
+      ]
+    },
+    {
+      "name": "Linear regression",
+      "lectures": [
+        "6 questions in the six past papers"
+      ],
+      "timeShare": 4,
+      "importance": "useful",
+      "know": [
+        "Model Y_i = α + β x_i + U_i with E[U_i] = 0 and Var(U_i) = σ^2; x_i, α and β are not random",
+        "Least squares minimises the sum of squared vertical distances: [[S(α, β) = Σ (y_i - α - β x_i)^2]]",
+        "Estimates with an intercept: [[β̂ = (n Σ x_i y_i - Σ x_i Σ y_i) / (n Σ x_i^2 - (Σ x_i)^2) and α̂ = ȳ - β̂ x̄]]",
+        "Without an intercept (Y_i = β x_i + U_i): [[β̂ = Σ x_i y_i / Σ x_i^2]]",
+        "Residual = actual minus fitted value, and the fitted line passes through (x̄, ȳ)",
+        "Var(Y_i) = Var(U_i) and Var(Y_i - Y_j) = Var(U_i) + Var(U_j) - 2 Cov(U_i, U_j)"
+      ],
+      "do": [
+        "Estimate the slope of a model without intercept",
+        "Handle a known intercept or a shifted slope such as (3 + β) by subtracting the known part first",
+        "Find the variance of Y_i - Y_j when the errors are correlated"
+      ],
+      "pitfalls": [
+        "The line need not pass through a data point, and the distances are vertical, not horizontal",
+        "With a known shift the plain zero-intercept answer is a listed wrong option: subtract the known part"
+      ]
+    }
+  ]
+}

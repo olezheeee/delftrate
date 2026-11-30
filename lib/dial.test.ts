@@ -2,22 +2,18 @@ import { describe, expect, it } from "vitest";
 import {
   EXTREME_COLOUR,
   TOP_COLOUR,
-  angleForValue,
   band,
   bandFor,
-  beamShape,
+  captionFor,
   classifyTouch,
   dialColour,
   entersZone,
   keyStep,
   snap,
   tapCounts,
-  valueFromPoint,
   zoneFor,
 } from "./dial";
 import { loadColour, teachColour } from "./calendar";
-
-const c = { x: 100, y: 100 };
 
 describe("snap", () => {
   it("rounds to the nearest half", () => {
@@ -28,44 +24,6 @@ describe("snap", () => {
   it("clamps", () => {
     expect(snap(-3)).toBe(0);
     expect(snap(12)).toBe(10);
-  });
-});
-
-describe("angleForValue", () => {
-  it("maps the ends and the middle", () => {
-    expect(angleForValue(0)).toBe(180);
-    expect(angleForValue(5)).toBe(270);
-    expect(angleForValue(10)).toBe(360);
-    expect(angleForValue(2.5)).toBe(225);
-  });
-  it("stays within 180..360", () => {
-    expect(angleForValue(-1)).toBe(180);
-    expect(angleForValue(99)).toBe(360);
-  });
-});
-
-describe("valueFromPoint", () => {
-  it("reads the arc", () => {
-    expect(valueFromPoint(c, { x: 20, y: 100 })).toBe(0);
-    expect(valueFromPoint(c, { x: 100, y: 20 })).toBe(5);
-    expect(valueFromPoint(c, { x: 180, y: 100 })).toBe(10);
-    expect(valueFromPoint(c, { x: 100 - 50, y: 100 - 50 })).toBe(2.5);
-    expect(valueFromPoint(c, { x: 150, y: 50 })).toBe(7.5);
-  });
-  it("snaps", () => {
-    const a = (v: number) => (angleForValue(v) * Math.PI) / 180;
-    const p = (v: number) => ({ x: 100 + 50 * Math.cos(a(v)), y: 100 + 50 * Math.sin(a(v)) });
-    expect(valueFromPoint(c, p(4.74))).toBe(4.5);
-    expect(valueFromPoint(c, p(4.76))).toBe(5);
-  });
-  it("sends points below the centre line to the nearer end", () => {
-    expect(valueFromPoint(c, { x: 40, y: 140 })).toBe(0);
-    expect(valueFromPoint(c, { x: 160, y: 140 })).toBe(10);
-    expect(valueFromPoint(c, { x: 99, y: 101 })).toBe(0);
-    expect(valueFromPoint(c, { x: 101, y: 101 })).toBe(10);
-  });
-  it("returns null at the centre", () => {
-    expect(valueFromPoint(c, c)).toBeNull();
   });
 });
 
@@ -114,18 +72,6 @@ describe("band", () => {
   });
 });
 
-describe("beamShape", () => {
-  it("grows with the value", () => {
-    const lo = beamShape(0);
-    const hi = beamShape(10);
-    expect(lo.halfWidth).toBeCloseTo(6);
-    expect(lo.opacity).toBeCloseTo(0.1);
-    expect(hi.halfWidth).toBeCloseTo(14);
-    expect(hi.opacity).toBeCloseTo(0.28);
-    expect(beamShape(5).halfWidth).toBeCloseTo(10);
-  });
-});
-
 describe("bandFor", () => {
   it("uses the quality words where higher is better", () => {
     expect(bandFor(9.5, "quality")).toBe("Excellent");
@@ -137,6 +83,31 @@ describe("bandFor", () => {
     expect(bandFor(5, "hardness")).toBe("Moderate");
     expect(bandFor(7, "hardness")).toBe("Hard");
     expect(bandFor(9.5, "hardness")).toBe("Very hard");
+  });
+});
+
+describe("captionFor", () => {
+  const ends = { low: "low line", high: "high line" };
+  it("uses the low line below 3 and the high line from 9, on both scales", () => {
+    for (const scale of ["quality", "hardness"] as const) {
+      expect(captionFor(0, scale, ends)).toBe("low line");
+      expect(captionFor(2.5, scale, ends)).toBe("low line");
+      expect(captionFor(3, scale, ends)).toBe(bandFor(3, scale));
+      expect(captionFor(8.5, scale, ends)).toBe(bandFor(8.5, scale));
+      expect(captionFor(9, scale, ends)).toBe("high line");
+      expect(captionFor(10, scale, ends)).toBe("high line");
+    }
+  });
+  it("keeps the words of the middle bands", () => {
+    expect(captionFor(4, "quality", ends)).toBe("Weak");
+    expect(captionFor(6, "quality", ends)).toBe("Fine");
+    expect(captionFor(7.5, "hardness", ends)).toBe("Hard");
+    expect(captionFor(5, "hardness", ends)).toBe("Moderate");
+  });
+  it("is bandFor without ends", () => {
+    for (const scale of ["quality", "hardness"] as const) {
+      for (let v = 0; v <= 10; v += 0.5) expect(captionFor(v, scale)).toBe(bandFor(v, scale));
+    }
   });
 });
 

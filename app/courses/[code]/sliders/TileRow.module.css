@@ -1,0 +1,16 @@
+/* Three to a row at every width: on a 320 px phone a cell is about 91 px wide, 73 px inside its
+   padding. */
+.row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto auto;
+  column-gap: var(--s-16);
+  row-gap: 0;
+  align-items: stretch;
+}
+
+@media (max-width: 520px) {
+  .row {
+    column-gap: var(--s-8);
+  }
+}

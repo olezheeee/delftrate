@@ -1,0 +1,26 @@
+{
+  "course": "AE2230-I",
+  "source": {
+    "name": "Treasure cave",
+    "title": "Flight & Orbital Mechanics",
+    "url": "https://aerotreasurecave.thinkific.com/",
+    "retrieved": "2026-11-29"
+  },
+  "groups": [
+    {
+      "kind": "notes",
+      "items": [
+        {
+          "title": "Summary - Flight Mechanics 2019-2020",
+          "url": "https://drive.google.com/file/d/1zoLE8_tv1lqsZE6FetiLDb2wF-0ivh4x/view",
+          "section": "Treasure cave"
+        },
+        {
+          "title": "Summary - Orbital Mechanics 2019-2020",
+          "url": "https://drive.google.com/file/d/1DSaukce1Og9LOfNaK3kS3ooQnmnlLvzy/view",
+          "section": "Treasure cave"
+        }
+      ]
+    }
+  ]
+}

@@ -52,11 +52,17 @@
     background 0.2s var(--ease),
     transform 0.2s var(--ease);
 }
-.booklet:hover,
-.booklet:focus-visible {
+/* Only a booklet that is a link answers to the pointer: the "No exam booklet" tile is not one. */
+a.booklet:hover,
+a.booklet:focus-visible {
   border-color: rgb(127 208 247 / 0.6);
   background: linear-gradient(180deg, rgb(127 208 247 / 0.18), rgb(127 208 247 / 0.06));
   transform: translateY(-2px);
+}
+.missing {
+  border-style: dashed;
+  background: none;
+  box-shadow: none;
 }
 .booklet b {
   font-size: 22px;
@@ -176,8 +182,8 @@
   .booklet {
     transition: none;
   }
-  .booklet:hover,
-  .booklet:focus-visible {
+  a.booklet:hover,
+  a.booklet:focus-visible {
     transform: none;
   }
 }

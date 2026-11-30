@@ -1,0 +1,41 @@
+{
+  "course": "AE2235-II",
+  "source": {
+    "name": "Treasure cave",
+    "title": "Signal Analysis and Telecommunication Principles",
+    "url": "https://aerotreasurecave.thinkific.com/",
+    "retrieved": "2026-11-29"
+  },
+  "groups": [
+    {
+      "kind": "solutions",
+      "items": [
+        {
+          "title": "Solution manual 2019-2020",
+          "url": "https://drive.google.com/file/d/1DnBHcjpUqd5ZXA9R_SfMlVxNYQnBrCHs/view",
+          "section": "Treasure cave"
+        }
+      ]
+    },
+    {
+      "kind": "notes",
+      "items": [
+        {
+          "title": "Summary I 2019-2020",
+          "url": "https://drive.google.com/file/d/1pB6pjZvPiP7I8O7En_HDlpG0RG4_PljW/view",
+          "section": "Treasure cave"
+        },
+        {
+          "title": "Summary II 2019-2020",
+          "url": "https://drive.google.com/file/d/1wWIvhm8Pl6xEK15KnWOa9h7BTjtzqgyC/view",
+          "section": "Treasure cave"
+        },
+        {
+          "title": "Summary III 2019-2020",
+          "url": "https://drive.google.com/file/d/1NXRmasDN-IsH9wfTrL04pJT5_s6I5R4Y/view",
+          "section": "Treasure cave"
+        }
+      ]
+    }
+  ]
+}

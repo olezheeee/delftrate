@@ -15,7 +15,12 @@
   border-radius: 4px;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-hand), "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+  /* Shantell Sans is loaded with the latin subset only: Greek letters and the signs of
+     mathematics (∫ Σ ∂ √ ∞ ≤ →) come from its fallback (Arial, set by next/font) or, for the
+     signs Arial lacks (∬ ∮), from the first of the mathematical fonts at the end. */
+  font-family:
+    var(--font-hand), "Segoe Print", "Bradley Hand", "Comic Sans MS", "STIX Two Math", "Cambria Math",
+    "Apple Symbols", "Segoe UI Symbol", "Noto Sans Math", "DejaVu Sans", cursive;
   font-size: 18px;
   line-height: 1.6;
   font-variation-settings: "INFM" 40;
@@ -24,6 +29,23 @@
   margin: 0;
   max-width: 62ch;
 }
+/* A subscript or superscript must not push the lines apart: no line-height of its own, so
+   that the line box stays as it is, and a size that stays readable on paper. */
+.sheet sub,
+.sheet sup {
+  font-size: 0.72em;
+  line-height: 0;
+  /* Keeps the raised and lowered letters off the lines above and below. */
+  position: relative;
+  vertical-align: baseline;
+}
+.sheet sub {
+  top: 0.28em;
+}
+.sheet sup {
+  top: -0.45em;
+}
+
 .sheet p + p {
   margin-top: 0.7em;
 }
@@ -574,6 +596,11 @@
 
 /* ---- On paper ---- */
 @media print {
+  .sheet sub,
+  .sheet sup {
+    /* In black on white a small letter needs a little more room to stay legible. */
+    font-size: 0.75em;
+  }
   .sheet {
     max-width: none;
     padding: 0;

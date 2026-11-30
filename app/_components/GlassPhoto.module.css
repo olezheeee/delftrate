@@ -26,3 +26,9 @@
     display: none;
   }
 }
+/* On paper the page is white with black text (globals.css); a dark photo would sit behind it. */
+@media print {
+  .photo {
+    display: none;
+  }
+}
