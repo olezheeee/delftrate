@@ -48,6 +48,41 @@ describe("validateCourseFiles", () => {
     ]);
   });
 
+  it("keeps an optional firstCohort and rejects a bad one", () => {
+    const ok = check(file([course({ firstCohort: 2026 })]));
+    expect(ok.errors).toEqual([]);
+    expect(ok.courses[0].firstCohort).toBe(2026);
+    for (const bad of [1999, 2101, 2026.5, "2026", null]) {
+      expect(check(file([course({ firstCohort: bad })])).errors.join()).toMatch(/firstCohort must be a whole year/);
+    }
+  });
+
+  it("keeps an optional previously with firstCohort and rejects bad ones", () => {
+    const prev = { code: "CSE2310", year: 2, quarters: [3, 2] };
+    const ok = check(file([course({ firstCohort: 2026, previously: prev })]));
+    expect(ok.errors).toEqual([]);
+    expect(ok.courses[0].previously).toEqual({ code: "CSE2310", year: 2, quarters: [2, 3] });
+    expect(check(file([course({ previously: prev })])).errors.join()).toMatch(/only be used together with firstCohort/);
+    const bad = (previously: unknown) => check(file([course({ firstCohort: 2026, previously })])).errors.join();
+    expect(bad("CSE2310")).toMatch(/previously must be an object/);
+    expect(bad({ ...prev, code: "cse2310" })).toMatch(/previously.code/);
+    expect(bad({ ...prev, year: 4 })).toMatch(/previously.year/);
+    expect(bad({ ...prev, quarters: [] })).toMatch(/previously.quarters must be a non-empty/);
+    expect(bad({ ...prev, quarters: [2, 2] })).toMatch(/previously.quarters must not contain duplicates/);
+    expect(bad({ ...prev, extra: 1 })).toMatch(/previously: unknown key "extra"/);
+  });
+
+  it("lets only an elective have no quarters", () => {
+    const ok = check(file([course({ elective: true, quarters: [] })]));
+    expect(ok.errors).toEqual([]);
+    expect(ok.courses[0]).toMatchObject({ elective: true, quarters: [] });
+    expect(check(file([course({ quarters: [] })])).errors.join()).toMatch(/quarters must be a non-empty/);
+    expect(check(file([course({ elective: false, quarters: [] })])).errors.join()).toMatch(/quarters must be a non-empty/);
+    expect(check(file([course({ elective: "yes" })])).errors.join()).toMatch(/elective must be true or false/);
+    // false is the same as absent.
+    expect(check(file([course({ elective: false })])).courses[0]).not.toHaveProperty("elective");
+  });
+
   it("accepts an empty courses array", () => {
     expect(check(file([]))).toEqual({ courses: [], errors: [] });
   });
@@ -147,6 +182,13 @@ describe("validateCourseFiles", () => {
     );
     expect(check(file([course({ professors: [3] })])).errors.join()).toMatch(
       /professors\[0\]/,
+    );
+  });
+
+  it("allows no professors only for an elective", () => {
+    expect(check(file([course({ elective: true, professors: [] })])).errors).toEqual([]);
+    expect(check(file([course({ professors: [] })])).errors.join()).toMatch(
+      /professors must be a non-empty array/,
     );
   });
 

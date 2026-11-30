@@ -1,7 +1,10 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/app/ui/form";
+import { SCORES_TAG } from "@/lib/calendar-scores";
+import { TOTALS_TAG } from "@/lib/site-totals";
 import { requireUser } from "@/lib/auth/session";
 import { validateProfile } from "@/lib/auth/validation";
 import { createClient } from "@/lib/supabase/server";
@@ -27,4 +30,33 @@ export async function completeProfile(_previous: FormState, formData: FormData):
     return { error: "Your profile could not be saved. Please try again in a moment.", values };
   }
   redirect("/account");
+}
+
+// Deletes the signed-in user's account and every rating they gave (the database does this in
+// delete_own_account()). The typed confirmation is checked here again, not only in the form.
+export async function deleteAccount(_previous: FormState, formData: FormData): Promise<FormState> {
+  await requireUser();
+  if (formData.get("confirmation") !== "delete") {
+    return { error: "Type delete to confirm." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_own_account");
+  if (error) {
+    // Only the two refusals that delete_own_account() raises itself are shown. Any other
+    // error (including other 42501 errors, such as a permission denied) is ours to hide.
+    console.error("delete_own_account failed", error);
+    const known =
+      error.message.startsWith("Sign in to delete") || error.message.startsWith("You are the last admin");
+    return {
+      error: known ? error.message : "Your account could not be deleted. Please try again in a moment.",
+    };
+  }
+
+  // The calendar and the top bar read cached public numbers: expire them so they drop the votes.
+  updateTag(SCORES_TAG);
+  updateTag(TOTALS_TAG);
+  // The account is gone; this only clears the session cookies of this browser.
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/");
 }

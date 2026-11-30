@@ -45,7 +45,7 @@ async function readCourses(): Promise<CalendarCourse[]> {
 
   const { data, error, count } = await createPublicClient()
     .from("courses")
-    .select("code, name, programme_id, year, quarters", { count: "exact" })
+    .select("code, name, programme_id, year, quarters, is_elective", { count: "exact" })
     .order("code");
   if (error) throw new Error(`The courses could not be read: ${error.message}`);
   // The API hands out a limited number of rows per request (1000 unless changed). A list
@@ -59,6 +59,7 @@ async function readCourses(): Promise<CalendarCourse[]> {
     programme: row.programme_id,
     year: row.year,
     quarters: row.quarters,
+    elective: row.is_elective,
   }));
 }
 

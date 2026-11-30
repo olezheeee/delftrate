@@ -13,12 +13,15 @@ export default function RegisterPage() {
         Create your <em>account.</em>
       </h1>
       <p className={styles.lead}>
-        Start with your email address. We send it a code, and with the code you choose your
-        password, programme and year.
+        Start with your TU Delft student email address, ending in @student.tudelft.nl. We send it a
+        code, and with the code you choose your password, programme and year.
       </p>
       <RegisterForm />
       <p className={styles.footer}>
         Already have an account? <Link href="/login">Log in</Link>
+      </p>
+      <p className={styles.footer}>
+        What we store and why: see our <Link href="/privacy">privacy statement</Link>.
       </p>
     </>
   );

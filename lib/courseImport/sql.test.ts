@@ -80,7 +80,7 @@ describe("course import SQL", () => {
          where c.code = 'T1' and p.name = 'Ada'`,
       )).rows[0];
     const { c, p } = await ids();
-    const student = await createUser(db, { programme: "CSE" });
+    const student = await createUser(db, { programme: "CSE", year: 2 });
     await as(db, student, (tx) =>
       tx.query("select public.submit_rating($1, $2, 6, 6, 6, 6, 6, 6)", [c, p]),
     );
@@ -100,6 +100,50 @@ describe("course import SQL", () => {
       [c, p],
     );
     expect(ratings.rows[0].n).toBe(1);
+  });
+
+  it("writes firstCohort, null when absent, and updates it", async () => {
+    db = await createTestDatabase();
+    await run([course("F1", ["Ada"], { firstCohort: 2026 }), course("F2", ["Ada"])]);
+    const read = async () =>
+      (await db.query<{ code: string; first_cohort: number | null }>(
+        "select code, first_cohort from public.courses where code in ('F1', 'F2') order by code",
+      )).rows;
+    expect(await read()).toEqual([
+      { code: "F1", first_cohort: 2026 },
+      { code: "F2", first_cohort: null },
+    ]);
+    await run([course("F1", ["Ada"]), course("F2", ["Ada"], { firstCohort: 2025 })]);
+    expect(await read()).toEqual([
+      { code: "F1", first_cohort: null },
+      { code: "F2", first_cohort: 2025 },
+    ]);
+  });
+
+  it("writes previously and elective, null/false when absent, and updates them", async () => {
+    db = await createTestDatabase();
+    const previously = { code: "CSE2310", year: 2, quarters: [2] };
+    await run([
+      course("P1", ["Ada"], { firstCohort: 2026, previously }),
+      course("P2", ["Ada"], { elective: true, quarters: [] }),
+    ]);
+    const read = async () =>
+      (await db.query(
+        `select code, previous_code, previous_year, previous_quarters, is_elective
+         from public.courses where code in ('P1', 'P2') order by code`,
+      )).rows;
+    expect(await read()).toEqual([
+      { code: "P1", previous_code: "CSE2310", previous_year: 2, previous_quarters: [2], is_elective: false },
+      { code: "P2", previous_code: null, previous_year: null, previous_quarters: null, is_elective: true },
+    ]);
+    await run([
+      course("P1", ["Ada"], { firstCohort: 2026, previously: { ...previously, quarters: [1, 2] } }),
+      course("P2", ["Ada"]),
+    ]);
+    expect(await read()).toEqual([
+      { code: "P1", previous_code: "CSE2310", previous_year: 2, previous_quarters: [1, 2], is_elective: false },
+      { code: "P2", previous_code: null, previous_year: null, previous_quarters: null, is_elective: false },
+    ]);
   });
 
   it("reuses existing professors and leaves other seed data alone", async () => {
