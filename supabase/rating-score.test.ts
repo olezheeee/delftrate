@@ -39,10 +39,15 @@ function rate(userId: string, professor: string, values: number[]) {
 // Gives one block (the subject, or one professor) `count` votes of `value` on every criterion.
 async function giveVotes(professor: string | null, count: number, value: number) {
   for (const criterion of professor ? PROFESSOR : SUBJECT) {
+    // set_manual_votes wants the count the admin's editor showed, so it is read first.
+    const { rows: found } = await db.query<{ count: number }>(
+      "select count from public.manual_votes where course_id = $1 and professor_id is not distinct from $2 and criterion = $3 and value = $4",
+      [cse, professor, criterion, value],
+    );
     await rows(
       admin,
-      "select public.set_manual_votes(p_course_id => $1, p_professor_id => $2, p_criterion => $3, p_value => $4, p_count => $5)",
-      [cse, professor, criterion, value, count],
+      "select public.set_manual_votes(p_course_id => $1, p_professor_id => $2, p_criterion => $3, p_value => $4, p_expected_count => $5, p_count => $6)",
+      [cse, professor, criterion, value, found[0]?.count ?? 0, count],
     );
   }
 }
