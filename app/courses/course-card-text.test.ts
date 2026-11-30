@@ -56,15 +56,19 @@ describe("course card text", () => {
     );
   });
   it("says in words what the card shows as a question mark", () => {
+    const label = cardLabel(entry(null, "Dr. Jansen", null, { teach: 7 }));
+    expect(label).toMatch(/professor 7\.0, not enough votes yet for subject load$/);
+    expect(label).not.toContain("?");
+  });
+  it("says \"not enough votes yet\" once when no number has enough votes", () => {
     const label = cardLabel(entry(null, "Dr. Jansen"));
-    expect(label).toMatch(/not enough votes yet for subject load and professor$/);
+    expect(label).toBe("Calculus, CSE1200, CSE year 1, Dr. Jansen, not enough votes yet, 42 votes");
     expect(label).not.toContain("?");
   });
   it("names the professor a search found", () => {
     const found = { name: "Dr. Bakker" } as SheetProfessor;
     expect(cardLabel(entry(null, "Dr. Jansen"), found)).toBe(
-      "Calculus, CSE1200, CSE year 1, Dr. Jansen, also taught by Dr. Bakker, not enough votes yet, 42 votes, " +
-        "not enough votes yet for subject load and professor",
+      "Calculus, CSE1200, CSE year 1, Dr. Jansen, also taught by Dr. Bakker, not enough votes yet, 42 votes",
     );
   });
   it("tells a course without a professor apart from one with too few votes", () => {

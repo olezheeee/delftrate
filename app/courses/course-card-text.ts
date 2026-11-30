@@ -67,7 +67,11 @@ export function cardLabel(entry: CourseListEntry, matched: SheetProfessor | null
     if (teach !== null && teach !== undefined) parts.push(`professor ${teach.toFixed(1)}`);
     else missing.push("professor");
   }
-  if (missing.length > 0) parts.push(`not enough votes yet for ${missing.join(" and ")}`);
+  // When the score already says "not enough votes yet" and none of the numbers has enough
+  // either, listing them would only say it twice. With some of them shown, the list tells
+  // which ones are still waiting.
+  const saidAlready = entry.score === null && entry.professor !== null && missing.length === 2;
+  if (missing.length > 0 && !saidAlready) parts.push(`not enough votes yet for ${missing.join(" and ")}`);
   return parts.join(", ");
 }
 

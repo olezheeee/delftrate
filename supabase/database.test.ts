@@ -1650,7 +1650,7 @@ describe("the seed data", () => {
     CSE1001: { professor: "Dr. Marijke van Houten", load: "7.4", teach: "9.2", score: "5.4", verdict: "Smooth ride" },
     CSE1002: { professor: "Prof. Ravi Menon", load: "8.0", teach: "8.8", score: "5.6", verdict: "Hard, but well taught" },
     CSE2001: null, // subject one vote short on interest
-    CSE2002: null, // only professor has 3 votes
+    CSE2002: null, // only professor has 4 votes
     AE2001: { professor: "Dr. Anouk Dekkers", load: "8.1", teach: "9.0", score: "5.6", verdict: "Hard, but well taught" },
     // The better rated professor is hidden, so the visible one is used.
     AE3001: { professor: "Prof. Tomasz Wieliczko", load: "9.3", teach: "6.8", score: "6.9", verdict: "Brace yourself" },
@@ -1772,8 +1772,74 @@ describe("the seed data", () => {
     await taken.close();
   });
 
+  it("reaches its target averages exactly, with the short examples one vote short", async () => {
+    const { rows } = await seeded.query<Row>(
+      `select s.difficulty::float8 as difficulty, s.exam_level::float8 as exam_level, s.interest::float8 as interest,
+              s.difficulty_votes, s.exam_level_votes, s.interest_votes
+       from private.subject_stats s join public.courses c on c.id = s.course_id where c.code = 'CSE2001'`,
+    );
+    expect(rows).toEqual([
+      { difficulty: 8, exam_level: 7.8, interest: 8, difficulty_votes: 5, exam_level_votes: 5, interest_votes: 4 },
+    ]);
+    const haddadi = await seeded.query<Row>(
+      `select p.engagement::float8 as engagement, p.understanding::float8 as understanding,
+              p.approachability::float8 as approachability, p.engagement_votes, p.understanding_votes,
+              p.approachability_votes
+       from private.professor_stats p join public.courses c on c.id = p.course_id where c.code = 'CSE2002'`,
+    );
+    expect(haddadi.rows).toEqual([
+      {
+        engagement: 9.5,
+        understanding: 9.5,
+        approachability: 9.5,
+        engagement_votes: 4,
+        understanding_votes: 4,
+        approachability_votes: 4,
+      },
+    ]);
+  });
+
+  it("sets the example votes back to its own numbers when loaded over an older seed", async () => {
+    const older = await createTestDatabase({ seed: true });
+    // The counts of the seed from before the minimum dropped to 5 (CSE2001 with 10, 10 and
+    // 9 votes, Haddadi with 6), and a value the split no longer uses.
+    await older.exec(`
+      delete from public.manual_votes
+      where course_id = '00000000-0000-4000-a000-000000000203' and professor_id is null;
+      delete from public.manual_votes
+      where professor_id = '00000000-0000-4000-a000-000000000108';
+      insert into public.manual_votes (course_id, professor_id, criterion, value, count) values
+        ('00000000-0000-4000-a000-000000000203', null, 'difficulty', 8, 10),
+        ('00000000-0000-4000-a000-000000000203', null, 'difficulty', 3, 2),
+        ('00000000-0000-4000-a000-000000000203', null, 'exam_level', 7, 3),
+        ('00000000-0000-4000-a000-000000000203', null, 'exam_level', 8, 7),
+        ('00000000-0000-4000-a000-000000000203', null, 'interest', 8, 9),
+        ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'engagement', 9, 3),
+        ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'engagement', 10, 3),
+        ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'understanding', 9, 3),
+        ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'understanding', 10, 3),
+        ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'approachability', 9, 3),
+        ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'approachability', 10, 3);
+    `);
+    const votes = (db: PGlite) =>
+      db
+        .query<Row>(
+          `select c.code, m.criterion, m.value, m.count from public.manual_votes m
+           join public.courses c on c.id = m.course_id order by c.code, m.criterion, m.value, m.professor_id`,
+        )
+        .then((r) => r.rows);
+
+    await older.exec(readFileSync(join(import.meta.dirname, "seed.sql"), "utf8"));
+    expect(await votes(older)).toEqual(await votes(seeded));
+    const rated = await as(older, null, (tx) =>
+      tx.query<Row>("select code from public.calendar_scores() where score is not null order by code"),
+    );
+    expect(rated.rows.map((row) => row.code)).toEqual(["AE2001", "AE3001", "CSE1001", "CSE1002"]);
+    await older.close();
+  });
+
   it("can be loaded twice without adding anything", async () => {
-    const count = () => seeded.query<Row>("select (select count(*) from public.manual_votes)::int as votes, (select count(*) from public.courses)::int as courses, (select count(*) from public.course_professors)::int as links");
+    const count = () => seeded.query<Row>("select (select count(*) from public.manual_votes)::int as votes, (select count(*) from public.courses)::int as courses, (select count(*) from public.course_professors)::int as links, (select count(*) from public.manual_vote_changes)::int as logged");
     const before = (await count()).rows;
     await seeded.exec(readFileSync(join(import.meta.dirname, "seed.sql"), "utf8"));
     expect((await count()).rows).toEqual(before);
