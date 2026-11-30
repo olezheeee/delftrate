@@ -7,20 +7,15 @@ import styles from "./page.module.css";
 export const metadata: Metadata = { title: "Privacy — DelftRate" };
 
 // The region of the Supabase project (production is in Frankfurt, see SETUP.md).
-const SUPABASE_REGION = "EU, Frankfurt (Germany)";
+const SUPABASE_REGION = "Frankfurt, Germany (European Union).";
 
-// PLACEHOLDERS: the two texts below are not known yet and must be replaced before launch. They
-// are shown in the page on purpose, so nobody can miss them.
-const PLACEHOLDERS = {
-  mailRegion: "[PLACEHOLDER: where the email provider processes the data]",
-  contact: "[PLACEHOLDER: contact address]",
-};
+// The region where Resend processes the data.
+const RESEND_REGION = "Ireland (European Union).";
+
+// Where people send questions and requests about their data.
+const CONTACT_EMAIL = "o.fishman@student.tudelft.nl";
 
 const LAST_UPDATED = "30 November 2026";
-
-function Placeholder({ children }: { children: string }) {
-  return <span className={styles.placeholder}>{children}</span>;
-}
 
 // Static page: it reads no data and needs no sign-in.
 export default function PrivacyPage() {
@@ -95,8 +90,7 @@ export default function PrivacyPage() {
             Supabase, for the database and sign-in. Region: {SUPABASE_REGION}
           </li>
           <li>
-            Resend, the email provider that sends the verification codes. Region:{" "}
-            <Placeholder>{PLACEHOLDERS.mailRegion}</Placeholder>
+            Resend, the email provider that sends the verification codes. Region: {RESEND_REGION}
           </li>
           <li>
             Vercel, which hosts the site. It receives every request to the site, including your
@@ -123,7 +117,7 @@ export default function PrivacyPage() {
         <h2>Your rights and contact</h2>
         <p>
           You can ask what we store about you, and ask us to correct or delete it. Contact:{" "}
-          <Placeholder>{PLACEHOLDERS.contact}</Placeholder>
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
         </p>
       </main>
       <SiteFooter />
