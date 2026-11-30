@@ -36,8 +36,9 @@ export function rateStates(input: {
 }): RateStates {
   const states: RateStates = {};
   for (const course of input.courses) {
-    // Only the student's own programme glows; electives are rated from their pop-up.
-    if (course.programme !== input.student.programme || course.elective) continue;
+    // Only the student's own programme glows. Electives get a state too: the old calendar
+    // draws some of them as normal tiles (Computer Graphics, Big Data Processing).
+    if (course.programme !== input.student.programme) continue;
     const lockArgs = {
       userProgramme: input.student.programme,
       courseProgramme: course.programme,
