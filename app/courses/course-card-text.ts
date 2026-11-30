@@ -13,9 +13,9 @@ export const VERDICT_COLOURS: Record<Verdict, string> = {
   "manageable-solo": "#f2b46a",
 };
 
-// One decimal, or a dash for a missing number.
+// One decimal, or a question mark for a number that has too few votes so far.
 export function oneDecimal(value: number | null | undefined): string {
-  return value === null || value === undefined ? "–" : value.toFixed(1);
+  return value === null || value === undefined ? "?" : value.toFixed(1);
 }
 
 export function votesText(votes: number): string {
@@ -56,10 +56,22 @@ export function cardLabel(entry: CourseListEntry, matched: SheetProfessor | null
     rating,
     votesText(entry.votes),
   ];
+  // A number the card shows as "?" is said in words. Without a professor the card shows a
+  // dash for the professor's score, and the label has nothing to add.
+  const missing: string[] = [];
   const load = entry.sheet.subject.load;
   if (load !== null) parts.push(`subject load ${load.toFixed(1)}`);
-  const teach = entry.professor?.teach;
-  if (teach !== null && teach !== undefined) parts.push(`professor ${teach.toFixed(1)}`);
+  else missing.push("subject load");
+  if (entry.professor) {
+    const teach = entry.professor.teach;
+    if (teach !== null && teach !== undefined) parts.push(`professor ${teach.toFixed(1)}`);
+    else missing.push("professor");
+  }
+  // When the score already says "not enough votes yet" and none of the numbers has enough
+  // either, listing them would only say it twice. With some of them shown, the list tells
+  // which ones are still waiting.
+  const saidAlready = entry.score === null && entry.professor !== null && missing.length === 2;
+  if (missing.length > 0 && !saidAlready) parts.push(`not enough votes yet for ${missing.join(" and ")}`);
   return parts.join(", ");
 }
 

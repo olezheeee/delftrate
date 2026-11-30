@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
+import { amsterdamDayOf } from "@/lib/academic-year";
 import { requireProfile } from "@/lib/auth/session";
 import { withStartProfessor } from "@/lib/course-sheet";
 import { getCourseSheet, getOwnRating } from "@/lib/course-sheet-data";
@@ -10,6 +12,7 @@ import { papersNoun } from "@/lib/resources";
 import { getCourseMaterial } from "@/lib/resources-data";
 import { CourseCard } from "./CourseCard";
 import { GlassPhoto } from "@/app/_components/GlassPhoto";
+import { SiteFooter } from "@/app/_components/SiteFooter";
 import styles from "./CourseCard.module.css";
 
 export const metadata: Metadata = { title: "Course — DelftRate" };
@@ -28,6 +31,7 @@ export default function CoursePage({ params, searchParams }: PageProps<"/courses
       <Suspense fallback={<div className={styles.skeleton} aria-hidden="true" />}>
         <Course params={params} searchParams={searchParams} />
       </Suspense>
+      <SiteFooter />
     </div>
   );
 }
@@ -61,9 +65,17 @@ async function Course({
     getCourseMaterial(found.course.code),
     getOwnRating(found.course.id, user.id),
   ]);
+  // Today's date differs per request, so it is read after the request is known.
+  await connection();
   const lock = ratingLock({
     userProgramme: profile.programme_id,
     courseProgramme: found.course.programme,
+    courseYear: found.course.year,
+    courseQuarters: found.course.quarters,
+    courseFirstCohort: found.course.firstCohort,
+    coursePrevious: found.course.previous,
+    studentYear: profile.year,
+    today: amsterdamDayOf(new Date()),
     professorCount: found.sheet.professors.length,
   });
   return (
@@ -72,6 +84,7 @@ async function Course({
       sheet={withStartProfessor(found.sheet, professor)}
       ranks={found.ranks}
       details={found.details}
+      parts={found.parts}
       ownRating={ownRating}
       lock={lock}
       resources={material.resources}

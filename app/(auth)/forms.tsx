@@ -70,10 +70,9 @@ function ResendHint() {
   );
 }
 
-export function CompleteRegistrationForm() {
+export function CompleteRegistrationForm({ initialEmail = "" }: { initialEmail?: string }) {
   const [state, action] = useActionState(completeRegistration, EMPTY);
-  const fromAddress = useSearchParams().get("email");
-  const email = state.values?.email ?? fromAddress ?? "";
+  const email = state.values?.email ?? initialEmail;
   return (
     <form action={action} className={styles.form}>
       <Messages state={state} />
@@ -159,10 +158,9 @@ export function ForgotPasswordForm() {
   );
 }
 
-export function ResetPasswordForm() {
+export function ResetPasswordForm({ initialEmail = "" }: { initialEmail?: string }) {
   const [state, action] = useActionState(resetPassword, EMPTY);
-  const fromAddress = useSearchParams().get("email");
-  const email = state.values?.email ?? fromAddress ?? "";
+  const email = state.values?.email ?? initialEmail;
   return (
     <form action={action} className={styles.form}>
       <Messages state={state} />

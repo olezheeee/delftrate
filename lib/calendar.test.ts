@@ -7,6 +7,10 @@ import {
   teachColour,
   moduleCode,
   parseChoice,
+  partNumbers,
+  partScoreKey,
+  ratingText,
+  tenth,
   type CalendarCourse,
 } from "./calendar";
 import { safeNextPath } from "./auth/routes";
@@ -64,7 +68,27 @@ describe("the layout of the calendar", () => {
 
   it("leaves out a course without quarters", () => {
     expect(shape([course("NONE", []), course("A", [2])])).toEqual({ rows: 1, blocks: ["A 0/1 1x1"] });
-    expect(layoutCalendar([])).toEqual({ rows: 0, blocks: [] });
+    expect(layoutCalendar([])).toEqual({ rows: 0, blocks: [], electives: [] });
+  });
+
+  it("keeps electives out of the blocks and lists them by name", () => {
+    const elective = (code: string, name: string, quarters: number[]) => ({
+      ...course(code, quarters),
+      name,
+      elective: true,
+    });
+    const layout = layoutCalendar([
+      elective("E2", "Zebra", [1]),
+      course("A", [2]),
+      elective("E1", "Apple", []),
+    ]);
+    expect(layout.blocks.map((b) => b.item.code)).toEqual(["A"]);
+    expect(layout.electives.map((c) => c.code)).toEqual(["E1", "E2"]);
+    expect(layoutCalendar([elective("E1", "Apple", [])])).toEqual({
+      rows: 0,
+      blocks: [],
+      electives: [expect.objectContaining({ code: "E1" })],
+    });
   });
 
   it("draws the courses of one module together", () => {
@@ -82,13 +106,91 @@ describe("the layout of the calendar", () => {
     expect(module.isModule).toBe(true);
     // Inside the module the columns start at its own first quarter. Aerodynamics I has
     // quarter 1 to itself and fills both rows.
-    expect(module.courses.map((c) => `${c.item.code} ${c.row}/${c.column} ${c.span}x${c.height}`)).toEqual([
+    expect(module.tiles.map((c) => `${c.item.course.code} ${c.row}/${c.column} ${c.span}x${c.height}`)).toEqual([
       "AE2130-I 0/0 1x2",
       "AE2130-II 0/1 1x1",
       "AE2130-III 1/1 1x1",
     ]);
     expect(single.isModule).toBe(false);
-    expect(single.courses).toHaveLength(1);
+    expect(single.tiles).toHaveLength(1);
+    expect(single.tiles[0].item.part).toBeNull();
+  });
+
+  it("draws the parts of a course in their own quarters, kept in the module block", () => {
+    const ae1110i: CalendarCourse = {
+      ...course("AE1110-I", [1]),
+      parts: [
+        { name: "General", quarter: 1 },
+        { name: "Aerodynamics", quarter: 1 },
+        { name: "Flight mechanics", quarter: 1 },
+      ],
+    };
+    const layout = layoutCalendar([course("AE1110-II", [2]), ae1110i]);
+    expect(layout.blocks.map((b) => `${b.item.code} ${b.row}/${b.column} ${b.span}x${b.height}`)).toEqual([
+      "AE1110 0/0 2x1",
+    ]);
+    const block = layout.blocks[0].item;
+    expect(block.isModule).toBe(true);
+    // Three parts stack in quarter 1; AE1110-II takes the top row of quarter 2 and then
+    // grows down into the free rows, like any course next to a taller neighbour.
+    expect(
+      block.tiles.map((t) => `${t.item.course.code} ${t.item.part?.name ?? "-"} ${t.row}/${t.column} ${t.span}x${t.height}`),
+    ).toEqual([
+      "AE1110-I General 0/0 1x1",
+      "AE1110-I Aerodynamics 1/0 1x1",
+      "AE1110-I Flight mechanics 2/0 1x1",
+      "AE1110-II - 0/1 1x3",
+    ]);
+  });
+
+  it("makes a block of a single course whose parts are in different quarters", () => {
+    const physics: CalendarCourse = {
+      ...course("AE1241", [3, 4]),
+      parts: [
+        { name: "Physics 1", quarter: 3 },
+        { name: "Physics 2", quarter: 4 },
+      ],
+    };
+    const layout = layoutCalendar([physics]);
+    expect(layout.blocks).toHaveLength(1);
+    const block = layout.blocks[0].item;
+    expect(block.code).toBe("AE1241");
+    expect(block.isModule).toBe(true);
+    expect(block.tiles.map((t) => `${t.item.part?.name} ${t.row}/${t.column} ${t.span}x${t.height}`)).toEqual([
+      "Physics 1 0/0 1x1",
+      "Physics 2 0/1 1x1",
+    ]);
+  });
+
+  it("titles a block of one course's parts with the course's own code", () => {
+    const ae1110i: CalendarCourse = {
+      ...course("AE1110-I", [1]),
+      parts: [
+        { name: "General", quarter: 1 },
+        { name: "Aerodynamics", quarter: 1 },
+        { name: "Flight mechanics", quarter: 1 },
+      ],
+    };
+    const block = layoutCalendar([ae1110i]).blocks[0].item;
+    expect(block.code).toBe("AE1110-I");
+    // Still drawn as a block of several tiles.
+    expect(block.isModule).toBe(true);
+    expect(block.tiles).toHaveLength(3);
+  });
+
+  it("draws a course with a single part as the whole course", () => {
+    const one = { ...course("AE1110-I", [1, 2]), parts: [{ name: "General", quarter: 2 }] };
+    expect(shape([one])).toEqual(shape([course("AE1110-I", [1, 2])]));
+    const block = layoutCalendar([one]).blocks[0].item;
+    expect(block.isModule).toBe(false);
+    expect(block.tiles[0].item.part).toBeNull();
+    expect(block.tiles[0].span).toBe(2);
+  });
+
+  it("treats a course with an empty list of parts like one without", () => {
+    const empty = { ...course("AE9", [2, 3]), parts: [] };
+    expect(shape([empty])).toEqual(shape([course("AE9", [2, 3])]));
+    expect(layoutCalendar([empty]).blocks[0].item.tiles[0].item.part).toBeNull();
   });
 
   it("only groups on a Roman numeral, and never a course on its own", () => {
@@ -159,6 +261,150 @@ describe("the colour of a subject's load", () => {
     expect(teachColour(8)).toBe(loadColour(5));
     expect(teachColour(10)).toBe(teachColour(9));
     expect(teachColour(0)).toBe(teachColour(4));
+  });
+});
+
+describe("the numbers of a part's tile", () => {
+  const course = { score: 5, load: 6, teach: 7 };
+
+  it("are the course's while the part has no load of its own", () => {
+    expect(partNumbers(course, undefined)).toEqual({ ...course, borrowed: true });
+    // The part's own lecturer counts, the load and score stay the course's.
+    expect(partNumbers(course, { score: null, load: null, teach: 9 })).toEqual({
+      score: 5,
+      load: 6,
+      teach: 9,
+      borrowed: true,
+    });
+  });
+
+  it("are all the part's own once it has a load", () => {
+    expect(partNumbers(course, { score: null, load: 4, teach: null })).toEqual({
+      score: null,
+      load: 4,
+      teach: null,
+      borrowed: false,
+    });
+    expect(partNumbers(undefined, { score: 3, load: 4, teach: 5 })).toEqual({ score: 3, load: 4, teach: 5, borrowed: false });
+  });
+
+  it("borrow nothing from a course without a load or score", () => {
+    expect(partNumbers(undefined, undefined)).toEqual({ score: null, load: null, teach: null, borrowed: false });
+    expect(partNumbers({ score: null, load: null, teach: 7 }, undefined)).toEqual({
+      score: null,
+      load: null,
+      teach: 7,
+      borrowed: false,
+    });
+  });
+});
+
+describe("a part's tile without a professor to wait for", () => {
+  const none = { score: null, load: null, teach: null, noProfessor: true };
+
+  it("has none while it borrows, when neither the part nor the course has one", () => {
+    expect(partNumbers({ ...none, load: 6 }, none)).toEqual({ ...none, load: 6, borrowed: true });
+    expect(partNumbers(none, none)).toEqual({ ...none, borrowed: false });
+  });
+
+  it("still waits for votes while it borrows from a course that has a professor", () => {
+    expect(partNumbers({ score: null, load: 6, teach: null }, none)).toEqual({
+      score: null,
+      load: 6,
+      teach: null,
+      borrowed: true,
+    });
+    // A part is not listed while its lecturer, and so its course, has one.
+    expect(partNumbers(none, undefined)).toEqual({ score: null, load: null, teach: null, borrowed: false });
+  });
+
+  it("has none once it has its own load and no lecturer, as it then borrows no teaching value", () => {
+    expect(partNumbers({ score: 5, load: 6, teach: 7 }, { ...none, load: 4 })).toEqual({
+      ...none,
+      load: 4,
+      borrowed: false,
+    });
+  });
+});
+
+describe("how a number is written", () => {
+  it("has one decimal, and a full 10 has none", () => {
+    expect(tenth(7)).toBe("7.0");
+    expect(tenth(5.44)).toBe("5.4");
+    expect(tenth(10)).toBe("10");
+    expect(tenth(9.96)).toBe("10");
+  });
+});
+
+describe("the text a screen reader gets for a tile's numbers", () => {
+  it("says there are not enough votes when nothing is shown", () => {
+    expect(ratingText({ score: null, load: null, teach: null })).toBe("not enough votes yet");
+    expect(ratingText({ score: null, load: null, teach: null, borrowed: false })).toBe("not enough votes yet");
+  });
+
+  it("names all three numbers, with 10 written as in the circles", () => {
+    expect(ratingText({ score: 5.44, load: 10, teach: 8, borrowed: false })).toBe(
+      "difficulty 5.4, subject load 10, professor 8.0 out of 10",
+    );
+    // A course tile has no borrowed flag.
+    expect(ratingText({ score: 5, load: 6, teach: 7 })).toBe("difficulty 5.0, subject load 6.0, professor 7.0 out of 10");
+  });
+
+  it("says which numbers are missing", () => {
+    expect(ratingText({ score: null, load: 7, teach: null, borrowed: false })).toBe(
+      "subject load 7.0 out of 10, not enough votes yet for difficulty and professor",
+    );
+  });
+
+  it("says once that a part shows its whole course, and still names what is missing", () => {
+    const text = ratingText({ score: 5, load: 6, teach: null, borrowed: true });
+    expect(text).toBe(
+      "difficulty 5.0, subject load 6.0 out of 10, difficulty and subject load of the whole course, not enough votes yet for professor",
+    );
+    expect(text.match(/of the whole course/g)).toHaveLength(1);
+  });
+
+  it("calls only the borrowed numbers it shows those of the whole course", () => {
+    // The whole course has a load but no score yet: the difficulty is not claimed.
+    expect(ratingText({ score: null, load: 6, teach: 7, borrowed: true })).toBe(
+      "subject load 6.0, professor 7.0 out of 10, subject load of the whole course, not enough votes yet for difficulty",
+    );
+    expect(ratingText({ score: null, load: 6, teach: null, borrowed: true })).toBe(
+      "subject load 6.0 out of 10, subject load of the whole course, not enough votes yet for difficulty and professor",
+    );
+  });
+
+  it("reads the tile of a part that borrows its course's numbers as partNumbers() builds it", () => {
+    expect(ratingText(partNumbers({ score: 5.4, load: 7.4, teach: 9.2 }, undefined))).toBe(
+      "difficulty 5.4, subject load 7.4, professor 9.2 out of 10, difficulty and subject load of the whole course",
+    );
+    expect(ratingText(partNumbers(undefined, undefined))).toBe("not enough votes yet");
+  });
+
+  it("says a tile without a professor has none, instead of waiting for votes", () => {
+    expect(ratingText({ score: null, load: null, teach: null, noProfessor: true })).toBe(
+      "not enough votes yet for subject load, no professor listed, so no difficulty",
+    );
+    expect(ratingText({ score: null, load: 6, teach: null, noProfessor: true })).toBe(
+      "subject load 6.0 out of 10, no professor listed, so no difficulty",
+    );
+    expect(ratingText({ score: null, load: 6, teach: null, noProfessor: true, borrowed: true })).toBe(
+      "subject load 6.0 out of 10, subject load of the whole course, no professor listed, so no difficulty",
+    );
+  });
+
+  it("never says the question mark", () => {
+    expect(ratingText({ score: null, load: 7, teach: null })).not.toContain("?");
+  });
+});
+
+describe("the key of a part's numbers", () => {
+  it("joins the course code and the part name", () => {
+    expect(partScoreKey("AE1110-I", "General")).toBe("AE1110-I::General");
+  });
+
+  it("never equals a course code", () => {
+    expect(partScoreKey("AE1", "x")).not.toMatch(/^[A-Z0-9-]+$/);
   });
 });
 

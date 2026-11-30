@@ -7,6 +7,10 @@
 // rating is posted. Posting sends one complete rating per chosen lecturer (submitRating in
 // actions.ts); the page then renders again, so the saved values come back as `ownRating`.
 //
+// A course graded from separate exams ("parts") has a section "The parts" after the subject, with the averages
+// of each part, and its rating dialog asks which parts the student took (PartColumns.tsx) instead of rating
+// the subject once. A course without parts looks and rates as before.
+//
 // After the professor block comes "Resources" (Resources.tsx): the study material and the two
 // booklets of the course.
 import Link from "next/link";
@@ -25,9 +29,11 @@ import { difficultyColour, loadColour, teachColour } from "@/lib/calendar";
 import { programmeName } from "@/lib/auth/programmes";
 import { studyPlan, type CourseRanks, type Rank } from "@/lib/course-insights";
 import type { CourseDetails } from "@/lib/course-sheet-data";
+import type { CoursePart } from "@/lib/course-parts";
 import { PROFESSOR_CRITERIA, SUBJECT_CRITERIA, type CourseSheet } from "@/lib/course-sheet";
 import {
   MAX_LECTURERS,
+  MAX_PARTS,
   postResultMessage,
   ratingLockMessage,
   startingValues,
@@ -35,7 +41,14 @@ import {
   type PostResult,
   type RatingLock,
 } from "@/lib/rating";
-import { choiceSignature, initialChoice, lecturerKey, ratingProgress } from "@/lib/rating-choice";
+import {
+  choiceSignature,
+  initialChoice,
+  initialPartChoice,
+  lecturerKey,
+  partKey,
+  ratingProgress,
+} from "@/lib/rating-choice";
 import type { CourseResources } from "@/lib/resources";
 import { VERDICT_LABELS, type Verdict } from "@/lib/score";
 import {
@@ -48,6 +61,7 @@ import {
 import { submitRating } from "./actions";
 import { Fireworks } from "./Fireworks";
 import { LecturerColumns } from "./LecturerColumns";
+import { PartColumns } from "./PartColumns";
 import { FaceSlider } from "./sliders/FaceSlider";
 import { TileRow } from "./sliders/TileRow";
 import { CriterionChart } from "./CriterionChart";
@@ -256,7 +270,8 @@ function Averages({
   );
 }
 
-// One rank tile. A missing value shows a dash and says why.
+// One rank tile. A missing value shows a question mark while there are too few votes and a dash
+// when there is nothing to rank; its note says why in words.
 function Tile({
   value,
   of,
@@ -272,7 +287,7 @@ function Tile({
   return (
     <li className={`${styles.tile} ${styles.target}`}>
       <span className={`${styles.tileValue} ${styles.mono} ${styles.title1}`}>
-        {known ? `${of === undefined ? value : `#${value}`}${of === undefined ? "%" : ""}` : "–"}
+        {known ? `${of === undefined ? value : `#${value}`}${of === undefined ? "%" : ""}` : <span aria-hidden="true">{note === MIN_VOTES_NOTE ? "?" : "–"}</span>}
         {known && of !== undefined && <small className={styles.caption}> of {of}</small>}
       </span>
       <span className={`${styles.tileCaption} ${styles.caption}`}>{known ? caption : note}</span>
@@ -381,6 +396,7 @@ export function CourseCard({
   booklets,
   ranks,
   details = {},
+  parts,
   ownRating,
   lock,
 }: {
@@ -390,6 +406,7 @@ export function CourseCard({
   booklets: BookletSummary;
   ranks: CourseRanks;
   details?: CourseVoteDetails;
+  parts: CoursePart[];
   ownRating: OwnRating;
   lock: RatingLock | null;
 }) {
@@ -415,6 +432,13 @@ export function CourseCard({
       Object.keys(ownRating.professors),
     ),
   );
+  // The parts the student took, for a course with parts; the ones they rated before start ticked.
+  const [chosenParts, setChosenParts] = useState<Set<string>>(() =>
+    initialPartChoice(
+      parts.map((p) => p.id),
+      Object.keys(ownRating.parts),
+    ),
+  );
   const [pending, startPosting] = useTransition();
   const router = useRouter();
   const [failure, setFailure] = useState<string | null>(null);
@@ -424,6 +448,17 @@ export function CourseCard({
     setSubmittedFor(null);
     setFailure(null);
     setChosen((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  };
+  const togglePart = (id: string) => {
+    // Like the lecturers: while a rating is on its way, the answer must belong to what was sent.
+    if (pending) return;
+    setSubmittedFor(null);
+    setFailure(null);
+    setChosenParts((current) => {
       const next = new Set(current);
       if (!next.delete(id)) next.add(id);
       return next;
@@ -442,14 +477,33 @@ export function CourseCard({
   const professor = sheet.professors.find((p) => p.id === professorId) ?? null;
   const combined = professor?.combined ?? null;
   const lecturerIds = sheet.professors.map((p) => p.id);
-  const { rated, total, left, complete, needsChoice } = ratingProgress(lecturerIds, chosen, rating);
-  const signature = choiceSignature(lecturerIds, chosen);
+  const hasParts = parts.length > 0;
+  // Only a course with parts counts parts; without them every call is exactly as it was.
+  const partChoice = hasParts ? { ids: parts.map((p) => p.id), chosen: chosenParts } : undefined;
+  const { rated, total, left, complete, needsChoice, needsPart } = ratingProgress(
+    lecturerIds,
+    chosen,
+    rating,
+    partChoice,
+  );
+  const signature = choiceSignature(lecturerIds, chosen, partChoice);
   const submitted = submittedFor !== null && submittedFor === signature;
-  const hasRating = ownRating.subject !== null || Object.keys(ownRating.professors).length > 0;
-  // The same numbers as the saved rating: posting would change nothing.
+  const hasRating =
+    ownRating.subject !== null ||
+    Object.keys(ownRating.parts).length > 0 ||
+    Object.keys(ownRating.professors).length > 0;
+  // The same numbers as the saved rating: posting would change nothing. For a course with parts the
+  // subject is the chosen parts, each of which must have been saved with these values.
+  const subjectUnchanged = hasParts
+    ? parts
+        .filter((p) => chosenParts.has(p.id))
+        .every((p) => {
+          const saved = ownRating.parts[p.id];
+          return saved !== undefined && SUBJECT_CRITERIA.every((c) => saved[c.key] === rating[partKey(p.id, c.key)]);
+        })
+    : ownRating.subject !== null && SUBJECT_CRITERIA.every((c) => ownRating.subject?.[c.key] === rating[c.key]);
   const unchanged =
-    ownRating.subject !== null &&
-    SUBJECT_CRITERIA.every((c) => ownRating.subject?.[c.key] === rating[c.key]) &&
+    subjectUnchanged &&
     lecturerIds
       .filter((id) => chosen.has(id))
       .every((id) => {
@@ -457,17 +511,20 @@ export function CourseCard({
         return saved !== undefined && PROFESSOR_CRITERIA.every((c) => saved[c.key] === rating[lecturerKey(id, c.key)]);
       });
   // The server takes at most MAX_LECTURERS lecturers per post, so the dialog says so before posting.
-  const tooMany = lecturerIds.filter((id) => chosen.has(id)).length > MAX_LECTURERS;
+  const tooMany =
+    lecturerIds.filter((id) => chosen.has(id)).length > MAX_LECTURERS ||
+    (hasParts && parts.filter((p) => chosenParts.has(p.id)).length > MAX_PARTS);
   const canPost = lock === null && complete && !pending && !unchanged && !tooMany;
   // There is no delete: a lecturer unticked now keeps the earlier rating, only this post leaves it out.
   const keptOut = sheet.professors.filter((p) => ownRating.professors[p.id] !== undefined && !chosen.has(p.id));
-  const keptOutNames = keptOut.map((p) => p.name);
+  const keptOutParts = parts.filter((p) => ownRating.parts[p.id] !== undefined && !chosenParts.has(p.id));
+  const keptOutNames = [...keptOut.map((p) => p.name), ...keptOutParts.map((p) => p.name)];
   const keptOutList =
     keptOutNames.length > 1
       ? `${keptOutNames.slice(0, -1).join(", ")} and ${keptOutNames[keptOutNames.length - 1]}`
       : (keptOutNames[0] ?? "");
   const keptOutNote =
-    keptOut.length === 1
+    keptOutNames.length === 1
       ? `Your earlier rating of ${keptOutList} stays saved. Unticking only leaves it out of this post.`
       : `Your earlier ratings of ${keptOutList} stay saved. Unticking only leaves them out of this post.`;
 
@@ -475,9 +532,14 @@ export function CourseCard({
   const dialogStatus = (): string => {
     if (pending) return "Saving your rating…";
     if (failure !== null) return failure;
+    if (needsPart) return "Choose the parts you took, then rate them.";
     if (needsChoice) return "Choose who taught you, then rate them.";
     if (!complete) return `${left} left to rate.`;
-    if (tooMany) return `Choose at most ${MAX_LECTURERS} lecturers per post.`;
+    if (tooMany) {
+      return hasParts && parts.filter((p) => chosenParts.has(p.id)).length > MAX_PARTS
+        ? `Choose at most ${MAX_PARTS} parts per post.`
+        : `Choose at most ${MAX_LECTURERS} lecturers per post.`;
+    }
     if (submitted) return "Your rating is saved.";
     if (unchanged) return "This is your saved rating. Move a slider to change it.";
     return "Ready to post.";
@@ -487,11 +549,26 @@ export function CourseCard({
     if (!canPost) return;
     const input = {
       courseId: course.id,
-      subject: {
-        difficulty: rating.difficulty,
-        exam_level: rating.exam_level,
-        interest: rating.interest,
-      },
+      subject: hasParts
+        ? null
+        : {
+            difficulty: rating.difficulty,
+            exam_level: rating.exam_level,
+            interest: rating.interest,
+          },
+      // Sent only for a course with parts, so a course without them posts exactly what it did before.
+      ...(hasParts && {
+        parts: parts
+          .filter((p) => chosenParts.has(p.id))
+          .map((p) => ({
+            partId: p.id,
+            values: {
+              difficulty: rating[partKey(p.id, "difficulty")],
+              exam_level: rating[partKey(p.id, "exam_level")],
+              interest: rating[partKey(p.id, "interest")],
+            },
+          })),
+      }),
       lecturers: lecturerIds
         .filter((id) => chosen.has(id))
         .map((id) => ({
@@ -672,6 +749,44 @@ export function CourseCard({
           />
         </section>
 
+        {hasParts && (
+          <section className={styles.block} aria-labelledby="parts-title">
+            <div className={styles.blockHead}>
+              <h2 className={`${styles.mono} ${styles.caption} ${styles.label}`} id="parts-title">
+                The parts
+              </h2>
+            </div>
+            {parts.map((part) => (
+              <div key={part.id} className={styles.partItem}>
+                <div className={styles.blockHead}>
+                  <div>
+                    <h3 className={`${styles.partName} ${styles.body2}`}>{part.name}</h3>
+                    <p className={`${styles.partMeta} ${styles.caption}`}>
+                      Q{part.quarter}
+                      {part.lecturers.length > 0 && ` · ${part.lecturers.map((l) => l.name).join(", ")}`}
+                    </p>
+                  </div>
+                  {part.load !== null && (
+                    <b className={`${styles.mono} ${styles.title1}`} style={{ color: loadColour(part.load) }}>
+                      <small className={styles.caption}>Load</small>
+                      {one(part.load)}
+                    </b>
+                  )}
+                </div>
+                <Averages
+                  block={`part:${part.id}`}
+                  criteria={SUBJECT_CRITERIA}
+                  averages={part.averages}
+                  votes={part.votes}
+                  details={{}}
+                  openRow={openRow}
+                  onToggle={toggleRow}
+                />
+              </div>
+            ))}
+          </section>
+        )}
+
         {professor && (
           <div className={styles.pickRow}>
             {sheet.professors.length > 1 ? (
@@ -773,21 +888,27 @@ export function CourseCard({
                 }}
                 noValidate
               >
-                <h3 className={`${styles.group} ${styles.body2}`}>The subject</h3>
-                <TileRow>
-                  {SUBJECT_CRITERIA.map((criterion) => (
-                    <FaceSlider
-                      key={criterion.key}
-                      id={`rate-${criterion.key}`}
-                      label={criterion.label}
-                      hint={criterion.hint}
-                      value={rating[criterion.key] ?? null}
-                      onChange={set(criterion.key)}
-                      scale={criterion.key === "interest" ? "quality" : "hardness"}
-                      ends={{ low: criterion.low, high: criterion.high }}
-                    />
-                  ))}
-                </TileRow>
+                {hasParts ? (
+                  <PartColumns parts={parts} chosen={chosenParts} onToggle={togglePart} rating={rating} onRate={set} />
+                ) : (
+                  <>
+                    <h3 className={`${styles.group} ${styles.body2}`}>The subject</h3>
+                    <TileRow>
+                      {SUBJECT_CRITERIA.map((criterion) => (
+                        <FaceSlider
+                          key={criterion.key}
+                          id={`rate-${criterion.key}`}
+                          label={criterion.label}
+                          hint={criterion.hint}
+                          value={rating[criterion.key] ?? null}
+                          onChange={set(criterion.key)}
+                          scale={criterion.key === "interest" ? "quality" : "hardness"}
+                          ends={{ low: criterion.low, high: criterion.high }}
+                        />
+                      ))}
+                    </TileRow>
+                  </>
+                )}
                 <LecturerColumns
                   lecturers={sheet.professors}
                   chosen={chosen}
@@ -809,7 +930,8 @@ export function CourseCard({
                     {pending ? "Saving…" : hasRating ? "Update rating" : "Post rating"}
                   </button>
                 </div>
-                {keptOut.length > 0 && <p className={`${styles.keptOut} ${styles.caption}`}>{keptOutNote}</p>}
+                {/* Any kept-out name, a lecturer's or a part's, gets the note. */}
+                {keptOutNames.length > 0 && <p className={`${styles.keptOut} ${styles.caption}`}>{keptOutNote}</p>}
               </form>
             </>
           )}

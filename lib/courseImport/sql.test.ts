@@ -1,7 +1,7 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { as, createTestDatabase, createUser } from "../../supabase/testing/database";
-import type { Course } from "./schema";
+import { loadCourseFiles, type Course } from "./schema";
 import { dollarQuote, importRows, importSql, TOTALS_SQL } from "./sql";
 
 vi.setConfig({ hookTimeout: 60_000, testTimeout: 60_000 });
@@ -13,7 +13,7 @@ afterEach(async () => {
 });
 
 function course(code: string, professors: string[], extra: Partial<Course> = {}): Course {
-  return { code, name: `Course ${code}`, programme: "CSE", year: 1, quarters: [1, 2], professors, ...extra };
+  return { code, name: `Course ${code}`, programme: "CSE", year: 1, quarters: [1, 2], professors, parts: [], ...extra };
 }
 
 // query, not exec: query sends one prepared statement, which (like `supabase db query
@@ -30,7 +30,7 @@ async function count(table: string): Promise<number> {
 
 async function snapshot() {
   const out: Record<string, unknown[]> = {};
-  for (const t of ["courses", "professors", "course_professors"]) {
+  for (const t of ["courses", "professors", "course_professors", "course_parts", "course_part_professors"]) {
     out[t] = (await db.query(`select * from public.${t} order by 1, 2`)).rows;
   }
   return out;
@@ -80,7 +80,7 @@ describe("course import SQL", () => {
          where c.code = 'T1' and p.name = 'Ada'`,
       )).rows[0];
     const { c, p } = await ids();
-    const student = await createUser(db, { programme: "CSE" });
+    const student = await createUser(db, { programme: "CSE", year: 2 });
     await as(db, student, (tx) =>
       tx.query("select public.submit_rating($1, $2, 6, 6, 6, 6, 6, 6)", [c, p]),
     );
@@ -102,6 +102,50 @@ describe("course import SQL", () => {
     expect(ratings.rows[0].n).toBe(1);
   });
 
+  it("writes firstCohort, null when absent, and updates it", async () => {
+    db = await createTestDatabase();
+    await run([course("F1", ["Ada"], { firstCohort: 2026 }), course("F2", ["Ada"])]);
+    const read = async () =>
+      (await db.query<{ code: string; first_cohort: number | null }>(
+        "select code, first_cohort from public.courses where code in ('F1', 'F2') order by code",
+      )).rows;
+    expect(await read()).toEqual([
+      { code: "F1", first_cohort: 2026 },
+      { code: "F2", first_cohort: null },
+    ]);
+    await run([course("F1", ["Ada"]), course("F2", ["Ada"], { firstCohort: 2025 })]);
+    expect(await read()).toEqual([
+      { code: "F1", first_cohort: null },
+      { code: "F2", first_cohort: 2025 },
+    ]);
+  });
+
+  it("writes previously and elective, null/false when absent, and updates them", async () => {
+    db = await createTestDatabase();
+    const previously = { code: "CSE2310", year: 2, quarters: [2] };
+    await run([
+      course("P1", ["Ada"], { firstCohort: 2026, previously }),
+      course("P2", ["Ada"], { elective: true, quarters: [] }),
+    ]);
+    const read = async () =>
+      (await db.query(
+        `select code, previous_code, previous_year, previous_quarters, is_elective
+         from public.courses where code in ('P1', 'P2') order by code`,
+      )).rows;
+    expect(await read()).toEqual([
+      { code: "P1", previous_code: "CSE2310", previous_year: 2, previous_quarters: [2], is_elective: false },
+      { code: "P2", previous_code: null, previous_year: null, previous_quarters: null, is_elective: true },
+    ]);
+    await run([
+      course("P1", ["Ada"], { firstCohort: 2026, previously: { ...previously, quarters: [1, 2] } }),
+      course("P2", ["Ada"]),
+    ]);
+    expect(await read()).toEqual([
+      { code: "P1", previous_code: "CSE2310", previous_year: 2, previous_quarters: [1, 2], is_elective: false },
+      { code: "P2", previous_code: null, previous_year: null, previous_quarters: null, is_elective: false },
+    ]);
+  });
+
   it("reuses existing professors and leaves other seed data alone", async () => {
     db = await createTestDatabase({ seed: true });
     const before = await snapshot();
@@ -115,7 +159,7 @@ describe("course import SQL", () => {
     );
     expect(rows[0].n).toBe(1);
     // every row that existed before is still there, unchanged
-    for (const table of ["courses", "professors", "course_professors"] as const) {
+    for (const table of ["courses", "professors", "course_professors", "course_parts", "course_part_professors"] as const) {
       const now = await snapshot();
       for (const row of before[table]) expect(now[table]).toContainEqual(row);
     }
@@ -137,7 +181,13 @@ describe("course import SQL", () => {
     await run(DATA);
     const { rows } = await db.query<Record<string, unknown>>(TOTALS_SQL);
     const totals = Object.fromEntries(Object.entries(rows[0]).map(([k, v]) => [k, Number(v)]));
-    expect(totals).toEqual({ courses: 2, professors: 2, course_professors: 3 });
+    expect(totals).toEqual({
+      courses: 2,
+      professors: 2,
+      course_professors: 3,
+      course_parts: 0,
+      course_part_professors: 0,
+    });
   });
 
   it("stops and changes nothing when a name matches two professors", async () => {
@@ -218,5 +268,122 @@ describe("course import SQL", () => {
       { code: "Q2", quarters: [4] },
     ]);
     expect(await columns()).toEqual(before);
+  });
+
+  describe("course parts", () => {
+    const withParts = (parts: Course["parts"]) => course("P1", ["Ada", "Bob"], { quarters: [1, 2, 3], parts });
+    const A = { name: "Part A", quarter: 1, professors: ["Ada"] };
+    const B = { name: "Part B", quarter: 2, professors: ["Ada", "Bob"] };
+    const parts = async () =>
+      (await db.query<{ id: string; name: string; position: number; quarter: number; names: string | null }>(
+        `select cp.id, cp.name, cp.position, cp.quarter,
+                (select string_agg(p.name, ',' order by p.name) from public.course_part_professors l
+                 join public.professors p on p.id = l.professor_id where l.part_id = cp.id) as names
+         from public.course_parts cp order by cp.position`,
+      )).rows;
+
+    it("writes parts with positions, quarters and lecturers", async () => {
+      db = await createTestDatabase();
+      await run([withParts([A, B])]);
+      expect(await parts()).toEqual([
+        expect.objectContaining({ name: "Part A", position: 1, quarter: 1, names: "Ada" }),
+        expect.objectContaining({ name: "Part B", position: 2, quarter: 2, names: "Ada,Bob" }),
+      ]);
+    });
+
+    it("leaves the same counts and part ids when run twice", async () => {
+      db = await createTestDatabase();
+      const data = [withParts([A, B])];
+      await run(data);
+      const tables = ["courses", "professors", "course_professors", "course_parts", "course_part_professors"];
+      const counts = async () => Promise.all(tables.map(count));
+      const first = { counts: await counts(), parts: await parts() };
+      expect(first.counts).toEqual([1, 2, 2, 2, 3]);
+      await run(data);
+      expect({ counts: await counts(), parts: await parts() }).toEqual(first);
+    });
+
+    it("updates positions and quarters in place when the file changes", async () => {
+      db = await createTestDatabase();
+      await run([withParts([A, B])]);
+      const ids = Object.fromEntries((await parts()).map((p) => [p.name, p.id]));
+      await run([withParts([B, { ...A, quarter: 3 }])]);
+      const after = await parts();
+      expect(after.map((p) => [p.name, p.position, p.quarter])).toEqual([
+        ["Part B", 1, 2],
+        ["Part A", 2, 3],
+      ]);
+      for (const p of after) expect(p.id).toBe(ids[p.name]);
+    });
+
+    it("renames a part in place when only its capitals change", async () => {
+      db = await createTestDatabase();
+      await run([withParts([{ ...A, name: "General" }, B])]);
+      const before = (await parts()).find((p) => p.name === "General")!;
+      await run([withParts([{ ...A, name: "general" }, B])]);
+      const after = await parts();
+      expect(after).toHaveLength(2);
+      expect(after[0]).toEqual(expect.objectContaining({ id: before.id, name: "general", names: "Ada" }));
+    });
+
+    it("stops with a clear message, changing nothing, when the course_parts table is missing", async () => {
+      db = await createTestDatabase();
+      await db.exec("drop table public.course_part_professors, public.course_parts cascade");
+      await expect(run([course("M1", ["Ada"])])).rejects.toThrow(/apply the migrations first/);
+      expect(await count("courses")).toBe(0);
+    });
+
+    it("locks the tables in a fixed order", () => {
+      const sql = importSql([course("L1", ["Ada"])]);
+      const at = (t: string) => sql.indexOf(`lock table ${t} in share row exclusive mode`);
+      const order = [
+        at("public.courses"),
+        at("public.professors"),
+        at("public.course_professors"),
+        at("public.course_parts, public.course_part_professors"),
+      ];
+      expect(order.every((i) => i > 0)).toBe(true);
+      expect([...order].sort((x, y) => x - y)).toEqual(order);
+    });
+
+    it("stops and changes nothing when the database has a part that the file lacks", async () => {
+      db = await createTestDatabase();
+      await run([withParts([A, B])]);
+      const before = await snapshot();
+      await expect(run([withParts([A, { name: "Part C", quarter: 1, professors: ["Bob"] }])])).rejects.toThrow(
+        /P1: 'Part B'/,
+      );
+      expect(await snapshot()).toEqual(before);
+      // a course without parts in the file is stopped the same way
+      await expect(run([withParts([])])).rejects.toThrow(/P1: 'Part A', P1: 'Part B'/);
+      expect(await snapshot()).toEqual(before);
+    });
+
+    it("stops and changes nothing when the file moves a lecturer to another part", async () => {
+      db = await createTestDatabase();
+      await run([withParts([A, B])]);
+      const before = await snapshot();
+      // Ada leaves Part B; the database still has her there.
+      await expect(run([withParts([A, { ...B, professors: ["Bob"] }])])).rejects.toThrow(
+        /P1: 'Part B', 'Ada'/,
+      );
+      expect(await snapshot()).toEqual(before);
+    });
+
+    it("imports the real data files, with the AE parts", async () => {
+      db = await createTestDatabase();
+      const result = loadCourseFiles();
+      expect(result.errors).toEqual([]);
+      await run(result.courses);
+      await run(result.courses);
+      const n = async (code: string) =>
+        (await db.query<{ n: number }>(
+          `select count(*)::int as n from public.course_parts cp
+           join public.courses c on c.id = cp.course_id where c.code = $1`,
+          [code],
+        )).rows[0].n;
+      expect(await n("AE1110-I")).toBe(3);
+      expect(await n("AE1241")).toBe(2);
+    });
   });
 });

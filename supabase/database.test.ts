@@ -103,9 +103,9 @@ beforeEach(async () => {
     "insert into public.course_professors (course_id, professor_id) values ($1, $2), ($1, $3), ($4, $5)",
     [cse, ada, bob, ae, eve],
   );
-  student = await createUser(db, { programme: "CSE" });
-  other = await createUser(db, { programme: "CSE" });
-  aeStudent = await createUser(db, { programme: "AE" });
+  student = await createUser(db, { programme: "CSE", year: 2 });
+  other = await createUser(db, { programme: "CSE", year: 2 });
+  aeStudent = await createUser(db, { programme: "AE", year: 2 });
   admin = await createUser(db, { programme: "AE", admin: true });
 });
 
@@ -137,6 +137,8 @@ describe("a signed-out visitor", () => {
       "profiles",
       "professors",
       "course_professors",
+      "course_parts",
+      "course_part_professors",
       "subject_ratings",
       "professor_ratings",
       "manual_votes",
@@ -177,8 +179,10 @@ describe("profiles", () => {
     ]);
   });
 
-  it("a user changes their year, but not the admin flag or the programme", async () => {
-    await rows(student, "update public.profiles set year = 2 where id = $1", [student]);
+  it("a user changes neither their year, nor the admin flag, nor the programme", async () => {
+    await expect(rows(student, "update public.profiles set year = 3 where id = $1", [student])).rejects.toThrow(
+      /permission denied/,
+    );
     expect(await one("select year from public.profiles where id = $1", [student])).toBe(2);
 
     await expect(rows(student, "update public.profiles set is_admin = true where id = $1", [student])).rejects.toThrow(
@@ -188,9 +192,11 @@ describe("profiles", () => {
       rows(student, "update public.profiles set programme_id = 'AE' where id = $1", [student]),
     ).rejects.toThrow(/permission denied/);
 
-    // Someone else's row is simply not there to update.
-    await rows(student, "update public.profiles set year = 5 where id = $1", [other]);
-    expect(await one("select year from public.profiles where id = $1", [other])).toBe(1);
+    // Someone else's row: no update right on the column at all.
+    await expect(rows(student, "update public.profiles set year = 5 where id = $1", [other])).rejects.toThrow(
+      /permission denied/,
+    );
+    expect(await one("select year from public.profiles where id = $1", [other])).toBe(2);
   });
 });
 
@@ -256,7 +262,7 @@ describe("confirming an email address", () => {
         "insert into auth.users (encrypted_password) values ('chosen-by-a-lead') returning id",
       );
       const id = made.rows[0].id;
-      await tx.query("update auth.users set email = 'lead-made@example.com' where id = $1", [id]);
+      await tx.query("update auth.users set email = 'lead-made@student.tudelft.nl' where id = $1", [id]);
       await tx.query("update auth.users set email_confirmed_at = now() where id = $1", [id]);
       return id;
     });
@@ -309,14 +315,14 @@ describe("confirming an email address", () => {
   it("leaves the password alone before and after the confirmation", async () => {
     const id = await unconfirmed();
     // Not confirmed yet: other changes to the account do not touch the password.
-    await db.query("update auth.users set email = 'someone@example.com' where id = $1", [id]);
+    await db.query("update auth.users set email = 'someone@student.tudelft.nl' where id = $1", [id]);
     expect(await password(id)).toBe("set-by-a-stranger");
 
     // Confirmed, then the owner saves a password: it stays through every later change.
     await db.query("update auth.users set email_confirmed_at = now() where id = $1", [id]);
     await db.query("update auth.users set encrypted_password = 'chosen-by-the-owner' where id = $1", [id]);
     await db.query(
-      "update auth.users set email_confirmed_at = now() + interval '1 day', email = 'other@example.com' where id = $1",
+      "update auth.users set email_confirmed_at = now() + interval '1 day', email = 'other@student.tudelft.nl' where id = $1",
       [id],
     );
     expect(await password(id)).toBe("chosen-by-the-owner");
@@ -566,76 +572,76 @@ describe("averages", () => {
   });
 });
 
-describe("the minimum of 10 votes", () => {
-  it("is 10", async () => {
-    expect(await one("select public.min_votes()")).toBe(10);
+describe("the minimum of 5 votes", () => {
+  it("is 5", async () => {
+    expect(await one("select public.min_votes()")).toBe(5);
   });
 
-  it("hides a subject block with 9 votes from a non-admin and shows it with 10", async () => {
-    // 1 student vote and 8 manual votes on every subject criterion: 9 each.
+  it("hides a subject block with 4 votes from a non-admin and shows it with 5", async () => {
+    // 1 student vote and 3 manual votes on every subject criterion: 4 each.
     await rate(other, cse, ada, [10, 10, 10, 5, 5, 5]);
-    for (const criterion of SUBJECT) await setManualVotes(admin, cse, null, criterion, 1, 8);
+    for (const criterion of SUBJECT) await setManualVotes(admin, cse, null, criterion, 1, 3);
 
     expect(await subjectStats(student, cse)).toMatchObject({
       difficulty: null,
       exam_level: null,
       interest: null,
-      difficulty_votes: 9,
-      votes: 9,
+      difficulty_votes: 4,
+      votes: 4,
       enough_votes: false,
     });
     // An admin sees the averages anyway, with the flag saying students do not.
     const forAdmin = await subjectStats(admin, cse);
-    expect(Number(forAdmin.difficulty)).toBe(2);
+    expect(Number(forAdmin.difficulty)).toBeCloseTo(3.25);
     expect(forAdmin.enough_votes).toBe(false);
 
-    // The tenth vote is a student's own rating.
+    // The fifth vote is a student's own rating.
     await rate(student, cse, ada, [10, 10, 10, 5, 5, 5]);
     const shown = await subjectStats(student, cse);
-    expect(shown).toMatchObject({ votes: 10, enough_votes: true });
-    expect(Number(shown.difficulty)).toBeCloseTo(2.8);
-    expect(Number(shown.exam_level)).toBeCloseTo(2.8);
-    expect(Number(shown.interest)).toBeCloseTo(2.8);
+    expect(shown).toMatchObject({ votes: 5, enough_votes: true });
+    expect(Number(shown.difficulty)).toBeCloseTo(4.6);
+    expect(Number(shown.exam_level)).toBeCloseTo(4.6);
+    expect(Number(shown.interest)).toBeCloseTo(4.6);
   });
 
-  it("hides a professor block with 9 votes from a non-admin and shows it with 10", async () => {
-    for (const criterion of PROFESSOR) await setManualVotes(admin, cse, ada, criterion, 7, 9);
+  it("hides a professor block with 4 votes from a non-admin and shows it with 5", async () => {
+    for (const criterion of PROFESSOR) await setManualVotes(admin, cse, ada, criterion, 7, 4);
 
     expect(await professorStats(student, cse, ada)).toMatchObject({
       engagement: null,
       understanding: null,
       approachability: null,
-      votes: 9,
+      votes: 4,
       enough_votes: false,
     });
     expect(Number((await professorStats(admin, cse, ada))?.engagement)).toBe(7);
 
-    for (const criterion of PROFESSOR) await setManualVotes(admin, cse, ada, criterion, 7, 10);
+    for (const criterion of PROFESSOR) await setManualVotes(admin, cse, ada, criterion, 7, 5);
     const shown = await professorStats(student, cse, ada);
-    expect(shown).toMatchObject({ votes: 10, enough_votes: true });
+    expect(shown).toMatchObject({ votes: 5, enough_votes: true });
     expect(Number(shown?.engagement)).toBe(7);
   });
 
   it("keeps the whole block empty while one criterion is short", async () => {
     await setManualVotes(admin, cse, null, "difficulty", 5, 50);
     await setManualVotes(admin, cse, null, "exam_level", 5, 50);
-    await setManualVotes(admin, cse, null, "interest", 5, 9);
+    await setManualVotes(admin, cse, null, "interest", 5, 4);
 
     expect(await subjectStats(student, cse)).toMatchObject({
       difficulty: null,
       exam_level: null,
       interest: null,
       difficulty_votes: 50,
-      interest_votes: 9,
-      votes: 9,
+      interest_votes: 4,
+      votes: 4,
       enough_votes: false,
     });
   });
 
   it("is decided per block: one professor of a course can be shown while another is not", async () => {
     for (const criterion of PROFESSOR) {
-      await setManualVotes(admin, cse, ada, criterion, 8, 10);
-      await setManualVotes(admin, cse, bob, criterion, 8, 9);
+      await setManualVotes(admin, cse, ada, criterion, 8, 5);
+      await setManualVotes(admin, cse, bob, criterion, 8, 4);
     }
     expect((await professorStats(student, cse, ada))?.enough_votes).toBe(true);
     expect(await professorStats(student, cse, bob)).toMatchObject({ engagement: null, enough_votes: false });
@@ -745,7 +751,7 @@ describe("the site totals", () => {
     await db.query("insert into auth.users default values");
     expect((await totals(null)).students).toBe(4);
 
-    await createUser(db, { programme: "CSE" });
+    await createUser(db, { programme: "CSE", year: 2 });
     await db.query("insert into public.courses (code, name, programme_id, year) values ('CSE2', 'Logic', 'CSE', 1)");
     expect(await totals(null)).toEqual({ votes: 0, students: 5, courses: 3 });
   });
@@ -761,7 +767,7 @@ describe("the site totals", () => {
 describe("the calendar scores", () => {
   const scores = (userId: string | null) => rows(userId, "select * from public.calendar_scores() order by code");
 
-  // Ten votes (the minimum) on each criterion of a block, at the given values.
+  // Votes on each criterion of a block, at the given values: enough for the minimum unless a smaller count is given.
   async function subjectVotes(course: string, values: number[], count = 10) {
     for (const [i, criterion] of SUBJECT.entries()) await setManualVotes(admin, course, null, criterion, values[i], count);
   }
@@ -816,8 +822,8 @@ describe("the calendar scores", () => {
   });
 
   it("show nothing of a block that is below the minimum", async () => {
-    await subjectVotes(cse, [7, 8, 6], 9);
-    await professorVotes(cse, ada, [9, 9, 9], 9);
+    await subjectVotes(cse, [7, 8, 6], 4);
+    await professorVotes(cse, ada, [9, 9, 9], 4);
     expect(await scores(null)).toEqual([]);
     expect(await scores(admin)).toEqual([]);
 
@@ -825,7 +831,7 @@ describe("the calendar scores", () => {
     await subjectVotes(cse, [7, 8, 6]);
     expect(await scores(null)).toEqual([{ code: "CSE1", score: null, load: 7.5, teach: null }]);
 
-    // One criterion of the professor stays one vote short.
+    // One criterion of the professor stays below the minimum.
     await setManualVotes(admin, cse, ada, "engagement", 9, 10);
     await setManualVotes(admin, cse, ada, "understanding", 9, 10);
     expect((await scores(null))[0]).toMatchObject({ score: null, teach: null });
@@ -904,12 +910,12 @@ describe("the calendar scores", () => {
   });
 
   it("count student ratings together with manual votes", async () => {
-    await subjectVotes(cse, [7, 8, 6], 9);
-    await professorVotes(cse, ada, [9, 9, 9], 9);
+    await subjectVotes(cse, [7, 8, 6], 4);
+    await professorVotes(cse, ada, [9, 9, 9], 4);
     await rate(student, cse, ada, [2, 3, 10, 4, 5, 6]);
     expect(await scores(null)).toEqual([{ code: "CSE1", ...(await pageNumbers(cse)) }]);
-    // Difficulty (9 * 7 + 2) / 10 = 6.5 and exam level (9 * 8 + 3) / 10 = 7.5.
-    expect((await scores(null))[0].load).toBe(7);
+    // Difficulty (4 * 7 + 2) / 5 = 6 and exam level (4 * 8 + 3) / 5 = 7.
+    expect((await scores(null))[0].load).toBe(6.5);
   });
 
   it("leave the criteria, the vote counts and the professors closed to a signed-out visitor", async () => {
@@ -968,7 +974,7 @@ describe("the course ranks", () => {
     >;
   const of = async (userId: string | null, course: string) => ranksFromRows(await ranks(userId, course));
 
-  // Votes on each criterion of a block, at the given values; ten is the minimum.
+  // Votes on each criterion of a block, at the given values: enough for the minimum unless a smaller count is given.
   async function subjectVotes(course: string, values: number[], count = 10) {
     for (const [i, criterion] of SUBJECT.entries()) await setManualVotes(admin, course, null, criterion, values[i], count);
   }
@@ -1088,8 +1094,8 @@ describe("the course ranks", () => {
   it("leave a rank empty below the minimum number of votes", async () => {
     await subjectVotes(cse, [5, 5, 5]);
     await professorVotes(cse, ada, [8, 8, 8]);
-    await professorVotes(cse, bob, [9, 9, 9], 9); // one vote short
-    await subjectVotes(ae, [7, 7, 7], 9); // one vote short
+    await professorVotes(cse, bob, [9, 9, 9], 4); // below the minimum
+    await subjectVotes(ae, [7, 7, 7], 4); // below the minimum
     await professorVotes(ae, eve, [6, 6, 6]);
 
     // Bob has a row but no ranks. The other course has no difficulty, so this one is alone.
@@ -1112,7 +1118,7 @@ describe("the course ranks", () => {
     const b = await rated("B", [2, 2, 5], 8);
     const c = await rated("C", [9, 9, 5], 8);
     await rated("D", [5, 7, 5], 8); // the same load as A
-    await subjectVotes(cse, [1, 1, 1], 9); // too few votes: does not count
+    await subjectVotes(cse, [1, 1, 1], 4); // too few votes: does not count
 
     // For A: B is lighter, C heavier, D equal. One of three.
     expect((await of(student, a.course)).lighterLoad).toBe(33);
@@ -1165,8 +1171,8 @@ describe("the course ranks", () => {
       for (const criterion of criteria) {
         const first = 3 + next(7);
         const second = first === 10 ? 9 : first + 1;
-        votes.push(`('${course}', ${quote(professor)}, '${criterion}', ${first}, ${short ? 4 : 5 + next(4)})`);
-        votes.push(`('${course}', ${quote(professor)}, '${criterion}', ${second}, ${short ? next(5) : 5 + next(4)})`);
+        votes.push(`('${course}', ${quote(professor)}, '${criterion}', ${first}, ${short ? 2 : 5 + next(4)})`);
+        votes.push(`('${course}', ${quote(professor)}, '${criterion}', ${second}, ${short ? next(3) : 5 + next(4)})`);
       }
     };
     for (const [i, course] of courseIds.entries()) {
@@ -1243,7 +1249,7 @@ describe("the vote distribution of a course", () => {
 
   it("leaves out a block below the minimum", async () => {
     await fillBlocks(10, 5);
-    await setManualVotes(admin, cse, ada, "understanding", 5, 9);
+    await setManualVotes(admin, cse, ada, "understanding", 5, 4);
     const all = await distribution(student);
     expect(all.filter((r) => r.professor_id === ada)).toEqual([]);
     expect(all).toHaveLength(3 * 11);
@@ -1429,6 +1435,146 @@ describe("the counts of student vote changes", () => {
   });
 });
 
+describe("the parts of a course", () => {
+  let partA: string;
+  let partB: string;
+
+  beforeEach(async () => {
+    partA = await one(
+      "insert into public.course_parts (course_id, name, position, quarter) values ($1, 'Part A', 1, 1) returning id",
+      [cse],
+    );
+    partB = await one(
+      "insert into public.course_parts (course_id, name, position, quarter) values ($1, 'Part B', 2, 2) returning id",
+      [cse],
+    );
+    await db.query(
+      "insert into public.course_part_professors (part_id, course_id, professor_id) values ($1, $3, $4), ($2, $3, $5)",
+      [partA, partB, cse, ada, bob],
+    );
+  });
+
+  const partCount = () => one<number>("select count(*)::int from public.course_parts");
+  const linkCount = () => one<number>("select count(*)::int from public.course_part_professors");
+
+  it("is closed to a signed-out visitor", async () => {
+    for (const table of ["course_parts", "course_part_professors"]) {
+      await expect(rows(null, `select * from public.${table}`), table).rejects.toThrow(/permission denied/);
+    }
+  });
+
+  it("has one part name per course whatever its capitals, and a key from each lecturer to professors", async () => {
+    const add = (course: string, name: string, position: number) =>
+      rows(admin, "insert into public.course_parts (course_id, name, position, quarter) values ($1, $2, $3, 1)", [course, name, position]);
+    await expect(add(cse, "part a", 3)).rejects.toThrow(/unique|duplicate/);
+    await add(ae, "part a", 1); // another course may reuse the name
+    expect(
+      await one<number>(
+        `select count(*)::int from pg_constraint where conrelid = 'public.course_part_professors'::regclass
+           and confrelid = 'public.professors'::regclass and contype = 'f'`,
+      ),
+    ).toBe(1);
+  });
+
+  it("is drawn on the public calendar through calendar_course_parts()", async () => {
+    await rows(admin, "insert into public.course_parts (course_id, name, position, quarter) values ($1, 'Part X', 1, 3)", [ae]);
+    const expected = [
+      { code: "AE1", name: "Part X", position: 1, quarter: 3 },
+      { code: "CSE1", name: "Part A", position: 1, quarter: 1 },
+      { code: "CSE1", name: "Part B", position: 2, quarter: 2 },
+    ];
+    for (const user of [null, student]) {
+      expect(await rows(user, "select * from public.calendar_course_parts()")).toEqual(expected);
+    }
+  });
+
+  it("is added by an admin and read by a student", async () => {
+    const part = await rows(
+      admin,
+      "insert into public.course_parts (course_id, name, position, quarter) values ($1, 'Part C', 3, 3) returning id",
+      [ae],
+    );
+    await rows(admin, "insert into public.course_part_professors (part_id, course_id, professor_id) values ($1, $2, $3)", [
+      part[0].id,
+      ae,
+      eve,
+    ]);
+    expect(await rows(student, "select name from public.course_parts where course_id = $1 order by position", [cse])).toEqual([
+      { name: "Part A" },
+      { name: "Part B" },
+    ]);
+    expect(
+      await rows(student, "select part_id, professor_id from public.course_part_professors where course_id = $1 order by professor_id", [cse]),
+    ).toHaveLength(2);
+    expect(await partCount()).toBe(3);
+    expect(await linkCount()).toBe(3);
+  });
+
+  it("cannot be written by a student", async () => {
+    await expect(
+      rows(student, "insert into public.course_parts (course_id, name, position, quarter) values ($1, 'X', 5, 1)", [cse]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      rows(student, "insert into public.course_part_professors (part_id, course_id, professor_id) values ($1, $2, $3)", [partA, cse, bob]),
+    ).rejects.toThrow(/row-level security/);
+    await rows(student, "update public.course_parts set name = 'Changed'");
+    await rows(student, "delete from public.course_parts");
+    await rows(student, "delete from public.course_part_professors");
+    expect(await partCount()).toBe(2);
+    expect(await linkCount()).toBe(2);
+    expect(await one("select count(*)::int from public.course_parts where name = 'Changed'")).toBe(0);
+  });
+
+  it("refuses a part lecturer who does not teach the course, and a part with the wrong course", async () => {
+    await expect(
+      rows(admin, "insert into public.course_part_professors (part_id, course_id, professor_id) values ($1, $2, $3)", [partA, cse, eve]),
+    ).rejects.toThrow(/foreign key/);
+    // eve teaches ae, but partA does not belong to ae.
+    await expect(
+      rows(admin, "insert into public.course_part_professors (part_id, course_id, professor_id) values ($1, $2, $3)", [partA, ae, eve]),
+    ).rejects.toThrow(/foreign key/);
+    expect(await linkCount()).toBe(2);
+  });
+
+  it("refuses bad values", async () => {
+    const add = (course: string, name: string, position: number, quarter: number) =>
+      rows(admin, "insert into public.course_parts (course_id, name, position, quarter) values ($1, $2, $3, $4)", [
+        course,
+        name,
+        position,
+        quarter,
+      ]);
+    await expect(add(cse, "Part A", 3, 1)).rejects.toThrow(/unique|duplicate/);
+    await add(ae, "Part A", 1, 1); // the same name in another course
+    for (const quarter of [0, 5]) await expect(add(cse, "Q", 3, quarter)).rejects.toThrow(/check/);
+    await expect(add(cse, "  ", 3, 1)).rejects.toThrow(/check/);
+    await expect(add(cse, "Zero", 0, 1)).rejects.toThrow(/check/);
+    await expect(add(cse, "Same position", 1, 1)).rejects.toThrow(/unique|duplicate/);
+  });
+
+  it("hides the links of a hidden professor from a student, not from an admin", async () => {
+    await rows(admin, "update public.professors set hidden = true where id = $1", [ada]);
+    expect(await rows(student, "select professor_id from public.course_part_professors")).toEqual([{ professor_id: bob }]);
+    expect(await rows(admin, "select professor_id from public.course_part_professors")).toHaveLength(2);
+  });
+
+  it("loses a lecturer when the course link is removed, and its parts with the course", async () => {
+    await db.query("delete from public.course_professors where course_id = $1 and professor_id = $2", [cse, ada]);
+    expect(await rows(admin, "select professor_id from public.course_part_professors")).toEqual([{ professor_id: bob }]);
+    await db.query("delete from public.courses where id = $1", [cse]);
+    expect(await partCount()).toBe(0);
+    expect(await linkCount()).toBe(0);
+  });
+
+  it("swaps the positions of two parts in one transaction", async () => {
+    await rows(admin, "update public.course_parts set position = 3 - position where course_id = $1", [cse]);
+    expect(await rows(admin, "select name from public.course_parts where course_id = $1 order by position", [cse])).toEqual([
+      { name: "Part B" },
+      { name: "Part A" },
+    ]);
+  });
+});
+
 describe("something a later migration adds", () => {
   it("is closed to the API roles until that migration grants access", async () => {
     await db.exec(`
@@ -1449,7 +1595,7 @@ describe("the seed data", () => {
 
   beforeAll(async () => {
     seeded = await createTestDatabase({ seed: true });
-    seedStudent = await createUser(seeded, { programme: "CSE" });
+    seedStudent = await createUser(seeded, { programme: "CSE", year: 2 });
     seedAdmin = await createUser(seeded, { programme: "AE", admin: true });
   });
 
@@ -1507,8 +1653,8 @@ describe("the seed data", () => {
     // Two professors with enough votes: the best rated one is used.
     CSE1001: { professor: "Dr. Marijke van Houten", load: "7.4", teach: "9.2", score: "5.4", verdict: "Smooth ride" },
     CSE1002: { professor: "Prof. Ravi Menon", load: "8.0", teach: "8.8", score: "5.6", verdict: "Hard, but well taught" },
-    CSE2001: null, // subject one vote short
-    CSE2002: null, // only professor has 6 votes
+    CSE2001: null, // subject one vote short on interest
+    CSE2002: null, // only professor has 4 votes
     AE2001: { professor: "Dr. Anouk Dekkers", load: "8.1", teach: "9.0", score: "5.6", verdict: "Hard, but well taught" },
     // The better rated professor is hidden, so the visible one is used.
     AE3001: { professor: "Prof. Tomasz Wieliczko", load: "9.3", teach: "6.8", score: "6.9", verdict: "Brace yourself" },
@@ -1630,10 +1776,137 @@ describe("the seed data", () => {
     await taken.close();
   });
 
+  it("reaches its target averages exactly, with the short examples one vote short", async () => {
+    const { rows } = await seeded.query<Row>(
+      `select s.difficulty::float8 as difficulty, s.exam_level::float8 as exam_level, s.interest::float8 as interest,
+              s.difficulty_votes, s.exam_level_votes, s.interest_votes
+       from private.subject_stats s join public.courses c on c.id = s.course_id where c.code = 'CSE2001'`,
+    );
+    expect(rows).toEqual([
+      { difficulty: 8, exam_level: 7.8, interest: 8, difficulty_votes: 5, exam_level_votes: 5, interest_votes: 4 },
+    ]);
+    const haddadi = await seeded.query<Row>(
+      `select p.engagement::float8 as engagement, p.understanding::float8 as understanding,
+              p.approachability::float8 as approachability, p.engagement_votes, p.understanding_votes,
+              p.approachability_votes
+       from private.professor_stats p join public.courses c on c.id = p.course_id where c.code = 'CSE2002'`,
+    );
+    expect(haddadi.rows).toEqual([
+      {
+        engagement: 9.5,
+        understanding: 9.5,
+        approachability: 9.5,
+        engagement_votes: 4,
+        understanding_votes: 4,
+        approachability_votes: 4,
+      },
+    ]);
+  });
+
+  it("sets the example votes back to its own numbers when loaded over an older seed", async () => {
+    const older = await createTestDatabase({ seed: true });
+    // The counts of the seed from before the minimum dropped to 5 (CSE2001 with 10, 10 and
+    // 9 votes, Haddadi with 6), and a value the split no longer uses.
+    await older.exec(`
+      delete from public.manual_votes
+      where course_id = '00000000-0000-4000-a000-000000000203' and professor_id is null;
+      delete from public.manual_votes
+      where professor_id = '00000000-0000-4000-a000-000000000108';
+      insert into public.manual_votes (course_id, professor_id, criterion, value, count) values
+        ('00000000-0000-4000-a000-000000000203', null, 'difficulty', 8, 10),
+        ('00000000-0000-4000-a000-000000000203', null, 'difficulty', 3, 2),
+        ('00000000-0000-4000-a000-000000000203', null, 'exam_level', 7, 3),
+        ('00000000-0000-4000-a000-000000000203', null, 'exam_level', 8, 7),
+        ('00000000-0000-4000-a000-000000000203', null, 'interest', 8, 9),
+        ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'engagement', 9, 3),
+        ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'engagement', 10, 3),
+        ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'understanding', 9, 3),
+        ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'understanding', 10, 3),
+        ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'approachability', 9, 3),
+        ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'approachability', 10, 3);
+    `);
+    const votes = (db: PGlite) =>
+      db
+        .query<Row>(
+          `select c.code, m.criterion, m.value, m.count from public.manual_votes m
+           join public.courses c on c.id = m.course_id order by c.code, m.criterion, m.value, m.professor_id`,
+        )
+        .then((r) => r.rows);
+
+    await older.exec(readFileSync(join(import.meta.dirname, "seed.sql"), "utf8"));
+    expect(await votes(older)).toEqual(await votes(seeded));
+    const rated = await as(older, null, (tx) =>
+      tx.query<Row>("select code from public.calendar_scores() where score is not null order by code"),
+    );
+    expect(rated.rows.map((row) => row.code)).toEqual(["AE2001", "AE3001", "CSE1001", "CSE1002"]);
+    await older.close();
+  });
+
   it("can be loaded twice without adding anything", async () => {
-    const count = () => seeded.query<Row>("select (select count(*) from public.manual_votes)::int as votes, (select count(*) from public.courses)::int as courses, (select count(*) from public.course_professors)::int as links");
+    const count = () => seeded.query<Row>("select (select count(*) from public.manual_votes)::int as votes, (select count(*) from public.courses)::int as courses, (select count(*) from public.course_professors)::int as links, (select count(*) from public.manual_vote_changes)::int as logged");
     const before = (await count()).rows;
     await seeded.exec(readFileSync(join(import.meta.dirname, "seed.sql"), "utf8"));
     expect((await count()).rows).toEqual(before);
+  });
+});
+
+describe("student addresses only", () => {
+  const insert = (email: string) =>
+    one<string>("insert into auth.users (email) values ($1) returning id", [email]);
+
+  it("lets an account with a student address in", async () => {
+    await expect(insert("s.student@student.tudelft.nl")).resolves.toBeTypeOf("string");
+  });
+
+  it("does not care about capitals", async () => {
+    await expect(insert("S.Student@Student.TUDelft.nl")).resolves.toBeTypeOf("string");
+  });
+
+  it("lets an account without an address in", async () => {
+    await expect(
+      one<string>("insert into auth.users (encrypted_password) values ('x') returning id"),
+    ).resolves.toBeTypeOf("string");
+  });
+
+  it("refuses other addresses, subdomains and look-alikes", async () => {
+    for (const email of [
+      "someone@gmail.com",
+      "someone@tudelft.nl",
+      "someone@x.student.tudelft.nl",
+      "someone@student.tudelft.nl.evil.com",
+      "someone@studenttudelft.nl",
+      "someone@evil.com@student.tudelft.nl",
+      "someone+2@student.tudelft.nl",
+    ]) {
+      await expect(insert(email), email).rejects.toThrow(/student addresses/);
+    }
+  });
+
+  it("refuses changing the address of an account to another one", async () => {
+    const id = await insert("change-me@student.tudelft.nl");
+    await expect(
+      db.query("update auth.users set email = 'change-me@gmail.com' where id = $1", [id]),
+    ).rejects.toThrow(/student addresses/);
+    expect(await one<string>("select email from auth.users where id = $1", [id])).toBe("change-me@student.tudelft.nl");
+  });
+
+  it("refuses asking for a change to another address, before any email is sent", async () => {
+    const id = await insert("moving@student.tudelft.nl");
+    await expect(
+      db.query("update auth.users set email_change = 'moving@gmail.com' where id = $1", [id]),
+    ).rejects.toThrow(/student addresses/);
+    await db.query("update auth.users set email_change = 'moved@student.tudelft.nl' where id = $1", [id]);
+    await db.query("update auth.users set email_change = '' where id = $1", [id]);
+    expect(await one<string>("select email from auth.users where id = $1", [id])).toBe("moving@student.tudelft.nl");
+  });
+
+  it("does not look at the address when another column changes", async () => {
+    // An account from before the rule, with another address, must keep working.
+    const id = await one<string>("insert into auth.users (encrypted_password) values ('x') returning id");
+    await db.query("alter table auth.users disable trigger student_addresses_only");
+    await db.query("update auth.users set email = 'old@example.com' where id = $1", [id]);
+    await db.query("alter table auth.users enable trigger student_addresses_only");
+    await db.query("update auth.users set encrypted_password = 'y', email_confirmed_at = now() where id = $1", [id]);
+    expect(await one<string>("select email from auth.users where id = $1", [id])).toBe("old@example.com");
   });
 });

@@ -252,7 +252,7 @@ The length of the code and of the password are also written in `lib/auth/validat
 
 ## Importing the courses
 
-The course lists in `data/courses` (`AE.json` and `CSE.json`) are written into the database by an import. Only a lead runs it. It needs the steps of "The database" first, including the migration that adds quarters to courses (`20261126000002_course_quarters.sql`): on a database without it, the import stops with `column "quarters" of relation "courses" does not exist` and writes nothing.
+The course lists in `data/courses` (`AE.json` and `CSE.json`) are written into the database by an import. Only a lead runs it. It needs the steps of "The database" first, including the migration that adds quarters to courses (`20261126000002_course_quarters.sql`): on a database without it, the import stops with `column "quarters" of relation "courses" does not exist` and writes nothing. It also needs the migration that adds the first cohort to courses (`20261130230003_curriculum_cohorts.sql`: the `first_cohort`, `previous_code`, `previous_year`, `previous_quarters` and `is_elective` columns): without it the import stops in the same way, with the missing column named. The course pages of the site need that migration too. Apply migrations to a database before the code that uses them is deployed, never after.
 
 What the import does: it adds new courses, updates the name, programme, year and quarters of courses it already knows (matched on the course code), adds professors it does not know yet (matched on the exact name) and links each professor to their courses. It is one statement: everything is written, or nothing is.
 
@@ -291,6 +291,10 @@ Keep it as one line: each `&&` runs the next part only when the one before it su
 3. Run `npm test`.
 4. Run the import for development, then for production.
 
-**Check the result.** After the import, the totals are printed: courses, professors and course_professors. Run the import a second time: the totals must be the same.
+**Check the result.** After the import, the totals are printed: courses, professors, course_professors, course_parts and course_part_professors. Run the import a second time: the totals must be the same.
 
 The import stores each course's quarters, which the home-page calendar uses.
+
+Apply the migrations before you import (`npm run db:push`, then `npm run db:types`); without the course_parts migration the import stops with a message and changes nothing.
+
+**Parts.** A course with separate exams can list `parts` in the file. The import adds them, and updates a part's order and quarter, matched on the course and the part name, together with the lecturer of each part. It needs the migration `20261130220001_course_parts.sql`. It never deletes a part or a part's lecturer: if the database has a part of a course, or a lecturer on a part, that the file no longer lists, the import stops with an error naming it and changes nothing. Part names are matched without regard to capitals. Removing a part is an admin's decision. The totals also show course_parts and course_part_professors.

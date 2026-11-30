@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { logout } from "@/app/(auth)/actions";
+import { SiteFooter } from "@/app/_components/SiteFooter";
 import styles from "@/app/ui/form.module.css";
 import { programmeName } from "@/lib/auth/programmes";
 import { getProfile, requireUser } from "@/lib/auth/session";
+import { DeleteAccount } from "./delete-account";
 import { ProfileForm } from "./profile-form";
 
 export const metadata: Metadata = { title: "Your account — DelftRate" };
@@ -22,6 +24,7 @@ export default function AccountPage() {
           <Account />
         </Suspense>
       </main>
+      <SiteFooter />
     </div>
   );
 }
@@ -37,8 +40,8 @@ async function Account() {
           Finish your <em>profile.</em>
         </h1>
         <p className={styles.lead}>
-          Signed in as <strong>{user.email}</strong>. Tell us your programme and year. The
-          programme decides which courses you can rate and cannot be changed later.
+          Signed in as <strong>{user.email}</strong>. Tell us your programme and year. They
+          cannot be changed later, and they decide which courses you can rate.
         </p>
         <ProfileForm />
         <form action={logout}>
@@ -48,6 +51,7 @@ async function Account() {
             </button>
           </p>
         </form>
+        <DeleteAccount />
       </>
     );
   }
@@ -76,6 +80,7 @@ async function Account() {
           Log out
         </button>
       </form>
+      <DeleteAccount />
     </>
   );
 }

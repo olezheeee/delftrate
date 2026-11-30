@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { isAuthPath, isPublicPath, safeNextPath, SIGNED_IN_HOME } from "./routes";
 
 describe("public pages", () => {
-  it("are the landing page and the account forms", () => {
-    for (const path of ["/", "/login", "/register", "/verify", "/forgot-password", "/reset-password", "/login/"]) {
+  it("are the landing page, the privacy statement, robots.txt and the account forms", () => {
+    for (const path of ["/", "/privacy", "/robots.txt", "/login", "/register", "/verify", "/forgot-password", "/reset-password", "/login/"]) {
       expect(isPublicPath(path), path).toBe(true);
     }
   });

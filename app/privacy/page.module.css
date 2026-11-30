@@ -1,0 +1,79 @@
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--gut);
+  gap: 28px;
+}
+.top {
+  width: 100%;
+  max-width: 720px;
+}
+.brand {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.brand em {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--accent);
+}
+.article {
+  width: 100%;
+  max-width: 720px;
+  padding: clamp(22px, 5vw, 40px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+}
+.title {
+  margin: 10px 0 6px;
+  font-size: clamp(30px, 6vw, 40px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.title em {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--accent);
+}
+.updated {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: hsl(var(--fg) / 0.55);
+}
+.article h2 {
+  margin: 30px 0 8px;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.article p,
+.article li {
+  color: hsl(var(--fg) / 0.78);
+  font-size: 15.5px;
+}
+.article p {
+  margin: 0 0 10px;
+}
+.article ul {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+.article a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* A gap in the statement that the team still has to fill. Loud on purpose. */
+.placeholder {
+  padding: 1px 6px;
+  border: 1px dashed #ffd27f;
+  border-radius: 6px;
+  background: rgba(255, 210, 127, 0.12);
+  color: #ffd27f;
+  font-family: var(--mono);
+  font-size: 0.9em;
+}

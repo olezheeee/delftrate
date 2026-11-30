@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { choiceSignature, initialChoice, ratingProgress } from "./rating-choice";
+import {
+  choiceSignature,
+  initialChoice,
+  initialPartChoice,
+  keysToRate,
+  partKey,
+  ratingProgress,
+  type PartChoice,
+} from "./rating-choice";
 
 const subject = { difficulty: 5, exam_level: 5, interest: 5 };
 const lecturer = (id: string) => ({ [`${id}:engagement`]: 6, [`${id}:understanding`]: 6, [`${id}:approachability`]: 6 });
@@ -7,7 +15,7 @@ const lecturer = (id: string) => ({ [`${id}:engagement`]: 6, [`${id}:understandi
 describe("rating choice", () => {
   it("never completes a course with no lecturers", () => {
     const empty = ratingProgress([], initialChoice([]), {});
-    expect(empty).toEqual({ rated: 0, total: 6, left: 6, complete: false, needsChoice: true });
+    expect(empty).toEqual({ rated: 0, total: 6, left: 6, complete: false, needsChoice: true, needsPart: false });
     expect(ratingProgress([], new Set(), subject)).toMatchObject({ rated: 3, total: 6, complete: false });
   });
 
@@ -44,12 +52,13 @@ describe("rating choice", () => {
       left: 3,
       complete: false,
       needsChoice: true,
+      needsPart: false,
     });
   });
 
   it("adds three keys per chosen lecturer", () => {
     const p = ratingProgress(["a", "b", "c"], new Set(["a", "c"]), { ...subject, ...lecturer("a") });
-    expect(p).toEqual({ rated: 6, total: 9, left: 3, complete: false, needsChoice: false });
+    expect(p).toEqual({ rated: 6, total: 9, left: 3, complete: false, needsChoice: false, needsPart: false });
   });
 
   it("does not count the values of an unticked lecturer", () => {
@@ -73,6 +82,7 @@ describe("rating choice", () => {
       left: 1,
       complete: false,
       needsChoice: false,
+      needsPart: false,
     });
   });
 
@@ -80,5 +90,60 @@ describe("rating choice", () => {
     const ids = ["b", "a", "c"];
     expect(choiceSignature(ids, new Set(["c", "a"]))).toBe(choiceSignature(ids, new Set(["a", "c"])));
     expect(choiceSignature(ids, new Set())).toBe("");
+  });
+});
+
+describe("rating choice with parts", () => {
+  const ids = ["p1", "p2", "p3"];
+  const part = (id: string) => ({ [partKey(id, "difficulty")]: 5, [partKey(id, "exam_level")]: 5, [partKey(id, "interest")]: 5 });
+  const parts = (...chosen: string[]): PartChoice => ({ ids, chosen: new Set(chosen) });
+
+  it("builds part keys", () => {
+    expect(partKey("p1", "interest")).toBe("part:p1:interest");
+  });
+  it("starts with the parts already rated, in course order", () => {
+    expect([...initialPartChoice(ids, ["p3", "p1", "x"])]).toEqual(["p1", "p3"]);
+    expect([...initialPartChoice(ids)]).toEqual([]);
+  });
+  it("chooses the only part of a course with one part", () => {
+    expect([...initialPartChoice(["p1"])]).toEqual(["p1"]);
+    expect([...initialPartChoice(["p1"], ["p1"])]).toEqual(["p1"]);
+    expect([...initialPartChoice([])]).toEqual([]);
+  });
+  it("puts the keys of the chosen parts, in course order, before the lecturers", () => {
+    expect(keysToRate(["a"], new Set(["a"]), parts("p3", "p1"))).toEqual([
+      "part:p1:difficulty", "part:p1:exam_level", "part:p1:interest",
+      "part:p3:difficulty", "part:p3:exam_level", "part:p3:interest",
+      "a:engagement", "a:understanding", "a:approachability",
+    ]);
+  });
+  it("needs a part until one is chosen", () => {
+    expect(ratingProgress(["a"], new Set(["a"]), lecturer("a"), parts())).toEqual({
+      rated: 3, total: 6, left: 3, complete: false, needsChoice: false, needsPart: true,
+    });
+  });
+  it("completes when every chosen part and lecturer is rated", () => {
+    const rating = { ...part("p2"), ...lecturer("a") };
+    expect(ratingProgress(["a"], new Set(["a"]), rating, parts("p2"))).toEqual({
+      rated: 6, total: 6, left: 0, complete: true, needsChoice: false, needsPart: false,
+    });
+    expect(ratingProgress(["a"], new Set(["a"]), rating, parts("p2", "p1"))).toMatchObject({ rated: 6, total: 9, complete: false });
+  });
+  it("counts both placeholders when nothing is chosen", () => {
+    expect(ratingProgress(["a", "b"], new Set(), {}, parts())).toMatchObject({ total: 6, needsChoice: true, needsPart: true });
+  });
+  it("signs the chosen parts as well", () => {
+    expect(choiceSignature(["b", "a"], new Set(["a", "b"]), parts("p3", "p1"))).toBe("a,b|p1,p3");
+    expect(choiceSignature(["a"], new Set(["a"]), parts())).toBe("a|");
+  });
+  it("behaves as before for a course without parts", () => {
+    const none: PartChoice = { ids: [], chosen: new Set() };
+    const chosen = new Set(["a"]);
+    const rating = { ...subject, ...lecturer("a") };
+    expect(keysToRate(["a", "b"], chosen, none)).toEqual(keysToRate(["a", "b"], chosen));
+    expect(ratingProgress(["a", "b"], chosen, rating, none)).toEqual(ratingProgress(["a", "b"], chosen, rating));
+    expect(ratingProgress(["a", "b"], chosen, rating).needsPart).toBe(false);
+    expect(choiceSignature(["a", "b"], chosen, none)).toBe(choiceSignature(["a", "b"], chosen));
+    expect(choiceSignature(["a", "b"], chosen)).toBe("a");
   });
 });

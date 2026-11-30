@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { programmeName } from "./auth/programmes";
 import {
   MAX_LECTURERS,
+  MAX_PARTS,
   NO_LECTURER,
   isRatingValue,
   parseRating,
@@ -43,14 +44,14 @@ describe("parseRating", () => {
   it("accepts one lecturer", () => {
     expect(parseRating(input())).toEqual({
       ok: true,
-      data: { courseId: COURSE, subject: subject(), lecturers: [lecturer()] },
+      data: { courseId: COURSE, subject: subject(), parts: [], lecturers: [lecturer()] },
     });
   });
   it("accepts two lecturers in the order given", () => {
     const result = parseRating(input({ lecturers: [lecturer(PROF2), lecturer(PROF)] }));
     expect(result).toEqual({
       ok: true,
-      data: { courseId: COURSE, subject: subject(), lecturers: [lecturer(PROF2), lecturer(PROF)] },
+      data: { courseId: COURSE, subject: subject(), parts: [], lecturers: [lecturer(PROF2), lecturer(PROF)] },
     });
   });
   it("drops extra keys everywhere", () => {
@@ -62,11 +63,11 @@ describe("parseRating", () => {
     });
     expect(result).toEqual({
       ok: true,
-      data: { courseId: COURSE, subject: subject(), lecturers: [lecturer()] },
+      data: { courseId: COURSE, subject: subject(), parts: [], lecturers: [lecturer()] },
     });
     if (result.ok) {
-      expect(Object.keys(result.data)).toEqual(["courseId", "subject", "lecturers"]);
-      expect(Object.keys(result.data.subject)).toHaveLength(3);
+      expect(Object.keys(result.data)).toEqual(["courseId", "subject", "parts", "lecturers"]);
+      expect(Object.keys(result.data.subject ?? {})).toHaveLength(3);
       expect(Object.keys(result.data.lecturers[0])).toEqual(["professorId", "values"]);
       expect(Object.keys(result.data.lecturers[0].values)).toHaveLength(3);
     }
@@ -189,6 +190,12 @@ describe("ratingErrorMessage", () => {
       "You can rate only courses of your own programme.",
     );
     expect(ratingErrorMessage({ code: "42501", message: "Sign in to rate a course." })).toBe("Sign in to rate a course.");
+    expect(ratingErrorMessage({ code: "42501", message: "You can rate only courses of your own curriculum." })).toBe(
+      "You can rate only courses of your own curriculum.",
+    );
+    expect(ratingErrorMessage({ code: "42501", message: "You can rate this course once it has finished." })).toBe(
+      "You can rate this course once it has finished.",
+    );
     expect(ratingErrorMessage({ code: "23502" })).toBe(MISSING);
     expect(ratingErrorMessage({ code: "23514" })).toBe(RANGE);
     expect(ratingErrorMessage({ code: "23503" })).toBe(
@@ -207,20 +214,20 @@ describe("startingValues", () => {
   const subject = { difficulty: 1, exam_level: 2, interest: 3 };
   const professor = { engagement: 4, understanding: 5, approachability: 6 };
   it("is empty for nothing", () => {
-    expect(startingValues({ subject: null, professors: {} })).toEqual({});
+    expect(startingValues({ subject: null, parts: {}, professors: {} })).toEqual({});
   });
   it("reads the subject only", () => {
-    expect(startingValues({ subject: subject, professors: {} })).toEqual(subject);
+    expect(startingValues({ subject: subject, parts: {}, professors: {} })).toEqual(subject);
   });
   it("reads professors only", () => {
-    expect(startingValues({ subject: null, professors: { p1: professor } })).toEqual({
+    expect(startingValues({ subject: null, parts: {}, professors: { p1: professor } })).toEqual({
       "p1:engagement": 4,
       "p1:understanding": 5,
       "p1:approachability": 6,
     });
   });
   it("reads both", () => {
-    expect(startingValues({ subject, professors: { p1: professor, p2: professor } })).toEqual({
+    expect(startingValues({ subject, parts: {}, professors: { p1: professor, p2: professor } })).toEqual({
       ...subject,
       "p1:engagement": 4,
       "p1:understanding": 5,
@@ -233,15 +240,155 @@ describe("startingValues", () => {
 });
 
 describe("ratingLock", () => {
-  it("checks the programme first, then the professors", () => {
-    expect(ratingLock({ userProgramme: "AE", courseProgramme: "CSE", professorCount: 0 })).toBe("other-programme");
-    expect(ratingLock({ userProgramme: "CSE", courseProgramme: "CSE", professorCount: 0 })).toBe("no-professor");
-    expect(ratingLock({ userProgramme: "CSE", courseProgramme: "CSE", professorCount: 2 })).toBeNull();
+  const base = {
+    userProgramme: "CSE",
+    courseProgramme: "CSE",
+    courseYear: 1,
+    courseQuarters: [1],
+    studentYear: 2,
+    today: "2026-11-30",
+    professorCount: 2,
+  };
+  it("checks the programme first, then whether it has finished, then the professors", () => {
+    expect(ratingLock({ ...base, userProgramme: "AE", courseYear: 3, professorCount: 0 })).toEqual({
+      kind: "other-programme",
+    });
+    expect(ratingLock({ ...base, courseYear: 3, professorCount: 0 })).toEqual({ kind: "later-year", year: 3 });
+    expect(ratingLock({ ...base, professorCount: 0 })).toEqual({ kind: "no-professor" });
+    expect(ratingLock(base)).toBeNull();
   });
-  it("words the two locks", () => {
-    expect(ratingLockMessage("other-programme", "CSE")).toBe(
+  it("locks a course of a newer curriculum for students who started earlier", () => {
+    const newer = { ...base, courseYear: 1, courseFirstCohort: 2026 };
+    expect(ratingLock({ ...newer, studentYear: 2 })).toEqual({ kind: "other-curriculum", cohort: 2026 });
+    expect(ratingLock({ ...newer, studentYear: 3 })).toEqual({ kind: "other-curriculum", cohort: 2026 });
+    expect(ratingLock({ ...newer, userProgramme: "AE", studentYear: 2 })).toEqual({ kind: "other-programme" });
+    // A year-1 student is in the cohort; the course is theirs once it has finished.
+    expect(ratingLock({ ...newer, studentYear: 1, today: "2026-11-06" })).toEqual({ kind: "not-finished", from: "2026-11-07" });
+    expect(ratingLock({ ...newer, studentYear: 1 })).toBeNull();
+    expect(ratingLock({ ...base, courseFirstCohort: null })).toBeNull();
+  });
+  it("judges an older cohort by the course it replaced", () => {
+    const cse21b = {
+      ...base,
+      courseYear: 2,
+      courseQuarters: [1],
+      courseFirstCohort: 2026,
+      coursePrevious: { year: 2, quarters: [2] },
+    };
+    expect(ratingLock({ ...cse21b, studentYear: 3 })).toBeNull();
+    expect(ratingLock({ ...cse21b, studentYear: 2 })).toEqual({ kind: "not-finished", from: "2027-01-30" });
+    expect(ratingLock({ ...cse21b, studentYear: 2, today: "2027-01-30" })).toBeNull();
+    expect(ratingLock({ ...cse21b, studentYear: 1 })).toEqual({ kind: "later-year", year: 2 });
+    expect(ratingLock({ ...cse21b, studentYear: 2, coursePrevious: null })).toEqual({
+      kind: "other-curriculum",
+      cohort: 2026,
+    });
+  });
+  it("opens a same-year course the day after its exam week", () => {
+    const same = { ...base, courseYear: 2, studentYear: 2 };
+    expect(ratingLock({ ...same, today: "2026-11-06" })).toEqual({ kind: "not-finished", from: "2026-11-07" });
+    expect(ratingLock({ ...same, today: "2026-11-07" })).toBeNull();
+  });
+  it("uses the last quarter of the course", () => {
+    const same = { ...base, courseYear: 2, studentYear: 2, courseQuarters: [1, 2] };
+    expect(ratingLock(same)).toEqual({ kind: "not-finished", from: "2027-01-30" });
+  });
+  it("locks a same-year course with no quarters or outside the calendar, without a day", () => {
+    const same = { ...base, courseYear: 2, studentYear: 2 };
+    expect(ratingLock({ ...same, courseQuarters: [] })).toEqual({ kind: "not-finished", from: null });
+    expect(ratingLock({ ...same, today: "2027-09-01" })).toEqual({ kind: "not-finished", from: null });
+  });
+  it("words the locks", () => {
+    expect(ratingLockMessage({ kind: "other-programme" }, "CSE")).toBe(
       `You can rate only courses of your own programme. This one is part of ${programmeName("CSE")}.`,
     );
-    expect(ratingLockMessage("no-professor", "CSE")).toBe("This course can be rated once a professor is listed for it.");
+    expect(ratingLockMessage({ kind: "no-professor" }, "CSE")).toBe(
+      "This course can be rated once a professor is listed for it.",
+    );
+    expect(ratingLockMessage({ kind: "not-finished", from: "2026-11-07" }, "CSE")).toBe(
+      "You can rate this course from 7 November, after its exam week.",
+    );
+    expect(ratingLockMessage({ kind: "not-finished", from: null }, "CSE")).toBe(
+      "You can rate this course once it has finished.",
+    );
+    expect(ratingLockMessage({ kind: "later-year", year: 3 }, "CSE")).toBe(
+      "You can rate this course once you have taken it. It is a year-3 course.",
+    );
+  });
+});
+
+describe("parseRating with parts", () => {
+  const PART = "bbbbbbbb-0000-4000-8000-000000000001";
+  const PART2 = "bbbbbbbb-0000-4000-8000-000000000002";
+  const part = (partId = PART) => ({ partId, values: subject() });
+  const withParts = (over: Record<string, unknown> = {}) => input({ subject: null, parts: [part()], ...over });
+
+  it("accepts parts without a subject", () => {
+    expect(parseRating(withParts({ parts: [part(PART2), part()] }))).toEqual({
+      ok: true,
+      data: { courseId: COURSE, subject: null, parts: [part(PART2), part()], lecturers: [lecturer()] },
+    });
+    expect(parseRating(withParts({ subject: undefined }))).toMatchObject({ ok: true });
+  });
+  it("treats missing parts as none", () => {
+    const { parts, ...rest } = { ...input(), parts: [] };
+    expect(parts).toEqual([]);
+    expect(parseRating(rest)).toMatchObject({ ok: true, data: { parts: [] } });
+  });
+  it("refuses a subject next to parts", () => {
+    expect(parseRating(withParts({ subject: subject() }))).toEqual(fail(BROKEN));
+  });
+  it("refuses a bad parts list", () => {
+    for (const bad of ["x", 3, {}]) expect(parseRating(withParts({ parts: bad }))).toEqual(fail(BROKEN));
+    const many = Array.from({ length: MAX_PARTS + 1 }, (_, i) => part(`bbbbbbbb-0000-4000-8000-${String(i).padStart(12, "0")}`));
+    expect(parseRating(withParts({ parts: many }))).toEqual(fail(BROKEN));
+  });
+  it("refuses malformed or duplicate parts", () => {
+    for (const bad of [null, "x", { partId: "nope", values: subject() }, { partId: PART }, { partId: PART, values: [] }]) {
+      expect(parseRating(withParts({ parts: [bad] }))).toEqual(fail(BROKEN));
+    }
+    expect(parseRating(withParts({ parts: [part(), part(PART.toUpperCase())] }))).toEqual(fail(BROKEN));
+  });
+  it("needs every subject value of every part", () => {
+    const { interest, ...missing } = subject();
+    expect(interest).toBe(7);
+    expect(parseRating(withParts({ parts: [part(), { partId: PART2, values: missing }] }))).toEqual(fail(MISSING));
+    expect(parseRating(withParts({ parts: [{ partId: PART, values: { ...subject(), interest: null } }] }))).toEqual(fail(MISSING));
+  });
+  it("refuses a part value out of range", () => {
+    expect(parseRating(withParts({ parts: [{ partId: PART, values: { ...subject(), interest: 10.5 } }] }))).toEqual(fail(RANGE));
+  });
+  it("still needs a lecturer", () => {
+    expect(parseRating(withParts({ lecturers: [] }))).toEqual(fail(NO_LECTURER));
+  });
+  it("drops extra keys in part values", () => {
+    const result = parseRating(withParts({ parts: [{ partId: PART, extra: 1, values: { ...subject(), other: 4 } }] }));
+    expect(result).toMatchObject({ ok: true, data: { parts: [part()] } });
+  });
+  it("keeps parts empty when there are none", () => {
+    expect(parseRating(input({ parts: [] }))).toMatchObject({ ok: true, data: { parts: [], subject: subject() } });
+    expect(parseRating(input({ parts: [], subject: null }))).toEqual(fail(BROKEN));
+  });
+});
+
+describe("part messages and starting values", () => {
+  it("explains part errors", () => {
+    expect(ratingErrorMessage({ code: "23503", message: "This part does not belong to this course." })).toBe(
+      "This part is no longer listed for this course, so that rating was not saved.",
+    );
+    expect(ratingErrorMessage({ code: "22023", message: "This course is rated per part." })).toBe(
+      "This course is now rated per part. Reload the page to rate its parts.",
+    );
+    expect(ratingErrorMessage({ code: "22023", message: "other" })).toBe(
+      "Your rating could not be saved. Please try again in a moment.",
+    );
+  });
+  it("writes saved parts under their part keys", () => {
+    const values = startingValues({
+      subject: null,
+      parts: { p1: { difficulty: 1, exam_level: 2, interest: 3 } },
+      professors: {},
+    });
+    expect(values).toEqual({ "part:p1:difficulty": 1, "part:p1:exam_level": 2, "part:p1:interest": 3 });
   });
 });
