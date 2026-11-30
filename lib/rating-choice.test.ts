@@ -5,10 +5,26 @@ const subject = { difficulty: 5, exam_level: 5, interest: 5 };
 const lecturer = (id: string) => ({ [`${id}:engagement`]: 6, [`${id}:understanding`]: 6, [`${id}:approachability`]: 6 });
 
 describe("rating choice", () => {
-  it("needs only the subject when the course has no lecturers", () => {
+  it("never completes a course with no lecturers", () => {
     const empty = ratingProgress([], initialChoice([]), {});
-    expect(empty).toEqual({ rated: 0, total: 3, left: 3, complete: false, needsChoice: false });
-    expect(ratingProgress([], new Set(), subject).complete).toBe(true);
+    expect(empty).toEqual({ rated: 0, total: 6, left: 6, complete: false, needsChoice: true });
+    expect(ratingProgress([], new Set(), subject)).toMatchObject({ rated: 3, total: 6, complete: false });
+  });
+
+  it("starts the lecturers already rated as chosen, in course order", () => {
+    expect([...initialChoice(["a", "b", "c"], ["c", "a"])]).toEqual(["a", "c"]);
+    expect([...initialChoice(["a", "b", "c"], new Set(["b"]))]).toEqual(["b"]);
+  });
+
+  it("ignores a rated id that is not in the list", () => {
+    expect([...initialChoice(["a", "b"], ["x"])]).toEqual([]);
+    expect([...initialChoice(["a", "b"], ["x", "b"])]).toEqual(["b"]);
+  });
+
+  it("falls back to the old behaviour when nothing is rated", () => {
+    expect([...initialChoice(["a"], [])]).toEqual(["a"]);
+    expect([...initialChoice(["a"], ["x"])]).toEqual(["a"]);
+    expect([...initialChoice(["a", "b"], ["x"])]).toEqual([]);
   });
 
   it("chooses the only lecturer from the start", () => {

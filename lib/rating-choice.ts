@@ -2,8 +2,12 @@
 // counting can be tested without the dialog.
 import { PROFESSOR_CRITERIA, SUBJECT_CRITERIA } from "@/lib/course-sheet";
 
-// A course with exactly one lecturer has nothing to choose, so that lecturer starts chosen.
-export function initialChoice(lecturerIds: readonly string[]): Set<string> {
+// Lecturers the student already rated start chosen, so editing a rating shows it as it was.
+// Otherwise a course with exactly one lecturer has nothing to choose, so that lecturer starts chosen.
+export function initialChoice(lecturerIds: readonly string[], rated: Iterable<string> = []): Set<string> {
+  const ratedIds = new Set(rated);
+  const already = lecturerIds.filter((id) => ratedIds.has(id));
+  if (already.length > 0) return new Set(already);
   return new Set(lecturerIds.length === 1 ? lecturerIds : []);
 }
 
@@ -30,10 +34,10 @@ export function ratingProgress(
   const keys = keysToRate(lecturerIds, chosen);
   const rated = keys.filter((key) => rating[key] !== undefined).length;
   const picked = lecturerIds.some((id) => chosen.has(id));
-  // A course with lecturers needs at least one of them, or the rating says nothing about teaching.
+  // A rating needs at least one lecturer, because submit_rating refuses one without a professor.
   // Until one is chosen, the three criteria of one lecturer count as still to rate, so the strip
-  // never looks full while the rating cannot be finished.
-  const needsChoice = lecturerIds.length > 0 && !picked;
+  // never looks full while the rating cannot be finished. A course with no lecturers never completes.
+  const needsChoice = !picked;
   const total = keys.length + (needsChoice ? PROFESSOR_CRITERIA.length : 0);
   const complete = rated === total && !needsChoice;
   return { rated, total, left: total - rated, complete, needsChoice };

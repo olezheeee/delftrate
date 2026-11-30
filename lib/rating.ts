@@ -6,18 +6,14 @@ import { PROFESSOR_CRITERIA, SUBJECT_CRITERIA } from "./course-sheet";
 export type SubjectKey = (typeof SUBJECT_CRITERIA)[number]["key"];
 export type ProfessorKey = (typeof PROFESSOR_CRITERIA)[number]["key"];
 
-// The six values in the order of submit_rating's arguments.
-export const RATING_KEYS: readonly (SubjectKey | ProfessorKey)[] = [
-  ...SUBJECT_CRITERIA.map((criterion) => criterion.key),
-  ...PROFESSOR_CRITERIA.map((criterion) => criterion.key),
-];
+export type SubjectValues = Record<SubjectKey, number>;
+export type LecturerValues = Record<ProfessorKey, number>;
+export type LecturerRating = { professorId: string; values: LecturerValues };
+// What the dialog sends: the course, the three subject values, and the chosen lecturers in the course's order.
+export type RatingInput = { courseId: string; subject: SubjectValues; lecturers: LecturerRating[] };
 
-// What the form sends to the server: the course, the professor and all six values.
-export type RatingInput = {
-  courseId: string;
-  professorId: string;
-  values: Record<SubjectKey | ProfessorKey, number>;
-};
+// More lecturers than this on one course is not real; it keeps a forged request from making many database calls.
+export const MAX_LECTURERS = 20;
 
 // The signed-in user's own saved rating of one course.
 export type OwnRating = {
@@ -26,7 +22,8 @@ export type OwnRating = {
   professors: Record<string, Record<ProfessorKey, number>>;
 };
 
-const MISSING = "Set all six sliders before posting.";
+const MISSING = "Rate every slider before posting.";
+export const NO_LECTURER = "Choose at least one lecturer who taught you.";
 const OUT_OF_RANGE = "Every value must be between 0 and 10, in half-point steps.";
 const BROKEN = "This rating could not be saved. Reload the page and try again.";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -40,22 +37,90 @@ function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+const SUBJECT_KEYS: readonly SubjectKey[] = SUBJECT_CRITERIA.map((criterion) => criterion.key);
+const LECTURER_KEYS: readonly ProfessorKey[] = PROFESSOR_CRITERIA.map((criterion) => criterion.key);
+
+const hasValue = (value: unknown) => value !== undefined && value !== null;
+
 // The input comes from the browser, so nothing in it is trusted.
 export function parseRating(input: unknown): { ok: true; data: RatingInput } | { ok: false; error: string } {
-  if (!isObject(input)) return { ok: false, error: BROKEN };
-  const { courseId, professorId, values } = input;
-  if (typeof courseId !== "string" || !UUID.test(courseId)) return { ok: false, error: BROKEN };
-  if (typeof professorId !== "string" || !UUID.test(professorId)) return { ok: false, error: BROKEN };
-  if (!isObject(values)) return { ok: false, error: BROKEN };
+  const broken = { ok: false, error: BROKEN } as const;
+  if (!isObject(input)) return broken;
+  const { courseId, subject, lecturers } = input;
+  if (typeof courseId !== "string" || !UUID.test(courseId)) return broken;
+  if (!isObject(subject)) return broken;
+  if (!Array.isArray(lecturers) || lecturers.length > MAX_LECTURERS) return broken;
 
-  if (RATING_KEYS.some((key) => values[key] === undefined || values[key] === null)) {
+  // Shape checks first, so a malformed entry is never mistaken for a missing value.
+  const seen = new Set<string>();
+  for (const entry of lecturers) {
+    if (!isObject(entry)) return broken;
+    if (typeof entry.professorId !== "string" || !UUID.test(entry.professorId)) return broken;
+    if (!isObject(entry.values)) return broken;
+    // Uuids are the same whatever their letter case.
+    const id = entry.professorId.toLowerCase();
+    if (seen.has(id)) return broken;
+    seen.add(id);
+  }
+
+  if (lecturers.length === 0) return { ok: false, error: NO_LECTURER };
+
+  const entries = lecturers as { professorId: string; values: Record<string, unknown> }[];
+  if (
+    SUBJECT_KEYS.some((key) => !hasValue(subject[key])) ||
+    entries.some((entry) => LECTURER_KEYS.some((key) => !hasValue(entry.values[key])))
+  ) {
     return { ok: false, error: MISSING };
   }
-  if (!RATING_KEYS.every((key) => isRatingValue(values[key]))) return { ok: false, error: OUT_OF_RANGE };
+  if (
+    !SUBJECT_KEYS.every((key) => isRatingValue(subject[key])) ||
+    !entries.every((entry) => LECTURER_KEYS.every((key) => isRatingValue(entry.values[key])))
+  ) {
+    return { ok: false, error: OUT_OF_RANGE };
+  }
 
-  const clean = {} as RatingInput["values"];
-  for (const key of RATING_KEYS) clean[key] = values[key] as number;
-  return { ok: true, data: { courseId, professorId, values: clean } };
+  const cleanSubject = {} as SubjectValues;
+  for (const key of SUBJECT_KEYS) cleanSubject[key] = subject[key] as number;
+  const clean = entries.map((entry) => {
+    const values = {} as LecturerValues;
+    for (const key of LECTURER_KEYS) values[key] = entry.values[key] as number;
+    return { professorId: entry.professorId, values };
+  });
+  return { ok: true, data: { courseId, subject: cleanSubject, lecturers: clean } };
+}
+
+// What the server action answers. `saved` and `notSaved` are professor ids, in the order they were sent.
+export type PostResult =
+  | { ok: true; saved: string[] }
+  | { ok: false; saved: string[]; notSaved: string[]; error: string };
+
+// "A", "A and B", "A, B and C".
+function joinNames(names: string[]): string {
+  if (names.length <= 1) return names.join("");
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+// The sentence for a post. The action stops at the first lecturer that fails, so `notSaved`
+// starts with that lecturer and the rest were never sent: the sentence says which is which.
+export function postResultMessage(result: PostResult, nameOf: (professorId: string) => string | undefined): string {
+  if (result.ok) return "Your rating is saved.";
+  const name = (id: string) => nameOf(id) ?? "a lecturer no longer listed";
+  const names = (ids: string[]) => joinNames(ids.map(name));
+  const [failed, ...untried] = result.notSaved;
+  // Nothing saved and nothing else waiting: the error alone says it all.
+  if (result.saved.length === 0 && untried.length === 0) return result.error;
+  const parts: string[] = [];
+  if (result.saved.length > 0) parts.push(`Your rating of ${names(result.saved)} is saved.`);
+  if (failed !== undefined) parts.push(`Not saved for ${name(failed)}.`);
+  parts.push(result.error);
+  if (untried.length > 0) {
+    parts.push(
+      untried.length === 1
+        ? `${names(untried)} was not sent yet, so post again to save that rating.`
+        : `${names(untried)} were not sent yet, so post again to save those ratings.`,
+    );
+  }
+  return parts.join(" ");
 }
 
 // Turns an error of submit_rating into a sentence for the student.
@@ -71,7 +136,7 @@ export function ratingErrorMessage(error: { code?: string; message?: string }): 
     case "23514":
       return OUT_OF_RANGE;
     case "23503":
-      return "This professor is no longer listed for this course, so your rating was not saved. Pick another professor.";
+      return "This lecturer is no longer listed for this course, so that rating was not saved.";
   }
   return "Your rating could not be saved. Please try again in a moment.";
 }

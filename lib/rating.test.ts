@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { programmeName } from "./auth/programmes";
 import {
-  RATING_KEYS,
+  MAX_LECTURERS,
+  NO_LECTURER,
   isRatingValue,
   parseRating,
+  postResultMessage,
   ratingErrorMessage,
   ratingLock,
   ratingLockMessage,
@@ -12,10 +14,21 @@ import {
 
 const COURSE = "123e4567-e89b-12d3-a456-426614174000";
 const PROF = "A1B2C3D4-0000-4000-8000-000000000001";
-const values = () => ({ difficulty: 5, exam_level: 6.5, interest: 7, engagement: 0, understanding: 10, approachability: 3.5 });
-const MISSING = "Set all six sliders before posting.";
+const PROF2 = "a1b2c3d4-0000-4000-8000-000000000002";
+const subject = () => ({ difficulty: 5, exam_level: 6.5, interest: 7 });
+const lecturerValues = () => ({ engagement: 0, understanding: 10, approachability: 3.5 });
+const lecturer = (professorId = PROF) => ({ professorId, values: lecturerValues() });
+const input = (over: Record<string, unknown> = {}) => ({
+  courseId: COURSE,
+  subject: subject(),
+  lecturers: [lecturer()],
+  ...over,
+});
+const MISSING = "Rate every slider before posting.";
 const RANGE = "Every value must be between 0 and 10, in half-point steps.";
 const BROKEN = "This rating could not be saved. Reload the page and try again.";
+const fail = (error: string) => ({ ok: false, error });
+const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 describe("isRatingValue", () => {
   it("accepts half steps from 0 to 10", () => {
@@ -27,42 +40,146 @@ describe("isRatingValue", () => {
 });
 
 describe("parseRating", () => {
-  it("accepts a valid rating", () => {
-    expect(parseRating({ courseId: COURSE, professorId: PROF, values: values() })).toEqual({
+  it("accepts one lecturer", () => {
+    expect(parseRating(input())).toEqual({
       ok: true,
-      data: { courseId: COURSE, professorId: PROF, values: values() },
+      data: { courseId: COURSE, subject: subject(), lecturers: [lecturer()] },
     });
   });
-  it("drops extra keys", () => {
-    const result = parseRating({ courseId: COURSE, professorId: PROF, extra: 1, values: { ...values(), other: 4 } });
-    expect(result).toEqual({ ok: true, data: { courseId: COURSE, professorId: PROF, values: values() } });
-    if (result.ok) expect(Object.keys(result.data.values)).toHaveLength(6);
+  it("accepts two lecturers in the order given", () => {
+    const result = parseRating(input({ lecturers: [lecturer(PROF2), lecturer(PROF)] }));
+    expect(result).toEqual({
+      ok: true,
+      data: { courseId: COURSE, subject: subject(), lecturers: [lecturer(PROF2), lecturer(PROF)] },
+    });
   });
-  it.each(RATING_KEYS)("reports %s missing", (key) => {
-    const missing: Record<string, unknown> = values();
+  it("drops extra keys everywhere", () => {
+    const result = parseRating({
+      ...input(),
+      extra: 1,
+      subject: { ...subject(), other: 4 },
+      lecturers: [{ ...lecturer(), note: "x", values: { ...lecturerValues(), other: 4 } }],
+    });
+    expect(result).toEqual({
+      ok: true,
+      data: { courseId: COURSE, subject: subject(), lecturers: [lecturer()] },
+    });
+    if (result.ok) {
+      expect(Object.keys(result.data)).toEqual(["courseId", "subject", "lecturers"]);
+      expect(Object.keys(result.data.subject)).toHaveLength(3);
+      expect(Object.keys(result.data.lecturers[0])).toEqual(["professorId", "values"]);
+      expect(Object.keys(result.data.lecturers[0].values)).toHaveLength(3);
+    }
+  });
+
+  it("rejects input that is not an object", () => {
+    for (const bad of [null, undefined, "x", 4, []]) expect(parseRating(bad)).toEqual(fail(BROKEN));
+  });
+  it("rejects a bad course id", () => {
+    for (const bad of ["nope", "", 5, null, undefined, COURSE + "0"]) {
+      expect(parseRating(input({ courseId: bad }))).toEqual(fail(BROKEN));
+    }
+  });
+  it("rejects a subject that is not an object", () => {
+    for (const bad of ["x", null, undefined, [], 3]) expect(parseRating(input({ subject: bad }))).toEqual(fail(BROKEN));
+  });
+  it("rejects lecturers that are not an array", () => {
+    for (const bad of ["x", null, undefined, {}, 3]) expect(parseRating(input({ lecturers: bad }))).toEqual(fail(BROKEN));
+  });
+  it("rejects a bad professor id", () => {
+    for (const bad of ["nope", "", 5, null, undefined, PROF + "0"]) {
+      expect(parseRating(input({ lecturers: [{ professorId: bad, values: lecturerValues() }] }))).toEqual(fail(BROKEN));
+    }
+  });
+  it("rejects an entry or its values that are not objects", () => {
+    for (const bad of [null, "x", 4, []]) {
+      expect(parseRating(input({ lecturers: [bad] }))).toEqual(fail(BROKEN));
+      expect(parseRating(input({ lecturers: [{ professorId: PROF, values: bad }] }))).toEqual(fail(BROKEN));
+    }
+    expect(parseRating(input({ lecturers: [{ professorId: PROF }] }))).toEqual(fail(BROKEN));
+  });
+  it("accepts MAX_LECTURERS lecturers and rejects one more", () => {
+    const many = (n: number) => Array.from({ length: n }, (_, i) => lecturer(uuid(i + 1)));
+    expect(parseRating(input({ lecturers: many(MAX_LECTURERS) })).ok).toBe(true);
+    expect(parseRating(input({ lecturers: many(MAX_LECTURERS + 1) }))).toEqual(fail(BROKEN));
+  });
+  it("rejects the same professor twice, whatever the letter case", () => {
+    expect(parseRating(input({ lecturers: [lecturer(PROF), lecturer(PROF)] }))).toEqual(fail(BROKEN));
+    expect(parseRating(input({ lecturers: [lecturer(PROF), lecturer(PROF.toLowerCase())] }))).toEqual(fail(BROKEN));
+  });
+  it("checks the shape of every entry before the values", () => {
+    // The first entry misses its values and the second has none at all: a malformed entry wins.
+    const incomplete = { professorId: PROF, values: {} };
+    const malformed = { professorId: uuid(99), values: "6" };
+    expect(parseRating(input({ lecturers: [incomplete, malformed] }))).toEqual(fail(BROKEN));
+  });
+
+  it("asks for a lecturer when the list is empty", () => {
+    expect(NO_LECTURER).toBe("Choose at least one lecturer who taught you.");
+    expect(parseRating(input({ lecturers: [] }))).toEqual(fail(NO_LECTURER));
+    // Before the value checks.
+    expect(parseRating(input({ lecturers: [], subject: {} }))).toEqual(fail(NO_LECTURER));
+  });
+
+  it.each(["difficulty", "exam_level", "interest"])("reports subject value %s missing", (key) => {
+    const missing: Record<string, unknown> = subject();
     delete missing[key];
-    expect(parseRating({ courseId: COURSE, professorId: PROF, values: missing })).toEqual({ ok: false, error: MISSING });
-    expect(parseRating({ courseId: COURSE, professorId: PROF, values: { ...missing, [key]: null } })).toEqual({
-      ok: false,
-      error: MISSING,
-    });
+    expect(parseRating(input({ subject: missing }))).toEqual(fail(MISSING));
+    expect(parseRating(input({ subject: { ...missing, [key]: null } }))).toEqual(fail(MISSING));
+  });
+  it.each(["engagement", "understanding", "approachability"])("reports lecturer value %s missing", (key) => {
+    const missing: Record<string, unknown> = lecturerValues();
+    delete missing[key];
+    for (const values of [missing, { ...missing, [key]: null }]) {
+      expect(parseRating(input({ lecturers: [lecturer(PROF), { professorId: PROF2, values }] }))).toEqual(fail(MISSING));
+    }
   });
   it.each([-0.5, 10.5, 7.2, 7.25, NaN, Infinity, "5"])("rejects the value %s", (bad) => {
-    expect(parseRating({ courseId: COURSE, professorId: PROF, values: { ...values(), interest: bad } })).toEqual({
-      ok: false,
-      error: RANGE,
-    });
+    expect(parseRating(input({ subject: { ...subject(), interest: bad } }))).toEqual(fail(RANGE));
+    expect(
+      parseRating(input({ lecturers: [lecturer(PROF), { professorId: PROF2, values: { ...lecturerValues(), engagement: bad } }] })),
+    ).toEqual(fail(RANGE));
   });
-  it("rejects bad ids", () => {
-    for (const bad of ["nope", "", 5, null, undefined, COURSE + "0"]) {
-      expect(parseRating({ courseId: bad, professorId: PROF, values: values() })).toEqual({ ok: false, error: BROKEN });
-      expect(parseRating({ courseId: COURSE, professorId: bad, values: values() })).toEqual({ ok: false, error: BROKEN });
-    }
+});
+
+describe("postResultMessage", () => {
+  const names: Record<string, string> = { a: "Dr A", b: "Dr B", c: "Dr C", d: "Dr D" };
+  const nameOf = (id: string) => names[id];
+  const error = "Your rating could not be saved. Please try again in a moment.";
+  it("confirms a saved rating", () => {
+    expect(postResultMessage({ ok: true, saved: ["a", "b"] }, nameOf)).toBe("Your rating is saved.");
   });
-  it("rejects input that is not an object", () => {
-    for (const bad of [null, undefined, "x", 4, [], { courseId: COURSE, professorId: PROF }, { courseId: COURSE, professorId: PROF, values: "x" }]) {
-      expect(parseRating(bad)).toEqual({ ok: false, error: BROKEN });
-    }
+  it("gives the error alone when the only lecturer failed or nothing was sent", () => {
+    expect(postResultMessage({ ok: false, saved: [], notSaved: ["a"], error }, nameOf)).toBe(error);
+    expect(postResultMessage({ ok: false, saved: [], notSaved: [], error }, nameOf)).toBe(error);
+  });
+  it("names the saved lecturer and the one that failed", () => {
+    expect(postResultMessage({ ok: false, saved: ["a"], notSaved: ["b"], error }, nameOf)).toBe(
+      `Your rating of Dr A is saved. Not saved for Dr B. ${error}`,
+    );
+  });
+  it("says which lecturers were never sent", () => {
+    expect(postResultMessage({ ok: false, saved: ["a"], notSaved: ["b", "c"], error }, nameOf)).toBe(
+      `Your rating of Dr A is saved. Not saved for Dr B. ${error} Dr C was not sent yet, so post again to save that rating.`,
+    );
+    expect(postResultMessage({ ok: false, saved: [], notSaved: ["a", "b", "c"], error }, nameOf)).toBe(
+      `Not saved for Dr A. ${error} Dr B and Dr C were not sent yet, so post again to save those ratings.`,
+    );
+  });
+  it("joins three names with commas and and", () => {
+    expect(postResultMessage({ ok: false, saved: ["a", "b", "c"], notSaved: ["d"], error }, nameOf)).toBe(
+      `Your rating of Dr A, Dr B and Dr C is saved. Not saved for Dr D. ${error}`,
+    );
+  });
+  it("names an unknown id as a lecturer no longer listed", () => {
+    expect(postResultMessage({ ok: false, saved: ["a"], notSaved: ["zzz"], error }, nameOf)).toBe(
+      `Your rating of Dr A is saved. Not saved for a lecturer no longer listed. ${error}`,
+    );
+  });
+  it("copes with an empty notSaved after a save", () => {
+    expect(postResultMessage({ ok: false, saved: ["a", "b"], notSaved: [], error }, nameOf)).toBe(
+      `Your rating of Dr A and Dr B is saved. ${error}`,
+    );
   });
 });
 
@@ -75,7 +192,7 @@ describe("ratingErrorMessage", () => {
     expect(ratingErrorMessage({ code: "23502" })).toBe(MISSING);
     expect(ratingErrorMessage({ code: "23514" })).toBe(RANGE);
     expect(ratingErrorMessage({ code: "23503" })).toBe(
-      "This professor is no longer listed for this course, so your rating was not saved. Pick another professor.",
+      "This lecturer is no longer listed for this course, so that rating was not saved.",
     );
   });
   it("falls back for anything else", () => {
