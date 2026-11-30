@@ -59,7 +59,12 @@ allows automated collection.
   like any course code, `year` is 1, 2 or 3, and `quarters` is a list like the one above, not
   empty. Students who started earlier took that old course, so they may rate the new one, and
   the site judges when they took it by the old year and quarters. A course with `firstCohort`
-  but without `previously` cannot be rated by students who started earlier. No other keys
+  but without `previously` cannot be rated by students who started earlier. `previously` may
+  also have `name`, the old course's name, only when it differs from the course's own name
+  (leave it out otherwise), and `elective: true` when the old course was an elective. The
+  database ignores both; the old calendar uses them. Each `previously.code` may appear only once
+  across all files, also next to the codes in `oldCourses`, and may not be the code of another
+  course (it may be the course's own, when only its year or quarters changed). No other keys
   inside `previously`.
 - `elective` (optional): `true` for an elective. Leave it out for other courses (`false` means
   the same as leaving it out). An elective may have `"quarters": []`.
@@ -117,6 +122,40 @@ in the quarter of its exam, so `quarter` should be the exam's quarter. Add
   gets its new name in `content/resources/<code>/parts.json`, and its folder and slug follow the
   name (see content/resources/README.md), so the booklets' addresses change: add a redirect from
   the old addresses in `next.config.ts`, as for the Calculus I parts.
+
+## Old courses (oldCourses)
+
+The home-page calendar can show a programme's old curriculum next to the new one, for students
+who started before the new one. It is built from `previously` (the old course of every new
+course) and from `oldCourses`: courses of the old curriculum that have no course of their own in
+the file. Add them at the top level of the file, next to `courses`:
+
+```json
+"oldCourses": [
+  { "code": "CSE2115", "name": "Software Engineering Methods", "year": 2, "quarters": [1], "now": "CSE13B" },
+  { "code": "CSE1500", "name": "Web- & Database Technology", "year": 1, "quarters": [2] }
+]
+```
+
+- `oldCourses` is optional. It is not imported into the database. A file that has old courses
+  needs at least one course with `firstCohort`: students who started before the smallest
+  `firstCohort` of the courses with `previously` (of all courses, when none has `previously`)
+  see the old calendar first.
+- `code`, `name`, `year` and `quarters` follow the same rules as for a course. Only an elective
+  may have `"quarters": []`.
+- `elective` (optional): `true` when the old course was an elective, as for a course.
+- `now` (optional): the code of a course in the same file that has `firstCohort`. The old course
+  is then shown as a normal tile that links to that course and shows its ratings. Without `now`
+  the course is gone: it is shown striped, cannot be opened and cannot be rated.
+- An old code may appear only once across all `oldCourses` and all `previously.code` values in all
+  files, and it may not be the code of a course. Courses that did not change are not listed: a
+  course without `firstCohort` is on the old calendar at its own year and quarters, and a course
+  with `firstCohort` and `previously` is on it at the old year and quarters, under the old code
+  (and `previously.name`), rated through the new course. A course with `firstCohort` but without
+  `previously` is new and not on it.
+- The old calendar reads the files when the site is built; the ratings come from the database. A
+  tile whose course is not in the database yet (the import has not run) is left out.
+- No other keys.
 
 ## Writing professors
 

@@ -59,8 +59,9 @@ describe("rateStates", () => {
     expect(run([course({ programme: "CSE" })])).toEqual({});
   });
 
-  it("gives no states for electives", () => {
-    expect(run([course({ elective: true })], { ratedCourses: ["c1"] })).toEqual({});
+  it("gives states for electives too", () => {
+    expect(run([course({ elective: true })], { ratedCourses: ["c1"] })).toEqual({ AE1111: "done" });
+    expect(run([course({ elective: true })])).toEqual({ AE1111: "open" });
   });
 
   it("does not show a course without professors as open", () => {

@@ -73,6 +73,134 @@ describe("validateCourseFiles", () => {
     expect(bad({ ...prev, extra: 1 })).toMatch(/previously: unknown key "extra"/);
   });
 
+  it("keeps previously.name and previously.elective and rejects bad ones", () => {
+    const prev = { code: "CSE2310", year: 2, quarters: [2] };
+    const run = (previously: unknown) => check(file([course({ firstCohort: 2026, previously })]));
+    const ok = run({ ...prev, name: "  Old   Name ", elective: true });
+    expect(ok.errors).toEqual([]);
+    expect(ok.courses[0].previously).toEqual({ ...prev, name: "Old Name", elective: true });
+    // elective false is the same as absent.
+    expect(run({ ...prev, elective: false }).courses[0].previously).toEqual(prev);
+    expect(run({ ...prev, name: "" }).errors.join()).toMatch(/previously.name must be a non-empty string/);
+    expect(run({ ...prev, name: 5 }).errors.join()).toMatch(/previously.name must be a non-empty string/);
+    expect(run({ ...prev, name: " Introduction  to Aerospace Engineering I " }).errors.join()).toMatch(
+      /previously.name must differ from the course's name/,
+    );
+    expect(run({ ...prev, elective: "yes" }).errors.join()).toMatch(/previously.elective must be true or false/);
+  });
+
+  it("requires every previously.code to be used once across the files", () => {
+    const prev = { code: "CSE2310", year: 2, quarters: [2] };
+    const twice = check(
+      file([
+        course({ code: "A1", firstCohort: 2026, previously: prev }),
+        course({ code: "A2", firstCohort: 2026, previously: prev }),
+      ]),
+    );
+    expect(twice.errors.join()).toMatch(/A2\): previously.code CSE2310 is already used by AE.json, course #1 \(A1\)/);
+  });
+
+  it("rejects a previously.code that is another course's code, but not the course's own", () => {
+    const other = check(
+      file([
+        course({ code: "A1" }),
+        course({ code: "A2", firstCohort: 2026, previously: { code: "A1", year: 1, quarters: [1] } }),
+      ]),
+    );
+    expect(other.errors.join()).toMatch(/A2\): previously.code A1 is also the code of a course \(AE.json, course #1\)/);
+    const own = check(file([course({ code: "A1", firstCohort: 2026, previously: { code: "A1", year: 2, quarters: [1] } })]));
+    expect(own.errors).toEqual([]);
+  });
+
+  describe("oldCourses", () => {
+    const old = (overrides: Record<string, unknown> = {}) => ({
+      code: "OLD1",
+      name: "Old Course",
+      year: 2,
+      quarters: [3, 1],
+      ...overrides,
+    });
+    const withOld = (items: unknown, courses: unknown[] = [course({ code: "NEW1", firstCohort: 2026 })]) =>
+      check(file(courses, { oldCourses: items }));
+
+    it("accepts and normalises old courses, with and without now", () => {
+      const result = withOld([old({ name: "  Old   Course ", now: "NEW1" }), old({ code: "OLD2", elective: true, quarters: [] })]);
+      expect(result.errors).toEqual([]);
+      expect(result.oldCourses).toEqual([
+        { code: "OLD1", name: "Old Course", programme: "AE", year: 2, quarters: [1, 3], now: "NEW1" },
+        { code: "OLD2", name: "Old Course", programme: "AE", year: 2, quarters: [], elective: true },
+      ]);
+    });
+
+    it("gives an empty list when the file has none", () => {
+      expect(check(file([course()])).oldCourses).toEqual([]);
+    });
+
+    it("rejects oldCourses that is not an array and unknown keys", () => {
+      expect(withOld({}).errors.join()).toMatch(/oldCourses must be an array/);
+      expect(withOld([old({ extra: 1 })]).errors.join()).toMatch(/AE\.json, old course #1 \(OLD1\): unknown key "extra"/);
+      expect(withOld(["OLD1"]).errors.join()).toMatch(/old course #1: must be an object/);
+    });
+
+    it("applies the course rules to code, name, year and quarters", () => {
+      expect(withOld([old({ code: "old1" })]).errors.join()).toMatch(/code must use only uppercase/);
+      expect(withOld([old({ code: 5 })]).errors.join()).toMatch(/code must be a string/);
+      expect(withOld([old({ name: " " })]).errors.join()).toMatch(/name must be a non-empty string/);
+      expect(withOld([old({ year: 4 })]).errors.join()).toMatch(/year must be 1, 2 or 3/);
+      expect(withOld([old({ quarters: [] })]).errors.join()).toMatch(/quarters must be a non-empty/);
+      expect(withOld([old({ quarters: [1, 1] })]).errors.join()).toMatch(/quarters must not contain duplicates/);
+      expect(withOld([old({ quarters: [5] })]).errors.join()).toMatch(/quarters must only contain/);
+      expect(withOld([old({ elective: "yes" })]).errors.join()).toMatch(/elective must be true or false/);
+      expect(withOld([old({ elective: false })]).oldCourses[0]).not.toHaveProperty("elective");
+    });
+
+    it("checks now follows the code pattern and names a course with firstCohort in the same file", () => {
+      expect(withOld([old({ now: "new1" })]).errors.join()).toMatch(/now must be a course code/);
+      expect(withOld([old({ now: 5 })]).errors.join()).toMatch(/now must be a course code/);
+      expect(withOld([old({ now: "NOPE" })]).errors.join()).toMatch(/now must be the code of a course in AE.json that has firstCohort/);
+      // The course exists but has no firstCohort.
+      expect(withOld([old({ now: "NEW1" })], [course({ code: "NEW1" })]).errors.join()).toMatch(/that has firstCohort/);
+    });
+
+    it("needs a course with firstCohort in a file that has old courses", () => {
+      expect(withOld([old()], [course({ code: "NEW1" })]).errors.join()).toMatch(
+        /AE\.json: oldCourses needs a course with firstCohort/,
+      );
+      expect(withOld([], [course({ code: "NEW1" })]).errors).toEqual([]);
+    });
+
+    it("rejects an old code that is a course code", () => {
+      const result = withOld([old({ code: "NEW1" })]);
+      expect(result.errors.join()).toMatch(/old course #1 \(NEW1\): code is also the code of a course/);
+      expect(result.oldCourses).toEqual([]);
+    });
+
+    it("rejects an old code used twice, also against previously.code", () => {
+      expect(withOld([old(), old()]).errors.join()).toMatch(/old course #2 \(OLD1\): code already used by AE.json, old course #1/);
+      const clash = withOld([old({ code: "CSE2310" })], [
+        course({ code: "NEW1", firstCohort: 2026, previously: { code: "CSE2310", year: 2, quarters: [2] } }),
+      ]);
+      expect(clash.errors.join()).toMatch(/old course #1 \(CSE2310\): code already used by AE.json, course #1 \(NEW1\)/);
+    });
+
+    it("compares codes across files", () => {
+      const result = validateCourseFiles([
+        { label: "AE.json", data: file([course()], { oldCourses: [old()] }) },
+        {
+          label: "CSE.json",
+          data: file([course({ code: "CSE1" })], { programme: "CSE", oldCourses: [old()] }),
+        },
+      ]);
+      expect(result.errors.join()).toMatch(/CSE\.json, old course #1 \(OLD1\): code already used by AE\.json, old course #1/);
+      // The old course of the other file is still reported on a course code of that file.
+      const other = validateCourseFiles([
+        { label: "AE.json", data: file([course({ code: "SHARED" })]) },
+        { label: "CSE.json", data: file([], { programme: "CSE", oldCourses: [old({ code: "SHARED" })] }) },
+      ]);
+      expect(other.errors.join()).toMatch(/code is also the code of a course/);
+    });
+  });
+
   it("lets only an elective have no quarters", () => {
     const ok = check(file([course({ elective: true, quarters: [] })]));
     expect(ok.errors).toEqual([]);
@@ -85,7 +213,7 @@ describe("validateCourseFiles", () => {
   });
 
   it("accepts an empty courses array", () => {
-    expect(check(file([]))).toEqual({ courses: [], errors: [] });
+    expect(check(file([]))).toEqual({ courses: [], oldCourses: [], errors: [] });
   });
 
   it("rejects a non-object file", () => {

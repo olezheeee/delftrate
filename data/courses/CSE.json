@@ -53,7 +53,8 @@
       "year": 1,
       "quarters": [2],
       "professors": ["Dr. C. Lofi", "Dr. A. Katsifodimos", "Dr. A.J. Power"],
-      "firstCohort": 2026
+      "firstCohort": 2026,
+      "previously": { "code": "CSE1505", "year": 1, "quarters": [3], "name": "Information and Data Management" }
     },
     {
       "code": "CSE13A",
@@ -70,7 +71,8 @@
       "year": 1,
       "quarters": [3],
       "professors": ["Dr.ir. M.J.G. Olsthoorn", "F. Mulder", "T.V. Aerts MSc"],
-      "firstCohort": 2026
+      "firstCohort": 2026,
+      "previously": { "code": "CSE1110", "year": 1, "quarters": [4], "name": "Software Quality and Testing" }
     },
     {
       "code": "CSE13C",
@@ -106,7 +108,7 @@
       "quarters": [4],
       "professors": ["Dr. C.E. Brandt", "I.C. de Bruin MSc", "Prof.dr. O.E. Scharenborg"],
       "firstCohort": 2026,
-      "previously": { "code": "CSE1105", "year": 1, "quarters": [2] }
+      "previously": { "code": "CSE1105", "year": 1, "quarters": [2], "name": "CSE Project" }
     },
     {
       "code": "CSE21B",
@@ -142,7 +144,7 @@
       "quarters": [2],
       "professors": ["I.D. van Kreveld", "Prof.dr. M.T.J. Spaan", "S. Hugtenburg MSc BSc", "Dr. J.W. Böhmer"],
       "firstCohort": 2026,
-      "previously": { "code": "CSE2315", "year": 2, "quarters": [3] }
+      "previously": { "code": "CSE2315", "year": 2, "quarters": [3], "name": "Automata, Computability and Complexity" }
     },
     {
       "code": "CSE22C",
@@ -160,7 +162,7 @@
       "quarters": [3],
       "professors": ["Dr.ir. H.J. Griffioen", "Dr. E.A. Markatou", "Dr. A. Voulimeneas", "Prof.dr. G. Smaragdakis PhD"],
       "firstCohort": 2026,
-      "previously": { "code": "CSE3220", "year": 3, "quarters": [3] }
+      "previously": { "code": "CSE3220", "year": 3, "quarters": [3], "elective": true }
     },
     {
       "code": "CSE200",
@@ -178,7 +180,7 @@
       "quarters": [4],
       "professors": ["Prof.dr. M.M. de Weerdt", "S. Tan PhD", "Dr. J.C. van Gemert", "F.W. Gerritsen"],
       "firstCohort": 2026,
-      "previously": { "code": "CSE3000", "year": 3, "quarters": [2, 4] }
+      "previously": { "code": "CSE3000", "year": 3, "quarters": [4] }
     },
     {
       "code": "CSE2215",
@@ -217,7 +219,7 @@
       "quarters": [],
       "professors": ["Dr. J.G.H. Cockx", "I.C. de Bruin MSc"],
       "firstCohort": 2026,
-      "previously": { "code": "CSE3100", "year": 3, "quarters": [3] },
+      "previously": { "code": "CSE3100", "year": 3, "quarters": [3], "elective": true },
       "elective": true
     },
     {
@@ -227,7 +229,7 @@
       "quarters": [],
       "professors": ["Dr. T.J. Coopmans", "Prof.dr. S.D.C. Wehner"],
       "firstCohort": 2026,
-      "previously": { "code": "CSE3130", "year": 3, "quarters": [3] },
+      "previously": { "code": "CSE3130", "year": 3, "quarters": [3], "elective": true },
       "elective": true
     },
     {
@@ -293,5 +295,17 @@
       "firstCohort": 2026,
       "elective": true
     }
+  ],
+  "oldCourses": [
+    { "code": "CSE2115", "name": "Software Engineering Methods", "year": 2, "quarters": [1], "now": "CSE13B" },
+    { "code": "CSE1500", "name": "Web- & Database Technology", "year": 1, "quarters": [2] },
+    { "code": "CSE2220", "name": "Signal Processing", "year": 2, "quarters": [1] },
+    { "code": "CSE2420", "name": "Digital Systems", "year": 2, "quarters": [1] },
+    { "code": "CSE2225", "name": "Image Processing", "year": 2, "quarters": [2] },
+    { "code": "CSE2525", "name": "Data Mining", "year": 2, "quarters": [2] },
+    { "code": "CSE2230", "name": "Multimedia Analysis", "year": 2, "quarters": [3] },
+    { "code": "CSE2530", "name": "Computational Intelligence", "year": 2, "quarters": [3] },
+    { "code": "CSE3500", "name": "Human Computer Interaction", "year": 3, "quarters": [3], "elective": true },
+    { "code": "CSE3210", "name": "Collaborative Artificial Intelligence", "year": 3, "quarters": [3], "elective": true }
   ]
 }

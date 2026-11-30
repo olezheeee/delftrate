@@ -6,6 +6,7 @@ import { amsterdamDayOf } from "@/lib/academic-year";
 import { parseChoice, type CalendarCourse } from "@/lib/calendar";
 import { getCalendarScores, RATINGS_WAIT_MS, within, type CalendarScores } from "@/lib/calendar-scores";
 import { getCalendarCourses } from "@/lib/courses";
+import { getOldCurricula } from "@/lib/old-curriculum-data";
 import { getRateStates } from "@/lib/rating-states-data";
 import type { RateStates } from "@/lib/rating-states";
 import { BackgroundVideo } from "./_components/BackgroundVideo";
@@ -110,6 +111,7 @@ async function Calendar({ searchParams }: { searchParams: PageProps<"/">["search
         courses={await loading}
         scores={await scores}
         rateStates={await states}
+        oldCurricula={getOldCurricula()}
         initial={choice}
         signedIn={signedIn}
       />

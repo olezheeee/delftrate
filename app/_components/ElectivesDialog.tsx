@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, type CSSProperties } from "react";
 import { courseHref, difficultyColour, ratingText, type CalendarCourse, type CourseNumbers } from "@/lib/calendar";
+import { oldTileText, type OldTile } from "@/lib/old-curriculum";
 import { Ratings } from "./CourseRatings";
 import styles from "./ElectivesDialog.module.css";
 
@@ -17,6 +18,7 @@ export function ElectivesDialog({
   courses,
   numbersOf,
   signedIn,
+  oldTiles,
 }: {
   open: boolean;
   onClose: () => void;
@@ -25,6 +27,9 @@ export function ElectivesDialog({
   // null when the ratings could not be loaded.
   numbersOf: (code: string) => CourseNumbers | null;
   signedIn: boolean;
+  // The old curriculum: a row whose code is in this map is an old course. It links to the
+  // course that replaced it, or, when none did, is a striped row that cannot be opened.
+  oldTiles?: ReadonlyMap<string, OldTile>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   // True when the press that may end in a click started on the backdrop itself.
@@ -83,13 +88,30 @@ export function ElectivesDialog({
         </header>
         <ul className={styles.list}>
           {courses.map((course) => {
-            const numbers = numbersOf(course.code);
+            const old = oldTiles?.get(course.code);
+            if (old && !old.target) {
+              return (
+                <li key={course.code}>
+                  <div className={styles.removed}>
+                    <span className={styles.hidden}>{oldTileText(old)}</span>
+                    <span className={styles.plate} aria-hidden="true">
+                      <span className={`${styles.code} ${styles.removedCode}`}>{old.code}</span>
+                      <span className={styles.name}>{old.name}</span>
+                      <span className={styles.nowName}>No longer taught</span>
+                    </span>
+                  </div>
+                </li>
+              );
+            }
+            // An old course is rated through the course that replaced it.
+            const target = old?.target ?? null;
+            const numbers = numbersOf(target ? target.code : course.code);
             const rated = numbers !== null && [numbers.score, numbers.load, numbers.teach].some((value) => value !== null);
             const glow = numbers?.score ?? null;
             return (
               <li key={course.code}>
                 <Link
-                  href={courseHref(course.code, signedIn)}
+                  href={courseHref(target ? target.code : course.code, signedIn)}
                   prefetch={false}
                   // The home route stays mounted (hidden) after the navigation: close the pop-up now.
                   onClick={onClose}
@@ -99,11 +121,12 @@ export function ElectivesDialog({
                       ? ({ "--glow": difficultyColour(glow) } as CSSProperties)
                       : undefined
                   }
-                  aria-label={`${course.code} ${course.name}` + (numbers ? `, ${ratingText(numbers)}` : "")}
+                  aria-label={(old ? oldTileText(old) : `${course.code} ${course.name}`) + (numbers ? `, ${ratingText(numbers)}` : "")}
                 >
                   <span className={styles.text}>
                     <span className={styles.code}>{course.code}</span>
                     <span className={styles.name}>{course.name}</span>
+                    {old?.nowName && <span className={styles.nowName}>Now {old.nowName}</span>}
                   </span>
                   {numbers &&
                     (rated ? <Ratings numbers={numbers} /> : <span className={styles.unrated}>Not rated yet</span>)}
