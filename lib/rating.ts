@@ -257,7 +257,8 @@ export type RatingLock =
   // rated per part: the part that opens first.
   | { kind: "not-finished"; from: string | null; part?: string }
   | { kind: "later-year"; year: number }
-  | { kind: "no-professor" };
+  // `partly`: the course is open only part by part, so only a lecturer of a finished part can be rated.
+  | { kind: "no-professor"; partly?: true };
 
 // What decides when a student may rate a course or one of its parts.
 export type RuleArgs = {
@@ -345,7 +346,11 @@ export function ratingLock(args: {
       return { kind: "not-finished", from: from !== null && from > args.today ? from : null };
     }
   }
-  if (args.professorCount === 0) return { kind: "no-professor" };
+  if (args.professorCount === 0) {
+    // Here a "finished" reason means that some part is open but not the whole course: the course may list
+    // lecturers, yet none of them teaches a finished part.
+    return reason === "finished" ? { kind: "no-professor", partly: true } : { kind: "no-professor" };
+  }
   return null;
 }
 
@@ -369,6 +374,8 @@ export function ratingLockMessage(lock: RatingLock, courseProgramme: string, nou
         ? `You can rate this ${noun} once it has finished.`
         : `You can rate this ${noun} from ${formatDay(lock.from)}, after its exam week.`;
     case "no-professor":
+      // On a part page the lecturers counted are the part's own, so the plain sentence is right there.
+      if (lock.partly && noun === "course") return "You can rate this course once a lecturer of a finished part is listed.";
       return `This ${noun} can be rated once a professor is listed for it.`;
   }
 }

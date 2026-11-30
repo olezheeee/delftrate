@@ -514,8 +514,20 @@ describe("ratingLock for a course rated per part", () => {
     expect(ratingLock({ ...base, today: "2027-01-30" })).toBeNull();
   });
 
-  it("still asks for a lecturer when a part is open", () => {
-    expect(ratingLock({ ...base, today: "2026-11-30", professorCount: 0 })).toEqual({ kind: "no-professor" });
+  it("still asks for a lecturer when a part is open, marking the course as partly open", () => {
+    expect(ratingLock({ ...base, today: "2026-11-30", professorCount: 0 })).toEqual({ kind: "no-professor", partly: true });
+    // Once the whole course is open the lock is the plain one.
+    expect(ratingLock({ ...base, today: "2027-01-30", professorCount: 0 })).toEqual({ kind: "no-professor" });
+  });
+
+  it("says that a lecturer of a finished part is missing while the course is partly open", () => {
+    expect(ratingLockMessage({ kind: "no-professor", partly: true }, "AE")).toBe(
+      "You can rate this course once a lecturer of a finished part is listed.",
+    );
+    // A part page counts the part's own lecturers, so it keeps the plain sentence.
+    expect(ratingLockMessage({ kind: "no-professor", partly: true }, "AE", "part")).toBe(
+      "This part can be rated once a professor is listed for it.",
+    );
   });
 
   it("opens everything for a year-2 student", () => {

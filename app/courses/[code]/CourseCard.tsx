@@ -87,7 +87,7 @@ import {
 import { courseNote } from "@/lib/course-notes";
 import { quartersText } from "../course-card-text";
 import { submitRating } from "./actions";
-import { hasSavedRating, rateButtonText, submitButtonText } from "./rate-button";
+import { hasSavedRating, rateButtonText, savedStatusText, submitButtonText } from "./rate-button";
 import { Fireworks } from "./Fireworks";
 import { BestLecturer } from "./BestLecturer";
 import { LecturerColumns } from "./LecturerColumns";
@@ -431,6 +431,7 @@ export function CourseCard({
   part = null,
   bestTally = null,
   closedParts = {},
+  wholeOpen = true,
   viewOnly = false,
 }: {
   course: CourseDetails;
@@ -448,6 +449,9 @@ export function CourseCard({
   // The parts that cannot be rated yet, as part id to the day they open (null when not known). Empty: every
   // part is open, and the card is as it always was.
   closedParts?: Readonly<Record<string, string | null>>;
+  // Whether the course is open as a whole (its own last quarter has finished). Until then a course with parts
+  // offers only the lecturers of its open parts, even when every part is open. Defaults to true, as it was.
+  wholeOpen?: boolean;
   // The owner is looking at the page as another student ("View as"): nothing may be posted from
   // this page, also not after the view has ended in another tab or run out.
   viewOnly?: boolean;
@@ -470,11 +474,11 @@ export function CourseCard({
   // stay in `rating` when one is unticked.
   // On a course taught in parallel it holds only the further ("own") lecturers; the best one is `best`.
   const parallel = course.taughtInParallel === true && part === null;
-  // Only the open parts can be rated, and only a lecturer of an open part can be rated while some part is
-  // still closed; with every part open these are the plain `parts` and `sheet.professors`.
+  // Only the open parts can be rated, and only a lecturer of an open part can be rated until the whole course
+  // is open; once it is, these are the plain `parts` and `sheet.professors`.
   const openParts = parts.filter((p) => !(p.id in closedParts));
   // The page counts the same list for the lock (lib/course-parts.ts).
-  const offered = dialogLecturers(sheet.professors, parts, closedParts);
+  const offered = dialogLecturers(sheet.professors, parts, closedParts, wholeOpen);
   const lecturerIds = offered.map((p) => p.id);
   const [best, setBest] = useState<string | null>(() =>
     parallel ? initialBest(lecturerIds, ownRating.best) : null,
@@ -560,7 +564,7 @@ export function CourseCard({
   const signature = choiceSignature(lecturerIds, effective, partChoice, parallel ? validBest : undefined);
   const submitted = submittedFor !== null && submittedFor === signature;
   const note = courseNote(course.code);
-  const saved = hasSavedRating(ownRating, part !== null, parts.map((p) => p.id));
+  const saved = hasSavedRating(ownRating, part !== null, parts.map((p) => p.id), closedParts);
   const rateText = rateButtonText(saved, part !== null);
   // The same numbers as the saved rating: posting would change nothing. For a course with parts the
   // subject is the chosen parts, each of which must have been saved with these values.
@@ -610,6 +614,11 @@ export function CourseCard({
       ? `Your earlier rating of ${keptOutList} stays saved. Unticking only leaves it out of this post.`
       : `Your earlier ratings of ${keptOutList} stay saved. Unticking only leaves them out of this post.`;
 
+  // The open parts the student has not rated and has not ticked; only on the page of a course with parts.
+  const unratedOpenNames =
+    hasParts && part === null
+      ? openParts.filter((p) => ownRating.parts[p.id] === undefined && !chosenParts.has(p.id)).map((p) => p.name)
+      : [];
   // The line under the sliders, most important first.
   const dialogStatus = (): string => {
     if (pending) return "Saving your rating…";
@@ -624,7 +633,7 @@ export function CourseCard({
         : `Choose at most ${MAX_LECTURERS} lecturers per post.`;
     }
     if (submitted) return "Your rating is saved.";
-    if (unchanged) return "This is your saved rating. Move a slider to change it.";
+    if (unchanged) return savedStatusText(unratedOpenNames);
     return "Ready to post.";
   };
 

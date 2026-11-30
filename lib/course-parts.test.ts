@@ -79,15 +79,22 @@ describe("dialogLecturers", () => {
     { id: "q1", lecturers: [{ id: "a" }] },
     { id: "q2", lecturers: [{ id: "b" }] },
   ];
-  it("offers every lecturer when no part is closed, also for a course without parts", () => {
-    expect(dialogLecturers(profs, parts, {})).toBe(profs);
-    expect(dialogLecturers(profs, [], {})).toBe(profs);
+  it("offers every lecturer when the whole course is open, also for a course without parts", () => {
+    expect(dialogLecturers(profs, parts, {}, true)).toBe(profs);
+    expect(dialogLecturers(profs, [], {}, true)).toBe(profs);
+    expect(dialogLecturers(profs, [], {}, false)).toBe(profs);
   });
   it("offers only the lecturers of open parts while a part is closed", () => {
-    expect(dialogLecturers(profs, parts, { q2: "2027-01-30" }).map((p) => p.id)).toEqual(["a"]);
-    expect(dialogLecturers(profs, parts, { q2: null })).toEqual([profs[0]]);
+    expect(dialogLecturers(profs, parts, { q2: "2027-01-30" }, false).map((p) => p.id)).toEqual(["a"]);
+    expect(dialogLecturers(profs, parts, { q2: null }, false)).toEqual([profs[0]]);
   });
   it("offers nobody when every part is closed", () => {
-    expect(dialogLecturers(profs, parts, { q1: null, q2: null })).toEqual([]);
+    expect(dialogLecturers(profs, parts, { q1: null, q2: null }, false)).toEqual([]);
+  });
+  it("leaves out a lecturer without a part while every part is open but the course is not yet", () => {
+    // A course over Q1 to Q3 with parts in Q1 and Q2, after Q2: the database still wants a lecturer of an open part.
+    const withC = [...profs, { id: "c", name: "Cleo" }];
+    expect(dialogLecturers(withC, parts, {}, false).map((p) => p.id)).toEqual(["a", "b"]);
+    expect(dialogLecturers(withC, parts, {}, true)).toBe(withC);
   });
 });

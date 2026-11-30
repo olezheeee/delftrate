@@ -32,8 +32,8 @@ const twoParts = (extra: Partial<RateStateCourse> = {}) =>
   course({
     quarters: [1, 2],
     parts: [
-      { id: "p1", name: "Part A", quarter: 1, lecturerCount: 1 },
-      { id: "p2", name: "Part B", quarter: 2, lecturerCount: 1 },
+      { id: "p1", name: "Part A", quarter: 1, lecturerIds: ["l1"] },
+      { id: "p2", name: "Part B", quarter: 2, lecturerIds: ["l2"] },
     ],
     ...extra,
   });
@@ -68,7 +68,7 @@ describe("rateStates", () => {
   });
 
   it("keys a course with a single part by its code", () => {
-    const one = course({ parts: [{ id: "p1", name: "Only", quarter: 1, lecturerCount: 1 }] });
+    const one = course({ parts: [{ id: "p1", name: "Only", quarter: 1, lecturerIds: ["l1"] }] });
     expect(run([one])).toEqual({ AE1111: "open" });
   });
 
@@ -89,15 +89,42 @@ describe("rateStates", () => {
   });
 
   it("counts only the lecturers of the part while the course has not finished", () => {
-    const part = (lecturerCount: number) =>
+    const part = (lecturerIds: string[]) =>
       twoParts({
         professorCount: 2,
         parts: [
-          { id: "p1", name: "Part A", quarter: 1, lecturerCount },
-          { id: "p2", name: "Part B", quarter: 2, lecturerCount: 1 },
+          { id: "p1", name: "Part A", quarter: 1, lecturerIds },
+          { id: "p2", name: "Part B", quarter: 2, lecturerIds: ["l2"] },
         ],
       });
-    expect(run([part(0)], { year: 1 })).toEqual({});
+    expect(run([part([])], { year: 1 })).toEqual({});
+  });
+
+  it("counts a lecturer of any open part for each open part while the course has not finished", () => {
+    // A course over Q1 to Q3 with parts in Q1 and Q2: after Q2 both parts are open but the course is not.
+    const three = course({
+      quarters: [1, 2, 3],
+      professorCount: 3,
+      parts: [
+        { id: "p1", name: "Part A", quarter: 1, lecturerIds: [] },
+        { id: "p2", name: "Part B", quarter: 2, lecturerIds: ["l2"] },
+      ],
+    });
+    // Part A has no lecturer of its own, but the dialog offers the lecturer of Part B for it.
+    expect(run([three], { year: 1, today: "2027-02-01" })).toEqual({
+      [partScoreKey("AE1111", "Part A")]: "open",
+      [partScoreKey("AE1111", "Part B")]: "open",
+    });
+    // A lecturer of the course without a link to an open part is not counted.
+    const unlinked = { ...three, parts: three.parts.map((part) => ({ ...part, lecturerIds: [] })) };
+    expect(run([unlinked], { year: 1, today: "2027-02-01" })).toEqual({});
+  });
+
+  it("judges a course with one part by the part's own quarter", () => {
+    const one = course({ quarters: [1, 2], parts: [{ id: "p1", name: "Only", quarter: 1, lecturerIds: ["l1"] }] });
+    expect(run([one], { year: 1 })).toEqual({ AE1111: "open" });
+    expect(run([{ ...one, parts: [{ ...one.parts[0], lecturerIds: [] }] }], { year: 1 })).toEqual({});
+    expect(run([{ ...one, parts: [{ ...one.parts[0], quarter: 2 }] }], { year: 1 })).toEqual({});
   });
 
   it("shows a rated part as done while its sibling is open", () => {
@@ -117,8 +144,8 @@ describe("rateStates", () => {
 
   it("counts the lecturers of the part when the parts have their own pages", () => {
     const parts = [
-      { id: "p1", name: "Part A", quarter: 1, lecturerCount: 0 },
-      { id: "p2", name: "Part B", quarter: 1, lecturerCount: 2 },
+      { id: "p1", name: "Part A", quarter: 1, lecturerIds: [] },
+      { id: "p2", name: "Part B", quarter: 1, lecturerIds: ["l1", "l2"] },
     ];
     expect(run([course({ parts, professorCount: 2 })])).toEqual({
       [partScoreKey("AE1111", "Part B")]: "open",
@@ -127,8 +154,8 @@ describe("rateStates", () => {
 
   it("counts the professors of the course when the parts have no pages of their own", () => {
     const parts = [
-      { id: "p1", name: "Part A", quarter: 1, lecturerCount: 0 },
-      { id: "p2", name: "Part B", quarter: 2, lecturerCount: 0 },
+      { id: "p1", name: "Part A", quarter: 1, lecturerIds: [] },
+      { id: "p2", name: "Part B", quarter: 2, lecturerIds: [] },
     ];
     expect(Object.values(run([course({ parts, quarters: [1, 2], professorCount: 2 })]))).toEqual(["open", "open"]);
   });
