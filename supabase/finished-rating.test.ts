@@ -1,0 +1,191 @@
+// A course can be rated only once it has finished for the student. private.course_finished_for
+// takes the day as an argument, so these tests pick it; the end-to-end calls of submit_rating
+// use cases that do not depend on the real date.
+import type { PGlite } from "@electric-sql/pglite";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { courseFinished } from "../lib/academic-year";
+import { as, createTestDatabase, createUser } from "./testing/database";
+
+vi.setConfig({ hookTimeout: 60_000, testTimeout: 60_000 });
+
+let db: PGlite;
+let professor: string;
+let student: string; // a year-2 CSE student
+const courses: Record<string, string> = {};
+
+async function addCourse(code: string, year: number, quarters: number[], firstCohort: number | null = null): Promise<void> {
+  const { rows } = await db.query<{ id: string }>(
+    "insert into public.courses (code, name, programme_id, year, quarters, first_cohort) values ($1, $1, 'CSE', $2, $3, $4) returning id",
+    [code, year, quarters, firstCohort],
+  );
+  courses[code] = rows[0].id;
+  await db.query("insert into public.course_professors (course_id, professor_id) values ($1, $2)", [
+    rows[0].id,
+    professor,
+  ]);
+}
+
+// What submit_rating checks after the programme: the curriculum, then the finished rule.
+async function finished(code: string, today: string, user: string = student): Promise<boolean> {
+  const { rows } = await db.query<{ ok: boolean }>(
+    "select private.course_in_curriculum_for($1, $2) and private.course_finished_for($1, $2, $3::date) as ok",
+    [courses[code], user, today],
+  );
+  return rows[0].ok;
+}
+
+function rate(code: string) {
+  return as(db, student, (tx) =>
+    tx.query("select public.submit_rating($1, $2, 5, 5, 5, 5, 5, 5)", [courses[code], professor]),
+  );
+}
+
+beforeAll(async () => {
+  db = await createTestDatabase();
+  const { rows } = await db.query<{ id: string }>("insert into public.professors (name) values ('Ada') returning id");
+  professor = rows[0].id;
+  student = await createUser(db, { programme: "CSE", year: 2 });
+  await addCourse("Y1", 1, [4]);
+  await addCourse("Y3", 3, [1]);
+  await addCourse("Q1", 2, [1]);
+  await addCourse("Q2", 2, [2]);
+  await addCourse("Q3", 2, [3]);
+  await addCourse("Q4", 2, [4]);
+  await addCourse("Q12", 2, [1, 2]);
+  await addCourse("NONE", 2, []);
+  await addCourse("NEW1", 1, [2], 2026);
+  await addCourse("NEW2", 2, [1], 2026);
+});
+
+afterAll(async () => {
+  await db.close();
+});
+
+describe("private.quarter_finished_on", () => {
+  it("is the day after each exam week, and null for anything else", async () => {
+    const { rows } = await db.query<{ q: number | null; d: string | null }>(
+      "select q, private.quarter_finished_on(q::smallint)::text as d from unnest(array[0, 1, 2, 3, 4, 5]) as q order by q",
+    );
+    expect(rows.map((r) => r.d)).toEqual([null, "2026-11-07", "2027-01-30", "2027-04-17", "2027-06-26", null]);
+  });
+});
+
+describe("private.course_finished_for", () => {
+  it("lets a student rate a course of an earlier year, on any day", async () => {
+    expect(await finished("Y1", "2026-09-01")).toBe(true);
+    expect(await finished("Y1", "2030-01-01")).toBe(true);
+  });
+  it("refuses a course of a later year, on any day", async () => {
+    expect(await finished("Y3", "2026-09-01")).toBe(false);
+    expect(await finished("Y3", "2027-07-01")).toBe(false);
+  });
+  it("opens a same-year Q1 course the day after its exam week", async () => {
+    expect(await finished("Q1", "2026-11-06")).toBe(false);
+    expect(await finished("Q1", "2026-11-07")).toBe(true);
+    expect(await finished("Q1", "2026-11-30")).toBe(true);
+  });
+  it("refuses a Q2 course on 2026-11-30", async () => {
+    expect(await finished("Q2", "2026-11-30")).toBe(false);
+    expect(await finished("Q2", "2027-01-29")).toBe(false);
+    expect(await finished("Q2", "2027-01-30")).toBe(true);
+  });
+  it("opens Q3 and Q4 courses on their days", async () => {
+    expect(await finished("Q3", "2027-04-16")).toBe(false);
+    expect(await finished("Q3", "2027-04-17")).toBe(true);
+    expect(await finished("Q4", "2027-06-25")).toBe(false);
+    expect(await finished("Q4", "2027-06-26")).toBe(true);
+  });
+  it("waits for the last quarter of a course that runs in several", async () => {
+    expect(await finished("Q12", "2026-11-30")).toBe(false);
+    expect(await finished("Q12", "2027-01-29")).toBe(false);
+    expect(await finished("Q12", "2027-01-30")).toBe(true);
+  });
+  it("refuses a same-year course with no quarters", async () => {
+    expect(await finished("NONE", "2027-03-01")).toBe(false);
+  });
+  it("refuses a same-year course outside the 2026-2027 calendar", async () => {
+    expect(await finished("Q1", "2026-08-30")).toBe(false);
+    expect(await finished("Q1", "2026-08-31")).toBe(false); // inside, but Q1 has not finished
+    expect(await finished("Q4", "2027-08-29")).toBe(true);
+    expect(await finished("Q4", "2027-08-30")).toBe(false);
+    expect(await finished("Q1", "2028-01-01")).toBe(false);
+  });
+  it("refuses a year-2 student a course new in the 2026 curriculum, on any day", async () => {
+    expect(await finished("NEW1", "2026-09-01")).toBe(false);
+    expect(await finished("NEW1", "2027-03-01")).toBe(false);
+    expect(await finished("NEW2", "2027-03-01")).toBe(false);
+    // The same course without first_cohort is open to this student.
+    expect(await finished("Y1", "2027-03-01")).toBe(true);
+  });
+  it("lets a year-1 student rate a 2026 course after its exam week", async () => {
+    const first = await createUser(db, { programme: "CSE", year: 1 });
+    const on = (day: string) => finished("NEW1", day, first);
+    expect(await on("2027-01-29")).toBe(false);
+    expect(await on("2027-01-30")).toBe(true);
+  });
+  it("is false for a missing course or student", async () => {
+    const { rows } = await db.query<{ ok: boolean; inside: boolean }>(
+      `select private.course_finished_for(gen_random_uuid(), $1, '2027-03-01') as ok,
+              private.course_in_curriculum_for(gen_random_uuid(), $1) as inside`,
+      [student],
+    );
+    expect(rows[0]).toEqual({ ok: false, inside: false });
+    expect(
+      (await db.query<{ ok: boolean }>("select private.course_in_curriculum_for($1, gen_random_uuid()) as ok", [courses.Y1]))
+        .rows[0].ok,
+    ).toBe(false);
+  });
+  it("agrees with courseFinished in lib/academic-year.ts on every day of the year", async () => {
+    const { rows } = await db.query<{ day: string }>(
+      "select d::date::text as day from generate_series('2026-08-25'::date, '2027-09-05'::date, interval '1 day') as d",
+    );
+    for (const code of ["Q1", "Q2", "Q3", "Q4", "Q12", "NONE", "Y1", "Y3", "NEW1", "NEW2"]) {
+      const { rows: c } = await db.query<{ year: number; quarters: number[]; first_cohort: number | null }>(
+        "select year, quarters, first_cohort from public.courses where id = $1",
+        [courses[code]],
+      );
+      for (const { day } of rows) {
+        expect(await finished(code, day), `${code} on ${day}`).toBe(
+          courseFinished({ courseYear: c[0].year, quarters: c[0].quarters, studentYear: 2, firstCohort: c[0].first_cohort, today: day }),
+        );
+      }
+    }
+  });
+});
+
+describe("profiles", () => {
+  it("lets a student make their profile, but not change the year afterwards", async () => {
+    const { rows } = await db.query<{ id: string }>("insert into auth.users default values returning id");
+    const id = rows[0].id;
+    await as(db, id, (tx) =>
+      tx.query("insert into public.profiles (id, programme_id, year) values ($1, 'CSE', 1)", [id]),
+    );
+    await expect(
+      as(db, id, (tx) => tx.query("update public.profiles set year = 5 where id = $1", [id])),
+    ).rejects.toThrow(/permission denied/);
+    expect((await db.query<{ year: number }>("select year from public.profiles where id = $1", [id])).rows[0].year).toBe(1);
+  });
+});
+
+describe("submit_rating", () => {
+  it("saves a rating for a course of an earlier year", async () => {
+    await rate("Y1");
+    const { rows } = await db.query("select 1 from public.subject_ratings where user_id = $1", [student]);
+    expect(rows).toHaveLength(1);
+  });
+  it("refuses a course of a later year", async () => {
+    await expect(rate("Y3")).rejects.toMatchObject({
+      code: "42501",
+      message: expect.stringMatching(/once it has finished/),
+    });
+  });
+  it("refuses a course new in the 2026 curriculum to a year-2 student, with the curriculum message", async () => {
+    await expect(rate("NEW1")).rejects.toMatchObject({
+      code: "42501",
+      message: expect.stringMatching(/own curriculum/),
+    });
+  });
+  it("refuses a same-year course with no quarters", async () => {
+    await expect(rate("NONE")).rejects.toMatchObject({ code: "42501" });
+  });
+});

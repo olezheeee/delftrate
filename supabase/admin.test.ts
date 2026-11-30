@@ -40,9 +40,9 @@ beforeEach(async () => {
   ada = await one("insert into public.professors (name) values ('Ada') returning id");
   bob = await one("insert into public.professors (name) values ('Bob') returning id");
   await db.query("insert into public.course_professors (course_id, professor_id) values ($1, $2)", [cse, ada]);
-  student = await createUser(db, { programme: "CSE" });
-  other = await createUser(db, { programme: "CSE" });
-  aeStudent = await createUser(db, { programme: "AE" });
+  student = await createUser(db, { programme: "CSE", year: 2 });
+  other = await createUser(db, { programme: "CSE", year: 2 });
+  aeStudent = await createUser(db, { programme: "AE", year: 2 });
   admin = await createUser(db, { programme: "AE", admin: true });
 });
 
@@ -385,7 +385,7 @@ describe("several manual values for one criterion", () => {
 
 describe("manual votes make a professor visible to students", () => {
   beforeEach(async () => {
-    const students = [student, other, await createUser(db, { programme: "CSE" }), await createUser(db, { programme: "CSE" })];
+    const students = [student, other, await createUser(db, { programme: "CSE", year: 2 }), await createUser(db, { programme: "CSE", year: 2 })];
     for (const s of students) await rate(s, cse, ada, [5, 5, 5, 8, 8, 8]);
   });
 
@@ -427,7 +427,7 @@ describe("manual votes make a professor visible to students", () => {
 describe("hiding a professor as a student sees it", () => {
   it("removes them from the course and the list, and showing them again gives back the same numbers", async () => {
     for (let i = 0; i < 10; i++) {
-      const s = await createUser(db, { programme: "CSE" });
+      const s = await createUser(db, { programme: "CSE", year: 2 });
       await rate(s, cse, ada, [5, 5, 5, 7, 6, 9]);
     }
     const before = await professorStats(student, cse, ada);

@@ -148,7 +148,11 @@
 }
 .quarter {
   position: relative;
+  /* The row is 12 + 18 + 2 = 32px high: the line height is fixed so the "now" label can
+     sit exactly below it (--quarter-row, used by .nowLabel). */
+  --quarter-row: 32px;
   padding: 12px 14px 2px;
+  line-height: 18px;
 }
 .lane {
   border: 1px solid var(--line);
@@ -452,4 +456,45 @@
   height: 320px;
   border-radius: 16px;
   background: hsl(210 14% 5% / 0.5);
+}
+
+/* The "now" line: a decorative marker at today's point in the year. It lies in the grid
+   cell of its quarter, above the courses, and never takes a click. */
+.nowColumn {
+  position: relative;
+  z-index: 2;
+  margin-bottom: -8px;
+  pointer-events: none;
+}
+.now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: rgb(56 189 248);
+  box-shadow:
+    0 0 6px 1px rgb(56 189 248 / 0.8),
+    0 0 16px 4px rgb(56 189 248 / 0.35);
+}
+.nowLabel {
+  position: absolute;
+  /* Just below the row of the quarter names (32px, see .quarter), so it never covers "Q3"
+     when the line is only a few pixels into the column. 4px of air under that row. */
+  top: 36px;
+  left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: hsl(210 14% 5% / 0.85);
+  color: rgb(56 189 248);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+/* Near the right edge of the column the label goes to the left of the line. */
+.now[data-late] .nowLabel {
+  left: auto;
+  right: 6px;
 }

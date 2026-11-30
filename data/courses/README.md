@@ -41,6 +41,10 @@ allows automated collection.
 - `year`: 1, 2 or 3 (bachelor year).
 - `quarters`: at least one of 1, 2, 3, 4, no repeats; the quarters the home-page calendar shows the course in.
 - `professors`: at least one name, no repeats within a course.
+- `firstCohort` (optional): a whole year between 2000 and 2100. Write it only for a course that
+  students who started in an earlier year never took, for example `2026` for a course new in the
+  2026-2027 curriculum. Only students who started in that year or later can rate it. Leave it out
+  for every other course.
 - No other keys. A typo such as `profesors` is reported as an error.
 
 ## Writing professors

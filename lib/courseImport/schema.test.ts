@@ -47,6 +47,15 @@ describe("validateCourseFiles", () => {
     ]);
   });
 
+  it("keeps an optional firstCohort and rejects a bad one", () => {
+    const ok = check(file([course({ firstCohort: 2026 })]));
+    expect(ok.errors).toEqual([]);
+    expect(ok.courses[0].firstCohort).toBe(2026);
+    for (const bad of [1999, 2101, 2026.5, "2026", null]) {
+      expect(check(file([course({ firstCohort: bad })])).errors.join()).toMatch(/firstCohort must be a whole year/);
+    }
+  });
+
   it("accepts an empty courses array", () => {
     expect(check(file([]))).toEqual({ courses: [], errors: [] });
   });

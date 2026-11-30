@@ -1,0 +1,138 @@
+import { describe, expect, it } from 'vitest'
+import {
+  amsterdamDayOf,
+  courseFinished,
+  finishedFrom,
+  finishedOn,
+  formatDay,
+  studentCohort,
+  yearPosition,
+} from './academic-year'
+
+describe('finishedOn', () => {
+  it('is the day after each exam week', () => {
+    expect(finishedOn(1)).toBe('2026-11-07')
+    expect(finishedOn(2)).toBe('2027-01-30')
+    expect(finishedOn(3)).toBe('2027-04-17')
+    expect(finishedOn(4)).toBe('2027-06-26')
+  })
+  it('throws on an unknown quarter', () => {
+    expect(() => finishedOn(5)).toThrow()
+  })
+})
+
+describe('amsterdamDayOf', () => {
+  it('rolls over at Amsterdam midnight, not UTC', () => {
+    expect(amsterdamDayOf(new Date('2026-11-06T23:30:00Z'))).toBe('2026-11-07')
+    expect(amsterdamDayOf(new Date('2026-11-06T22:30:00Z'))).toBe('2026-11-06')
+    expect(amsterdamDayOf(new Date('2026-08-31T22:30:00Z'))).toBe('2026-09-01')
+  })
+})
+
+describe('courseFinished', () => {
+  const base = { studentYear: 1, courseYear: 1, quarters: [1] }
+  it('is false the day before and true on the day', () => {
+    expect(courseFinished({ ...base, today: '2026-11-06' })).toBe(false)
+    expect(courseFinished({ ...base, today: '2026-11-07' })).toBe(true)
+  })
+  it('treats earlier years as finished and later years as not', () => {
+    expect(courseFinished({ ...base, courseYear: 1, studentYear: 2, today: '2026-09-01' })).toBe(true)
+    expect(courseFinished({ ...base, courseYear: 2, studentYear: 1, today: '2027-07-01' })).toBe(false)
+  })
+  it('is false for a same-year course without quarters', () => {
+    expect(courseFinished({ ...base, quarters: [], today: '2027-07-01' })).toBe(false)
+  })
+  it('uses the last quarter of a multi-quarter course', () => {
+    const args = { ...base, quarters: [1, 2] }
+    expect(courseFinished({ ...args, today: '2027-01-29' })).toBe(false)
+    expect(courseFinished({ ...args, today: '2027-01-30' })).toBe(true)
+  })
+  it('is false for same-year courses outside the calendar', () => {
+    expect(courseFinished({ ...base, today: '2026-08-30' })).toBe(false)
+    expect(courseFinished({ ...base, today: '2027-08-30' })).toBe(false)
+    expect(courseFinished({ ...base, today: '2027-08-29' })).toBe(true)
+  })
+})
+
+describe('studentCohort', () => {
+  it('is the start year of the first academic year of the student', () => {
+    expect(studentCohort(1)).toBe(2026)
+    expect(studentCohort(2)).toBe(2025)
+    expect(studentCohort(3)).toBe(2024)
+  })
+})
+
+describe('courseFinished with firstCohort', () => {
+  const base = { courseYear: 1, quarters: [2], today: '2027-03-01' }
+  it('refuses a student whose cohort did not take the course, even from an earlier year', () => {
+    expect(courseFinished({ ...base, studentYear: 2, firstCohort: 2026 })).toBe(false)
+    expect(courseFinished({ ...base, studentYear: 3, firstCohort: 2026 })).toBe(false)
+  })
+  it('follows the usual rule for a student in the cohort', () => {
+    expect(courseFinished({ ...base, studentYear: 1, firstCohort: 2026, today: '2027-01-29' })).toBe(false)
+    expect(courseFinished({ ...base, studentYear: 1, firstCohort: 2026 })).toBe(true)
+  })
+  it('puts no limit on a course without firstCohort', () => {
+    expect(courseFinished({ ...base, studentYear: 2 })).toBe(true)
+    expect(courseFinished({ ...base, studentYear: 2, firstCohort: null })).toBe(true)
+  })
+  it('gives no finish day to a student outside the cohort', () => {
+    expect(finishedFrom({ courseYear: 1, studentYear: 1, quarters: [2], firstCohort: 2026 })).toBe('2027-01-30')
+    expect(finishedFrom({ courseYear: 2, studentYear: 2, quarters: [2], firstCohort: 2026 })).toBeNull()
+  })
+})
+
+describe('finishedFrom', () => {
+  it('gives the last quarter finish date for the same year', () => {
+    expect(finishedFrom({ courseYear: 1, studentYear: 1, quarters: [1, 2] })).toBe('2027-01-30')
+    expect(finishedFrom({ courseYear: 2, studentYear: 2, quarters: [4] })).toBe('2027-06-26')
+  })
+  it('is null for later years, earlier years and no quarters', () => {
+    expect(finishedFrom({ courseYear: 2, studentYear: 1, quarters: [1] })).toBeNull()
+    expect(finishedFrom({ courseYear: 1, studentYear: 2, quarters: [1] })).toBeNull()
+    expect(finishedFrom({ courseYear: 1, studentYear: 1, quarters: [] })).toBeNull()
+  })
+})
+
+describe('yearPosition', () => {
+  it('is at fraction 0 on each quarter start', () => {
+    expect(yearPosition('2026-08-31')).toEqual({ quarter: 1, fraction: 0 })
+    expect(yearPosition('2026-11-09')).toEqual({ quarter: 2, fraction: 0 })
+    expect(yearPosition('2027-02-08')).toEqual({ quarter: 3, fraction: 0 })
+    expect(yearPosition('2027-04-19')).toEqual({ quarter: 4, fraction: 0 })
+  })
+  it('is partway in the middle of a quarter', () => {
+    // Q1 runs 70 days (31 Aug to 9 Nov); 35 days in is exactly half.
+    expect(yearPosition('2026-10-05')).toEqual({ quarter: 1, fraction: 0.5 })
+  })
+  it('keeps Christmas inside Q2', () => {
+    const p = yearPosition('2026-12-25')
+    expect(p?.quarter).toBe(2)
+    expect(p!.fraction).toBeGreaterThan(0)
+    expect(p!.fraction).toBeLessThan(1)
+  })
+  it('counts spring break as the end of Q2', () => {
+    const p = yearPosition('2027-02-03')
+    expect(p?.quarter).toBe(2)
+    expect(p!.fraction).toBeGreaterThan(0.9)
+    expect(p!.fraction).toBeLessThan(1)
+  })
+  it('ends Q4 after its exam week, then is null in summer', () => {
+    const last = yearPosition('2027-06-25')
+    expect(last?.quarter).toBe(4)
+    expect(last!.fraction).toBeLessThan(1)
+    expect(yearPosition('2027-06-26')).toBeNull()
+    expect(yearPosition('2027-07-14')).toBeNull()
+  })
+  it('is null outside the year', () => {
+    expect(yearPosition('2026-08-30')).toBeNull()
+    expect(yearPosition('2027-08-30')).toBeNull()
+  })
+})
+
+describe('formatDay', () => {
+  it('writes day and month name', () => {
+    expect(formatDay('2026-11-07')).toBe('7 November')
+    expect(formatDay('2027-01-30')).toBe('30 January')
+  })
+})

@@ -14,7 +14,11 @@ import { redirect } from "next/navigation";
 import type { FormState } from "@/app/ui/form";
 import { clientIp } from "@/lib/auth/client-ip";
 import { authErrorMessage, emailSentMomentAgo } from "@/lib/auth/errors";
-import { PENDING_EMAIL_COOKIE, PENDING_EMAIL_COOKIE_OPTIONS } from "@/lib/auth/pending-email";
+import {
+  PENDING_EMAIL_COOKIE,
+  isSecureRequest,
+  pendingEmailCookieOptions,
+} from "@/lib/auth/pending-email";
 import { safeNextPath, SIGNED_IN_HOME } from "@/lib/auth/routes";
 import { BOT_CHECK_FAILED, TURNSTILE_FIELD, verifyTurnstile } from "@/lib/auth/turnstile";
 import {
@@ -44,7 +48,11 @@ async function passesBotCheck(formData: FormData): Promise<boolean> {
 // The address goes to the next page in a short-lived cookie, not in the page address, so it
 // stays out of browser history and request logs.
 async function rememberEmail(email: string): Promise<void> {
-  (await cookies()).set(PENDING_EMAIL_COOKIE, email, PENDING_EMAIL_COOKIE_OPTIONS);
+  (await cookies()).set(
+    PENDING_EMAIL_COOKIE,
+    email,
+    pendingEmailCookieOptions(isSecureRequest(await headers())),
+  );
 }
 
 async function forgetEmail(): Promise<void> {

@@ -189,6 +189,12 @@ describe("ratingErrorMessage", () => {
       "You can rate only courses of your own programme.",
     );
     expect(ratingErrorMessage({ code: "42501", message: "Sign in to rate a course." })).toBe("Sign in to rate a course.");
+    expect(ratingErrorMessage({ code: "42501", message: "You can rate only courses of your own curriculum." })).toBe(
+      "You can rate only courses of your own curriculum.",
+    );
+    expect(ratingErrorMessage({ code: "42501", message: "You can rate this course once it has finished." })).toBe(
+      "You can rate this course once it has finished.",
+    );
     expect(ratingErrorMessage({ code: "23502" })).toBe(MISSING);
     expect(ratingErrorMessage({ code: "23514" })).toBe(RANGE);
     expect(ratingErrorMessage({ code: "23503" })).toBe(
@@ -233,15 +239,62 @@ describe("startingValues", () => {
 });
 
 describe("ratingLock", () => {
-  it("checks the programme first, then the professors", () => {
-    expect(ratingLock({ userProgramme: "AE", courseProgramme: "CSE", professorCount: 0 })).toBe("other-programme");
-    expect(ratingLock({ userProgramme: "CSE", courseProgramme: "CSE", professorCount: 0 })).toBe("no-professor");
-    expect(ratingLock({ userProgramme: "CSE", courseProgramme: "CSE", professorCount: 2 })).toBeNull();
+  const base = {
+    userProgramme: "CSE",
+    courseProgramme: "CSE",
+    courseYear: 1,
+    courseQuarters: [1],
+    studentYear: 2,
+    today: "2026-11-30",
+    professorCount: 2,
+  };
+  it("checks the programme first, then whether it has finished, then the professors", () => {
+    expect(ratingLock({ ...base, userProgramme: "AE", courseYear: 3, professorCount: 0 })).toEqual({
+      kind: "other-programme",
+    });
+    expect(ratingLock({ ...base, courseYear: 3, professorCount: 0 })).toEqual({ kind: "later-year", year: 3 });
+    expect(ratingLock({ ...base, professorCount: 0 })).toEqual({ kind: "no-professor" });
+    expect(ratingLock(base)).toBeNull();
   });
-  it("words the two locks", () => {
-    expect(ratingLockMessage("other-programme", "CSE")).toBe(
+  it("locks a course of a newer curriculum for students who started earlier", () => {
+    const newer = { ...base, courseYear: 1, courseFirstCohort: 2026 };
+    expect(ratingLock({ ...newer, studentYear: 2 })).toEqual({ kind: "other-curriculum", cohort: 2026 });
+    expect(ratingLock({ ...newer, studentYear: 3 })).toEqual({ kind: "other-curriculum", cohort: 2026 });
+    expect(ratingLock({ ...newer, userProgramme: "AE", studentYear: 2 })).toEqual({ kind: "other-programme" });
+    // A year-1 student is in the cohort; the course is theirs once it has finished.
+    expect(ratingLock({ ...newer, studentYear: 1, today: "2026-11-06" })).toEqual({ kind: "not-finished", from: "2026-11-07" });
+    expect(ratingLock({ ...newer, studentYear: 1 })).toBeNull();
+    expect(ratingLock({ ...base, courseFirstCohort: null })).toBeNull();
+  });
+  it("opens a same-year course the day after its exam week", () => {
+    const same = { ...base, courseYear: 2, studentYear: 2 };
+    expect(ratingLock({ ...same, today: "2026-11-06" })).toEqual({ kind: "not-finished", from: "2026-11-07" });
+    expect(ratingLock({ ...same, today: "2026-11-07" })).toBeNull();
+  });
+  it("uses the last quarter of the course", () => {
+    const same = { ...base, courseYear: 2, studentYear: 2, courseQuarters: [1, 2] };
+    expect(ratingLock(same)).toEqual({ kind: "not-finished", from: "2027-01-30" });
+  });
+  it("locks a same-year course with no quarters or outside the calendar, without a day", () => {
+    const same = { ...base, courseYear: 2, studentYear: 2 };
+    expect(ratingLock({ ...same, courseQuarters: [] })).toEqual({ kind: "not-finished", from: null });
+    expect(ratingLock({ ...same, today: "2027-09-01" })).toEqual({ kind: "not-finished", from: null });
+  });
+  it("words the locks", () => {
+    expect(ratingLockMessage({ kind: "other-programme" }, "CSE")).toBe(
       `You can rate only courses of your own programme. This one is part of ${programmeName("CSE")}.`,
     );
-    expect(ratingLockMessage("no-professor", "CSE")).toBe("This course can be rated once a professor is listed for it.");
+    expect(ratingLockMessage({ kind: "no-professor" }, "CSE")).toBe(
+      "This course can be rated once a professor is listed for it.",
+    );
+    expect(ratingLockMessage({ kind: "not-finished", from: "2026-11-07" }, "CSE")).toBe(
+      "You can rate this course from 7 November, after its exam week.",
+    );
+    expect(ratingLockMessage({ kind: "not-finished", from: null }, "CSE")).toBe(
+      "You can rate this course once it has finished.",
+    );
+    expect(ratingLockMessage({ kind: "later-year", year: 3 }, "CSE")).toBe(
+      "You can rate this course once you have taken it. It is a year-3 course.",
+    );
   });
 });

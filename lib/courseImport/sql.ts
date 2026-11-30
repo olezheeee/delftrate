@@ -34,6 +34,7 @@ export function importRows(courses: Course[]) {
     year: c.year,
     professors: c.professors,
     quarters: [...c.quarters].sort((a, b) => a - b),
+    first_cohort: c.firstCohort ?? null,
   }));
 }
 
@@ -41,7 +42,8 @@ export function importRows(courses: Course[]) {
 // single prepared statement, which may hold only one command, and a single statement is
 // all or nothing by itself, so no begin/commit is needed.
 // It never deletes or hides anything. It adds and updates only.
-// It needs the quarters column (migration 20261126000002_course_quarters.sql) on the target.
+// It needs the quarters column (migration 20261126000002_course_quarters.sql) and the first_cohort
+// column (migration 20261130000003_curriculum_cohorts.sql) on the target.
 export function importSql(courses: Course[]): string {
   const literal = dollarQuote(JSON.stringify(importRows(courses)));
 
@@ -84,17 +86,18 @@ begin
   -- 2. Courses: matched on code, updated in place so the id and its ratings stay. A course
   -- whose data did not change is not touched.
   -- jsonb_to_recordset reads the JSON array of quarters straight into smallint[].
-  insert into public.courses as c (code, name, programme_id, year, quarters)
-  select d.code, d.name, d.programme, d.year, d.quarters
+  insert into public.courses as c (code, name, programme_id, year, quarters, first_cohort)
+  select d.code, d.name, d.programme, d.year, d.quarters, d.first_cohort
   from jsonb_to_recordset(v_doc)
-    as d(code text, name text, programme text, year smallint, quarters smallint[])
+    as d(code text, name text, programme text, year smallint, quarters smallint[], first_cohort smallint)
   on conflict (code) do update
     set name = excluded.name,
         programme_id = excluded.programme_id,
         year = excluded.year,
-        quarters = excluded.quarters
-    where (c.name, c.programme_id, c.year, c.quarters)
-      is distinct from (excluded.name, excluded.programme_id, excluded.year, excluded.quarters);
+        quarters = excluded.quarters,
+        first_cohort = excluded.first_cohort
+    where (c.name, c.programme_id, c.year, c.quarters, c.first_cohort)
+      is distinct from (excluded.name, excluded.programme_id, excluded.year, excluded.quarters, excluded.first_cohort);
 
   -- 3. Professors: matched on exact name, created once when missing.
   insert into public.professors (name)
