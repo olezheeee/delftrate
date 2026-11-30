@@ -18,6 +18,7 @@ export function ElectivesDialog({
   courses,
   numbersOf,
   signedIn,
+  from = null,
   oldTiles,
 }: {
   open: boolean;
@@ -27,6 +28,8 @@ export function ElectivesDialog({
   // null when the ratings could not be loaded.
   numbersOf: (code: string) => CourseNumbers | null;
   signedIn: boolean;
+  // Where on the calendar the student is, carried by every link (lib/calendar-return.ts).
+  from?: string | null;
   // The old curriculum: a row whose code is in this map is an old course. It links to the
   // course that replaced it, or, when none did, is a striped row that cannot be opened.
   oldTiles?: ReadonlyMap<string, OldTile>;
@@ -111,7 +114,7 @@ export function ElectivesDialog({
             return (
               <li key={course.code}>
                 <Link
-                  href={courseHref(target ? target.code : course.code, signedIn)}
+                  href={courseHref(target ? target.code : course.code, signedIn, from)}
                   prefetch={false}
                   // The home route stays mounted (hidden) after the navigation: close the pop-up now.
                   onClick={onClose}

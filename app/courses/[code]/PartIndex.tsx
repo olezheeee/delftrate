@@ -3,7 +3,8 @@
 // Nothing here has state.
 import Link from "next/link";
 import { programmeName } from "@/lib/auth/programmes";
-import { loadColour } from "@/lib/calendar";
+import { loadColour, withCalendarFrom } from "@/lib/calendar";
+import { calendarBackHref } from "@/lib/calendar-return";
 import type { CoursePart } from "@/lib/course-parts";
 import type { CourseDetails } from "@/lib/course-sheet-data";
 import { partPagePath } from "@/lib/part-pages";
@@ -24,6 +25,8 @@ export function PartIndex({
   mine = null,
   lecturers,
   sharedLecturers = false,
+  calendarHref,
+  from = null,
 }: {
   course: CourseDetails;
   parts: CoursePart[];
@@ -37,12 +40,17 @@ export function PartIndex({
   lecturers?: { id: string; name: string }[];
   // Whether every part lists the same lecturers: their ratings are then one, given on any part's page.
   sharedLecturers?: boolean;
+  // Where "← Calendar" leads: the calendar the student opened the page from (lib/calendar-return.ts).
+  // Defaults to the course's own programme and year.
+  calendarHref?: string;
+  // That place as the validated `from` value, carried on to the part pages.
+  from?: string | null;
 }) {
   return (
     <main className={cardStyles.card}>
       <header className={cardStyles.head}>
         <Link
-          href={`/?programme=${course.programme}&year=${course.year}`}
+          href={calendarHref ?? calendarBackHref(course.programme, course.year, null)}
           className={`${cardStyles.back} ${cardStyles.body2}`}
         >
           ← Calendar
@@ -68,7 +76,7 @@ export function PartIndex({
         </div>
         <div className={styles.list}>
           {parts.map((part) => (
-            <Link key={part.id} href={partPagePath(course.code, part.name)} className={styles.part}>
+            <Link key={part.id} href={withCalendarFrom(partPagePath(course.code, part.name), from)} className={styles.part}>
               <span>
                 <span className={`${styles.name} ${cardStyles.body2}`}>
                   {part.name}

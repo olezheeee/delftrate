@@ -49,6 +49,7 @@ import {
 } from "react";
 import { difficultyColour, loadColour, teachColour } from "@/lib/calendar";
 import { programmeName } from "@/lib/auth/programmes";
+import { calendarBackHref } from "@/lib/calendar-return";
 import { studyPlan, type CourseRanks, type Rank } from "@/lib/course-insights";
 import type { BestLecturerTally } from "@/lib/best-lecturer";
 import type { CourseDetails } from "@/lib/course-sheet-data";
@@ -59,7 +60,6 @@ import {
   MAX_PARTS,
   postResultMessage,
   ratingLockMessage,
-  startingValues,
   type OwnRating,
   type PostResult,
   type RatingLock,
@@ -435,6 +435,7 @@ export function CourseCard({
   closedParts = {},
   wholeOpen = true,
   viewOnly = false,
+  calendarHref,
 }: {
   course: CourseDetails;
   sheet: CourseSheet;
@@ -460,6 +461,9 @@ export function CourseCard({
   // The owner is looking at the page as another student ("View as"): nothing may be posted from
   // this page, also not after the view has ended in another tab or run out.
   viewOnly?: boolean;
+  // Where "← Calendar" leads: the calendar the student opened the page from (lib/calendar-return.ts).
+  // Defaults to the course's own programme and year.
+  calendarHref?: string;
 }) {
   const [professorId, setProfessorId] = useState(sheet.startProfessorId);
   const [rateOpen, setRateOpen] = useState(false);
@@ -472,13 +476,12 @@ export function CourseCard({
     setProfessorId(id);
     setOpenRow((current) => (current !== null && current.startsWith(`${SUBJECT_BLOCK}:`) ? current : null));
   };
-  // The student's saved rating is the start, so the sliders show what they gave before.
-  const [rating, setRating] = useState<Record<string, number>>(() => startingValues(ownRating));
   const [burst, setBurst] = useState(0);
   // The lecturers the student says taught them; the ones they rated before start ticked. The values
   // stay in `rating` when one is unticked.
   // On a course taught in parallel it holds only the further ("own") lecturers; the best one is `best`.
   const parallel = course.taughtInParallel === true;
+  const hasParts = parts.length > 0;
   // Only the open parts can be rated, and only a lecturer of an open part can be rated until the whole course
   // is open; once it is, these are the plain `parts` and `sheet.professors`.
   const openParts = parts.filter((p) => !(p.id in closedParts));
@@ -486,11 +489,20 @@ export function CourseCard({
   const offered = dialogLecturers(sheet.professors, parts, closedParts, wholeOpen);
   const lecturerIds = offered.map((p) => p.id);
   const openPartIds = openParts.map((p) => p.id);
-  const [best, setBest] = useState<string | null>(() => dialogStart(ownRating, lecturerIds, openPartIds, parallel).best);
-  const [chosen, setChosen] = useState<Set<string>>(() => dialogStart(ownRating, lecturerIds, openPartIds, parallel).chosen);
+  // The student's saved rating is the start, so the sliders show what they gave before. On a course with
+  // parts without the course-level subject, which is the mean of the parts (lib/saved-rating-sync.ts).
+  const [rating, setRating] = useState<Record<string, number>>(
+    () => dialogStart(ownRating, lecturerIds, openPartIds, parallel, hasParts).rating,
+  );
+  const [best, setBest] = useState<string | null>(
+    () => dialogStart(ownRating, lecturerIds, openPartIds, parallel, hasParts).best,
+  );
+  const [chosen, setChosen] = useState<Set<string>>(
+    () => dialogStart(ownRating, lecturerIds, openPartIds, parallel, hasParts).chosen,
+  );
   // The parts the student took, for a course with parts; the ones they rated before start ticked.
   const [chosenParts, setChosenParts] = useState<Set<string>>(
-    () => dialogStart(ownRating, lecturerIds, openPartIds, parallel).chosenParts,
+    () => dialogStart(ownRating, lecturerIds, openPartIds, parallel, hasParts).chosenParts,
   );
   const [pending, startPosting] = useTransition();
   const router = useRouter();
@@ -540,7 +552,7 @@ export function CourseCard({
   // rating, or this page would post the old values back. Followed during rendering, as React advises for
   // state that follows a prop (see followSavedRating for when the state is kept).
   const [seenRating, setSeenRating] = useState(ownRating);
-  if (savedRatingSignature(seenRating) !== savedRatingSignature(ownRating)) {
+  if (savedRatingSignature(seenRating, hasParts) !== savedRatingSignature(ownRating, hasParts)) {
     setSeenRating(ownRating);
     const next = followSavedRating({
       previous: seenRating,
@@ -550,6 +562,7 @@ export function CourseCard({
       lecturerIds,
       partIds: openPartIds,
       parallel,
+      hasParts,
     });
     if (next !== null) {
       setRating(next.rating);
@@ -575,7 +588,6 @@ export function CourseCard({
   const validBest = parallel ? currentBest(lecturerIds, best) : null;
   // The lecturers that are rated: in parallel mode nothing until a best lecturer is chosen.
   const effective = parallel ? parallelChoice(validBest, chosen) : chosen;
-  const hasParts = parts.length > 0;
   // Only a course with parts counts parts; without them every call is exactly as it was.
   const partChoice = hasParts ? { ids: openParts.map((p) => p.id), chosen: chosenParts } : undefined;
   const { rated, total, left, complete, needsChoice, needsPart } = ratingProgress(
@@ -780,7 +792,10 @@ export function CourseCard({
       <main ref={card} className={styles.card}>
 
         <header className={styles.head}>
-          <Link href={`/?programme=${course.programme}&year=${course.year}`} className={`${styles.back} ${styles.body2}`}>
+          <Link
+            href={calendarHref ?? calendarBackHref(course.programme, course.year, null)}
+            className={`${styles.back} ${styles.body2}`}
+          >
             ← Calendar
           </Link>
           <p className={`${styles.meta} ${styles.caption}`}>

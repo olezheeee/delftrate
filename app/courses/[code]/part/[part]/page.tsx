@@ -13,6 +13,8 @@ import { borrowsCourseNumbers, NO_PART_RANKS, ownRatingForPart, partDetails, par
 import { ratingLock, type OwnRating } from "@/lib/rating";
 import { isPartSlug } from "@/lib/resources";
 import { getCourseMaterial } from "@/lib/resources-data";
+import { withCalendarFrom } from "@/lib/calendar";
+import { calendarBackHref, calendarFrom, parseCalendarFrom } from "@/lib/calendar-return";
 import { CourseCard } from "../../CourseCard";
 import { partBookletSummary } from "../../booklet-summary";
 import { GlassPhoto } from "@/app/_components/GlassPhoto";
@@ -53,7 +55,9 @@ async function Part({
 }) {
   const { code: raw, part: slug } = await params;
   // "?professor=<id>" opens the card on that lecturer, as on the course page.
-  const { professor } = await searchParams;
+  // "?from=<year>-<curriculum>": where on the calendar the student came from, for "← Calendar".
+  const { professor, from } = await searchParams;
+  const place = parseCalendarFrom(from);
   // Signed-out visitors go to the login page first, and an account without a profile is sent to
   // finish it, as on the course page.
   const { user, profile } = await requireProfile();
@@ -115,13 +119,18 @@ async function Part({
         courseLecturers={found.sheet.professors}
         lock={lock}
         viewOnly={view !== null}
+        calendarHref={calendarBackHref(found.course.programme, found.course.year, place)}
         // One shared list: each paper holds all the parts.
         resources={material.resources}
         booklets={partBookletSummary(material, partSlug(part.name))}
         part={{
           name: part.name,
           quarter: part.quarter,
-          courseHref: `/courses/${encodeURIComponent(found.course.code)}`,
+          // The course's page keeps where on the calendar the student came from.
+          courseHref: withCalendarFrom(
+            `/courses/${encodeURIComponent(found.course.code)}`,
+            place ? calendarFrom(place.year, place.curriculum) : null,
+          ),
           borrowsCourseNumbers: borrowsCourseNumbers(part, found.sheet),
           sharesLecturers: sharesLecturers(found.parts, part),
         }}
