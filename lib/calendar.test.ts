@@ -279,6 +279,34 @@ describe("the numbers of a part's tile", () => {
   });
 });
 
+describe("a part's tile without a professor to wait for", () => {
+  const none = { score: null, load: null, teach: null, noProfessor: true };
+
+  it("has none while it borrows, when neither the part nor the course has one", () => {
+    expect(partNumbers({ ...none, load: 6 }, none)).toEqual({ ...none, load: 6, borrowed: true });
+    expect(partNumbers(none, none)).toEqual({ ...none, borrowed: false });
+  });
+
+  it("still waits for votes while it borrows from a course that has a professor", () => {
+    expect(partNumbers({ score: null, load: 6, teach: null }, none)).toEqual({
+      score: null,
+      load: 6,
+      teach: null,
+      borrowed: true,
+    });
+    // A part is not listed while its lecturer, and so its course, has one.
+    expect(partNumbers(none, undefined)).toEqual({ score: null, load: null, teach: null, borrowed: false });
+  });
+
+  it("has none once it has its own load and no lecturer, as it then borrows no teaching value", () => {
+    expect(partNumbers({ score: 5, load: 6, teach: 7 }, { ...none, load: 4 })).toEqual({
+      ...none,
+      load: 4,
+      borrowed: false,
+    });
+  });
+});
+
 describe("how a number is written", () => {
   it("has one decimal, and a full 10 has none", () => {
     expect(tenth(7)).toBe("7.0");
@@ -331,6 +359,18 @@ describe("the text a screen reader gets for a tile's numbers", () => {
       "difficulty 5.4, subject load 7.4, professor 9.2 out of 10, difficulty and subject load of the whole course",
     );
     expect(ratingText(partNumbers(undefined, undefined))).toBe("not enough votes yet");
+  });
+
+  it("says a tile without a professor has none, instead of waiting for votes", () => {
+    expect(ratingText({ score: null, load: null, teach: null, noProfessor: true })).toBe(
+      "not enough votes yet for subject load, no professor listed, so no difficulty",
+    );
+    expect(ratingText({ score: null, load: 6, teach: null, noProfessor: true })).toBe(
+      "subject load 6.0 out of 10, no professor listed, so no difficulty",
+    );
+    expect(ratingText({ score: null, load: 6, teach: null, noProfessor: true, borrowed: true })).toBe(
+      "subject load 6.0 out of 10, subject load of the whole course, no professor listed, so no difficulty",
+    );
   });
 
   it("never says the question mark", () => {

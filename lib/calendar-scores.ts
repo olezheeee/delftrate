@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { partScoreKey, type CourseNumbers } from "./calendar";
+import { COURSES_TAG } from "./courses";
 import { createPublicClient } from "./supabase/public";
 
 // Whatever changes a rating (a posted rating, manual votes in the admin panel) calls
@@ -22,20 +23,22 @@ export function within<T>(work: Promise<T>, ms: number): Promise<T> {
 }
 
 /**
- * By course code. A course without any number yet is left out. The numbers of a part of a
- * course (a separate exam) sit under partScoreKey(code, part), next to the course codes.
+ * By course code. A course without any number yet is left out, unless it has no visible
+ * professor (noProfessor). The numbers of a part of a course (a separate exam) sit under
+ * partScoreKey(code, part), next to the course codes.
  */
 export type CalendarScores = Record<string, CourseNumbers>;
 
 // The three numbers the calendar shows next to each course, and next to each part of a
-// course. They are public and the same for everyone (the database functions calendar_scores()
-// and calendar_part_scores() decide what is handed out), so both reads are cached and shared
-// between visitors, like the course list. They are cached apart, and this function is not
-// cached itself: a failed read of the parts must not be stored with the course numbers. A
-// read that fails throws, so nothing of it is cached. Both run at once, as the home page
-// waits for them only RATINGS_WAIT_MS.
+// course, and which of them have no professor to wait for. They are public and the same for
+// everyone (the database functions calendar_scores(), calendar_part_scores() and
+// calendar_without_professor() decide what is handed out), so the reads are cached and
+// shared between visitors, like the course list. They are cached apart, and this function
+// is not cached itself: a failed read of the parts must not be stored with the course
+// numbers. A read that fails throws, so nothing of it is cached. All run at once, as the
+// home page waits for them only RATINGS_WAIT_MS.
 export async function getCalendarScores(): Promise<CalendarScores> {
-  const [courses, parts] = await Promise.all([
+  const [courses, parts, unstaffed] = await Promise.all([
     readCourseScores(),
     // If the parts cannot be read (the migration is not applied yet, say), the courses keep
     // their numbers and the parts are shown with those of their course, for this visit only.
@@ -43,8 +46,14 @@ export async function getCalendarScores(): Promise<CalendarScores> {
       console.error("The ratings of the course parts could not be read.", error);
       return [];
     }),
+    // Without this list every missing number is shown as waiting for votes, for this visit
+    // only: a "?" where a dash belongs, but every number that is there is still shown.
+    readWithoutProfessor().catch((error: unknown) => {
+      console.error("The courses without a professor could not be read.", error);
+      return [];
+    }),
   ]);
-  return withPartScores(courses, parts);
+  return withoutProfessor(withPartScores(courses, parts), unstaffed);
 }
 
 type PartScoreRow = { code: string; part: string } & CourseNumbers;
@@ -56,6 +65,19 @@ export function withPartScores(courses: CalendarScores, parts: readonly PartScor
     scores[partScoreKey(row.code, row.part)] = { score: row.score, load: row.load, teach: row.teach };
   }
   return scores;
+}
+
+type WithoutProfessorRow = { code: string; part: string | null };
+
+// Marks each course, and each part, that has no visible professor. One that has no numbers
+// yet gets an entry of its own, so the calendar can tell it apart from one waiting for votes.
+export function withoutProfessor(scores: CalendarScores, rows: readonly WithoutProfessorRow[]): CalendarScores {
+  const marked: CalendarScores = { ...scores };
+  for (const row of rows) {
+    const key = row.part === null ? row.code : partScoreKey(row.code, row.part);
+    marked[key] = { ...(marked[key] ?? { score: null, load: null, teach: null }), noProfessor: true };
+  }
+  return marked;
 }
 
 // Read again in the background once a minute old, and never shown older than five.
@@ -92,4 +114,22 @@ async function readPartScores(): Promise<PartScoreRow[]> {
     throw new Error(`Only ${data.length} of ${count} rated parts were read: the API row limit was reached.`);
   }
   return data.map((row) => ({ code: row.code, part: row.part, score: row.score, load: row.load, teach: row.teach }));
+}
+
+// Hiding a professor tells the scores' tag, and changing who teaches a course the courses'
+// tag, so this list listens to both.
+async function readWithoutProfessor(): Promise<WithoutProfessorRow[]> {
+  "use cache";
+  cacheLife(SCORES_LIFE);
+  cacheTag(SCORES_TAG, COURSES_TAG);
+
+  const { data, error, count } = await createPublicClient().rpc("calendar_without_professor", undefined, {
+    count: "exact",
+  });
+  if (error) throw new Error(`The courses without a professor could not be read: ${error.message}`);
+  // A cut-off list would show a "?" where a dash belongs, so that is an error instead.
+  if (count !== null && data.length < count) {
+    throw new Error(`Only ${data.length} of ${count} courses without a professor were read: the API row limit was reached.`);
+  }
+  return data.map((row) => ({ code: row.code, part: row.part }));
 }

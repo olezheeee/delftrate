@@ -406,6 +406,47 @@ describe("calendar_part_scores", () => {
   });
 });
 
+describe("calendar_without_professor", () => {
+  const found = (userId: string | null) => rows(userId, "select * from public.calendar_without_professor()");
+
+  it("names the courses and parts without a visible professor, also to signed-out visitors", async () => {
+    await db.query("insert into public.courses (code, name, programme_id, year) values ('CSE3', 'Nobody', 'CSE', 1)");
+    // CSE1 has Ada and Bob, its parts A and B one each and C none; CSE2 has Ada; AE1 has Ada
+    // and its part X none.
+    const expected = [
+      { code: "AE1", part: "X" },
+      { code: "CSE1", part: "C" },
+      { code: "CSE3", part: null },
+    ];
+    for (const user of [null, student, admin]) expect(await found(user)).toEqual(expected);
+  });
+
+  it("treats a hidden professor as no professor, for the course and for its parts", async () => {
+    await db.query("update public.professors set hidden = true where id = $1", [ada]);
+    // Bob still teaches CSE1 and its part B.
+    expect(await found(null)).toEqual([
+      { code: "AE1", part: null },
+      { code: "AE1", part: "X" },
+      { code: "CSE1", part: "A" },
+      { code: "CSE1", part: "C" },
+      { code: "CSE2", part: null },
+    ]);
+  });
+
+  it("can be called by signed-out visitors and hands out only codes and part names", async () => {
+    const fn = "public.calendar_without_professor()";
+    expect(await one<boolean>("select has_function_privilege('anon', $1, 'execute')", [fn])).toBe(true);
+    expect(await one<boolean>("select has_function_privilege('authenticated', $1, 'execute')", [fn])).toBe(true);
+    const open = await one<boolean>(
+      "select coalesce(bool_or(a.grantee = 0), false) from pg_proc p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a where p.oid = $1::regprocedure",
+      [fn],
+    );
+    expect(open).toBe(false);
+    const columns = (await db.query<Row>(`select * from ${fn} limit 0`)).fields.map((f) => f.name);
+    expect(columns).toEqual(["code", "part"]);
+  });
+});
+
 describe("the rating counts of the course rating", () => {
   it("keep one vote per student on the course", async () => {
     await ratePart(student, [partA, partB], [[7, 7, 7], [8, 8, 8]]);

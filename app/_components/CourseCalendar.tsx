@@ -201,7 +201,10 @@ export function CourseCalendar({
               {name}
             </span>
           ))}
-          <span>Blue: a light subject, a strong professor. A question mark: too few votes so far.</span>
+          <span>
+            Blue: a light subject, a strong professor. A question mark: too few votes so far. A dash: no
+            professor listed.
+          </span>
         </p>
       ) : (
         <p className={styles.hint}>The ratings are not available right now. Try again in a moment.</p>
@@ -328,10 +331,10 @@ function CourseLink({
       {numbers && (
         // The overall score on top; under it the subject's load and the professor.
         <span className={styles.scores}>
-          <Overall score={numbers.score} whole={numbers.borrowed} />
+          <Overall score={numbers.score} whole={numbers.borrowed} noProfessor={numbers.noProfessor} />
           <span className={styles.pair}>
             <Ring kind="load" value={numbers.load} whole={numbers.borrowed} />
-            <Ring kind="teach" value={numbers.teach} />
+            <Ring kind="teach" value={numbers.teach} noProfessor={numbers.noProfessor} />
           </span>
         </span>
       )}
@@ -344,33 +347,59 @@ function CourseLink({
 // easy course, white in between, a warm tone for a hard one (difficultyColour), so the
 // colour never says anything the number does not.
 // `whole`: a part's tile that shows the number of its whole course.
-function Overall({ score, whole = false }: { score: number | null; whole?: boolean }) {
-  const text = score === null ? null : tenth(score);
+// `noProfessor`: the difficulty needs a professor's score, and there is no professor to
+// rate, so a dash stands where the question mark of too few votes would.
+function Overall({
+  score,
+  whole = false,
+  noProfessor = false,
+}: {
+  score: number | null;
+  whole?: boolean;
+  noProfessor?: boolean;
+}) {
+  const text = score === null || noProfessor ? null : tenth(score);
   return (
     <span
       className={styles.overall}
       data-empty={text === null ? "" : undefined}
       title={
-        text === null
-          ? "Difficulty: too few votes so far"
-          : `Difficulty${whole ? " of the whole course" : ""}: ${text} out of 10. Higher is harder.`
+        noProfessor
+          ? "Difficulty: none without a professor, and no professor is listed"
+          : text === null
+            ? "Difficulty: too few votes so far"
+            : `Difficulty${whole ? " of the whole course" : ""}: ${text} out of 10. Higher is harder.`
       }
-      style={score === null ? undefined : ({ "--tone": difficultyColour(score) } as CSSProperties)}
+      style={text === null || score === null ? undefined : ({ "--tone": difficultyColour(score) } as CSSProperties)}
     >
-      <b aria-hidden="true">{text ?? "?"}</b>
+      <b aria-hidden="true">{text ?? (noProfessor ? "–" : "?")}</b>
       <span aria-hidden="true">/10</span>
     </span>
   );
 }
 
 // One circle: a ring filled as far as the number goes (out of 10), with the number inside.
-// Empty with a question mark while there are too few votes. The number takes the colour of what it
-// says: blue for a light subject or a strong professor, warm for the opposite.
-function Ring({ kind, value, whole = false }: { kind: "load" | "teach"; value: number | null; whole?: boolean }) {
+// Empty with a question mark while there are too few votes, and with a dash for the professor
+// of a course that has none listed. The number takes the colour of what it says: blue for a
+// light subject or a strong professor, warm for the opposite.
+function Ring({
+  kind,
+  value: given,
+  whole = false,
+  noProfessor = false,
+}: {
+  kind: "load" | "teach";
+  value: number | null;
+  whole?: boolean;
+  noProfessor?: boolean;
+}) {
   const name = CIRCLES.find((circle) => circle.kind === kind)!.name;
+  const absent = kind === "teach" && noProfessor;
+  const value = absent ? null : given;
   const text = value === null ? null : tenth(value);
-  const title =
-    text === null
+  const title = absent
+    ? `${name}: no professor listed`
+    : text === null
       ? `${name}: too few votes so far`
       : `${name}${whole ? " of the whole course" : ""}: ${text} out of 10`;
   const colour = value === null ? null : kind === "load" ? loadColour(value) : teachColour(value);
@@ -396,7 +425,7 @@ function Ring({ kind, value, whole = false }: { kind: "load" | "teach"; value: n
           />
         )}
       </svg>
-      <b aria-hidden="true">{text ?? "?"}</b>
+      <b aria-hidden="true">{text ?? (absent ? "–" : "?")}</b>
     </span>
   );
 }

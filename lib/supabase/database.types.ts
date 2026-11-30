@@ -548,6 +548,13 @@ export type Database = {
           teach: number | null
         }[]
       }
+      calendar_without_professor: {
+        Args: never
+        Returns: {
+          code: string
+          part: string | null
+        }[]
+      }
       cancel_unfinished_registration: { Args: never; Returns: boolean }
       course_part_stats: {
         Args: { p_course_id: string }

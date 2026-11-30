@@ -27,6 +27,8 @@ const NULLABLE = {
   // The same rule per part of a course: null until the part has enough votes.
   course_part_stats: ["difficulty", "exam_level", "interest"],
   calendar_part_scores: ["score", "load", "teach"],
+  // The rows of whole courses have no part.
+  calendar_without_professor: ["part"],
   // One list of two logs: each kind leaves the other's columns empty, and the admin, course
   // or professor of a line may have been removed since.
   admin_change_log: [
