@@ -57,7 +57,7 @@ export function importRows(courses: Course[]) {
 // Parts (exam parts of a course) are added and updated in place too: matched on course and
 // name, so their ids and ratings stay. A part that is missing from the files is never removed.
 // It needs the quarters column (migration 20261126000002_course_quarters.sql) and the
-// course_parts tables (migration 20261129000001_course_parts.sql) on the target.
+// course_parts tables (migration 20261130220001_course_parts.sql) on the target.
 export function importSql(courses: Course[]): string {
   const literal = dollarQuote(JSON.stringify(importRows(courses)));
 
@@ -68,6 +68,12 @@ declare
   near text;
   stray text;
 begin
+  -- PL/pgSQL plans each statement when it first runs, so the lock on course_parts below
+  -- would never see a missing table. Check it here, with a message that says what to do.
+  if to_regclass('public.course_parts') is null then
+    raise exception 'Import stopped, nothing was changed. The database has no course_parts table yet: apply the migrations first (npm run db:push), then import.';
+  end if;
+
   -- Nobody else may add or rename professors until this import is done, so the guard
   -- below stays true while the rows are written.
   -- Courses first, in the same order an admin's delete of a course takes them (the course
@@ -75,6 +81,9 @@ begin
   -- deadlocking.
   lock table public.courses in share row exclusive mode;
   lock table public.professors in share row exclusive mode;
+  -- An admin removing a course_professors row cascades into course_part_professors, and step 4
+  -- inserts into course_professors. Without this lock the two can deadlock.
+  lock table public.course_professors in share row exclusive mode;
   -- The same for parts and their lecturers, so the checks for parts missing from the files
   -- stay true as well.
   lock table public.course_parts, public.course_part_professors in share row exclusive mode;
@@ -114,7 +123,7 @@ begin
   join public.courses c on c.id = cp.course_id
   join jsonb_to_recordset(v_doc) as d(code text, parts jsonb) on d.code = c.code
   where not exists (
-    select 1 from jsonb_to_recordset(d.parts) as pt(name text) where pt.name = cp.name
+    select 1 from jsonb_to_recordset(d.parts) as pt(name text) where lower(pt.name) = lower(cp.name)
   );
   if stray is not null then
     raise exception 'Import stopped, nothing was changed. The database has parts that are missing from the files (course: part): %. The import never deletes; an admin has to remove them first, or add them back to the files.', stray;
@@ -131,7 +140,7 @@ begin
   where c.code in (select d.code from jsonb_to_recordset(v_doc) as d(code text))
     and not exists (
       select 1 from (${PART_LECTURERS}) f
-      where f.code = c.code and f.part = cp.name and f.name = p.name
+      where f.code = c.code and lower(f.part) = lower(cp.name) and f.name = p.name
     );
   if stray is not null then
     raise exception 'Import stopped, nothing was changed. The database has part lecturers that are missing from the files (course: part, lecturer): %. The import never deletes; an admin has to remove them first, or add them back to the files.', stray;
@@ -165,7 +174,8 @@ begin
   join public.professors p on p.name = l.name
   on conflict do nothing;
 
-  -- 5. Parts: matched on course and name, updated in place so the id stays. Positions are
+  -- 5. Parts: matched on course and name (capitals ignored), updated in place so the id stays.
+  -- A name whose capitals changed in the file is renamed in place, keeping its id and ratings. Positions are
   -- unique per course, but that is checked when the transaction commits (the import is one
   -- statement, so at its end), so a reorder is fine.
   insert into public.course_parts as cp (course_id, name, position, quarter)
@@ -173,17 +183,19 @@ begin
   from jsonb_to_recordset(v_doc) as d(code text, parts jsonb)
   join public.courses c on c.code = d.code,
        jsonb_to_recordset(d.parts) as pt(name text, position smallint, quarter smallint)
-  on conflict (course_id, name) do update
-    set position = excluded.position,
+  on conflict (course_id, lower(name)) do update
+    set name = excluded.name,
+        position = excluded.position,
         quarter = excluded.quarter
-    where (cp.position, cp.quarter) is distinct from (excluded.position, excluded.quarter);
+    where (cp.name, cp.position, cp.quarter)
+      is distinct from (excluded.name, excluded.position, excluded.quarter);
 
   -- 6. Part lecturers: existing links are left alone.
   insert into public.course_part_professors (part_id, course_id, professor_id)
   select distinct cp.id, cp.course_id, p.id
   from (${PART_LECTURERS}) l
   join public.courses c on c.code = l.code
-  join public.course_parts cp on cp.course_id = c.id and cp.name = l.part
+  join public.course_parts cp on cp.course_id = c.id and lower(cp.name) = lower(l.part)
   join public.professors p on p.name = l.name
   on conflict do nothing;
 end

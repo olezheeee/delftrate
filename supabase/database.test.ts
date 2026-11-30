@@ -1459,6 +1459,31 @@ describe("the parts of a course", () => {
     }
   });
 
+  it("has one part name per course whatever its capitals, and a key from each lecturer to professors", async () => {
+    const add = (course: string, name: string, position: number) =>
+      rows(admin, "insert into public.course_parts (course_id, name, position, quarter) values ($1, $2, $3, 1)", [course, name, position]);
+    await expect(add(cse, "part a", 3)).rejects.toThrow(/unique|duplicate/);
+    await add(ae, "part a", 1); // another course may reuse the name
+    expect(
+      await one<number>(
+        `select count(*)::int from pg_constraint where conrelid = 'public.course_part_professors'::regclass
+           and confrelid = 'public.professors'::regclass and contype = 'f'`,
+      ),
+    ).toBe(1);
+  });
+
+  it("is drawn on the public calendar through calendar_course_parts()", async () => {
+    await rows(admin, "insert into public.course_parts (course_id, name, position, quarter) values ($1, 'Part X', 1, 3)", [ae]);
+    const expected = [
+      { code: "AE1", name: "Part X", position: 1, quarter: 3 },
+      { code: "CSE1", name: "Part A", position: 1, quarter: 1 },
+      { code: "CSE1", name: "Part B", position: 2, quarter: 2 },
+    ];
+    for (const user of [null, student]) {
+      expect(await rows(user, "select * from public.calendar_course_parts()")).toEqual(expected);
+    }
+  });
+
   it("is added by an admin and read by a student", async () => {
     const part = await rows(
       admin,

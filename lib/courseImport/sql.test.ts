@@ -272,6 +272,36 @@ describe("course import SQL", () => {
       for (const p of after) expect(p.id).toBe(ids[p.name]);
     });
 
+    it("renames a part in place when only its capitals change", async () => {
+      db = await createTestDatabase();
+      await run([withParts([{ ...A, name: "General" }, B])]);
+      const before = (await parts()).find((p) => p.name === "General")!;
+      await run([withParts([{ ...A, name: "general" }, B])]);
+      const after = await parts();
+      expect(after).toHaveLength(2);
+      expect(after[0]).toEqual(expect.objectContaining({ id: before.id, name: "general", names: "Ada" }));
+    });
+
+    it("stops with a clear message, changing nothing, when the course_parts table is missing", async () => {
+      db = await createTestDatabase();
+      await db.exec("drop table public.course_part_professors, public.course_parts cascade");
+      await expect(run([course("M1", ["Ada"])])).rejects.toThrow(/apply the migrations first/);
+      expect(await count("courses")).toBe(0);
+    });
+
+    it("locks the tables in a fixed order", () => {
+      const sql = importSql([course("L1", ["Ada"])]);
+      const at = (t: string) => sql.indexOf(`lock table ${t} in share row exclusive mode`);
+      const order = [
+        at("public.courses"),
+        at("public.professors"),
+        at("public.course_professors"),
+        at("public.course_parts, public.course_part_professors"),
+      ];
+      expect(order.every((i) => i > 0)).toBe(true);
+      expect([...order].sort((x, y) => x - y)).toEqual(order);
+    });
+
     it("stops and changes nothing when the database has a part that the file lacks", async () => {
       db = await createTestDatabase();
       await run([withParts([A, B])]);

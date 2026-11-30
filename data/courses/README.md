@@ -48,7 +48,9 @@ allows automated collection.
 ## Courses with separate exams (parts)
 
 Some courses are graded from separate exams. Give each exam a part, and
-students can rate each one on its own. Add `parts` to the course:
+students can rate each one on its own. The home-page calendar shows each part
+in the quarter of its exam, so `quarter` should be the exam's quarter. Add
+`parts` to the course:
 
 ```json
 "parts": [
