@@ -20,7 +20,8 @@ const CONTACT_EMAIL = "o.fishman@student.tudelft.nl";
 
 const LAST_UPDATED = "30 November 2026";
 
-// Static page: it reads no data and needs no sign-in.
+// The page itself reads no data and needs no sign-in. Only the "View as" bar in the root
+// layout is rendered per request.
 export default function PrivacyPage() {
   return (
     <div className={styles.shell}>
