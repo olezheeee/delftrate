@@ -12,7 +12,8 @@
 --     course's own timing (not by a predecessor, which took the old course in other
 --     quarters) and the part's quarter has finished for the student's year.
 --   * While only some parts are open, a lecturer can be rated only when they teach an open
---     part, and the best lecturer vote is allowed as soon as one part is open.
+--     part, and the best lecturer vote is allowed as soon as one part is open, for such a
+--     lecturer only.
 --
 -- The rule is mirrored by partRateableReason in lib/academic-year.ts. The cohort constant
 -- (2026) now sits in three places that a new academic year must update together:
@@ -22,7 +23,8 @@
 -- submit_part_rating and set_best_professor are replaced with the same signatures, so their
 -- grants are kept. submit_rating is not replaced: a course with parts is not rated through it.
 
--- Today's calendar day in Amsterdam, the day every rating rule judges by. One function, so
+-- Today's calendar day in Amsterdam, the day submit_part_rating and set_best_professor judge
+-- by (submit_rating, which is not replaced here, still computes it inline). One function, so
 -- the database tests can pin the day (they replace it in their throwaway database).
 create function private.rating_today() returns date
 language sql stable
@@ -249,7 +251,9 @@ $$;
 
 -- set_best_professor as 20261130260001_best_lecturer.sql made it (its grants are kept), except
 -- that a course with a part that is open counts as open: the vote follows the rating of a
--- lecturer, which may now be saved while only some parts have finished.
+-- lecturer, which may now be saved while only some parts have finished. Until the whole
+-- course is open the lecturer must teach an open part, as in submit_part_rating: else the
+-- vote could go to a lecturer whom the rating itself would refuse.
 create or replace function public.set_best_professor(p_course_id uuid, p_professor_id uuid) returns void
 language plpgsql security definer
 set search_path = ''
@@ -307,6 +311,17 @@ begin
       and not pr.hidden
   ) then
     raise exception 'This professor does not teach this course.' using errcode = '23503';
+  end if;
+
+  -- While only some parts are open (v_reason is 'finished' here), the lecturer must teach one
+  -- of them, as in submit_part_rating.
+  if v_reason is not null and not exists (
+    select 1 from public.course_part_professors l
+    where l.course_id = p_course_id and l.professor_id = p_professor_id
+      and private.part_rateable_for(l.part_id, v_user, v_today) is null
+  ) then
+    raise exception 'You can rate this lecturer once a part they teach has finished.'
+      using errcode = '42501';
   end if;
 
   if not exists (

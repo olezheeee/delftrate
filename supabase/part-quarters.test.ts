@@ -265,6 +265,38 @@ describe("submit_part_rating while only some parts are open", () => {
     ).toBe(ada);
   });
 
+  it("refuses the best lecturer vote for a lecturer who teaches only a closed part", async () => {
+    // A rating of Bob from before, written directly: the rating itself would be refused now.
+    await db.query(
+      `insert into public.professor_ratings (user_id, course_id, professor_id, engagement, understanding, approachability)
+       values ($1, $2, $3, 8, 8, 8) on conflict (user_id, course_id, professor_id) do nothing`,
+      [students[1], courses.CALC, bob],
+    );
+    const failure = await sqlState(
+      as(db, students[1], (tx) => tx.query("select public.set_best_professor($1, $2)", [courses.CALC, bob])),
+    );
+    expect(failure.code).toBe("42501");
+    expect(failure.message).toMatch(/rate this lecturer once a part they teach has finished/);
+    // The earlier vote for Ada stays.
+    expect(
+      await one<string>("select professor_id from public.best_professor_votes where user_id = $1 and course_id = $2", [
+        students[1],
+        courses.CALC,
+      ]),
+    ).toBe(ada);
+    // Once the whole course is open, Bob can be chosen.
+    await setDay("2027-02-01");
+    await as(db, students[1], (tx) => tx.query("select public.set_best_professor($1, $2)", [courses.CALC, bob]));
+    expect(
+      await one<string>("select professor_id from public.best_professor_votes where user_id = $1 and course_id = $2", [
+        students[1],
+        courses.CALC,
+      ]),
+    ).toBe(bob);
+    await as(db, students[1], (tx) => tx.query("select public.set_best_professor($1, $2)", [courses.CALC, ada]));
+    await setDay("2026-11-30");
+  });
+
   it("refuses the best lecturer vote on a course with no part open", async () => {
     await rateParts(students[1], "CALC", [0], [7], ada);
     const failure = await sqlState(
