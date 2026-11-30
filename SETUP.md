@@ -356,7 +356,7 @@ Keep it as one line: each `&&` runs the next part only when the one before it su
 
 The import stores each course's quarters, which the home-page calendar uses.
 
-**The deployed site does not see an import at once.** The home page caches the course list, and nothing expires that cache when the import runs. It is refreshed in the background by the first visit more than a minute after it was filled (that visit still gets the old list), and a browser that already has the page open keeps its copy for up to 5 minutes. So after an import the new list shows within a few minutes. Redeploy when it must show at once.
+**The deployed site does not see an import at once.** The home page caches the course list, and nothing expires that cache when the import runs. The server keeps the course list for about a minute, and a browser that already has the page open keeps its copy for up to 5 minutes. So after an import the new list shows within a few minutes. A redeploy is not needed.
 
 Apply the migrations before you import (`npm run db:push`, then `npm run db:types`); without the course_parts migration the import stops with a message and changes nothing.
 
@@ -374,7 +374,7 @@ Production is the live site students use. It is three services and a domain: a S
 | Email | Resend | sends from `<your-domain>` (see "4. Domain") |
 | Domain | `<your-domain>` | points at Vercel |
 
-The region goes into the privacy statement: `app/privacy/page.tsx` states "EU, Frankfurt (Germany)" (`SUPABASE_REGION`). If production is ever created in another region, change it there through a pull request.
+The region goes into the privacy statement: `app/privacy/page.tsx` states "Frankfurt, Germany (European Union)." (`SUPABASE_REGION`). If production is ever created in another region, change it there through a pull request.
 
 ### Plan and backups
 
@@ -443,7 +443,7 @@ Not verified: how long a paused free Supabase project can still be resumed (Supa
    npm run db:import:sql && npx supabase db query --remote=<production-ref> --file supabase/.temp/course_import.sql && npx supabase db query --remote=<production-ref> --file supabase/.temp/course_totals.sql
    ```
 
-   Then check the totals as described there. The live site can show the old course list for a few minutes; redeploy if it must show at once.
+   Then check the totals as described there. The live site can show the old course list for a few minutes.
 7. Set the dashboard settings: see "2. Sign-in and email on production" below.
 8. Make the first admin, but only after email works (it needs the domain verified in Resend (see "4. Domain"); before that only the Resend account's own address gets a code). The person registers on the production site with their TU Delft address (@student.tudelft.nl or @tudelft.nl), including programme and year. Then, in the SQL Editor of the production project, run the `update public.profiles set is_admin = true ...` statement from "Making someone an admin" (in "The database"). Check first that the SQL Editor is open on the production project and not on development: the project name is at the top. Further admins are made the same way.
 
@@ -557,7 +557,7 @@ If step 3 logs in, stop: the migration is not working on production, and the sit
 The same domain sends the email through Resend. Do not remove or change DNS records you did not add.
 
 **Email through Resend.** Do this once the domain works. Never put a real key or address in a file in the repository.
-1. In Resend, add the domain `<your-domain>` and choose the region closest to the Supabase project (Ireland or Frankfurt). Resend then lists the DNS records to add at the registrar. Use the exact values it shows; they can differ per account:
+1. In Resend, add the domain `<your-domain>` and choose **Ireland (eu-west-1)**; Resend has no Frankfurt region. The privacy statement (`app/privacy/page.tsx`) says the email is sent from Ireland, so a different region means changing that text through a pull request. Resend then lists the DNS records to add at the registrar. Use the exact values it shows; they can differ per account:
    - the DKIM record, a TXT record on `resend._domainkey`;
    - on the `send` subdomain, the SPF record (TXT) and the MX record;
    - optionally a `_dmarc` TXT record (for example `v=DMARC1; p=none;`), so receivers know what to do with mail that fails the checks.
@@ -598,7 +598,7 @@ The same domain sends the email through Resend. Do not remove or change DNS reco
   ```
 
   The dry run must list exactly the new files of the release: the same files as the `git diff` line, no more and no fewer. Anything else, stop and ask Oleg. Then run it without `--dry-run`. Only then merge. The new code expects the new schema ("Importing the courses" says the same: migrations before the code that uses them). A migration must therefore also keep the old code working until the merge; ask Oleg if one cannot.
-- If the release changes `data/courses`, run the production import after the migrations. The site can show the old course list for a few minutes; redeploy when it must show at once.
+- If the release changes `data/courses`, run the production import after the migrations. The site can show the old course list for a few minutes.
 - After the deploy, open the site, log in and open a course page.
 - Rolling back a bad deploy: in Vercel, open the project overview, Production Deployment, and press **Instant Rollback**. It switches the domain back to the previous production deployment in seconds. On the free Hobby plan only the deployment directly before can be restored; Pro can pick any earlier production deployment. After a rollback Vercel stops putting new `main` deployments live by itself. When the fix is merged, press **Manage** on the production deployment tile and promote the new deployment, which turns automatic deploys back on. The fix itself goes the normal way: a `task/...` pull request into `develop`, then a release. Never commit to `main`.
 - A rollback does not undo migrations: the database keeps the new schema. If a migration was wrong, the fix is a new migration (never edit one that is merged), with the `fable-review` label. That is why migrations must keep the previous code working.
