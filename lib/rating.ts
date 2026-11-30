@@ -19,6 +19,8 @@ export type RatingInput = {
   subject: SubjectValues | null;
   parts: PartRating[];
   lecturers: LecturerRating[];
+  // The lecturer the student chose as the best on a course taught in parallel; null on any other course.
+  bestProfessorId: string | null;
 };
 
 // More lecturers than this on one course is not real; it keeps a forged request from making many database calls.
@@ -33,6 +35,8 @@ export type OwnRating = {
   parts: Record<string, Record<SubjectKey, number>>;
   // Keyed by professor id; only professors this user has rated.
   professors: Record<string, Record<ProfessorKey, number>>;
+  // The professor id this user chose as the best lecturer; null when none was chosen.
+  best: string | null;
 };
 
 const MISSING = "Rate every slider before posting.";
@@ -60,7 +64,7 @@ const hasValue = (value: unknown) => value !== undefined && value !== null;
 export function parseRating(input: unknown): { ok: true; data: RatingInput } | { ok: false; error: string } {
   const broken = { ok: false, error: BROKEN } as const;
   if (!isObject(input)) return broken;
-  const { courseId, subject, lecturers } = input;
+  const { courseId, subject, lecturers, bestProfessorId } = input;
   const parts = input.parts ?? [];
   if (typeof courseId !== "string" || !UUID.test(courseId)) return broken;
   if (!Array.isArray(parts) || parts.length > MAX_PARTS) return broken;
@@ -87,6 +91,17 @@ export function parseRating(input: unknown): { ok: true; data: RatingInput } | {
     const id = entry.professorId.toLowerCase();
     if (seen.has(id)) return broken;
     seen.add(id);
+  }
+
+  // An older client does not send the field, so a missing best lecturer is simply none.
+  let best: string | null = null;
+  if (hasValue(bestProfessorId)) {
+    if (typeof bestProfessorId !== "string" || !UUID.test(bestProfessorId)) return broken;
+    const wanted = bestProfessorId.toLowerCase();
+    const match = (lecturers as { professorId: string }[]).find((entry) => entry.professorId.toLowerCase() === wanted);
+    // The best lecturer is rated as well, so it must be one of the lecturers sent.
+    if (!match) return broken;
+    best = match.professorId;
   }
 
   if (lecturers.length === 0) return { ok: false, error: NO_LECTURER };
@@ -116,18 +131,24 @@ export function parseRating(input: unknown): { ok: true; data: RatingInput } | {
   };
   const cleanSubject = partEntries.length > 0 ? null : pickSubject(subject as Record<string, unknown>);
   const cleanParts = partEntries.map((entry) => ({ partId: entry.partId, values: pickSubject(entry.values) }));
-  const clean = entries.map((entry) => {
+  // The best lecturer goes first; the others keep the order they were sent in.
+  const ordered =
+    best === null
+      ? entries
+      : [...entries.filter((entry) => entry.professorId === best), ...entries.filter((entry) => entry.professorId !== best)];
+  const clean = ordered.map((entry) => {
     const values = {} as LecturerValues;
     for (const key of LECTURER_KEYS) values[key] = entry.values[key] as number;
     return { professorId: entry.professorId, values };
   });
-  return { ok: true, data: { courseId, subject: cleanSubject, parts: cleanParts, lecturers: clean } };
+  return { ok: true, data: { courseId, subject: cleanSubject, parts: cleanParts, lecturers: clean, bestProfessorId: best } };
 }
 
 // What the server action answers. `saved` and `notSaved` are professor ids, in the order they were sent.
 export type PostResult =
   | { ok: true; saved: string[] }
-  | { ok: false; saved: string[]; notSaved: string[]; error: string };
+  // `bestNotSaved`: the ratings were saved but the choice of best lecturer was not.
+  | { ok: false; saved: string[]; notSaved: string[]; error: string; bestNotSaved?: true };
 
 // "A", "A and B", "A, B and C".
 function joinNames(names: string[]): string {
@@ -142,19 +163,21 @@ export function postResultMessage(result: PostResult, nameOf: (professorId: stri
   const name = (id: string) => nameOf(id) ?? "a lecturer no longer listed";
   const names = (ids: string[]) => joinNames(ids.map(name));
   const [failed, ...untried] = result.notSaved;
+  const notSent = (ids: string[]) =>
+    ids.length === 1
+      ? `${names(ids)} was not sent yet, so post again to save that rating.`
+      : `${names(ids)} were not sent yet, so post again to save those ratings.`;
+  if (result.bestNotSaved) {
+    const text = `Your rating of ${names(result.saved)} is saved, but your choice of best lecturer is not. ${result.error}`;
+    return result.notSaved.length > 0 ? `${text} ${notSent(result.notSaved)}` : text;
+  }
   // Nothing saved and nothing else waiting: the error alone says it all.
   if (result.saved.length === 0 && untried.length === 0) return result.error;
   const parts: string[] = [];
   if (result.saved.length > 0) parts.push(`Your rating of ${names(result.saved)} is saved.`);
   if (failed !== undefined) parts.push(`Not saved for ${name(failed)}.`);
   parts.push(result.error);
-  if (untried.length > 0) {
-    parts.push(
-      untried.length === 1
-        ? `${names(untried)} was not sent yet, so post again to save that rating.`
-        : `${names(untried)} were not sent yet, so post again to save those ratings.`,
-    );
-  }
+  if (untried.length > 0) parts.push(notSent(untried));
   return parts.join(" ");
 }
 
@@ -169,9 +192,12 @@ export function ratingErrorMessage(error: { code?: string; message?: string }): 
       if (/sign in/i.test(message)) return "Sign in to rate a course.";
       break;
     case "23502":
+      if (/best lecturer/.test(message)) return BROKEN;
       return MISSING;
     case "22023":
       if (/per part/i.test(message)) return "This course is now rated per part. Reload the page to rate its parts.";
+      if (/best lecturer vote/.test(message)) return "This course no longer asks for a best lecturer. Reload the page.";
+      if (/Rate this lecturer/.test(message)) return "Rate this lecturer before choosing them as the best.";
       break;
     case "23514":
       return OUT_OF_RANGE;
@@ -180,6 +206,14 @@ export function ratingErrorMessage(error: { code?: string; message?: string }): 
       return "This lecturer is no longer listed for this course, so that rating was not saved.";
   }
   return "Your rating could not be saved. Please try again in a moment.";
+}
+
+// Turns an error of set_best_professor into a sentence. It is shown after "Your rating of X is saved, but
+// your choice of best lecturer is not.", so a lecturer no longer listed must not say that the rating was
+// not saved; every other error reads as for a rating.
+export function bestVoteErrorMessage(error: { code?: string; message?: string }): string {
+  if (error.code === "23503") return "This lecturer is no longer listed for this course.";
+  return ratingErrorMessage(error);
 }
 
 // The course card's slider state: a subject value under its key, a professor value

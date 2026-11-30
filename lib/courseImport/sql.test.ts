@@ -187,6 +187,49 @@ describe("course import SQL", () => {
       course_professors: 3,
       course_parts: 0,
       course_part_professors: 0,
+      taught_in_parallel: 0,
+    });
+  });
+
+  describe("taught_in_parallel", () => {
+    async function flags() {
+      const { rows } = await db.query<{ code: string; taught_in_parallel: boolean }>(
+        "select code, taught_in_parallel from public.courses order by code",
+      );
+      return Object.fromEntries(rows.map((r) => [r.code, r.taught_in_parallel]));
+    }
+    const pair = (flagged: boolean) => [
+      course("P1", ["Ada", "Bob"], { taughtInParallel: true }),
+      course("P2", ["Ada", "Bob"], flagged ? { taughtInParallel: true } : {}),
+    ];
+
+    it("writes the flag as true and as false", async () => {
+      db = await createTestDatabase();
+      await run(pair(false));
+      expect(await flags()).toEqual({ P1: true, P2: false });
+    });
+    it("changes the flag on a re-import", async () => {
+      db = await createTestDatabase();
+      await run(pair(false));
+      await run(pair(true));
+      expect(await flags()).toEqual({ P1: true, P2: true });
+      await run([course("P1", ["Ada", "Bob"]), course("P2", ["Ada", "Bob"])]);
+      expect(await flags()).toEqual({ P1: false, P2: false });
+    });
+    it("does not touch a course that did not change", async () => {
+      db = await createTestDatabase();
+      await run(pair(false));
+      // xmin is the id of the transaction that last wrote the row: it moves on every update.
+      const xmins = () => db.query("select code, xmin::text as xmin from public.courses order by code");
+      const before = await xmins();
+      await run(pair(false));
+      expect((await xmins()).rows).toEqual(before.rows);
+    });
+    it("counts the flagged courses in the totals", async () => {
+      db = await createTestDatabase();
+      await run(pair(false));
+      const { rows } = await db.query<{ taught_in_parallel: number }>(TOTALS_SQL);
+      expect(Number(rows[0].taught_in_parallel)).toBe(1);
     });
   });
 

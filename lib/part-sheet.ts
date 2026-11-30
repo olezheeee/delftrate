@@ -58,6 +58,8 @@ export function ownRatingForPart(own: OwnRating, part: CoursePart): OwnRating {
     subject: null,
     parts: part.id in own.parts ? { [part.id]: own.parts[part.id] } : {},
     professors: Object.fromEntries(Object.entries(own.professors).filter(([id]) => ids.has(id))),
+    // A part page never uses the parallel mode.
+    best: null,
   };
 }
 

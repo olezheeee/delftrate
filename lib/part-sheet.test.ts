@@ -80,12 +80,14 @@ describe("ownRatingForPart", () => {
     subject: values,
     parts: { "part-1": values, "part-2": { ...values, interest: 9 } },
     professors: { a: lecturer, b: lecturer },
+    best: null,
   };
   it("drops the subject, the other parts and the other lecturers", () => {
     expect(ownRatingForPart(own, part())).toEqual({
       subject: null,
       parts: { "part-1": values },
       professors: { a: lecturer },
+      best: null,
     });
   });
   it("has no parts when this part was not rated", () => {

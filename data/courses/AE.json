@@ -61,6 +61,7 @@
       "name": "Calculus I",
       "year": 1,
       "quarters": [1, 2],
+      "taughtInParallel": true,
       "professors": [
         "M B van Hoven",
         "V Vaniushkina",
@@ -83,6 +84,7 @@
       "name": "Calculus II",
       "year": 1,
       "quarters": [3],
+      "taughtInParallel": true,
       "professors": [
         "M B van Hoven",
         "S Aerts",

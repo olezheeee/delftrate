@@ -17,6 +17,7 @@ export interface Course {
   firstCohort?: number; // first academic year whose new students take it; absent = every cohort
   previously?: { code: string; year: number; quarters: number[] }; // the old course this one replaced; only with firstCohort
   elective?: boolean; // absent = not an elective; an elective may have no quarters yet
+  taughtInParallel?: boolean; // absent = not taught in parallel
   professors: string[]; // normalised, unique, in file order
   parts: CoursePart[]; // [] when the file has no parts; otherwise in file order
 }
@@ -33,7 +34,7 @@ export interface ValidationResult {
 }
 
 const FILE_KEYS = ["programme", "academicYear", "courses"];
-const COURSE_KEYS = ["code", "name", "year", "quarters", "professors", "firstCohort", "previously", "elective", "parts"];
+const COURSE_KEYS = ["code", "name", "year", "quarters", "professors", "firstCohort", "previously", "elective", "taughtInParallel", "parts"];
 const PREVIOUS_KEYS = ["code", "year", "quarters"];
 const PART_KEYS = ["name", "quarter", "professors"];
 const CODE_PATTERN = /^[A-Z0-9][A-Z0-9-]*$/;
@@ -135,6 +136,11 @@ function validateCourse(
   const elective = raw.elective === true;
   if (raw.elective !== undefined && typeof raw.elective !== "boolean") {
     fail("elective must be true or false");
+  }
+
+  const taughtInParallel = raw.taughtInParallel === true;
+  if (raw.taughtInParallel !== undefined && typeof raw.taughtInParallel !== "boolean") {
+    fail("taughtInParallel must be true or false");
   }
 
   // Whether the course's own quarters and professors are valid. When they are not, the
@@ -300,11 +306,31 @@ function validateCourse(
     }
   }
 
+  // Every part listed made it through validation. A dropped part would make the checks below judge a
+  // course that is not the one in the file.
+  const partsOk = raw.parts === undefined || (Array.isArray(raw.parts) && parts.length === raw.parts.length);
+  // Only on valid professors and parts: otherwise their own errors already say what is wrong, and these
+  // checks would add a second, misleading one (a professors string is not "fewer than 2 professors").
+  if (taughtInParallel && courseProfessorsOk && partsOk) {
+    if (professors.length < 2) {
+      fail("taughtInParallel needs at least 2 professors");
+    }
+    // Mirrors partsHaveOwnPages in lib/part-pages.ts (not imported: this file may only import
+    // node: built-ins). Parts that all sit in one quarter are separate subjects with pages of
+    // their own, so a "best lecturer" vote for the whole course would have no clear meaning.
+    if (parts.length >= 2 && parts.every((part) => part.quarter === parts[0].quarter)) {
+      fail(
+        "taughtInParallel cannot be used on a course whose parts are all in one quarter (those parts have pages of their own)",
+      );
+    }
+  }
+
   if (errors.length > before || programme === null) return null;
   const out: Course = { code, name, programme, year, quarters, professors, parts };
   if (firstCohort !== undefined) out.firstCohort = firstCohort;
   if (previously !== undefined) out.previously = previously;
   if (elective) out.elective = true;
+  if (taughtInParallel) out.taughtInParallel = true;
   return out;
 }
 

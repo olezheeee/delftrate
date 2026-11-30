@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
   choiceSignature,
+  currentBest,
+  initialBest,
   initialChoice,
+  initialOwn,
   initialPartChoice,
   keysToRate,
+  parallelChoice,
   partKey,
   ratingProgress,
+  switchBest,
+  withoutLecturer,
   type PartChoice,
 } from "./rating-choice";
 
@@ -145,5 +151,62 @@ describe("rating choice with parts", () => {
     expect(ratingProgress(["a", "b"], chosen, rating).needsPart).toBe(false);
     expect(choiceSignature(["a", "b"], chosen, none)).toBe(choiceSignature(["a", "b"], chosen));
     expect(choiceSignature(["a", "b"], chosen)).toBe("a");
+  });
+});
+
+describe("best lecturer choice", () => {
+  const ids = ["a", "b", "c"];
+  it("starts on the saved best lecturer when still listed", () => {
+    expect(initialBest(ids, "b")).toBe("b");
+  });
+  it("starts on the only lecturer, else on nothing", () => {
+    expect(initialBest(["a"], null)).toBe("a");
+    expect(initialBest(["a"], "gone")).toBe("a");
+    expect(initialBest(ids, null)).toBeNull();
+    expect(initialBest(ids, "gone")).toBeNull();
+  });
+  it("starts the own lecturers from the rated ones, without the best, in course order", () => {
+    expect([...initialOwn(ids, ["c", "a", "b", "zzz"], "b")]).toEqual(["a", "c"]);
+  });
+  it("rates nothing until a best lecturer is chosen", () => {
+    expect(parallelChoice(null, new Set(["a"])).size).toBe(0);
+  });
+  it("rates the best lecturer and the own ones", () => {
+    expect([...parallelChoice("b", new Set(["a"]))].sort()).toEqual(["a", "b"]);
+  });
+  it("removes a lecturer from a copy and leaves the original", () => {
+    const own = new Set(["a", "b"]);
+    expect([...withoutLecturer(own, "a")]).toEqual(["b"]);
+    expect(own.size).toBe(2);
+  });
+  it("keeps the best lecturer only while it is still listed", () => {
+    expect(currentBest(ids, "b")).toBe("b");
+    expect(currentBest(ids, null)).toBeNull();
+    // An admin removed the lecturer after the student picked it: nothing is chosen until they pick again.
+    expect(currentBest(["a", "c"], "b")).toBeNull();
+  });
+  it("moves the new best lecturer out of the own ones", () => {
+    expect([...switchBest(new Set(["a", "c"]), null, "a", () => true)]).toEqual(["c"]);
+  });
+  it("keeps the previous best as an own lecturer when it has values", () => {
+    const own = new Set<string>();
+    expect([...switchBest(own, "a", "b", (id) => id === "a")]).toEqual(["a"]);
+    expect(own.size).toBe(0);
+  });
+  it("drops the previous best when it was never rated", () => {
+    expect([...switchBest(new Set(["c"]), "a", "b", () => false)]).toEqual(["c"]);
+  });
+  it("changes nothing when the same best is picked again", () => {
+    expect([...switchBest(new Set(["c"]), "b", "b", () => true)]).toEqual(["c"]);
+  });
+  it("keeps the signature as it was when no best is given", () => {
+    const chosen = new Set(["b", "a"]);
+    expect(choiceSignature(ids, chosen)).toBe("a,b");
+    expect(choiceSignature(ids, chosen, { ids: ["p"], chosen: new Set(["p"]) })).toBe("a,b|p");
+  });
+  it("appends the best lecturer to the signature when given", () => {
+    const chosen = new Set(["a"]);
+    expect(choiceSignature(ids, chosen, undefined, "a")).toBe("a|best:a");
+    expect(choiceSignature(ids, chosen, undefined, null)).toBe("a|best:");
   });
 });

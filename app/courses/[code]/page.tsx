@@ -103,6 +103,7 @@ async function Course({
       lock={lock}
       resources={material.resources}
       booklets={bookletSummary(material)}
+      bestTally={found.best}
     />
   );
 }

@@ -4,6 +4,7 @@ import {
   MAX_LECTURERS,
   MAX_PARTS,
   NO_LECTURER,
+  bestVoteErrorMessage,
   isRatingValue,
   parseRating,
   postResultMessage,
@@ -44,14 +45,14 @@ describe("parseRating", () => {
   it("accepts one lecturer", () => {
     expect(parseRating(input())).toEqual({
       ok: true,
-      data: { courseId: COURSE, subject: subject(), parts: [], lecturers: [lecturer()] },
+      data: { courseId: COURSE, subject: subject(), parts: [], lecturers: [lecturer()], bestProfessorId: null },
     });
   });
   it("accepts two lecturers in the order given", () => {
     const result = parseRating(input({ lecturers: [lecturer(PROF2), lecturer(PROF)] }));
     expect(result).toEqual({
       ok: true,
-      data: { courseId: COURSE, subject: subject(), parts: [], lecturers: [lecturer(PROF2), lecturer(PROF)] },
+      data: { courseId: COURSE, subject: subject(), parts: [], lecturers: [lecturer(PROF2), lecturer(PROF)], bestProfessorId: null },
     });
   });
   it("drops extra keys everywhere", () => {
@@ -63,10 +64,10 @@ describe("parseRating", () => {
     });
     expect(result).toEqual({
       ok: true,
-      data: { courseId: COURSE, subject: subject(), parts: [], lecturers: [lecturer()] },
+      data: { courseId: COURSE, subject: subject(), parts: [], lecturers: [lecturer()], bestProfessorId: null },
     });
     if (result.ok) {
-      expect(Object.keys(result.data)).toEqual(["courseId", "subject", "parts", "lecturers"]);
+      expect(Object.keys(result.data)).toEqual(["courseId", "subject", "parts", "lecturers", "bestProfessorId"]);
       expect(Object.keys(result.data.subject ?? {})).toHaveLength(3);
       expect(Object.keys(result.data.lecturers[0])).toEqual(["professorId", "values"]);
       expect(Object.keys(result.data.lecturers[0].values)).toHaveLength(3);
@@ -184,6 +185,59 @@ describe("postResultMessage", () => {
   });
 });
 
+describe("postResultMessage with bestNotSaved", () => {
+  const nameOf = (id: string) => ({ a: "Dr A", b: "Dr B", c: "Dr C" })[id];
+  const error = "Your rating could not be saved. Please try again in a moment.";
+  it("says the ratings are saved but the best choice is not", () => {
+    expect(postResultMessage({ ok: false, saved: ["a", "b"], notSaved: [], error, bestNotSaved: true }, nameOf)).toBe(
+      `Your rating of Dr A and Dr B is saved, but your choice of best lecturer is not. ${error}`,
+    );
+  });
+  it("adds the lecturers that were not sent yet", () => {
+    expect(postResultMessage({ ok: false, saved: ["a"], notSaved: ["b"], error, bestNotSaved: true }, nameOf)).toBe(
+      `Your rating of Dr A is saved, but your choice of best lecturer is not. ${error} Dr B was not sent yet, so post again to save that rating.`,
+    );
+    expect(postResultMessage({ ok: false, saved: ["a"], notSaved: ["b", "c"], error, bestNotSaved: true }, nameOf)).toBe(
+      `Your rating of Dr A is saved, but your choice of best lecturer is not. ${error} Dr B and Dr C were not sent yet, so post again to save those ratings.`,
+    );
+  });
+});
+
+describe("bestVoteErrorMessage", () => {
+  it("does not say the rating was not saved when the lecturer is no longer listed", () => {
+    expect(bestVoteErrorMessage({ code: "23503", message: "insert or update violates foreign key constraint" })).toBe(
+      "This lecturer is no longer listed for this course.",
+    );
+  });
+  it("reads every other error as for a rating", () => {
+    const error = { code: "22023", message: "This course does not take a best lecturer vote." };
+    expect(bestVoteErrorMessage(error)).toBe(ratingErrorMessage(error));
+    expect(bestVoteErrorMessage({ code: "XX000" })).toBe(ratingErrorMessage({ code: "XX000" }));
+  });
+});
+
+describe("ratingErrorMessage for the best lecturer", () => {
+  it("says the course no longer asks for a best lecturer", () => {
+    expect(ratingErrorMessage({ code: "22023", message: "This course takes no best lecturer vote." })).toBe(
+      "This course no longer asks for a best lecturer. Reload the page.",
+    );
+  });
+  it("asks to rate the lecturer before choosing them", () => {
+    expect(ratingErrorMessage({ code: "22023", message: "Rate this lecturer first." })).toBe(
+      "Rate this lecturer before choosing them as the best.",
+    );
+  });
+  it("gives the broken input sentence for a missing best lecturer", () => {
+    expect(ratingErrorMessage({ code: "23502", message: "best lecturer is null" })).toBe(BROKEN);
+    expect(ratingErrorMessage({ code: "23502", message: "other" })).toBe(MISSING);
+  });
+  it("keeps the old sentence of an existing 22023 case", () => {
+    expect(ratingErrorMessage({ code: "22023", message: "Rate per part." })).toBe(
+      "This course is now rated per part. Reload the page to rate its parts.",
+    );
+  });
+});
+
 describe("ratingErrorMessage", () => {
   it("maps every code", () => {
     expect(ratingErrorMessage({ code: "42501", message: "You can rate only courses of your own programme." })).toBe(
@@ -210,24 +264,47 @@ describe("ratingErrorMessage", () => {
   });
 });
 
+describe("parseRating with a best lecturer", () => {
+  it("accepts a post without the field and gives null", () => {
+    expect(parseRating(input())).toMatchObject({ ok: true, data: { bestProfessorId: null } });
+    expect(parseRating(input({ bestProfessorId: null }))).toMatchObject({ ok: true, data: { bestProfessorId: null } });
+  });
+  it("puts the best lecturer first and keeps the rest in the order sent", () => {
+    const P3 = "a1b2c3d4-0000-4000-8000-000000000003";
+    const result = parseRating(input({ lecturers: [lecturer(PROF), lecturer(PROF2), lecturer(P3)], bestProfessorId: P3 }));
+    expect(result.ok && result.data.lecturers.map((l) => l.professorId)).toEqual([P3, PROF, PROF2]);
+  });
+  it("spells the best id as the lecturer's own id, whatever letter case was sent", () => {
+    const result = parseRating(input({ lecturers: [lecturer(PROF2), lecturer(PROF)], bestProfessorId: PROF.toLowerCase() }));
+    expect(result.ok && result.data.bestProfessorId).toBe(PROF);
+  });
+  it("refuses a best lecturer that was not sent", () => {
+    expect(parseRating(input({ bestProfessorId: PROF2 }))).toEqual(fail(BROKEN));
+  });
+  it("refuses a best lecturer that is not a uuid", () => {
+    expect(parseRating(input({ bestProfessorId: "nope" }))).toEqual(fail(BROKEN));
+    expect(parseRating(input({ bestProfessorId: 5 }))).toEqual(fail(BROKEN));
+  });
+});
+
 describe("startingValues", () => {
   const subject = { difficulty: 1, exam_level: 2, interest: 3 };
   const professor = { engagement: 4, understanding: 5, approachability: 6 };
   it("is empty for nothing", () => {
-    expect(startingValues({ subject: null, parts: {}, professors: {} })).toEqual({});
+    expect(startingValues({ subject: null, parts: {}, professors: {}, best: null })).toEqual({});
   });
   it("reads the subject only", () => {
-    expect(startingValues({ subject: subject, parts: {}, professors: {} })).toEqual(subject);
+    expect(startingValues({ subject: subject, parts: {}, professors: {}, best: null })).toEqual(subject);
   });
   it("reads professors only", () => {
-    expect(startingValues({ subject: null, parts: {}, professors: { p1: professor } })).toEqual({
+    expect(startingValues({ subject: null, parts: {}, professors: { p1: professor }, best: null })).toEqual({
       "p1:engagement": 4,
       "p1:understanding": 5,
       "p1:approachability": 6,
     });
   });
   it("reads both", () => {
-    expect(startingValues({ subject, parts: {}, professors: { p1: professor, p2: professor } })).toEqual({
+    expect(startingValues({ subject, parts: {}, professors: { p1: professor, p2: professor }, best: null })).toEqual({
       ...subject,
       "p1:engagement": 4,
       "p1:understanding": 5,
@@ -344,7 +421,7 @@ describe("parseRating with parts", () => {
   it("accepts parts without a subject", () => {
     expect(parseRating(withParts({ parts: [part(PART2), part()] }))).toEqual({
       ok: true,
-      data: { courseId: COURSE, subject: null, parts: [part(PART2), part()], lecturers: [lecturer()] },
+      data: { courseId: COURSE, subject: null, parts: [part(PART2), part()], lecturers: [lecturer()], bestProfessorId: null },
     });
     expect(parseRating(withParts({ subject: undefined }))).toMatchObject({ ok: true });
   });
@@ -406,6 +483,7 @@ describe("part messages and starting values", () => {
       subject: null,
       parts: { p1: { difficulty: 1, exam_level: 2, interest: 3 } },
       professors: {},
+      best: null,
     });
     expect(values).toEqual({ "part:p1:difficulty": 1, "part:p1:exam_level": 2, "part:p1:interest": 3 });
   });

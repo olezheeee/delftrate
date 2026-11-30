@@ -1,0 +1,567 @@
+/* The Best lecturer block of the course card, built like the Resources block. */
+.block {
+  margin-top: var(--s-24);
+  padding: var(--s-12);
+  border: 1px solid var(--glass-edge-soft);
+  border-radius: var(--r-block);
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
+  /* The layout answers to the width of the card, not of the screen. */
+  container-type: inline-size;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-12);
+  margin-bottom: var(--s-12);
+  padding: var(--s-0) var(--s-4);
+}
+/* Beats the global .mono (one class) so the heading reads like the card's other block headings. */
+.head h2 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: hsl(var(--fg) / 0.6);
+}
+.caption {
+  margin: 0 var(--s-4) var(--s-12);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--fg) / 0.5);
+}
+.note {
+  margin: 0 var(--s-4);
+  font-size: 14px;
+  line-height: 1.5;
+  color: hsl(var(--fg) / 0.6);
+}
+.note + .note {
+  margin-top: var(--s-4);
+}
+/* Same rules as the card's own hidden text. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Default layout: rows, name | bar | count. It suits narrow cards and long lists of names. */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--s-4);
+  display: grid;
+  gap: var(--s-8);
+}
+.list li {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) 1fr auto;
+  grid-template-areas:
+    "name bar count"
+    "mine bar count";
+  align-items: center;
+  column-gap: var(--s-12);
+}
+.name {
+  grid-area: name;
+  font-size: 14px;
+  line-height: 1.3;
+  /* Last resort for a name with no space that is still wider than its cell. */
+  overflow-wrap: anywhere;
+}
+.count {
+  grid-area: count;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--fg));
+}
+.mine {
+  grid-area: mine;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--accent);
+}
+/* Other bars are a softer accent so the student's own can stand out by more than the label. */
+.bar {
+  grid-area: bar;
+  display: block;
+  height: 12px;
+  width: calc(var(--share) * 100%);
+  /* A bar with any votes stays at least 2px wide; with 0 votes the clamp gives 0, so nothing is drawn. */
+  min-width: clamp(0px, calc(var(--share) * 1000000px), 2px);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+  transform-origin: left;
+  animation: growX 300ms var(--ease) backwards;
+}
+.list li[data-mine] .bar {
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* Column layout: names on the x axis, once every name has room. Upright names need about 72px
+   each, so 8 names fit a desktop card and 10 do not. CSS cannot compute the width from the
+   number of names, so the nine rules below are written out, one per n from 2 to 10 at n x 72px.
+   11 or more names never switch: they stay rows. In a column the count is on top, the bar grows
+   up from a baseline, and the name sits under it. */
+@container (min-width: 144px) {
+  .list[data-fit="2"] {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .list[data-fit="2"] li {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 120px auto auto;
+    grid-template-areas:
+      "count"
+      "bar"
+      "name"
+      "mine";
+    justify-items: center;
+    align-items: start;
+    row-gap: 4px;
+    padding: 0 4px;
+    text-align: center;
+  }
+  .list[data-fit="2"] li::before {
+    content: "";
+    grid-area: bar;
+    align-self: end;
+    justify-self: stretch;
+    height: 1px;
+    background: var(--line);
+  }
+  .list[data-fit="2"] .count {
+    align-self: end;
+  }
+  .list[data-fit="2"] .name {
+    font-size: 12px;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .list[data-fit="2"] .bar {
+    align-self: end;
+    width: 100%;
+    max-width: 32px;
+    height: calc(var(--share) * 120px);
+    min-width: 0;
+    min-height: clamp(0px, calc(var(--share) * 1000000px), 2px);
+    border-radius: 4px 4px 0 0;
+    transform-origin: bottom;
+    animation-name: growY;
+  }
+}
+@container (min-width: 216px) {
+  .list[data-fit="3"] {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .list[data-fit="3"] li {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 120px auto auto;
+    grid-template-areas:
+      "count"
+      "bar"
+      "name"
+      "mine";
+    justify-items: center;
+    align-items: start;
+    row-gap: 4px;
+    padding: 0 4px;
+    text-align: center;
+  }
+  .list[data-fit="3"] li::before {
+    content: "";
+    grid-area: bar;
+    align-self: end;
+    justify-self: stretch;
+    height: 1px;
+    background: var(--line);
+  }
+  .list[data-fit="3"] .count {
+    align-self: end;
+  }
+  .list[data-fit="3"] .name {
+    font-size: 12px;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .list[data-fit="3"] .bar {
+    align-self: end;
+    width: 100%;
+    max-width: 32px;
+    height: calc(var(--share) * 120px);
+    min-width: 0;
+    min-height: clamp(0px, calc(var(--share) * 1000000px), 2px);
+    border-radius: 4px 4px 0 0;
+    transform-origin: bottom;
+    animation-name: growY;
+  }
+}
+@container (min-width: 288px) {
+  .list[data-fit="4"] {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .list[data-fit="4"] li {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 120px auto auto;
+    grid-template-areas:
+      "count"
+      "bar"
+      "name"
+      "mine";
+    justify-items: center;
+    align-items: start;
+    row-gap: 4px;
+    padding: 0 4px;
+    text-align: center;
+  }
+  .list[data-fit="4"] li::before {
+    content: "";
+    grid-area: bar;
+    align-self: end;
+    justify-self: stretch;
+    height: 1px;
+    background: var(--line);
+  }
+  .list[data-fit="4"] .count {
+    align-self: end;
+  }
+  .list[data-fit="4"] .name {
+    font-size: 12px;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .list[data-fit="4"] .bar {
+    align-self: end;
+    width: 100%;
+    max-width: 32px;
+    height: calc(var(--share) * 120px);
+    min-width: 0;
+    min-height: clamp(0px, calc(var(--share) * 1000000px), 2px);
+    border-radius: 4px 4px 0 0;
+    transform-origin: bottom;
+    animation-name: growY;
+  }
+}
+@container (min-width: 360px) {
+  .list[data-fit="5"] {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .list[data-fit="5"] li {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 120px auto auto;
+    grid-template-areas:
+      "count"
+      "bar"
+      "name"
+      "mine";
+    justify-items: center;
+    align-items: start;
+    row-gap: 4px;
+    padding: 0 4px;
+    text-align: center;
+  }
+  .list[data-fit="5"] li::before {
+    content: "";
+    grid-area: bar;
+    align-self: end;
+    justify-self: stretch;
+    height: 1px;
+    background: var(--line);
+  }
+  .list[data-fit="5"] .count {
+    align-self: end;
+  }
+  .list[data-fit="5"] .name {
+    font-size: 12px;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .list[data-fit="5"] .bar {
+    align-self: end;
+    width: 100%;
+    max-width: 32px;
+    height: calc(var(--share) * 120px);
+    min-width: 0;
+    min-height: clamp(0px, calc(var(--share) * 1000000px), 2px);
+    border-radius: 4px 4px 0 0;
+    transform-origin: bottom;
+    animation-name: growY;
+  }
+}
+@container (min-width: 432px) {
+  .list[data-fit="6"] {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .list[data-fit="6"] li {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 120px auto auto;
+    grid-template-areas:
+      "count"
+      "bar"
+      "name"
+      "mine";
+    justify-items: center;
+    align-items: start;
+    row-gap: 4px;
+    padding: 0 4px;
+    text-align: center;
+  }
+  .list[data-fit="6"] li::before {
+    content: "";
+    grid-area: bar;
+    align-self: end;
+    justify-self: stretch;
+    height: 1px;
+    background: var(--line);
+  }
+  .list[data-fit="6"] .count {
+    align-self: end;
+  }
+  .list[data-fit="6"] .name {
+    font-size: 12px;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .list[data-fit="6"] .bar {
+    align-self: end;
+    width: 100%;
+    max-width: 32px;
+    height: calc(var(--share) * 120px);
+    min-width: 0;
+    min-height: clamp(0px, calc(var(--share) * 1000000px), 2px);
+    border-radius: 4px 4px 0 0;
+    transform-origin: bottom;
+    animation-name: growY;
+  }
+}
+@container (min-width: 504px) {
+  .list[data-fit="7"] {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .list[data-fit="7"] li {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 120px auto auto;
+    grid-template-areas:
+      "count"
+      "bar"
+      "name"
+      "mine";
+    justify-items: center;
+    align-items: start;
+    row-gap: 4px;
+    padding: 0 4px;
+    text-align: center;
+  }
+  .list[data-fit="7"] li::before {
+    content: "";
+    grid-area: bar;
+    align-self: end;
+    justify-self: stretch;
+    height: 1px;
+    background: var(--line);
+  }
+  .list[data-fit="7"] .count {
+    align-self: end;
+  }
+  .list[data-fit="7"] .name {
+    font-size: 12px;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .list[data-fit="7"] .bar {
+    align-self: end;
+    width: 100%;
+    max-width: 32px;
+    height: calc(var(--share) * 120px);
+    min-width: 0;
+    min-height: clamp(0px, calc(var(--share) * 1000000px), 2px);
+    border-radius: 4px 4px 0 0;
+    transform-origin: bottom;
+    animation-name: growY;
+  }
+}
+@container (min-width: 576px) {
+  .list[data-fit="8"] {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .list[data-fit="8"] li {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 120px auto auto;
+    grid-template-areas:
+      "count"
+      "bar"
+      "name"
+      "mine";
+    justify-items: center;
+    align-items: start;
+    row-gap: 4px;
+    padding: 0 4px;
+    text-align: center;
+  }
+  .list[data-fit="8"] li::before {
+    content: "";
+    grid-area: bar;
+    align-self: end;
+    justify-self: stretch;
+    height: 1px;
+    background: var(--line);
+  }
+  .list[data-fit="8"] .count {
+    align-self: end;
+  }
+  .list[data-fit="8"] .name {
+    font-size: 12px;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .list[data-fit="8"] .bar {
+    align-self: end;
+    width: 100%;
+    max-width: 32px;
+    height: calc(var(--share) * 120px);
+    min-width: 0;
+    min-height: clamp(0px, calc(var(--share) * 1000000px), 2px);
+    border-radius: 4px 4px 0 0;
+    transform-origin: bottom;
+    animation-name: growY;
+  }
+}
+@container (min-width: 648px) {
+  .list[data-fit="9"] {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .list[data-fit="9"] li {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 120px auto auto;
+    grid-template-areas:
+      "count"
+      "bar"
+      "name"
+      "mine";
+    justify-items: center;
+    align-items: start;
+    row-gap: 4px;
+    padding: 0 4px;
+    text-align: center;
+  }
+  .list[data-fit="9"] li::before {
+    content: "";
+    grid-area: bar;
+    align-self: end;
+    justify-self: stretch;
+    height: 1px;
+    background: var(--line);
+  }
+  .list[data-fit="9"] .count {
+    align-self: end;
+  }
+  .list[data-fit="9"] .name {
+    font-size: 12px;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .list[data-fit="9"] .bar {
+    align-self: end;
+    width: 100%;
+    max-width: 32px;
+    height: calc(var(--share) * 120px);
+    min-width: 0;
+    min-height: clamp(0px, calc(var(--share) * 1000000px), 2px);
+    border-radius: 4px 4px 0 0;
+    transform-origin: bottom;
+    animation-name: growY;
+  }
+}
+@container (min-width: 720px) {
+  .list[data-fit="10"] {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .list[data-fit="10"] li {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 120px auto auto;
+    grid-template-areas:
+      "count"
+      "bar"
+      "name"
+      "mine";
+    justify-items: center;
+    align-items: start;
+    row-gap: 4px;
+    padding: 0 4px;
+    text-align: center;
+  }
+  .list[data-fit="10"] li::before {
+    content: "";
+    grid-area: bar;
+    align-self: end;
+    justify-self: stretch;
+    height: 1px;
+    background: var(--line);
+  }
+  .list[data-fit="10"] .count {
+    align-self: end;
+  }
+  .list[data-fit="10"] .name {
+    font-size: 12px;
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .list[data-fit="10"] .bar {
+    align-self: end;
+    width: 100%;
+    max-width: 32px;
+    height: calc(var(--share) * 120px);
+    min-width: 0;
+    min-height: clamp(0px, calc(var(--share) * 1000000px), 2px);
+    border-radius: 4px 4px 0 0;
+    transform-origin: bottom;
+    animation-name: growY;
+  }
+}
+
+@keyframes growX {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes growY {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    animation: none !important;
+  }
+}

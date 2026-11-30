@@ -81,8 +81,61 @@ export function choiceSignature(
   lecturerIds: readonly string[],
   chosen: ReadonlySet<string>,
   parts?: PartChoice,
+  // Only passed on a course taught in parallel; left out, the signature is what it always was.
+  best?: string | null,
 ): string {
   const lecturers = lecturerIds.filter((id) => chosen.has(id)).sort().join(",");
-  if (!parts || parts.ids.length === 0) return lecturers;
-  return `${lecturers}|${parts.ids.filter((id) => parts.chosen.has(id)).sort().join(",")}`;
+  const base =
+    !parts || parts.ids.length === 0
+      ? lecturers
+      : `${lecturers}|${parts.ids.filter((id) => parts.chosen.has(id)).sort().join(",")}`;
+  return best === undefined ? base : `${base}|best:${best ?? ""}`;
+}
+
+// The best lecturer the dialog starts with: the saved one if still listed, else the only lecturer.
+export function initialBest(lecturerIds: readonly string[], saved: string | null): string | null {
+  if (saved !== null && lecturerIds.includes(saved)) return saved;
+  return lecturerIds.length === 1 ? lecturerIds[0] : null;
+}
+
+// The further lecturers the student starts with: those already rated, apart from the best one,
+// which has its own choice.
+export function initialOwn(lecturerIds: readonly string[], rated: Iterable<string>, best: string | null): Set<string> {
+  const ratedIds = new Set(rated);
+  return new Set(lecturerIds.filter((id) => ratedIds.has(id) && id !== best));
+}
+
+// The lecturers to rate on a course taught in parallel: nothing until a best lecturer is chosen,
+// then the best one and the student's own.
+export function parallelChoice(best: string | null, own: ReadonlySet<string>): Set<string> {
+  return best === null ? new Set() : new Set([...own, best]);
+}
+
+// A copy of the choice without one lecturer, so the original is never changed.
+export function withoutLecturer(own: ReadonlySet<string>, id: string): Set<string> {
+  const copy = new Set(own);
+  copy.delete(id);
+  return copy;
+}
+
+// The best lecturer as it stands against the lecturers listed now. After a reload an admin may have
+// removed the one the student picked; keeping it would post a best lecturer the server refuses, while
+// no radio shows it as chosen. So it counts as not chosen until the student picks again.
+export function currentBest(lecturerIds: readonly string[], best: string | null): string | null {
+  return best !== null && lecturerIds.includes(best) ? best : null;
+}
+
+// The further lecturers after the best lecturer moves from `previous` to `next`. The new best leaves
+// them, since it is never in both. The previous best joins them when the student has rated it (now or
+// before), so those values stay ticked, on screen and in the post instead of vanishing without a word;
+// the student can still untick it.
+export function switchBest(
+  own: ReadonlySet<string>,
+  previous: string | null,
+  next: string,
+  hasValues: (id: string) => boolean,
+): Set<string> {
+  const result = withoutLecturer(own, next);
+  if (previous !== null && previous !== next && hasValues(previous)) result.add(previous);
+  return result;
 }

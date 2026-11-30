@@ -3,7 +3,7 @@
 import { refresh, updateTag } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
 import { SCORES_TAG } from "@/lib/calendar-scores";
-import { parseRating, ratingErrorMessage, type PostResult } from "@/lib/rating";
+import { bestVoteErrorMessage, parseRating, ratingErrorMessage, type PostResult } from "@/lib/rating";
 import { TOTALS_TAG } from "@/lib/site-totals";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,7 +16,7 @@ export async function submitRating(input: unknown): Promise<PostResult> {
 
   const parsed = parseRating(input);
   if (!parsed.ok) return { ok: false, saved: [], notSaved: [], error: parsed.error };
-  const { courseId, subject, parts, lecturers } = parsed.data;
+  const { courseId, subject, parts, lecturers, bestProfessorId } = parsed.data;
 
   const supabase = await createClient();
   const saved: string[] = [];
@@ -72,6 +72,32 @@ export async function submitRating(input: unknown): Promise<PostResult> {
       break;
     }
     saved.push(lecturer.professorId);
+    // The best lecturer is first. The vote is saved right after that rating, because the database
+    // accepts a vote only for a lecturer the student has rated, and it should not wait on the
+    // optional lecturers after it.
+    if (index === 0 && bestProfessorId !== null) {
+      const { error: voteError } = await supabase.rpc("set_best_professor", {
+        p_course_id: courseId,
+        p_professor_id: bestProfessorId,
+      });
+      if (voteError) {
+        console.error("best lecturer vote failed", { code: voteError.code, message: voteError.message });
+        // Out of date and signed out are judged as for a rating error above.
+        outOfDate =
+          voteError.code === "23503" ||
+          (voteError.code === "22023" && /best lecturer vote/i.test(voteError.message)) ||
+          (voteError.code === "42501" && /own programme|own curriculum|once it has finished/i.test(voteError.message));
+        signedOut = voteError.code === "42501" && !outOfDate;
+        result = {
+          ok: false,
+          saved: [...saved],
+          notSaved: lecturers.slice(1).map((l) => l.professorId),
+          error: bestVoteErrorMessage(voteError),
+          bestNotSaved: true,
+        };
+        break;
+      }
+    }
   }
 
   // The calendar and the top bar read cached public numbers: expire them so they show the vote.
