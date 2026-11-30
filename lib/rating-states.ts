@@ -1,5 +1,6 @@
 // Which tiles of the calendar a student may rate now, and which they have rated. Pure: the
 // rows come from lib/rating-states-data.ts.
+import { courseFinished, partRateableReason } from "./academic-year";
 import { partScoreKey } from "./calendar";
 import { partsHaveOwnPages } from "./part-pages";
 import { ratingLock } from "./rating";
@@ -19,8 +20,8 @@ export type RateStateCourse = {
   elective: boolean;
   // Visible professors of the course.
   professorCount: number;
-  // In position order.
-  parts: { id: string; name: string; quarter: number; lecturerCount: number }[];
+  // In position order. `lecturerIds`: the visible professors of the course linked to the part.
+  parts: { id: string; name: string; quarter: number; lecturerIds: string[] }[];
 };
 
 export function rateStates(input: {
@@ -37,23 +38,46 @@ export function rateStates(input: {
   for (const course of input.courses) {
     // Only the student's own programme glows; electives are rated from their pop-up.
     if (course.programme !== input.student.programme || course.elective) continue;
-    const open = (professorCount: number) =>
-      ratingLock({
-        userProgramme: input.student.programme,
-        courseProgramme: course.programme,
-        courseYear: course.year,
-        // A part is rateable when the whole course is: the database judges it by the course.
-        courseQuarters: course.quarters,
-        courseFirstCohort: course.firstCohort,
-        coursePrevious: course.previous,
-        studentYear: input.student.year,
-        today: input.today,
-        professorCount,
-      }) === null;
+    const lockArgs = {
+      userProgramme: input.student.programme,
+      courseProgramme: course.programme,
+      courseYear: course.year,
+      courseQuarters: course.quarters,
+      courseFirstCohort: course.firstCohort,
+      coursePrevious: course.previous,
+      studentYear: input.student.year,
+      today: input.today,
+    };
+    const open = (professorCount: number, part?: { name: string; quarter: number }) =>
+      ratingLock({ ...lockArgs, parts: part ? [part] : undefined, professorCount }) === null;
 
-    if (course.parts.length < 2) {
+    if (course.parts.length === 0) {
       if (input.ratedCourseIds.has(course.id)) states[course.code] = "done";
       else if (open(course.professorCount)) states[course.code] = "open";
+      continue;
+    }
+    const year = {
+      courseYear: course.year,
+      quarters: course.quarters,
+      studentYear: input.student.year,
+      firstCohort: course.firstCohort,
+      previously: course.previous,
+      today: input.today,
+    };
+    // When the whole course is open every lecturer of the course can be rated. Before that the dialog and the
+    // database take a lecturer of any open part (dialogLecturers in lib/course-parts.ts), so those are counted.
+    const wholeOpen = courseFinished(year);
+    const openLecturers = new Set(
+      course.parts
+        .filter((part) => partRateableReason({ ...year, partQuarter: part.quarter }) === null)
+        .flatMap((part) => part.lecturerIds),
+    );
+    const courseCount = wholeOpen ? course.professorCount : openLecturers.size;
+    if (course.parts.length === 1) {
+      // One part has no tile of its own, but it opens by its own quarter, as on the course page and in the database.
+      const [only] = course.parts;
+      if (input.ratedCourseIds.has(course.id)) states[course.code] = "done";
+      else if (open(courseCount, only)) states[course.code] = "open";
       continue;
     }
     const own = partsHaveOwnPages(course.parts);
@@ -61,7 +85,8 @@ export function rateStates(input: {
       const key = partScoreKey(course.code, part.name);
       // A rating of the whole course does not count for a part.
       if (input.ratedPartIds.has(part.id)) states[key] = "done";
-      else if (open(own ? part.lecturerCount : course.professorCount)) states[key] = "open";
+      // A part with a page of its own is rated there, with its own lecturers only.
+      else if (open(own ? part.lecturerIds.length : courseCount, part)) states[key] = "open";
     }
   }
   return states;

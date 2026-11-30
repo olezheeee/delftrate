@@ -307,8 +307,8 @@ describe("booklets per part", () => {
   // Without this, a parts.json the loop above cannot find would leave the checks empty.
   it("finds the parts of Calculus I", () => {
     expect(partPairs.filter(({ code }) => code === "WI1421LR").map(({ part }) => part.slug)).toEqual([
-      "part-a",
-      "part-b",
+      "calculus-1a",
+      "calculus-1b",
     ]);
   });
 });

@@ -1,12 +1,12 @@
 {
   "course": "WI1421LR",
-  "title": "Calculus I, Part B",
+  "title": "Calculus 1B",
   "ects": 3,
-  "summary": "Calculus I Part B for aerospace engineering, the second of two parts that are examined separately. It covers second-order differential equations, series solutions, convergence of series and power series, sums by differentiating the geometric series, Maclaurin and binomial series, Taylor series for integrals and limits, arc length and functions of two variables. The exam is open questions on 36 points without a calculator. The sources hold past papers, not lectures.",
+  "summary": "Calculus 1B for aerospace engineering, the second of two parts that are examined separately. It covers second-order differential equations, series solutions, convergence of series and power series, sums by differentiating the geometric series, Maclaurin and binomial series, Taylor series for integrals and limits, arc length and functions of two variables. The exam is open questions on 36 points without a calculator. The sources hold past papers, not lectures.",
   "basis": {
     "lectures": 0,
-    "description": "Made from the Part B content summary and exam guide, not from lectures. Time shares count the 504 printed points of 14 papers (2013 to 2019); a point value printed for several subparts goes to the topic of the whole question. The course is 6 EC in two parts; 3 EC per part is our assumption of an equal split.",
-    "caveat": "The papers are from 2013 to 2019, with no resits and nothing later in the folder, so topics taught but never examined are missing. Part B changed in 2018: series solutions came in and arc length has not appeared since 2017. Newer versions of the course also cover error bounds and partial derivatives by definition. The equal split of the 6 EC is not stated in the sources."
+    "description": "Made from the Calculus 1B content summary and exam guide, not from lectures. Time shares count the 504 printed points of 14 papers (2013 to 2019); a point value printed for several subparts goes to the topic of the whole question. The course is 6 EC in two parts; 3 EC per part is our assumption of an equal split.",
+    "caveat": "The papers are from 2013 to 2019, with no resits and nothing later in the folder, so topics taught but never examined are missing. Calculus 1B changed in 2018: series solutions came in and arc length has not appeared since 2017. Newer versions of the course also cover error bounds and partial derivatives by definition. The equal split of the 6 EC is not stated in the sources."
   },
   "topics": [
     {
@@ -261,7 +261,7 @@
     }
   ],
   "prerequisites": [
-    "Part A material: differentiation, substitution, parts, improper integrals and first-order differential equations are used throughout",
+    "Calculus 1A material: differentiation, substitution, parts, improper integrals and first-order differential equations are used throughout",
     "Secondary-school algebra and trigonometry, including exact values of standard angles, since no calculator is allowed",
     "Fraction arithmetic by hand: the answers are fractions with powers of 2 in the denominator",
     "Basic vectors in three dimensions and the idea of a function of two variables"

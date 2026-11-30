@@ -74,3 +74,20 @@ export function buildCourseParts(
       };
     });
 }
+
+// The lecturers the rating dialog offers. A course without parts, or one that is open as a whole (`wholeOpen`:
+// its own last quarter has finished): all of the course's lecturers. Otherwise only those who teach an open part,
+// also when every part is open already: the database keeps judging part by part until the course's own last
+// quarter has finished (a course over Q1 to Q3 with parts in Q1 and Q2), and until then it refuses a lecturer
+// without a link to an open part. The course page counts these for its lock and the card lists them, so both
+// use this one function and can never disagree.
+export function dialogLecturers<L extends { id: string }>(
+  professors: L[],
+  parts: readonly { id: string; lecturers: readonly { id: string }[] }[],
+  closed: Readonly<Record<string, unknown>>,
+  wholeOpen: boolean,
+): L[] {
+  if (parts.length === 0 || wholeOpen) return professors;
+  const open = parts.filter((part) => !(part.id in closed));
+  return professors.filter((p) => open.some((part) => part.lecturers.some((l) => l.id === p.id)));
+}

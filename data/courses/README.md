@@ -103,8 +103,15 @@ in the quarter of its exam, so `quarter` should be the exam's quarter. Add
 - No other keys in a part.
 - An elective may have parts too; since every part's `quarter` must be one of the
   course's `quarters`, an elective whose quarters are not known yet (`[]`) cannot.
-- A course with parts follows the same rating rules as any other course: `firstCohort`,
-  `previously` and the course's own `year` and `quarters` decide who may rate it and when.
+- A course with parts follows the same rating rules as any other course, except that each part
+  opens on its own: a part can be rated from the day after its own quarter's exam week. Students
+  judged by `previously` (an older cohort) wait for the whole course to finish. `firstCohort` and
+  the course's own `year` still decide who may rate it.
+- Renaming an existing part needs a database rename first: the import matches parts by name, so
+  a new name in the file would look like a missing part and a new one. A part with booklets also
+  gets its new name in `content/resources/<code>/parts.json`, and its folder and slug follow the
+  name (see content/resources/README.md), so the booklets' addresses change: add a redirect from
+  the old addresses in `next.config.ts`, as for the Calculus I parts.
 
 ## Writing professors
 

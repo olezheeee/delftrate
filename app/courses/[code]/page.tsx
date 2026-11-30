@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { amsterdamDayOf } from "@/lib/academic-year";
+import { amsterdamDayOf, rateableReason } from "@/lib/academic-year";
 import { requireProfile } from "@/lib/auth/session";
 import { formatViewAs, getViewAs } from "@/lib/auth/view-as";
+import { dialogLecturers } from "@/lib/course-parts";
 import { withStartProfessor } from "@/lib/course-sheet";
 import { getCourseSheet, getOwnRating } from "@/lib/course-sheet-data";
-import { ratingLock, type OwnRating } from "@/lib/rating";
+import { partOpenings, ratingLock, type OwnRating } from "@/lib/rating";
 import { partForProfessor, partPagePath, partsHaveOwnPages } from "@/lib/part-pages";
 import { getCourseMaterial } from "@/lib/resources-data";
 import { CourseCard } from "./CourseCard";
@@ -92,6 +93,36 @@ async function Course({
   ]);
   // Today's date differs per request, so it is read after the request is known.
   await connection();
+  const studentYear = view?.year ?? profile.year;
+  const today = amsterdamDayOf(new Date());
+  // A course with parts opens part by part, each from the day after the exam week of its own quarter.
+  const openings = partOpenings({
+    courseYear: found.course.year,
+    courseQuarters: found.course.quarters,
+    studentYear,
+    courseFirstCohort: found.course.firstCohort,
+    coursePrevious: found.course.previous,
+    today,
+    parts: found.parts,
+  });
+  // The parts that are not open, with the day they open; empty when every part is open (or there are none).
+  const closedParts: Record<string, string | null> = {};
+  for (const part of found.parts) {
+    if (!openings[part.id].open) closedParts[part.id] = openings[part.id].from;
+  }
+  // Whether the course is open as a whole (its own last quarter has finished). Until then the database judges
+  // a course with parts part by part, also when every part is open already.
+  const wholeOpen =
+    rateableReason({
+      courseYear: found.course.year,
+      quarters: found.course.quarters,
+      studentYear,
+      firstCohort: found.course.firstCohort,
+      previously: found.course.previous,
+      today,
+    }) === null;
+  // The lecturers the dialog offers, by the same function the card uses, so the lock counts what it shows.
+  const offered = dialogLecturers(found.sheet.professors, found.parts, closedParts, wholeOpen);
   const lock = ratingLock({
     userProgramme: view?.programme ?? profile.programme_id,
     courseProgramme: found.course.programme,
@@ -99,9 +130,10 @@ async function Course({
     courseQuarters: found.course.quarters,
     courseFirstCohort: found.course.firstCohort,
     coursePrevious: found.course.previous,
-    studentYear: view?.year ?? profile.year,
-    today: amsterdamDayOf(new Date()),
-    professorCount: found.sheet.professors.length,
+    studentYear,
+    today,
+    parts: found.parts.length > 0 ? found.parts : undefined,
+    professorCount: offered.length,
   });
   return (
     <>
@@ -119,6 +151,8 @@ async function Course({
         parts={found.parts}
         ownRating={ownRating}
         lock={lock}
+        closedParts={closedParts}
+        wholeOpen={wholeOpen}
         viewOnly={view !== null}
         resources={material.resources}
         booklets={bookletSummary(material)}
