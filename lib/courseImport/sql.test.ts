@@ -146,6 +146,22 @@ describe("course import SQL", () => {
     ]);
   });
 
+  it("ignores previously.name and previously.elective", async () => {
+    db = await createTestDatabase();
+    const previously = { code: "CSE2310", year: 2, quarters: [2] };
+    const plain = course("N1", ["Ada"], { firstCohort: 2026, previously });
+    const extra = course("N1", ["Ada"], {
+      firstCohort: 2026,
+      previously: { ...previously, name: "Old Name", elective: true },
+    });
+    expect(importSql([extra])).toBe(importSql([plain]));
+    await run([extra]);
+    const { rows } = await db.query(
+      "select previous_code, previous_year, previous_quarters, is_elective from public.courses where code = 'N1'",
+    );
+    expect(rows).toEqual([{ previous_code: "CSE2310", previous_year: 2, previous_quarters: [2], is_elective: false }]);
+  });
+
   it("reuses existing professors and leaves other seed data alone", async () => {
     db = await createTestDatabase({ seed: true });
     const before = await snapshot();

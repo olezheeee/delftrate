@@ -4,7 +4,7 @@ import { isPartSlug } from "@/lib/resources";
 import { loadCourseFiles } from "./schema";
 import { importSql } from "./sql";
 
-const { courses, errors } = loadCourseFiles();
+const { courses, oldCourses, errors } = loadCourseFiles();
 const find = (code: string) => {
   const course = courses.find((c) => c.code === code);
   if (!course) throw new Error(`${code} is missing`);
@@ -14,6 +14,26 @@ const find = (code: string) => {
 describe("the real course files", () => {
   it("have no errors", () => {
     expect(errors).toEqual([]);
+  });
+  it("give CSE300 the old project quarter 4, and CSE12C and CSE13B their predecessors", () => {
+    expect(find("CSE300").previously).toEqual({ code: "CSE3000", year: 3, quarters: [4] });
+    expect(find("CSE12C").previously).toEqual({
+      code: "CSE1505",
+      year: 1,
+      quarters: [3],
+      name: "Information and Data Management",
+    });
+    expect(find("CSE13B").previously).toEqual({
+      code: "CSE1110",
+      year: 1,
+      quarters: [4],
+      name: "Software Quality and Testing",
+    });
+  });
+  it("list 10 old courses, only CSE2115 merged into a new course", () => {
+    expect(oldCourses).toHaveLength(10);
+    expect(oldCourses.filter((c) => c.now).map((c) => [c.code, c.now])).toEqual([["CSE2115", "CSE13B"]]);
+    expect(oldCourses.filter((c) => c.elective).map((c) => c.code)).toEqual(["CSE3500", "CSE3210"]);
   });
   it("give Calculus I two parts that list all 10 lecturers", () => {
     const course = find("WI1421LR");
