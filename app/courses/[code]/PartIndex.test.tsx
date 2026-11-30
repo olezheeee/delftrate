@@ -83,8 +83,13 @@ it("shows no best lecturer chart without votes, as for Introduction", () => {
   expect(render({})).not.toContain("Best lecturer");
 });
 
-it("says the lecturers are rated once only when a lecturer teaches more than one part", () => {
-  expect(render({ sharedLecturers: true })).toContain("Lecturers are rated once for the whole course");
+it("says the lecturers are rated once only when the page is told every part lists the same lecturers", () => {
+  expect(render({ sharedLecturers: true })).toContain("Lecturers are rated once for the whole course, from either part&#x27;s page.");
   expect(render({})).not.toContain("Lecturers are rated once");
   expect(html).not.toContain("Lecturers are rated once");
+});
+
+it("says any part's page when the course has more than two parts", () => {
+  const three = [...calculusParts, part("c", "Calculus 1C", "A Lecturer", null)];
+  expect(render({ parts: three, sharedLecturers: true })).toContain("from any part&#x27;s page.");
 });

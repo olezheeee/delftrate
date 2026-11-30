@@ -35,7 +35,7 @@ export function PartIndex({
   mine?: string | null;
   // The lecturers of the course, to name the one the student chose.
   lecturers?: { id: string; name: string }[];
-  // Whether some lecturer teaches more than one part: their ratings are then one, given on either part's page.
+  // Whether every part lists the same lecturers: their ratings are then one, given on any part's page.
   sharedLecturers?: boolean;
 }) {
   return (
@@ -55,7 +55,7 @@ export function PartIndex({
         <p className={`${styles.lead} ${cardStyles.body2}`}>Each part of this course is rated on its own page.</p>
         {sharedLecturers && (
           <p className={`${styles.lead} ${cardStyles.body2}`}>
-            Lecturers are rated once for the whole course, from either part&apos;s page.
+            Lecturers are rated once for the whole course, from {parts.length === 2 ? "either" : "any"} part&apos;s page.
           </p>
         )}
       </header>

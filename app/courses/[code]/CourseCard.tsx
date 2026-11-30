@@ -67,10 +67,6 @@ import {
 import {
   choiceSignature,
   currentBest,
-  initialBest,
-  initialChoice,
-  initialOwn,
-  initialPartChoice,
   lecturerKey,
   parallelChoice,
   partKey,
@@ -78,6 +74,7 @@ import {
   switchBest,
 } from "@/lib/rating-choice";
 import type { CourseResources } from "@/lib/resources";
+import { dialogStart, followSavedRating, savedRatingSignature } from "@/lib/saved-rating-sync";
 import { VERDICT_LABELS, type Verdict } from "@/lib/score";
 import {
   SUBJECT_BLOCK,
@@ -434,6 +431,7 @@ export function CourseCard({
   lock,
   part = null,
   bestTally = null,
+  courseLecturers,
   closedParts = {},
   wholeOpen = true,
   viewOnly = false,
@@ -450,6 +448,9 @@ export function CourseCard({
   part?: PartFocus | null;
   // The votes for the best lecturer; only the page of a course taught in parallel passes it.
   bestTally?: BestLecturerTally | null;
+  // Every lecturer of the course, to name the student's best lecturer when this page does not list them (a part
+  // page: the vote is for the whole course). Defaults to the sheet's lecturers.
+  courseLecturers?: { id: string; name: string }[];
   // The parts that cannot be rated yet, as part id to the day they open (null when not known). Empty: every
   // part is open, and the card is as it always was.
   closedParts?: Readonly<Record<string, string | null>>;
@@ -484,20 +485,12 @@ export function CourseCard({
   // The page counts the same list for the lock (lib/course-parts.ts).
   const offered = dialogLecturers(sheet.professors, parts, closedParts, wholeOpen);
   const lecturerIds = offered.map((p) => p.id);
-  const [best, setBest] = useState<string | null>(() =>
-    parallel ? initialBest(lecturerIds, ownRating.best) : null,
-  );
-  const [chosen, setChosen] = useState<Set<string>>(() => {
-    const ids = lecturerIds;
-    const rated = Object.keys(ownRating.professors);
-    return parallel ? initialOwn(ids, rated, initialBest(ids, ownRating.best)) : initialChoice(ids, rated);
-  });
+  const openPartIds = openParts.map((p) => p.id);
+  const [best, setBest] = useState<string | null>(() => dialogStart(ownRating, lecturerIds, openPartIds, parallel).best);
+  const [chosen, setChosen] = useState<Set<string>>(() => dialogStart(ownRating, lecturerIds, openPartIds, parallel).chosen);
   // The parts the student took, for a course with parts; the ones they rated before start ticked.
-  const [chosenParts, setChosenParts] = useState<Set<string>>(() =>
-    initialPartChoice(
-      openParts.map((p) => p.id),
-      Object.keys(ownRating.parts),
-    ),
+  const [chosenParts, setChosenParts] = useState<Set<string>>(
+    () => dialogStart(ownRating, lecturerIds, openPartIds, parallel).chosenParts,
   );
   const [pending, startPosting] = useTransition();
   const router = useRouter();
@@ -541,6 +534,32 @@ export function CourseCard({
   };
   // The choice the rating was posted for, so the ready message never shows for another one.
   const [submittedFor, setSubmittedFor] = useState<string | null>(null);
+  // A page the student left stays mounted (cacheComponents), and comes back with the saved rating the server
+  // holds now. On a course whose parts have pages of their own the lecturer ratings and the best lecturer are
+  // shared, so they may have been changed on another part's page: the state then starts again from the saved
+  // rating, or this page would post the old values back. Followed during rendering, as React advises for
+  // state that follows a prop (see followSavedRating for when the state is kept).
+  const [seenRating, setSeenRating] = useState(ownRating);
+  if (savedRatingSignature(seenRating) !== savedRatingSignature(ownRating)) {
+    setSeenRating(ownRating);
+    const next = followSavedRating({
+      previous: seenRating,
+      next: ownRating,
+      current: { rating, best, chosen, chosenParts },
+      dialogOpen: rateOpen,
+      lecturerIds,
+      partIds: openPartIds,
+      parallel,
+    });
+    if (next !== null) {
+      setRating(next.rating);
+      setBest(next.best);
+      setChosen(next.chosen);
+      setChosenParts(next.chosenParts);
+      setSubmittedFor(null);
+      setFailure(null);
+    }
+  }
   const card = useRef<HTMLElement>(null);
   // Hidden start states (bars, tips) apply only once this runs, so no JavaScript shows the final
   // state. A layout effect, so it runs in the same frame as the in-view check of the blocks and
@@ -923,7 +942,7 @@ export function CourseCard({
         )}
 
         {parallel && bestTally && (
-          <BestLecturer tally={bestTally} mine={ownRating.best} lecturers={sheet.professors} />
+          <BestLecturer tally={bestTally} mine={ownRating.best} lecturers={courseLecturers ?? sheet.professors} />
         )}
 
         {professor && (
@@ -1063,6 +1082,7 @@ export function CourseCard({
                     own={chosen}
                     onToggleOwn={toggleLecturer}
                     savedBest={ownRating.best}
+                    named={courseLecturers}
                     rating={rating}
                     onRate={set}
                   />

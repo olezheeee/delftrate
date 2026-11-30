@@ -62,6 +62,13 @@ it("mentions the change of best lecturer only when the saved one differs from th
   expect(render({ best: "l4", savedBest: "gone" })).not.toContain("Your best lecturer was");
 });
 
+it("names a saved best lecturer that this page does not offer, from the course's lecturers", () => {
+  const named = [...ten, { id: "elsewhere", name: "Lecturer of the other part" }];
+  expect(render({ best: "l4", savedBest: "elsewhere", named })).toContain(
+    "Your best lecturer was Lecturer of the other part. Posting makes Lecturer 4 your best lecturer.",
+  );
+});
+
 it("leaves out the own lecturer block on a course with one lecturer", () => {
   const html = render({ lecturers: [ten[0]], best: "l0" });
   expect(html).toContain("Best lecturer</p>");

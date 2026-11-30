@@ -233,3 +233,22 @@ export async function getOwnRating(courseId: string, userId: string): Promise<Ow
     best: bestId,
   };
 }
+
+// Only the lecturer the student chose as the best one, for the page of a course whose parts have pages of
+// their own: it marks that choice in the chart and needs none of the other ratings. Same client and the same
+// access rule as getOwnRating. The mark is not worth failing the page for, so a failed read is logged and the
+// page shows no mark (null).
+export async function getOwnBest(courseId: string, userId: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("best_professor_votes")
+    .select("professor_id")
+    .eq("course_id", courseId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) {
+    console.error("Your best lecturer could not be read; the chart shows no mark.", error.message);
+    return null;
+  }
+  return data?.professor_id ?? null;
+}

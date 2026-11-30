@@ -67,8 +67,10 @@ allows automated collection.
   same time (the Calculus courses). The rating then asks which lecturer was the best the student
   went to, and the course page shows those votes. Leave it out for other courses (`false` means
   the same as leaving it out). Refused with fewer than 2 professors, and refused on a course
-  with parts (at least 2) unless every part lists every professor of the course, because the vote
-  is for the whole course and is shown on every part's page.
+  whose parts have pages of their own (at least 2 parts, all in one quarter, or a course listed in
+  `PAGES_ACROSS_QUARTERS` in `lib/part-pages.ts`, such as Calculus I) unless every part lists every
+  professor of the course, because the vote is for the whole course and is shown on every part's
+  page. Parts rated together on the course page need not list every professor.
 - `parts` (optional): the separate exams of a course, see below.
 - No other keys. A typo such as `profesors` is reported as an error.
 

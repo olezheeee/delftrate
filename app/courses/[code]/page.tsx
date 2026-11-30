@@ -8,10 +8,10 @@ import { requireProfile } from "@/lib/auth/session";
 import { formatViewAs, getViewAs } from "@/lib/auth/view-as";
 import { dialogLecturers } from "@/lib/course-parts";
 import { withStartProfessor } from "@/lib/course-sheet";
-import { getCourseSheet, getOwnRating } from "@/lib/course-sheet-data";
+import { getCourseSheet, getOwnBest, getOwnRating } from "@/lib/course-sheet-data";
 import { partOpenings, ratingLock, type OwnRating } from "@/lib/rating";
 import { partForProfessor, partPagePath, partsHaveOwnPages } from "@/lib/part-pages";
-import { sharesLecturers } from "@/lib/part-sheet";
+import { sameLecturers } from "@/lib/part-sheet";
 import { getCourseMaterial } from "@/lib/resources-data";
 import { CourseCard } from "./CourseCard";
 import { bookletSummary } from "./booklet-summary";
@@ -79,9 +79,10 @@ async function Course({
     }
     // Parts are rated on their own pages, so the student's own rating is not read here, except their best
     // lecturer, which is for the whole course and is marked in the chart. Viewing as another student: not theirs to see.
+    // A failed read only leaves out the mark (getOwnBest logs it).
     const [material, mine] = await Promise.all([
       getCourseMaterial(found.course.code),
-      found.best !== null && !view ? getOwnRating(found.course.id, user.id).then((own) => own.best) : null,
+      found.best !== null && !view ? getOwnBest(found.course.id, user.id) : null,
     ]);
     return (
       <>
@@ -94,7 +95,7 @@ async function Course({
           best={found.best}
           mine={mine}
           lecturers={found.sheet.professors}
-          sharedLecturers={found.parts.some((p) => sharesLecturers(found.parts, p))}
+          sharedLecturers={sameLecturers(found.parts)}
         />
       </>
     );

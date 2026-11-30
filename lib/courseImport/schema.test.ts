@@ -2,7 +2,8 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadCourseFiles, validateCourseFiles } from "./schema";
+import * as partPages from "../part-pages";
+import { loadCourseFiles, PAGES_ACROSS_QUARTERS, partsHaveOwnPages, validateCourseFiles } from "./schema";
 
 function course(overrides: Record<string, unknown> = {}) {
   return {
@@ -217,7 +218,7 @@ describe("validateCourseFiles", () => {
       ];
       expect(
         check(file([course({ taughtInParallel: true, professors: twoProfessors, parts })])).errors.join(),
-      ).toMatch(/taughtInParallel on a course with parts needs every part to list every professor of the course/);
+      ).toMatch(/taughtInParallel on a course whose parts have pages of their own .* needs every part to list every professor of the course/);
     });
     it("accepts parts in one quarter when each lists every professor", () => {
       const parts = [part("Part A", 1), part("Part B", 1)];
@@ -247,6 +248,24 @@ describe("validateCourseFiles", () => {
       const result = check(file([course({ taughtInParallel: true, professors: twoProfessors, parts })]));
       expect(result.errors).toEqual([]);
       expect(result.courses[0].taughtInParallel).toBe(true);
+    });
+    it("accepts parts in different quarters that share the course page, without every professor in each", () => {
+      const parts = [
+        { name: "Part A", quarter: 1, professors: [twoProfessors[0]] },
+        { name: "Part B", quarter: 2, professors: [twoProfessors[1]] },
+      ];
+      const result = check(file([course({ taughtInParallel: true, professors: twoProfessors, parts })]));
+      expect(result.errors).toEqual([]);
+      expect(result.courses[0].taughtInParallel).toBe(true);
+    });
+    it("refuses parts in different quarters without every professor in each when the code has part pages", () => {
+      const parts = [
+        { name: "Calculus 1A", quarter: 1, professors: [twoProfessors[0]] },
+        { name: "Calculus 1B", quarter: 2, professors: [twoProfessors[1]] },
+      ];
+      expect(
+        check(file([course({ code: "WI1421LR", taughtInParallel: true, professors: twoProfessors, parts })])).errors.join(),
+      ).toMatch(/needs every part to list every professor of the course/);
     });
   });
 
@@ -504,5 +523,21 @@ describe("loadCourseFiles", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("the copy of the part pages rule", () => {
+  it("lists the same courses as lib/part-pages.ts", () => {
+    expect([...PAGES_ACROSS_QUARTERS].sort()).toEqual([...partPages.PAGES_ACROSS_QUARTERS].sort());
+  });
+  it("judges the same as lib/part-pages.ts", () => {
+    const cases: [string, { quarter: number }[]][] = [
+      ["AE1110-I", [{ quarter: 1 }, { quarter: 1 }]],
+      ["WI1421LR", [{ quarter: 1 }, { quarter: 2 }]],
+      ["AE1240", [{ quarter: 1 }, { quarter: 2 }]],
+      ["AE1110-I", [{ quarter: 1 }]],
+      ["AE1110-I", []],
+    ];
+    for (const [code, parts] of cases) expect(partsHaveOwnPages(code, parts)).toBe(partPages.partsHaveOwnPages(code, parts));
   });
 });

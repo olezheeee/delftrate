@@ -111,6 +111,8 @@ async function Part({
         ownRating={ownRatingForPart(own, part)}
         // Only a course taught in parallel has votes; the card shows the chart and the vote on a part page too.
         bestTally={found.best}
+        // The best lecturer vote is for the whole course, so its name may be one this part does not list.
+        courseLecturers={found.sheet.professors}
         lock={lock}
         viewOnly={view !== null}
         // One shared list: each paper holds all the parts.
