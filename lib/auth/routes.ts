@@ -7,7 +7,9 @@ export const SIGNED_IN_HOME = "/account";
 const AUTH_PATHS = ["/login", "/register", "/verify", "/forgot-password", "/reset-password"];
 
 // Everything else needs a session. A new page is protected until it is added here.
-const PUBLIC_PATHS = ["/", ...AUTH_PATHS];
+// The privacy statement is linked from the registration form, so it must be readable before
+// signing up; robots.txt must reach crawlers, or they treat the site as open to crawling.
+const PUBLIC_PATHS = ["/", "/privacy", "/robots.txt", ...AUTH_PATHS];
 
 export function isAuthPath(pathname: string): boolean {
   return AUTH_PATHS.includes(stripTrailingSlash(pathname));

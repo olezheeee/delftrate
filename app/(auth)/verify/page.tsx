@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import styles from "@/app/ui/form.module.css";
+import { PENDING_EMAIL_COOKIE, readPendingEmail } from "@/lib/auth/pending-email";
 import { CompleteRegistrationForm } from "../forms";
 
 export const metadata: Metadata = { title: "Finish your account — DelftRate" };
+
+// Reading the cookie is only possible per request, so this runs inside the Suspense below.
+async function CompleteRegistrationFormWithEmail() {
+  const jar = await cookies();
+  return <CompleteRegistrationForm initialEmail={readPendingEmail(jar.get(PENDING_EMAIL_COOKIE)?.value)} />;
+}
 
 export default function VerifyPage() {
   return (
@@ -18,9 +26,9 @@ export default function VerifyPage() {
         it here and finish your account. The programme decides which courses you can rate and
         cannot be changed later.
       </p>
-      {/* The form reads the email address from the page address, which is only known per request. */}
+      {/* The address comes from a cookie, which is only known per request. */}
       <Suspense fallback={<div className={styles.skeleton} />}>
-        <CompleteRegistrationForm />
+        <CompleteRegistrationFormWithEmail />
       </Suspense>
       <p className={styles.footer}>
         Already have an account? <Link href="/login">Log in</Link> or{" "}

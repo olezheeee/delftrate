@@ -10,6 +10,7 @@ import { papersNoun } from "@/lib/resources";
 import { getCourseMaterial } from "@/lib/resources-data";
 import { CourseCard } from "./CourseCard";
 import { GlassPhoto } from "@/app/_components/GlassPhoto";
+import { SiteFooter } from "@/app/_components/SiteFooter";
 import styles from "./CourseCard.module.css";
 
 export const metadata: Metadata = { title: "Course — DelftRate" };
@@ -28,6 +29,7 @@ export default function CoursePage({ params, searchParams }: PageProps<"/courses
       <Suspense fallback={<div className={styles.skeleton} aria-hidden="true" />}>
         <Course params={params} searchParams={searchParams} />
       </Suspense>
+      <SiteFooter />
     </div>
   );
 }

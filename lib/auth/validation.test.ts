@@ -8,12 +8,14 @@ import {
   normalizeCode,
   normalizeEmail,
   passwordError,
+  studentEmailError,
   validateCode,
   validateEmailOnly,
   validateLogin,
   validatePasswordReset,
   validateProfile,
   validateRegistration,
+  validateStudentEmail,
 } from "./validation";
 
 const good = {
@@ -31,12 +33,51 @@ describe("email", () => {
     expect(normalizeEmail(42)).toBe("");
   });
 
-  it.each(["a@b.nl", "s.student@student.tudelft.nl", "first.last+tag@example.co.uk"])(
+  it.each(["a@student.tudelft.nl", "s.student@student.tudelft.nl", "first.last+tag@student.tudelft.nl"])(
     "accepts %s",
     (email) => expect(emailError(email)).toBeUndefined(),
   );
 
-  it.each(["", "plain", "@b.nl", "a@", "a@b", "a b@c.nl", "a@b@c.nl", `${"a".repeat(250)}@b.nl`])(
+  it("accepts a student address in capitals once it is normalised", () => {
+    expect(studentEmailError(normalizeEmail("  A@Student.TUDelft.nl "))).toBeUndefined();
+  });
+
+  it("accepts other addresses where no account is made (log in, password reset)", () => {
+    expect(emailError("a@gmail.com")).toBeUndefined();
+    expect(validateLogin({ email: "a@gmail.com", password: "x" }).ok).toBe(true);
+    expect(validateEmailOnly({ email: "a@gmail.com" }).ok).toBe(true);
+  });
+
+  it("refuses other addresses where an account is made", () => {
+    expect(validateStudentEmail({ email: "a@gmail.com" }).ok).toBe(false);
+    expect(validateStudentEmail({ email: " A@Student.TUDelft.nl" })).toEqual({
+      ok: true,
+      data: { email: "a@student.tudelft.nl" },
+    });
+    const result = validateRegistration({
+      email: "a@gmail.com",
+      code: "123456",
+      password: "a good password",
+      programme: "CSE",
+      year: "1",
+    });
+    expect(result).toEqual({
+      ok: false,
+      errors: { email: "Use your TU Delft student address, ending in @student.tudelft.nl." },
+    });
+  });
+
+  it.each([
+    "a@gmail.com",
+    "a@tudelft.nl",
+    "a@x.student.tudelft.nl",
+    "a@student.tudelft.nl.evil.com",
+    "a@studenttudelft.nl",
+  ])("refuses %s as not a student address", (email) =>
+    expect(studentEmailError(email)).toBe("Use your TU Delft student address, ending in @student.tudelft.nl."),
+  );
+
+  it.each(["", "plain", "@student.tudelft.nl", "a@", "a@b", "a b@student.tudelft.nl", "a@b@student.tudelft.nl", `${"a".repeat(250)}@student.tudelft.nl`])(
     "rejects %j",
     (email) => expect(emailError(email)).toBeTypeOf("string"),
   );
@@ -135,36 +176,36 @@ describe("profile", () => {
 
 describe("login", () => {
   it("only needs both fields: old, shorter passwords still work", () => {
-    expect(validateLogin({ email: "A@b.nl", password: "abc" })).toEqual({
+    expect(validateLogin({ email: "A@student.tudelft.nl", password: "abc" })).toEqual({
       ok: true,
-      data: { email: "a@b.nl", password: "abc" },
+      data: { email: "a@student.tudelft.nl", password: "abc" },
     });
   });
 
   it("rejects an empty password or a wrong email", () => {
-    expect(validateLogin({ email: "a@b.nl", password: "" }).ok).toBe(false);
+    expect(validateLogin({ email: "a@student.tudelft.nl", password: "" }).ok).toBe(false);
     expect(validateLogin({ email: "a", password: "abc" }).ok).toBe(false);
   });
 });
 
 describe("code forms", () => {
   it("email only", () => {
-    expect(validateEmailOnly({ email: " A@B.nl" })).toEqual({ ok: true, data: { email: "a@b.nl" } });
+    expect(validateEmailOnly({ email: " A@Student.TUDelft.nl" })).toEqual({ ok: true, data: { email: "a@student.tudelft.nl" } });
     expect(validateEmailOnly({ email: "" }).ok).toBe(false);
   });
 
   it("verification needs the email and a well-formed code", () => {
-    expect(validateCode({ email: "a@b.nl", code: "123 456" })).toEqual({
+    expect(validateCode({ email: "a@student.tudelft.nl", code: "123 456" })).toEqual({
       ok: true,
-      data: { email: "a@b.nl", code: "123456" },
+      data: { email: "a@student.tudelft.nl", code: "123456" },
     });
     expect(validateCode({ email: "", code: "123456" }).ok).toBe(false);
-    expect(validateCode({ email: "a@b.nl", code: "12" }).ok).toBe(false);
+    expect(validateCode({ email: "a@student.tudelft.nl", code: "12" }).ok).toBe(false);
   });
 
   it("a password reset also needs a valid new password", () => {
-    expect(validatePasswordReset({ email: "a@b.nl", code: "123456", password: "new password" }).ok).toBe(true);
-    const result = validatePasswordReset({ email: "a@b.nl", code: "1", password: "short" });
+    expect(validatePasswordReset({ email: "a@student.tudelft.nl", code: "123456", password: "new password" }).ok).toBe(true);
+    const result = validatePasswordReset({ email: "a@student.tudelft.nl", code: "1", password: "short" });
     expect(result.ok).toBe(false);
     if (!result.ok) expect(Object.keys(result.errors).sort()).toEqual(["code", "password"]);
   });
