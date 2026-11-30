@@ -1,14 +1,22 @@
 "use server";
 
 // The actions behind the account forms. Each one checks its input again on the server,
-// talks to Supabase Auth with the server client (which stores the session in cookies) and
-// either redirects or hands a message back to the form.
-import { cookies } from "next/headers";
+// talks to Supabase Auth and either redirects or hands a message back to the form.
+//
+// Two Supabase clients are used. The auth client (createAuthClient) makes every sign-in
+// request with the secret key and the student's address, so Supabase rate-limits each
+// student separately; it stores no session. After a request that signs the student in, the
+// session is handed to the cookie client (startSession), which does everything after that.
+// Supabase skips its own captcha check for the secret key, so every action that calls
+// Supabase Auth verifies the Turnstile token itself first (logging out excepted).
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/app/ui/form";
+import { clientIp } from "@/lib/auth/client-ip";
 import { authErrorMessage, emailSentMomentAgo } from "@/lib/auth/errors";
 import { PENDING_EMAIL_COOKIE, PENDING_EMAIL_COOKIE_OPTIONS } from "@/lib/auth/pending-email";
 import { safeNextPath, SIGNED_IN_HOME } from "@/lib/auth/routes";
+import { BOT_CHECK_FAILED, TURNSTILE_FIELD, verifyTurnstile } from "@/lib/auth/turnstile";
 import {
   normalizeEmail,
   validateEmailOnly,
@@ -17,6 +25,7 @@ import {
   validateRegistration,
   validateStudentEmail,
 } from "@/lib/auth/validation";
+import { createAuthClient, startSession } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 
 function field(formData: FormData, name: string): string {
@@ -25,6 +34,12 @@ function field(formData: FormData, name: string): string {
 }
 
 const GENERIC_PROBLEM = "Something went wrong on our side.";
+
+// True when the Turnstile token that came with the form is valid.
+async function passesBotCheck(formData: FormData): Promise<boolean> {
+  const ip = clientIp(await headers());
+  return verifyTurnstile(field(formData, TURNSTILE_FIELD), ip);
+}
 
 // The address goes to the next page in a short-lived cookie, not in the page address, so it
 // stays out of browser history and request logs.
@@ -52,9 +67,10 @@ export async function register(_previous: FormState, formData: FormData): Promis
   const input = { email: field(formData, "email") };
   const result = validateStudentEmail(input);
   if (!result.ok) return { fieldErrors: result.errors, values: input };
+  if (!(await passesBotCheck(formData))) return { error: BOT_CHECK_FAILED, values: input };
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const auth = await createAuthClient();
+  const { error } = await auth.auth.signUp({
     email: result.data.email,
     password: shellPassword(),
   });
@@ -88,12 +104,13 @@ export async function completeRegistration(
     programme: input.programme,
     year: input.year,
   };
-  const supabase = await createClient();
 
   if (field(formData, "intent") === "resend") {
     const result = validateStudentEmail(input);
     if (!result.ok) return { fieldErrors: result.errors, values };
-    const { error } = await supabase.auth.resend({ type: "signup", email: result.data.email });
+    if (!(await passesBotCheck(formData))) return { error: BOT_CHECK_FAILED, values };
+    const auth = await createAuthClient();
+    const { error } = await auth.auth.resend({ type: "signup", email: result.data.email });
     if (error && !emailSentMomentAgo(error)) {
       return { error: authErrorMessage(error, "resend"), values };
     }
@@ -110,9 +127,26 @@ export async function completeRegistration(
   if (!result.ok) return { fieldErrors: result.errors, values };
   const { email, code, password, programme, year } = result.data;
 
-  const verified = await supabase.auth.verifyOtp({ email, token: code, type: "signup" });
+  // Checking a code needs a bot check as well. Supabase limits code checks per internet
+  // address only, and that address comes from a request header; the bot check makes every
+  // guess through this site cost a solved check, whatever the header says.
+  if (!(await passesBotCheck(formData))) return { error: BOT_CHECK_FAILED, values };
+  const auth = await createAuthClient();
+  const verified = await auth.auth.verifyOtp({ email, token: code, type: "signup" });
   if (verified.error) return { error: authErrorMessage(verified.error, "verify"), values };
   const userId = verified.data.user?.id;
+
+  // The auth client keeps no session, so the session from the code check goes to the cookie
+  // client, which signs the student in and does everything below. Without a session the
+  // cookie client is still used, but it can do nothing for this student: that counts as "no
+  // userId" below.
+  let supabase = await createClient();
+  let signedIn = false;
+  if (verified.data.session) {
+    const started = await startSession(verified.data.session);
+    supabase = started.supabase;
+    signedIn = !started.error;
+  }
 
   // The address is confirmed and the user is signed in. The database forgot whatever
   // password the shell had in that same moment (see the migration that adds
@@ -123,7 +157,7 @@ export async function completeRegistration(
   // saved the whole account is removed again (see the migration that adds
   // cancel_unfinished_registration).
   let problem: string | null = null;
-  if (!userId) {
+  if (!userId || !signedIn) {
     problem = GENERIC_PROBLEM;
   } else {
     const updated = await supabase.auth.updateUser({ password });
@@ -155,8 +189,9 @@ export async function completeRegistration(
   }
 
   // Nothing is left of the account, and the code is used up. Start the registration again
-  // so the student only has to type the new code.
-  const restarted = await supabase.auth.signUp({ email, password: shellPassword() });
+  // so the student only has to type the new code. This needs no new bot check: the student
+  // passed one with this same form.
+  const restarted = await auth.auth.signUp({ email, password: shellPassword() });
   return {
     error: restarted.error
       ? `${problem} No account was created. Register again to get a new code.`
@@ -170,9 +205,10 @@ export async function login(_previous: FormState, formData: FormData): Promise<F
   const values = { email: input.email };
   const result = validateLogin(input);
   if (!result.ok) return { fieldErrors: result.errors, values };
+  if (!(await passesBotCheck(formData))) return { error: BOT_CHECK_FAILED, values };
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(result.data);
+  const auth = await createAuthClient();
+  const { data, error } = await auth.auth.signInWithPassword(result.data);
   if (error) {
     // The password was right but the address is not confirmed: continue with the code.
     // Supabase checks the password first, and a registration started on the site has a
@@ -184,6 +220,9 @@ export async function login(_previous: FormState, formData: FormData): Promise<F
     }
     return { error: authErrorMessage(error, "login"), values };
   }
+  // The auth client keeps no session: the cookie client does, so the student stays signed in.
+  const started = await startSession(data.session);
+  if (started.error) return { error: GENERIC_PROBLEM, values };
   redirect(safeNextPath(field(formData, "next")));
 }
 
@@ -201,9 +240,10 @@ export async function requestPasswordReset(
   const input = { email: field(formData, "email") };
   const result = validateEmailOnly(input);
   if (!result.ok) return { fieldErrors: result.errors, values: input };
+  if (!(await passesBotCheck(formData))) return { error: BOT_CHECK_FAILED, values: input };
 
-  const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(result.data.email);
+  const auth = await createAuthClient();
+  const { error } = await auth.auth.resetPasswordForEmail(result.data.email);
   // Asking again within a minute is not a failure: the code sent a moment ago still works.
   if (error && !emailSentMomentAgo(error)) {
     return { error: authErrorMessage(error, "forgot"), values: input };
@@ -222,12 +262,13 @@ export async function resetPassword(_previous: FormState, formData: FormData): P
     password: field(formData, "password"),
   };
   const values = { email: input.email, code: input.code };
-  const supabase = await createClient();
 
   if (field(formData, "intent") === "resend") {
     const result = validateEmailOnly(input);
     if (!result.ok) return { fieldErrors: result.errors, values };
-    const { error } = await supabase.auth.resetPasswordForEmail(result.data.email);
+    if (!(await passesBotCheck(formData))) return { error: BOT_CHECK_FAILED, values };
+    const auth = await createAuthClient();
+    const { error } = await auth.auth.resetPasswordForEmail(result.data.email);
     if (error && !emailSentMomentAgo(error)) {
       return { error: authErrorMessage(error, "forgot"), values };
     }
@@ -243,12 +284,19 @@ export async function resetPassword(_previous: FormState, formData: FormData): P
   // The new password is checked before the code is used: a code works once.
   const result = validatePasswordReset(input);
   if (!result.ok) return { fieldErrors: result.errors, values };
+  // A bot check before the code is tried, for the same reason as in completeRegistration.
+  if (!(await passesBotCheck(formData))) return { error: BOT_CHECK_FAILED, values };
   const { email, code, password } = result.data;
 
-  const verified = await supabase.auth.verifyOtp({ email, token: code, type: "recovery" });
+  const auth = await createAuthClient();
+  const verified = await auth.auth.verifyOtp({ email, token: code, type: "recovery" });
   if (verified.error) return { error: authErrorMessage(verified.error, "reset"), values };
+  // The code is used up. The session goes to the cookie client, which signs the user in.
+  if (!verified.data.session) return { error: GENERIC_PROBLEM, values };
+  const { supabase, error: sessionError } = await startSession(verified.data.session);
+  if (sessionError) return { error: GENERIC_PROBLEM, values };
 
-  // The code is used up and the user is signed in. Now store the new password.
+  // Now store the new password.
   const updated = await supabase.auth.updateUser({ password });
   if (updated.error && updated.error.code !== "same_password") {
     // Do not leave someone signed in on the strength of the emailed code alone.

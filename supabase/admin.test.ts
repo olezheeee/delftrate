@@ -182,7 +182,7 @@ describe("admin_activity() and admin_change_log()", () => {
         "insert into public.courses (code, name, programme_id, year) values ('CSE2', 'Databases', 'CSE', 2) returning id",
       );
       await db.query("insert into public.course_professors (course_id, professor_id) values ($1, $2)", [bobCourse, bob]);
-      await db.query("update auth.users set email = 'admin@tudelft.nl' where id = $1", [admin]);
+      await db.query("update auth.users set email = 'admin@student.tudelft.nl' where id = $1", [admin]);
 
       // Four lines, oldest first; the times are set so the order does not depend on the clock.
       await rows(admin, "select public.set_manual_votes($1, 'difficulty', 7::smallint, 0::smallint, 3::smallint)", [cse]);
@@ -199,7 +199,7 @@ describe("admin_activity() and admin_change_log()", () => {
       const result = await rows(admin, "select * from public.admin_change_log()");
       expect(result.map((r) => r.kind)).toEqual(["visibility", "votes", "visibility", "votes"]);
       expect(result[0]).toMatchObject({
-        changed_by_email: "admin@tudelft.nl",
+        changed_by_email: "admin@student.tudelft.nl",
         course_id: null,
         course_code: null,
         professor_id: bob,

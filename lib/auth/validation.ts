@@ -4,7 +4,7 @@ import { PROGRAMMES, YEARS, type ProgrammeId } from "./programmes";
 
 // Must match auth.minimum_password_length and auth.email.otp_length in supabase/config.jsonc.
 export const MIN_PASSWORD_LENGTH = 8;
-export const CODE_LENGTH = 6;
+export const CODE_LENGTH = 8;
 // bcrypt, which stores the password, ignores everything after 72 bytes.
 const MAX_PASSWORD_BYTES = 72;
 

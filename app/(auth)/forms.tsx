@@ -20,6 +20,7 @@ import {
   requestPasswordReset,
   resetPassword,
 } from "./actions";
+import { Turnstile } from "./Turnstile";
 
 const EMPTY: FormState = {};
 
@@ -38,6 +39,7 @@ export function RegisterForm() {
         defaultValue={state.values?.email}
         error={state.fieldErrors?.email}
       />
+      <Turnstile resetSignal={state} />
       <SubmitButton pendingLabel="Sending the code…">Send me a code</SubmitButton>
     </form>
   );
@@ -97,6 +99,7 @@ export function CompleteRegistrationForm({ initialEmail = "" }: { initialEmail?:
         error={state.fieldErrors?.password}
       />
       <ProfileFields state={state} />
+      <Turnstile resetSignal={state} />
       <SubmitButton pendingLabel="Creating your account…">Create account</SubmitButton>
       <ResendHint />
     </form>
@@ -128,6 +131,7 @@ export function LoginForm() {
         required
         error={state.fieldErrors?.password}
       />
+      <Turnstile resetSignal={state} />
       <SubmitButton pendingLabel="Logging in…">Log in</SubmitButton>
       <p className={styles.hint}>
         <Link className={styles.link} href="/forgot-password">
@@ -153,6 +157,7 @@ export function ForgotPasswordForm() {
         defaultValue={state.values?.email}
         error={state.fieldErrors?.email}
       />
+      <Turnstile resetSignal={state} />
       <SubmitButton pendingLabel="Sending…">Send a reset code</SubmitButton>
     </form>
   );
@@ -184,6 +189,7 @@ export function ResetPasswordForm({ initialEmail = "" }: { initialEmail?: string
         hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
         error={state.fieldErrors?.password}
       />
+      <Turnstile resetSignal={state} />
       <SubmitButton pendingLabel="Saving…">Set new password</SubmitButton>
       <ResendHint />
     </form>
