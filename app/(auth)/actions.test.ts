@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CODE_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/auth/validation";
 import { SIGNED_IN_HOME } from "@/lib/auth/routes";
+import { PENDING_EMAIL_COOKIE } from "@/lib/auth/pending-email";
 
 // Fakes, created fresh before every test (see beforeEach). Loosely typed on purpose.
 type Fn = ReturnType<typeof vi.fn>;
@@ -156,6 +157,8 @@ const completeFields = {
   [TURNSTILE_FIELD]: TOKEN,
 };
 const resendFields = { email: EMAIL, intent: "resend", [TURNSTILE_FIELD]: TOKEN };
+const OTHER = "other@student.tudelft.nl";
+const changeFields = { email: OTHER, intent: "change", [TURNSTILE_FIELD]: TOKEN };
 const resetFields = { email: EMAIL, code: CODE, password: PASSWORD, [TURNSTILE_FIELD]: TOKEN };
 
 const botCheckCases: {
@@ -199,6 +202,13 @@ const botCheckCases: {
     fields: resendFields,
     invalid: { ...resendFields, email: "someone@gmail.com" },
     authMethod: "resend",
+  },
+  {
+    name: "completeRegistration change email",
+    action: completeRegistration,
+    fields: changeFields,
+    invalid: { ...changeFields, email: "someone@gmail.com" },
+    authMethod: "signUp",
   },
   {
     name: "resetPassword code submit",
@@ -539,6 +549,142 @@ describe("completeRegistration", () => {
 
     expect(result).toHaveProperty("notice");
     expect(state.authAuth.resend).toHaveBeenCalledWith({ type: "signup", email: EMAIL });
+  });
+});
+
+describe("completeRegistration change email", () => {
+  beforeEach(() => {
+    state.cookieJar.get.mockReturnValue({ value: EMAIL });
+  });
+
+  function noSupabaseCalls() {
+    expect(mocks.verifyTurnstile).not.toHaveBeenCalled();
+    expect(mocks.createAuthClient).not.toHaveBeenCalled();
+    expect(authCalls(state.authAuth)).toBe(0);
+    expect(state.cookieJar.set).not.toHaveBeenCalled();
+  }
+
+  it("sends a code to the new address, remembers it and does not redirect", async () => {
+    const result = await call(completeRegistration, changeFields);
+
+    expect(state.authAuth.signUp).toHaveBeenCalledWith(expect.objectContaining({ email: OTHER }));
+    expect(state.cookieJar.set).toHaveBeenCalledWith(
+      PENDING_EMAIL_COOKIE,
+      OTHER,
+      expect.objectContaining({ secure: false }),
+    );
+    expect(result).toEqual({
+      notice: `If ${OTHER} has no account yet, we sent it a code. Enter it below.`,
+      values: { email: OTHER, code: "" },
+    });
+    expect(state.authAuth.verifyOtp).not.toHaveBeenCalled();
+    expect(state.authAuth.resend).not.toHaveBeenCalled();
+  });
+
+  it("sets a secure cookie on an https request", async () => {
+    state.requestHeaders.set("x-forwarded-proto", "https");
+
+    await call(completeRegistration, changeFields);
+
+    expect(state.cookieJar.set).toHaveBeenCalledWith(
+      PENDING_EMAIL_COOKIE,
+      OTHER,
+      expect.objectContaining({ secure: true }),
+    );
+  });
+
+  it.each(["someone@gmail.com", "name+1@student.tudelft.nl"])(
+    "refuses the new address %s without a bot check or Supabase call",
+    async (email) => {
+      const result = await call(completeRegistration, { ...changeFields, email });
+
+      expect(result).toMatchObject({
+        fieldErrors: { email: expect.any(String) },
+        values: { email, changing: "1" },
+      });
+      noSupabaseCalls();
+    },
+  );
+
+  it("refuses the address the code was already sent to, whatever its case and spaces", async () => {
+    const result = await call(completeRegistration, {
+      ...changeFields,
+      email: " Student@Student.TUDelft.nl ",
+    });
+
+    expect(result).toMatchObject({
+      fieldErrors: { email: "This is the address we already sent the code to." },
+      values: { changing: "1" },
+    });
+    noSupabaseCalls();
+  });
+
+  it("returns the bot check error, keeps the field open and remembers nothing", async () => {
+    mocks.verifyTurnstile.mockResolvedValue("failed");
+
+    const result = await call(completeRegistration, changeFields);
+
+    expect(result).toMatchObject({
+      error: BOT_CHECK_FAILED,
+      values: { email: OTHER, changing: "1" },
+    });
+    expect(state.cookieJar.set).not.toHaveBeenCalled();
+  });
+
+  it("still counts as sent when the code was sent a moment ago", async () => {
+    state.authAuth.signUp.mockResolvedValue({
+      data: {},
+      error: {
+        code: "over_email_send_rate_limit",
+        status: 429,
+        message: "For security purposes, you can only request this after 42 seconds.",
+      },
+    });
+
+    const result = await call(completeRegistration, changeFields);
+
+    expect(result).toHaveProperty("notice");
+    expect(state.cookieJar.set).toHaveBeenCalledWith(
+      PENDING_EMAIL_COOKIE,
+      OTHER,
+      expect.anything(),
+    );
+  });
+
+  it("returns the error, keeps the field open and remembers nothing for another signUp error", async () => {
+    state.authAuth.signUp.mockResolvedValue({
+      data: {},
+      error: {
+        code: "over_email_send_rate_limit",
+        status: 429,
+        message: "email rate limit exceeded",
+      },
+    });
+
+    const result = await call(completeRegistration, changeFields);
+
+    expect(result).toMatchObject({
+      error: expect.stringMatching(/too many emails/i),
+      values: { email: OTHER, changing: "1" },
+    });
+    expect(state.cookieJar.set).not.toHaveBeenCalled();
+  });
+
+  it("confirms with the new address and the typed code, and never with the old address", async () => {
+    await call(completeRegistration, changeFields);
+
+    // Confirming ends in a redirect, which the test double throws.
+    await call(completeRegistration, { ...completeFields, email: OTHER }).catch(() => undefined);
+
+    expect(state.authAuth.verifyOtp).toHaveBeenCalledTimes(1);
+    expect(state.authAuth.verifyOtp).toHaveBeenCalledWith({
+      email: OTHER,
+      token: CODE,
+      type: "signup",
+    });
+    expect(state.authAuth.verifyOtp).not.toHaveBeenCalledWith(
+      expect.objectContaining({ email: EMAIL }),
+    );
   });
 });
 
