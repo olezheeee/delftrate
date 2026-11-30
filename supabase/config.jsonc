@@ -244,11 +244,13 @@
     },
 
     // Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-    // "captcha": {
-    //   "enabled": true,
-    //   "provider": "hcaptcha",
-    //   "secret": ""
-    // },
+    // The secret below is Cloudflare's always-pass test secret, for local use only.
+    // Real projects set the real Turnstile secret in the Supabase dashboard.
+    "captcha": {
+      "enabled": true,
+      "provider": "turnstile",
+      "secret": "1x0000000000000000000000000000000AA"
+    },
 
     "email": {
       // Allow/disallow the email provider. When false, users can't sign up or sign in with email.
@@ -268,7 +270,7 @@
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
       "max_frequency": "60s",
       // Number of characters used in the email OTP.
-      "otp_length": 6,
+      "otp_length": 8,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
       "otp_expiry": 3600,
 

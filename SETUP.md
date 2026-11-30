@@ -102,7 +102,7 @@ cd delftrate
 npm install
 ```
 
-The project is now in `Documents\delftrate`. `npm install` downloads the libraries the app needs; it takes a minute. After it, `npm run dev` starts the app at http://localhost:3000.
+The project is now in `Documents\delftrate`. `npm install` downloads the libraries the app needs; it takes a minute. To run the site itself, see "Running the site on your computer" below; `npm test` works without it.
 
 Git keeps every file of the project with LF line endings (see `.gitattributes`), so there is nothing to configure: a file your editor saves with Windows line endings (CRLF) is stored with LF.
 
@@ -154,6 +154,37 @@ Then `/start-session`. To open a task of your own, type `/new-task` followed by 
 | `python3` opens the Store every time | Python is not installed yet. Press **Get** in the Store. |
 | `gh repo clone` says the repository was not found | Accept the invitation in step 7 first. |
 | `/start-session` is an unknown command | You started `claude` outside the project folder. Leave with `/exit`, run `cd %USERPROFILE%\Documents\delftrate`, start again. |
+
+## Running the site on your computer
+
+The site runs against a Supabase of its own on your computer, with example courses and votes. Nothing you do there reaches the real projects, and you need no keys from anyone.
+
+1. Install Docker Desktop from docker.com (it asks to set up WSL 2; say yes and restart if it asks). Start it and wait until it says it is running.
+2. In the project folder, start the local Supabase. The first time it downloads for a few minutes.
+
+   ```
+   npx supabase start
+   ```
+
+3. Copy `.env.example` to `.env.local`, then fill in three values from what this prints:
+
+   ```
+   npx supabase status -o env
+   ```
+
+   | In `.env.local` | From `supabase status -o env` |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | `API_URL` (`http://127.0.0.1:54321`) |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `PUBLISHABLE_KEY` |
+   | `SUPABASE_SECRET_KEY` | `SECRET_KEY` |
+
+   Leave the two Turnstile keys as they are in `.env.example` (Cloudflare's test keys; the bot check then always passes and says "for testing only") and `CLIENT_IP_HEADER` empty. These local keys are the same on every computer and open only your own local Supabase.
+
+4. Start the site with `npm run dev` and open http://localhost:3000.
+
+Register with any address ending in `@student.tudelft.nl`: no real email is sent. The codes arrive in the local mailbox at http://127.0.0.1:54324. To start again with a clean database, run `npx supabase db reset`. When you are done for the day, `npx supabase stop`.
+
+Never put the secret key of the development or production project in your `.env.local` unless a lead asks you to; it opens the whole project.
 
 ## The database
 
@@ -231,7 +262,7 @@ Under **Authentication**:
 |---|---|---|
 | Sign In / Providers, Email | Confirm email | on |
 | Sign In / Providers, Email | Minimum password length | 8 |
-| Sign In / Providers, Email | Email OTP length | 6 |
+| Sign In / Providers, Email | Email OTP length | 8 |
 | Sign In / Providers, Email | Email OTP expiration | 3600 seconds |
 | Emails, SMTP Settings | Enable custom SMTP | on |
 | Emails, SMTP Settings | Host, port, username | `smtp.resend.com`, `465`, `resend` |
@@ -241,14 +272,40 @@ Under **Authentication**:
 | Emails, Templates, Reset password | Subject, body | `Your DelftRate password reset code`, the contents of `supabase/templates/recovery.html` |
 | Rate Limits | Emails sent per hour | 30 (raised for launch) |
 | Rate Limits | Sign-ups and sign-ins, token verifications | see below |
+| Attack Protection | Enable CAPTCHA protection | on |
+| Attack Protection | CAPTCHA provider | Cloudflare Turnstile |
+| Attack Protection | Captcha secret | the Turnstile secret key (see "Keys for the site") |
 
-Our emails carry a six-digit code that the student types on the site. They contain no link on purpose: the university's mail filter opens links in incoming mail to check them, which would use up a one-time link before the student sees it.
+Our emails carry an eight-digit code that the student types on the site. They contain no link on purpose: the university's mail filter opens links in incoming mail to check them, which would use up a one-time link before the student sees it.
 
 `onboarding@resend.dev` is Resend's test sender. It delivers only to the email address the Resend account was created with, so until our own domain is verified in Resend, only that one address can register. After the domain is verified, change the sender email to an address on it.
 
-Supabase limits sign-ups, sign-ins and code checks per internet address (30 per 5 minutes by default). Our site sends these requests from its own server, so Supabase may count all students together as one address. Before launch, check how the limits behave with several people registering at once and raise them if needed; this is part of the abuse protection in Pack 7.
+Supabase limits sign-ups, sign-ins and code checks per internet address (30 per 5 minutes by default, for sign-ups and sign-ins and for code checks). Our site sends these requests from its own server. It makes them with the secret key and passes on the student's own internet address, so Supabase counts each student separately. The default limits stay as they are.
 
-The length of the code and of the password are also written in `lib/auth/validation.ts`. Change them in both places or not at all.
+This works only after one call to the Supabase Management API, made once per hosted project (development and production). It switches on the setting that makes Supabase use the student's address. It is not in the dashboard. Create a personal access token at supabase.com/dashboard/account/tokens, then run this in Command Prompt. Replace `PROJECTREF` with the project ref and `TOKEN` with the token:
+
+```
+curl -X PATCH "https://api.supabase.com/v1/projects/PROJECTREF/config/auth" -H "Authorization: Bearer TOKEN" -H "Content-Type: application/json" -d "{\"security_sb_forwarded_for_enabled\": true}"
+```
+
+Without this call, Supabase ignores the student's address and every student again counts as one address. Do not paste the token into chat or a file in the repository.
+
+The length of the code and of the password are also written in `lib/auth/validation.ts` (the code is 8 digits there too). Change them in both places or not at all.
+
+### Keys for the site
+
+The site reads four variables. Locally they go into `.env.local` (copy `.env.example`); on the hosting they go into its environment settings.
+
+| Variable | Where it comes from |
+|---|---|
+| `SUPABASE_SECRET_KEY` | Supabase, Project Settings > API Keys, the `sb_secret_...` key. For the local stack, `npx supabase status -o env` prints it as SECRET_KEY (see "Running the site on your computer"). |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare dashboard, Turnstile: add a widget for the site's domain (not `localhost`: local runs use the test key), then copy the site key. Locally, `.env.example` has Cloudflare's test key, which works on any address. |
+| `TURNSTILE_SECRET_KEY` | The same Turnstile widget, the secret key. This is also the secret you enter under Attack Protection in Supabase. Locally, `.env.example` has Cloudflare's test secret. |
+| `CLIENT_IP_HEADER` | The header in which the hosting tells us the visitor's address: `x-real-ip` on Vercel. Empty locally. It must be a header the hosting sets itself to exactly one address, such as `x-real-ip`; never one the visitor can set, and never `x-forwarded-for` (a visitor can write the start of that list). A header holding a list, or anything that is not an IPv4 or IPv6 address, is ignored. Without it, Supabase sees one address for everyone. |
+
+`SUPABASE_SECRET_KEY` and `TURNSTILE_SECRET_KEY` go only into `.env.local` and the hosting's settings. Never put them in the repository, a pull request or a chat. Only `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is public.
+
+On the live site (`VERCEL_ENV=production`) Cloudflare's test secrets (`1x…`, `2x…`, `3x…AA`) are refused: every form then says the bot check is not working, and the server log says why. Preview deployments and a local `next start` may use them.
 
 ## Importing the courses
 

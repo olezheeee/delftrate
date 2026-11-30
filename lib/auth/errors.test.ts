@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { BOT_CHECK_FAILED } from "./turnstile";
 import { authErrorMessage, emailSentMomentAgo } from "./errors";
 
 describe("messages for errors from Supabase Auth", () => {
@@ -30,6 +31,10 @@ describe("messages for errors from Supabase Auth", () => {
     expect(emailSentMomentAgo({ code: "over_request_rate_limit", status: 429 })).toBe(false);
     expect(emailSentMomentAgo({ code: "unexpected_failure", status: 500, message: soon })).toBe(false);
     expect(emailSentMomentAgo({})).toBe(false);
+  });
+
+  it("asks the visitor to wait for the bot check when it failed", () => {
+    expect(authErrorMessage({ code: "captcha_failed", status: 400 }, "login")).toBe(BOT_CHECK_FAILED);
   });
 
   it("never shows Supabase's own text for something unknown", () => {

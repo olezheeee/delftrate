@@ -13,7 +13,7 @@ const PLACEHOLDERS = {
   contact: "[PLACEHOLDER: contact address]",
 };
 
-const LAST_UPDATED = "29 November 2026";
+const LAST_UPDATED = "30 November 2026";
 
 function Placeholder({ children }: { children: string }) {
   return <span className={styles.placeholder}>{children}</span>;
@@ -94,6 +94,10 @@ export default function PrivacyPage() {
           <li>
             Resend, the email provider that sends the verification codes. Region:{" "}
             <Placeholder>{PLACEHOLDERS.mailRegion}</Placeholder>
+          </li>
+          <li>
+            Cloudflare Turnstile, which checks on the forms for registering, logging in and
+            resetting your password that you are not a bot. For this it receives your internet address and browser details.
           </li>
         </ul>
 
