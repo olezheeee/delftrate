@@ -340,6 +340,36 @@ export function layoutCalendar(courses: CalendarCourse[]): CalendarLayout {
   return { rows, blocks: placed, columnsPerQuarter, electives };
 }
 
+// A narrow part tile (a quarter split in 3 on a phone) cannot always hold a long word, and the
+// browser does not hyphenate a word with a capital, so it would break anywhere ("Aerodyna|mics").
+// This puts one soft hyphen into every word of 10 letters or more, for the name the eye sees
+// only (never an aria-label): after a known prefix ("Aero-dynamics"), or else before the
+// consonant between two vowels nearest the middle ("Mathe-matics"), with at least 4 letters on
+// each side. A word with no such place stays whole; shorter words ("mechanics") always do.
+export const SOFT_HYPHEN = "\u00ad";
+const PREFIXES = ["aero", "astro", "electro", "hydro", "micro", "thermo"];
+const VOWEL = /^[aeiouy]$/i;
+const CONSONANT = /^[b-df-hj-np-tv-xz]$/i;
+
+function hyphenAt(word: string): number | null {
+  const lower = word.toLowerCase();
+  const prefix = PREFIXES.find((p) => lower.startsWith(p) && word.length - p.length >= 4);
+  if (prefix) return prefix.length;
+  let best: number | null = null;
+  for (let at = 4; at <= word.length - 4; at++) {
+    if (!VOWEL.test(word[at - 1]) || !CONSONANT.test(word[at]) || !VOWEL.test(word[at + 1])) continue;
+    if (best === null || Math.abs(at - word.length / 2) < Math.abs(best - word.length / 2)) best = at;
+  }
+  return best;
+}
+
+export function softHyphens(text: string): string {
+  return text.replace(/\p{L}{10,}/gu, (word) => {
+    const at = hyphenAt(word);
+    return at === null ? word : word.slice(0, at) + SOFT_HYPHEN + word.slice(at);
+  });
+}
+
 // Where a click on a course leads. The course sheet needs an account, so a signed-out
 // visitor goes to the login page first and lands on the course afterwards.
 export function courseHref(code: string, signedIn: boolean): string {

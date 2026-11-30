@@ -17,6 +17,7 @@ import {
   partNumbers,
   partScoreKey,
   ratingText,
+  softHyphens,
   type CalendarCourse,
   type CalendarPart,
   type Choice,
@@ -409,7 +410,8 @@ function CourseLink({
     >
       <span className={styles.text}>
         <span className={styles.code}>{course.code}</span>
-        <span className={styles.name}>{part ? part.name : course.name}</span>
+        {/* Soft hyphens only in what the eye sees: the aria-label above keeps the plain name. */}
+        <span className={styles.name}>{narrow ? softHyphens(part ? part.name : course.name) : part ? part.name : course.name}</span>
       </span>
       {numbers && <Ratings numbers={numbers} />}
     </Link>

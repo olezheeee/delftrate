@@ -10,6 +10,8 @@ import {
   partNumbers,
   partScoreKey,
   ratingText,
+  softHyphens,
+  SOFT_HYPHEN,
   tenth,
   type CalendarCourse,
 } from "./calendar";
@@ -537,5 +539,31 @@ describe("the link of a course", () => {
     expect(href).toBe("/login?next=%2Fcourses%2FAE1110-I");
     // The login form accepts that page as the place to return to.
     expect(safeNextPath(new URL(href, "http://localhost").searchParams.get("next"))).toBe("/courses/AE1110-I");
+  });
+});
+
+describe("softHyphens", () => {
+  const show = (text: string) => softHyphens(text).replaceAll(SOFT_HYPHEN, "-");
+  it("breaks Aerodynamics after its prefix", () => {
+    expect(softHyphens("Aerodynamics")).toBe(`Aero${SOFT_HYPHEN}dynamics`);
+    expect(show("Thermodynamics")).toBe("Thermo-dynamics");
+  });
+  it("leaves words under 10 letters whole", () => {
+    expect(softHyphens("Flight mechanics")).toBe("Flight mechanics");
+    expect(softHyphens("General")).toBe("General");
+    expect(softHyphens("Part A")).toBe("Part A");
+  });
+  it("otherwise breaks before the consonant between two vowels nearest the middle", () => {
+    expect(show("Mathematics")).toBe("Mathe-matics");
+  });
+  it("keeps at least 4 letters on each side, and leaves a word with no such place whole", () => {
+    // A prefix that would leave fewer than 4 letters after it is not used.
+    expect(show("Aerodromes")).toBe("Aero-dromes");
+    // "electro" would leave 3, and no consonant between two vowels has 4 letters on each side.
+    expect(softHyphens("Electrodes")).toBe("Electrodes");
+    expect(softHyphens("Strengthsss")).toBe("Strengthsss");
+  });
+  it("hyphenates every long word of a name once", () => {
+    expect(show("Aerodynamics and Mathematics")).toBe("Aero-dynamics and Mathe-matics");
   });
 });
