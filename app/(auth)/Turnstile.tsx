@@ -29,6 +29,9 @@ declare global {
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
+// Cloudflare's smallest width for the "flexible" widget.
+const FLEXIBLE_MIN_WIDTH = 300;
+
 // resetSignal: pass the form's action state. A token works once, so every submission needs
 // a fresh one, and the widget is reset whenever this value changes.
 export function Turnstile({ resetSignal }: { resetSignal: unknown }) {
@@ -66,8 +69,13 @@ export function Turnstile({ resetSignal }: { resetSignal: unknown }) {
     widgetId.current = window.turnstile.render(container.current, {
       sitekey: SITE_KEY,
       "response-field-name": TURNSTILE_FIELD,
-      theme: "auto",
-      size: "flexible",
+      // The site is dark whatever the device is set to; "auto" would show a white box on a
+      // phone in light mode.
+      theme: "dark",
+      // "flexible" is at least 300px wide, wider than the form on small phones (the column
+      // is about 290px at 375px and 235px at 320px), where it would stick out of the card.
+      // The size cannot change after rendering, so it is picked once from the column width.
+      size: container.current.clientWidth < FLEXIBLE_MIN_WIDTH ? "compact" : "flexible",
     });
   }
 
