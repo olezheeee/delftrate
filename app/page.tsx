@@ -1,6 +1,7 @@
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { getCurrentUser, getProfile } from "@/lib/auth/session";
+import { getViewAs } from "@/lib/auth/view-as";
 import { parseChoice, type CalendarCourse } from "@/lib/calendar";
 import { getCalendarScores, RATINGS_WAIT_MS, within, type CalendarScores } from "@/lib/calendar-scores";
 import { getCalendarCourses } from "@/lib/courses";
@@ -9,6 +10,7 @@ import { CourseCalendar } from "./_components/CourseCalendar";
 import calendarStyles from "./_components/CourseCalendar.module.css";
 import { SiteFooter } from "./_components/SiteFooter";
 import { TopBar } from "./_components/TopBar";
+import { ViewAsBar } from "./_components/ViewAsBar";
 import styles from "./page.module.css";
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -25,6 +27,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
           </Suspense>
         </main>
         <SiteFooter />
+        <Suspense fallback={null}>
+          <ViewAsBar />
+        </Suspense>
       </div>
     </>
   );
@@ -66,10 +71,16 @@ async function Calendar({ searchParams }: { searchParams: PageProps<"/">["search
   let signedIn = false;
   try {
     signedIn = (await getCurrentUser()) !== null;
-    // An address that names no programme leaves the choice to the user's own profile.
+    // An address that names no programme leaves the choice to "View as" (the owner only),
+    // and otherwise to the user's own profile.
     if (signedIn && !choice.programme) {
-      const profile = await getProfile();
-      if (profile) choice = parseChoice({ programme: profile.programme_id, year: profile.year });
+      const view = await getViewAs();
+      if (view) {
+        choice = parseChoice({ programme: view.programme, year: view.year });
+      } else {
+        const profile = await getProfile();
+        if (profile) choice = parseChoice({ programme: profile.programme_id, year: profile.year });
+      }
     }
   } catch (error) {
     // The calendar works without knowing who is looking at it.

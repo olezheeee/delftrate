@@ -5,18 +5,23 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { amsterdamDayOf } from "@/lib/academic-year";
 import { requireProfile } from "@/lib/auth/session";
+import { getViewAs } from "@/lib/auth/view-as";
 import { withStartProfessor } from "@/lib/course-sheet";
 import { getCourseSheet, getOwnRating } from "@/lib/course-sheet-data";
 import { findPartBySlug, partSlug, partsHaveOwnPages } from "@/lib/part-pages";
 import { borrowsCourseNumbers, NO_PART_RANKS, ownRatingForPart, partDetails, partSheet } from "@/lib/part-sheet";
-import { ratingLock } from "@/lib/rating";
+import { ratingLock, type OwnRating } from "@/lib/rating";
 import { isPartSlug } from "@/lib/resources";
 import { getCourseMaterial } from "@/lib/resources-data";
 import { CourseCard } from "../../CourseCard";
 import { partBookletSummary } from "../../booklet-summary";
 import { GlassPhoto } from "@/app/_components/GlassPhoto";
 import { SiteFooter } from "@/app/_components/SiteFooter";
+import { ViewAsBar } from "@/app/_components/ViewAsBar";
 import styles from "../../CourseCard.module.css";
+
+// What a student who has rated nothing starts from.
+const NO_RATING: OwnRating = { subject: null, parts: {}, professors: {}, best: null };
 
 export const metadata: Metadata = { title: "Course — DelftRate" };
 
@@ -35,6 +40,9 @@ export default function PartPage({ params, searchParams }: PageProps<"/courses/[
         <Part params={params} searchParams={searchParams} />
       </Suspense>
       <SiteFooter />
+      <Suspense fallback={null}>
+        <ViewAsBar />
+      </Suspense>
     </div>
   );
 }
@@ -52,6 +60,8 @@ async function Part({
   // Signed-out visitors go to the login page first, and an account without a profile is sent to
   // finish it, as on the course page.
   const { user, profile } = await requireProfile();
+  // The owner can look at the page as a student of another programme and year (display only).
+  const view = await getViewAs();
   // A broken escape in the address is a course that does not exist.
   let code: string;
   try {
@@ -67,20 +77,21 @@ async function Part({
   if (!part) notFound();
   const [material, own] = await Promise.all([
     getCourseMaterial(found.course.code),
-    getOwnRating(found.course.id, user.id),
+    // Viewing as another student: their ratings are not the owner's to see, so start empty.
+    view ? NO_RATING : getOwnRating(found.course.id, user.id),
   ]);
   // Today's date differs per request, so it is read after the request is known.
   await connection();
   const sheet = partSheet(found.sheet, part);
   // As on the course page, but counting the part's lecturers: only they can be rated here.
   const lock = ratingLock({
-    userProgramme: profile.programme_id,
+    userProgramme: view?.programme ?? profile.programme_id,
     courseProgramme: found.course.programme,
     courseYear: found.course.year,
     courseQuarters: found.course.quarters,
     courseFirstCohort: found.course.firstCohort,
     coursePrevious: found.course.previous,
-    studentYear: profile.year,
+    studentYear: view?.year ?? profile.year,
     today: amsterdamDayOf(new Date()),
     professorCount: sheet.professors.length,
   });
@@ -88,7 +99,9 @@ async function Part({
     <CourseCard
       // Keyed by the user: the card keeps the ratings in state, and another person signing in
       // on this browser must not see the previous person's values.
-      key={user.id}
+      // While viewing as another student, the view is part of the key too, so the sliders
+      // never carry over from one view to the next.
+      key={view ? `${user.id}:${view.programme}:${view.year}` : user.id}
       course={found.course}
       sheet={withStartProfessor(sheet, professor)}
       ranks={NO_PART_RANKS}

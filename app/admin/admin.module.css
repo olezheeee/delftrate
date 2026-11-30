@@ -235,3 +235,31 @@
     transition: none;
   }
 }
+.viewAs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.viewAs label {
+  flex: 1 1 180px;
+}
+.viewAsActive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+.viewAsButton {
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--card-2);
+  color: var(--accent);
+  cursor: pointer;
+}
+.viewAsButton:hover {
+  border-color: var(--glass-accent-edge);
+}

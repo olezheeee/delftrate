@@ -3,6 +3,8 @@ import { beforeEach, expect, it, vi } from "vitest";
 const rpc = vi.fn();
 vi.mock("next/cache", () => ({ refresh: vi.fn(), updateTag: vi.fn() }));
 vi.mock("@/lib/auth/session", () => ({ getCurrentUser: async () => ({ id: "u1" }) }));
+const getViewAs = vi.fn();
+vi.mock("@/lib/auth/view-as", () => ({ getViewAs: () => getViewAs() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ rpc }) }));
 
 import { refresh } from "next/cache";
@@ -25,6 +27,8 @@ const names = () => rpc.mock.calls.map((call) => call[0]);
 
 beforeEach(() => {
   rpc.mockReset();
+  getViewAs.mockReset();
+  getViewAs.mockResolvedValue(null);
   vi.mocked(refresh).mockClear();
   rpc.mockResolvedValue({ error: null });
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -83,4 +87,16 @@ it("makes no vote call without a best lecturer", async () => {
   const result = await submitRating(input());
   expect(result).toEqual({ ok: true, saved: [A, B] });
   expect(names()).toEqual(["submit_rating", "submit_rating"]);
+});
+
+it("saves nothing while the owner is viewing as another student", async () => {
+  getViewAs.mockResolvedValue({ programme: "AE", year: 1 });
+  const result = await submitRating(input());
+  expect(result).toEqual({
+    ok: false,
+    saved: [],
+    notSaved: [],
+    error: "You are viewing the site as another student. Stop viewing as in the admin panel to rate.",
+  });
+  expect(rpc).not.toHaveBeenCalled();
 });
