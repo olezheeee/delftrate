@@ -17,23 +17,29 @@ export function tenth(value: number): string {
   return text === "10.0" ? "10" : text;
 }
 
+// The numbers of a tile. `borrowed`: a part's tile that shows the difficulty and subject load
+// of its whole course (see partNumbers in lib/calendar.ts).
+type TileNumbers = CourseNumbers & { borrowed?: boolean };
+
 // For a screen reader, which gets the numbers in the link's name instead of the circles.
-export function ratingText(numbers: CourseNumbers): string {
+// A part that shows the numbers of its whole course says so.
+export function ratingText(numbers: TileNumbers): string {
   const parts = CIRCLES.flatMap(({ kind, name }) => {
     const value = numbers[kind];
     return value === null ? [] : [`${name.toLowerCase()} ${tenth(value)}`];
   });
-  return parts.length > 0 ? `${parts.join(", ")} out of 10` : "not rated yet";
+  if (parts.length === 0) return "not rated yet";
+  return `${parts.join(", ")} out of 10${numbers.borrowed ? ", difficulty and subject load of the whole course" : ""}`;
 }
 
-
 // The overall score on top; under it the subject's load and the professor.
-export function Ratings({ numbers }: { numbers: CourseNumbers }) {
+export function Ratings({ numbers }: { numbers: TileNumbers }) {
+  const whole = numbers.borrowed === true;
   return (
     <span className={styles.scores}>
-      <Overall score={numbers.score} />
+      <Overall score={numbers.score} whole={whole} />
       <span className={styles.pair}>
-        <Ring kind="load" value={numbers.load} />
+        <Ring kind="load" value={numbers.load} whole={whole} />
         <Ring kind="teach" value={numbers.teach} />
       </span>
     </span>
@@ -44,7 +50,8 @@ export function Ratings({ numbers }: { numbers: CourseNumbers }) {
 // 10 is a course that is impossible to pass (the lowest it can be is 0, not 1). The number takes its own colour: the site's blue for an
 // easy course, white in between, a warm tone for a hard one (difficultyColour), so the
 // colour never says anything the number does not.
-function Overall({ score }: { score: number | null }) {
+// `whole`: a part's tile that shows the number of its whole course.
+function Overall({ score, whole = false }: { score: number | null; whole?: boolean }) {
   const text = score === null ? null : tenth(score);
   return (
     <span
@@ -53,7 +60,7 @@ function Overall({ score }: { score: number | null }) {
       title={
         text === null
           ? "Difficulty: too few votes so far"
-          : `Difficulty: ${text} out of 10. Higher is harder.`
+          : `Difficulty${whole ? " of the whole course" : ""}: ${text} out of 10. Higher is harder.`
       }
       style={score === null ? undefined : ({ "--tone": difficultyColour(score) } as CSSProperties)}
     >
@@ -66,10 +73,13 @@ function Overall({ score }: { score: number | null }) {
 // One circle: a ring filled as far as the number goes (out of 10), with the number inside.
 // Empty with a dash while there are too few votes. The number takes the colour of what it
 // says: blue for a light subject or a strong professor, warm for the opposite.
-function Ring({ kind, value }: { kind: "load" | "teach"; value: number | null }) {
+function Ring({ kind, value, whole = false }: { kind: "load" | "teach"; value: number | null; whole?: boolean }) {
   const name = CIRCLES.find((circle) => circle.kind === kind)!.name;
   const text = value === null ? null : tenth(value);
-  const title = text === null ? `${name}: too few votes so far` : `${name}: ${text} out of 10`;
+  const title =
+    text === null
+      ? `${name}: too few votes so far`
+      : `${name}${whole ? " of the whole course" : ""}: ${text} out of 10`;
   const colour = value === null ? null : kind === "load" ? loadColour(value) : teachColour(value);
   return (
     <span

@@ -14,9 +14,13 @@ import {
   layoutCalendar,
   LOAD_SCALE,
   parseChoice,
+  partNumbers,
+  partScoreKey,
   type CalendarCourse,
+  type CalendarPart,
   type Choice,
   type CourseNumbers,
+  type PartNumbers,
   type Placed,
 } from "@/lib/calendar";
 import styles from "./CourseCalendar.module.css";
@@ -110,9 +114,11 @@ export function CourseCalendar({
   const now = today ? yearPosition(today) : null;
 
   const electives = layout?.electives ?? [];
+  // Distinct courses: a course with parts is several tiles but one course.
   const listed =
-    (layout ? layout.blocks.reduce((sum, block) => sum + block.item.courses.length, 0) : 0) +
-    electives.length;
+    (layout
+      ? new Set(layout.blocks.flatMap((block) => block.item.tiles.map((t) => t.item.course.code))).size
+      : 0) + electives.length;
   // Something to draw: quarter blocks, or only an Electives tile.
   const filled = layout !== null && (layout.rows > 0 || electives.length > 0);
 
@@ -125,7 +131,12 @@ export function CourseCalendar({
   }
   const tile = useRef<HTMLButtonElement>(null);
 
-  const numbersOf = (code: string): CourseNumbers | null => scores && (scores[code] ?? NOT_RATED);
+  // A part shows its course's numbers until it has its own (see partNumbers).
+  const numbersOf = (code: string, part: CalendarPart | null = null): PartNumbers | null => {
+    if (!scores) return null;
+    if (!part) return { ...(scores[code] ?? NOT_RATED), borrowed: false };
+    return partNumbers(scores[code], scores[partScoreKey(code, part.name)]);
+  };
 
   return (
     <section className={styles.calendar} aria-label="Course schedule">
@@ -271,11 +282,13 @@ export function CourseCalendar({
               const { item } = block;
               const style = { ...cell(block, 1), "--i": index } as CSSProperties;
               if (!item.isModule) {
+                const { course } = item.tiles[0].item;
                 return (
                   <CourseLink
                     key={item.code}
-                    course={item.courses[0].item}
-                    numbers={numbersOf(item.courses[0].item.code)}
+                    course={course}
+                    part={null}
+                    numbers={numbersOf(course.code)}
                     signedIn={signedIn}
                     className={`${styles.block} ${styles.course}`}
                     style={style}
@@ -291,14 +304,15 @@ export function CourseCalendar({
                       gridTemplateColumns: `repeat(${block.span}, minmax(0, 1fr))`,
                     }}
                   >
-                    {item.courses.map((part) => (
+                    {item.tiles.map((tile) => (
                       <CourseLink
-                        key={part.item.code}
-                        course={part.item}
-                        numbers={numbersOf(part.item.code)}
+                        key={tile.item.part ? partScoreKey(tile.item.course.code, tile.item.part.name) : tile.item.course.code}
+                        course={tile.item.course}
+                        part={tile.item.part}
+                        numbers={numbersOf(tile.item.course.code, tile.item.part)}
                         signedIn={signedIn}
                         className={`${styles.course} ${styles.part}`}
-                        style={cell(part)}
+                        style={cell(tile)}
                       />
                     ))}
                   </div>
@@ -348,14 +362,17 @@ export function CourseCalendar({
 
 function CourseLink({
   course,
+  part,
   numbers,
   signedIn,
   className,
   style,
 }: {
   course: CalendarCourse;
+  // The part of the course this tile stands for, or null for the whole course.
+  part: CalendarPart | null;
   // null when the ratings could not be loaded: the course is shown without circles.
-  numbers: CourseNumbers | null;
+  numbers: PartNumbers | null;
   signedIn: boolean;
   className: string;
   style: CSSProperties;
@@ -374,13 +391,15 @@ function CourseLink({
       style={glow === null ? style : ({ ...style, "--glow": difficultyColour(glow) } as CSSProperties)}
       data-glow={glow === null ? undefined : ""}
       aria-label={
-        `${course.code} ${course.name}, ${quarterLabel(course.quarters).toLowerCase()}` +
+        (part
+          ? `${course.code} ${course.name}, part ${part.name}, quarter ${part.quarter}`
+          : `${course.code} ${course.name}, ${quarterLabel(course.quarters).toLowerCase()}`) +
         (numbers ? `, ${ratingText(numbers)}` : "")
       }
     >
       <span className={styles.text}>
         <span className={styles.code}>{course.code}</span>
-        <span className={styles.name}>{course.name}</span>
+        <span className={styles.name}>{part ? part.name : course.name}</span>
       </span>
       {numbers && <Ratings numbers={numbers} />}
     </Link>

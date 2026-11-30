@@ -24,6 +24,9 @@ const NULLABLE = {
   course_vote_distribution: ["professor_id"],
   course_subject_stats: ["difficulty", "exam_level", "interest"],
   course_professor_stats: ["engagement", "understanding", "approachability"],
+  // The same rule per part of a course: null until the part has enough votes.
+  course_part_stats: ["difficulty", "exam_level", "interest"],
+  calendar_part_scores: ["score", "load", "teach"],
   // One list of two logs: each kind leaves the other's columns empty, and the admin, course
   // or professor of a line may have been removed since.
   admin_change_log: [
