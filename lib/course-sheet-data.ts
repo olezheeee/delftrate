@@ -1,7 +1,7 @@
 // Reads one course with its professors and averages, as the signed-in user. Uses the
 // Supabase server client, so the component that calls it must sit inside <Suspense>.
 import { ranksFromRows, type CourseRanks } from "./course-insights";
-import { buildCourseParts, type CoursePart, type PartRow, type PartStatsRow } from "./course-parts";
+import { buildCourseParts, isMissingTable, type CoursePart, type PartRow, type PartStatsRow } from "./course-parts";
 import { buildCourseSheet, type CourseSheet } from "./course-sheet";
 import type { OwnRating } from "./rating";
 import { detailsFromRows, type CourseVoteDetails } from "./vote-details";
@@ -66,7 +66,13 @@ export async function getCourseSheet(
   if (links.error) throw new Error(`The professors could not be read: ${links.error.message}`);
   if (subject.error) throw new Error(`The subject averages could not be read: ${subject.error.message}`);
   if (professors.error) throw new Error(`The professor averages could not be read: ${professors.error.message}`);
-  if (partRows.error) throw new Error(`The parts could not be read: ${partRows.error.message}`);
+  // A database without the parts migrations shows every course whole, instead of no course
+  // page at all.
+  let partList: PartRow[] = [];
+  if (partRows.error) {
+    if (!isMissingTable(partRows.error)) throw new Error(`The parts could not be read: ${partRows.error.message}`);
+    console.error("Course parts left out: the table is missing.", partRows.error.message);
+  } else partList = partRows.data as PartRow[];
 
   // The ranks are extra: when they cannot be read, the card is shown without the rank tiles
   // rather than not at all.
@@ -104,7 +110,7 @@ export async function getCourseSheet(
     ranks,
     details,
     // The sheet's professors are already without hidden ones, so a part never names one.
-    parts: buildCourseParts(partRows.data as PartRow[], partStatsRows, sheet.professors),
+    parts: buildCourseParts(partList, partStatsRows, sheet.professors),
   };
 }
 
@@ -133,7 +139,12 @@ export async function getOwnRating(courseId: string, userId: string): Promise<Ow
   ]);
   if (subject.error) throw new Error(`Your subject rating could not be read: ${subject.error.message}`);
   if (professors.error) throw new Error(`Your professor ratings could not be read: ${professors.error.message}`);
-  if (parts.error) throw new Error(`Your part ratings could not be read: ${parts.error.message}`);
+  // As on the sheet: without the parts table there are no part ratings to start from.
+  let partData: { part_id: string; difficulty: number; exam_level: number; interest: number }[] = [];
+  if (parts.error) {
+    if (!isMissingTable(parts.error)) throw new Error(`Your part ratings could not be read: ${parts.error.message}`);
+    console.error("Your part ratings left out: the table is missing.", parts.error.message);
+  } else partData = parts.data;
 
   return {
     subject: subject.data
@@ -144,7 +155,7 @@ export async function getOwnRating(courseId: string, userId: string): Promise<Ow
         }
       : null,
     parts: Object.fromEntries(
-      parts.data.map((row) => [
+      partData.map((row) => [
         row.part_id,
         {
           difficulty: Number(row.difficulty),

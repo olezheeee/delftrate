@@ -26,6 +26,14 @@ export type CoursePart = {
   load: number | null;
 };
 
+// Whether a failed read only means that the tables of the parts are not in this database
+// yet (their migrations are not applied): PostgREST answers PGRST205 for a table it does not
+// know, Postgres itself 42P01. The course page then shows the course without parts. Any
+// other failure is a real one and is not hidden this way.
+export function isMissingTable(error: { code?: string | null } | null | undefined): boolean {
+  return error?.code === "PGRST205" || error?.code === "42P01";
+}
+
 const present = (value: unknown) => value !== null && value !== undefined;
 
 export function buildCourseParts(

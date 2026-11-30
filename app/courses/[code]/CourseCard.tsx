@@ -929,7 +929,8 @@ export function CourseCard({
                     {pending ? "Saving…" : hasRating ? "Update rating" : "Post rating"}
                   </button>
                 </div>
-                {keptOut.length > 0 && <p className={`${styles.keptOut} ${styles.caption}`}>{keptOutNote}</p>}
+                {/* Any kept-out name, a lecturer's or a part's, gets the note. */}
+                {keptOutNames.length > 0 && <p className={`${styles.keptOut} ${styles.caption}`}>{keptOutNote}</p>}
               </form>
             </>
           )}

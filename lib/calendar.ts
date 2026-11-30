@@ -33,6 +33,25 @@ export function partScoreKey(code: string, part: string): string {
 // They come from the database function calendar_scores().
 export type CourseNumbers = { score: number | null; load: number | null; teach: number | null };
 
+// The numbers of a part's tile, and whether its load and score are those of the whole course.
+export type PartNumbers = CourseNumbers & { borrowed: boolean };
+
+// The numbers a part's tile shows. calendar_part_scores() counts only ratings of the part
+// itself, so a course that has just been split into parts would lose the numbers it had
+// from earlier student ratings and manual votes. So while a part has no load of its own,
+// its tile shows the load and score of the whole course, and its teaching value is the
+// part's own lecturer's when there is one, otherwise the course's. Once the part has its own
+// load, every number on the tile is its own.
+export function partNumbers(course: CourseNumbers | undefined, part: CourseNumbers | undefined): PartNumbers {
+  if (part && part.load !== null) return { ...part, borrowed: false };
+  return {
+    score: course?.score ?? null,
+    load: course?.load ?? null,
+    teach: part?.teach ?? course?.teach ?? null,
+    borrowed: !!course && (course.score !== null || course.load !== null),
+  };
+}
+
 // The colours of the numbers of a course. They stay inside the site's own colours: the
 // light blue of the accent for what is good for the student, white in the middle, and the
 // warm counterpart of that blue for what is not (cool to warm).
@@ -97,7 +116,7 @@ export type Placed<T> = { item: T; row: number; column: number; span: number; he
 // and AE1110-II belong to AE1110. The parts of one course are kept together the same way.
 // A course on its own, without parts, is a block of one tile.
 export type CalendarBlock = {
-  // The module code, or the course's own code for a course that stands alone.
+  // The module code for a block of several courses, otherwise the course's own code.
   code: string;
   // True when the block has more than one tile.
   isModule: boolean;
@@ -167,16 +186,21 @@ export function layoutCalendar(courses: CalendarCourse[]): CalendarLayout {
   for (const course of courses) {
     if (course.quarters.length === 0) continue;
     const code = moduleCode(course.code);
-    const tiles: CalendarTile[] = course.parts?.length
-      ? course.parts.map((part) => ({ course, part }))
-      : [{ course, part: null }];
+    // A single part is drawn as the whole course: the course data needs at least two parts,
+    // but the database does not, and one part over the course's quarters says nothing more.
+    const tiles: CalendarTile[] =
+      course.parts && course.parts.length > 1
+        ? course.parts.map((part) => ({ course, part }))
+        : [{ course, part: null }];
     groups.set(code, [...(groups.get(code) ?? []), ...tiles]);
   }
 
   const blocks = [...groups.entries()]
     .map(([moduleName, tiles]) => {
-      // A block of one tile keeps the course's own code.
-      const code = tiles.length > 1 ? moduleName : tiles[0].course.code;
+      // The module code only for a block of several courses (AE1110-I and AE1110-II).
+      // A block of one course keeps its own code, also when its parts make it several tiles.
+      const courseCount = new Set(tiles.map((tile) => tile.course.code)).size;
+      const code = courseCount > 1 ? moduleName : tiles[0].course.code;
       // `order` keeps the parts of a course in their own order when everything else is equal.
       const spans = tiles.map((tile, order) => ({
         tile,

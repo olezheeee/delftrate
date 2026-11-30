@@ -105,6 +105,11 @@ describe("rating choice with parts", () => {
     expect([...initialPartChoice(ids, ["p3", "p1", "x"])]).toEqual(["p1", "p3"]);
     expect([...initialPartChoice(ids)]).toEqual([]);
   });
+  it("chooses the only part of a course with one part", () => {
+    expect([...initialPartChoice(["p1"])]).toEqual(["p1"]);
+    expect([...initialPartChoice(["p1"], ["p1"])]).toEqual(["p1"]);
+    expect([...initialPartChoice([])]).toEqual([]);
+  });
   it("puts the keys of the chosen parts, in course order, before the lecturers", () => {
     expect(keysToRate(["a"], new Set(["a"]), parts("p3", "p1"))).toEqual([
       "part:p1:difficulty", "part:p1:exam_level", "part:p1:interest",

@@ -27,13 +27,43 @@ export function within<T>(work: Promise<T>, ms: number): Promise<T> {
  */
 export type CalendarScores = Record<string, CourseNumbers>;
 
-// The three numbers the calendar shows next to each course. They are public and the same
-// for everyone (the database function calendar_scores() decides what is handed out), so
-// they are cached and shared between visitors, like the course list.
+// The three numbers the calendar shows next to each course, and next to each part of a
+// course. They are public and the same for everyone (the database functions calendar_scores()
+// and calendar_part_scores() decide what is handed out), so both reads are cached and shared
+// between visitors, like the course list. They are cached apart, and this function is not
+// cached itself: a failed read of the parts must not be stored with the course numbers. A
+// read that fails throws, so nothing of it is cached. Both run at once, as the home page
+// waits for them only RATINGS_WAIT_MS.
 export async function getCalendarScores(): Promise<CalendarScores> {
+  const [courses, parts] = await Promise.all([
+    readCourseScores(),
+    // If the parts cannot be read (the migration is not applied yet, say), the courses keep
+    // their numbers and the parts are shown with those of their course, for this visit only.
+    readPartScores().catch((error: unknown) => {
+      console.error("The ratings of the course parts could not be read.", error);
+      return [];
+    }),
+  ]);
+  return withPartScores(courses, parts);
+}
+
+type PartScoreRow = { code: string; part: string } & CourseNumbers;
+
+// Adds the numbers of each part under partScoreKey(code, part), next to the course codes.
+export function withPartScores(courses: CalendarScores, parts: readonly PartScoreRow[]): CalendarScores {
+  const scores: CalendarScores = { ...courses };
+  for (const row of parts) {
+    scores[partScoreKey(row.code, row.part)] = { score: row.score, load: row.load, teach: row.teach };
+  }
+  return scores;
+}
+
+// Read again in the background once a minute old, and never shown older than five.
+const SCORES_LIFE = { stale: 300, revalidate: 60, expire: 300 };
+
+async function readCourseScores(): Promise<CalendarScores> {
   "use cache";
-  // Read again in the background once a minute old, and never shown older than five.
-  cacheLife({ stale: 300, revalidate: 60, expire: 300 });
+  cacheLife(SCORES_LIFE);
   cacheTag(SCORES_TAG);
 
   const { data, error, count } = await createPublicClient().rpc("calendar_scores", undefined, { count: "exact" });
@@ -43,21 +73,23 @@ export async function getCalendarScores(): Promise<CalendarScores> {
   if (count !== null && data.length < count) {
     throw new Error(`Only ${data.length} of ${count} rated courses were read: the API row limit was reached.`);
   }
-  const scores: CalendarScores = Object.fromEntries(
+  return Object.fromEntries(
     data.map((row) => [row.code, { score: row.score, load: row.load, teach: row.teach }]),
   );
+}
 
-  // The parts are read separately. If that fails (the migration is not applied yet, say),
-  // the courses keep their numbers and the parts are shown without any.
-  const parts = await createPublicClient().rpc("calendar_part_scores", undefined, { count: "exact" });
-  if (parts.error) {
-    console.error(`The ratings of the course parts could not be read: ${parts.error.message}`);
-  } else if (parts.count !== null && parts.data.length < parts.count) {
-    console.error(`Only ${parts.data.length} of ${parts.count} rated parts were read: the API row limit was reached.`);
-  } else {
-    for (const row of parts.data) {
-      scores[partScoreKey(row.code, row.part)] = { score: row.score, load: row.load, teach: row.teach };
-    }
+// The same life and tag as the courses' numbers: a posted rating changes both.
+async function readPartScores(): Promise<PartScoreRow[]> {
+  "use cache";
+  cacheLife(SCORES_LIFE);
+  cacheTag(SCORES_TAG);
+
+  const { data, error, count } = await createPublicClient().rpc("calendar_part_scores", undefined, {
+    count: "exact",
+  });
+  if (error) throw new Error(`The ratings of the course parts could not be read: ${error.message}`);
+  if (count !== null && data.length < count) {
+    throw new Error(`Only ${data.length} of ${count} rated parts were read: the API row limit was reached.`);
   }
-  return scores;
+  return data.map((row) => ({ code: row.code, part: row.part, score: row.score, load: row.load, teach: row.teach }));
 }

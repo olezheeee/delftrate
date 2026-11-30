@@ -7,6 +7,7 @@ import {
   teachColour,
   moduleCode,
   parseChoice,
+  partNumbers,
   partScoreKey,
   type CalendarCourse,
 } from "./calendar";
@@ -139,6 +140,31 @@ describe("the layout of the calendar", () => {
     ]);
   });
 
+  it("titles a block of one course's parts with the course's own code", () => {
+    const ae1110i: CalendarCourse = {
+      ...course("AE1110-I", [1]),
+      parts: [
+        { name: "General", quarter: 1 },
+        { name: "Aerodynamics", quarter: 1 },
+        { name: "Flight mechanics", quarter: 1 },
+      ],
+    };
+    const block = layoutCalendar([ae1110i]).blocks[0].item;
+    expect(block.code).toBe("AE1110-I");
+    // Still drawn as a block of several tiles.
+    expect(block.isModule).toBe(true);
+    expect(block.tiles).toHaveLength(3);
+  });
+
+  it("draws a course with a single part as the whole course", () => {
+    const one = { ...course("AE1110-I", [1, 2]), parts: [{ name: "General", quarter: 2 }] };
+    expect(shape([one])).toEqual(shape([course("AE1110-I", [1, 2])]));
+    const block = layoutCalendar([one]).blocks[0].item;
+    expect(block.isModule).toBe(false);
+    expect(block.tiles[0].item.part).toBeNull();
+    expect(block.tiles[0].span).toBe(2);
+  });
+
   it("treats a course with an empty list of parts like one without", () => {
     const empty = { ...course("AE9", [2, 3]), parts: [] };
     expect(shape([empty])).toEqual(shape([course("AE9", [2, 3])]));
@@ -213,6 +239,41 @@ describe("the colour of a subject's load", () => {
     expect(teachColour(8)).toBe(loadColour(5));
     expect(teachColour(10)).toBe(teachColour(9));
     expect(teachColour(0)).toBe(teachColour(4));
+  });
+});
+
+describe("the numbers of a part's tile", () => {
+  const course = { score: 5, load: 6, teach: 7 };
+
+  it("are the course's while the part has no load of its own", () => {
+    expect(partNumbers(course, undefined)).toEqual({ ...course, borrowed: true });
+    // The part's own lecturer counts, the load and score stay the course's.
+    expect(partNumbers(course, { score: null, load: null, teach: 9 })).toEqual({
+      score: 5,
+      load: 6,
+      teach: 9,
+      borrowed: true,
+    });
+  });
+
+  it("are all the part's own once it has a load", () => {
+    expect(partNumbers(course, { score: null, load: 4, teach: null })).toEqual({
+      score: null,
+      load: 4,
+      teach: null,
+      borrowed: false,
+    });
+    expect(partNumbers(undefined, { score: 3, load: 4, teach: 5 })).toEqual({ score: 3, load: 4, teach: 5, borrowed: false });
+  });
+
+  it("borrow nothing from a course without a load or score", () => {
+    expect(partNumbers(undefined, undefined)).toEqual({ score: null, load: null, teach: null, borrowed: false });
+    expect(partNumbers({ score: null, load: null, teach: 7 }, undefined)).toEqual({
+      score: null,
+      load: null,
+      teach: 7,
+      borrowed: false,
+    });
   });
 });
 

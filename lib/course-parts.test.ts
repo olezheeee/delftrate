@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCourseParts, type PartRow, type PartStatsRow } from "./course-parts";
+import { buildCourseParts, isMissingTable, type PartRow, type PartStatsRow } from "./course-parts";
 
 const profs = [
   { id: "a", name: "Anna" },
@@ -47,5 +47,19 @@ describe("buildCourseParts", () => {
   });
   it("counts no votes without a stats row", () => {
     expect(buildCourseParts([row("x", 1)], [], profs)[0]).toMatchObject({ votes: 0, averages: null, load: null });
+  });
+});
+
+describe("isMissingTable", () => {
+  it("is true only for a table that does not exist", () => {
+    expect(isMissingTable({ code: "PGRST205" })).toBe(true);
+    expect(isMissingTable({ code: "42P01" })).toBe(true);
+    // A refused read, a timeout or a missing function is a real failure.
+    expect(isMissingTable({ code: "42501" })).toBe(false);
+    expect(isMissingTable({ code: "PGRST202" })).toBe(false);
+    expect(isMissingTable({ code: "57014" })).toBe(false);
+    expect(isMissingTable({ code: "" })).toBe(false);
+    expect(isMissingTable({})).toBe(false);
+    expect(isMissingTable(null)).toBe(false);
   });
 });

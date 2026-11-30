@@ -15,11 +15,13 @@ import {
   loadColour,
   teachColour,
   parseChoice,
+  partNumbers,
   partScoreKey,
   type CalendarCourse,
   type CalendarPart,
   type Choice,
   type CourseNumbers,
+  type PartNumbers,
   type Placed,
 } from "@/lib/calendar";
 import styles from "./CourseCalendar.module.css";
@@ -56,12 +58,14 @@ function tenth(value: number): string {
 }
 
 // For a screen reader, which gets the numbers in the link's name instead of the circles.
-function ratingText(numbers: CourseNumbers): string {
+// A part that shows the numbers of its whole course says so.
+function ratingText(numbers: PartNumbers): string {
   const parts = CIRCLES.flatMap(({ kind, name }) => {
     const value = numbers[kind];
     return value === null ? [] : [`${name.toLowerCase()} ${tenth(value)}`];
   });
-  return parts.length > 0 ? `${parts.join(", ")} out of 10` : "not rated yet";
+  if (parts.length === 0) return "not rated yet";
+  return `${parts.join(", ")} out of 10${numbers.borrowed ? ", difficulty and subject load of the whole course" : ""}`;
 }
 
 // The choice an address names. An address that names no programme leaves it to what the
@@ -121,8 +125,12 @@ export function CourseCalendar({
     ? new Set(layout.blocks.flatMap((block) => block.item.tiles.map((t) => t.item.course.code))).size
     : 0;
 
-  const numbersOf = (code: string, part: CalendarPart | null = null): CourseNumbers | null =>
-    scores && (scores[part ? partScoreKey(code, part.name) : code] ?? NOT_RATED);
+  // A part shows its course's numbers until it has its own (see partNumbers).
+  const numbersOf = (code: string, part: CalendarPart | null = null): PartNumbers | null => {
+    if (!scores) return null;
+    if (!part) return { ...(scores[code] ?? NOT_RATED), borrowed: false };
+    return partNumbers(scores[code], scores[partScoreKey(code, part.name)]);
+  };
 
   return (
     <section className={styles.calendar} aria-label="Course schedule">
@@ -304,7 +312,7 @@ function CourseLink({
   // The part of the course this tile stands for, or null for the whole course.
   part: CalendarPart | null;
   // null when the ratings could not be loaded: the course is shown without circles.
-  numbers: CourseNumbers | null;
+  numbers: PartNumbers | null;
   signedIn: boolean;
   className: string;
   style: CSSProperties;
@@ -336,9 +344,9 @@ function CourseLink({
       {numbers && (
         // The overall score on top; under it the subject's load and the professor.
         <span className={styles.scores}>
-          <Overall score={numbers.score} />
+          <Overall score={numbers.score} whole={numbers.borrowed} />
           <span className={styles.pair}>
-            <Ring kind="load" value={numbers.load} />
+            <Ring kind="load" value={numbers.load} whole={numbers.borrowed} />
             <Ring kind="teach" value={numbers.teach} />
           </span>
         </span>
@@ -351,7 +359,8 @@ function CourseLink({
 // 10 is a course that is impossible to pass (the lowest it can be is 0, not 1). The number takes its own colour: the site's blue for an
 // easy course, white in between, a warm tone for a hard one (difficultyColour), so the
 // colour never says anything the number does not.
-function Overall({ score }: { score: number | null }) {
+// `whole`: a part's tile that shows the number of its whole course.
+function Overall({ score, whole = false }: { score: number | null; whole?: boolean }) {
   const text = score === null ? null : tenth(score);
   return (
     <span
@@ -360,7 +369,7 @@ function Overall({ score }: { score: number | null }) {
       title={
         text === null
           ? "Difficulty: too few votes so far"
-          : `Difficulty: ${text} out of 10. Higher is harder.`
+          : `Difficulty${whole ? " of the whole course" : ""}: ${text} out of 10. Higher is harder.`
       }
       style={score === null ? undefined : ({ "--tone": difficultyColour(score) } as CSSProperties)}
     >
@@ -373,10 +382,13 @@ function Overall({ score }: { score: number | null }) {
 // One circle: a ring filled as far as the number goes (out of 10), with the number inside.
 // Empty with a dash while there are too few votes. The number takes the colour of what it
 // says: blue for a light subject or a strong professor, warm for the opposite.
-function Ring({ kind, value }: { kind: "load" | "teach"; value: number | null }) {
+function Ring({ kind, value, whole = false }: { kind: "load" | "teach"; value: number | null; whole?: boolean }) {
   const name = CIRCLES.find((circle) => circle.kind === kind)!.name;
   const text = value === null ? null : tenth(value);
-  const title = text === null ? `${name}: too few votes so far` : `${name}: ${text} out of 10`;
+  const title =
+    text === null
+      ? `${name}: too few votes so far`
+      : `${name}${whole ? " of the whole course" : ""}: ${text} out of 10`;
   const colour = value === null ? null : kind === "load" ? loadColour(value) : teachColour(value);
   return (
     <span

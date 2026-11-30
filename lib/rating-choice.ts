@@ -19,11 +19,15 @@ export function partKey(partId: string, criterion: string): string {
 // The parts of a course in its order, and which of them the student rates.
 export type PartChoice = { ids: readonly string[]; chosen: ReadonlySet<string> };
 
-// Parts the student already rated start chosen, in course order. A course with parts has at least two,
-// so nothing is chosen for the student.
+// Parts the student already rated start chosen, in course order. Otherwise nothing is chosen
+// for the student, except on a course with exactly one part: the course data asks for at least
+// two, but the database allows one (an admin may remove the others), and one part leaves
+// nothing to choose, as with a single lecturer.
 export function initialPartChoice(partIds: readonly string[], rated: Iterable<string> = []): Set<string> {
   const ratedIds = new Set(rated);
-  return new Set(partIds.filter((id) => ratedIds.has(id)));
+  const already = partIds.filter((id) => ratedIds.has(id));
+  if (already.length > 0) return new Set(already);
+  return new Set(partIds.length === 1 ? partIds : []);
 }
 
 // The key under which a lecturer's value is kept. It stays when the lecturer is unticked.
