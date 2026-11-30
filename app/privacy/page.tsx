@@ -52,7 +52,7 @@ export default function PrivacyPage() {
         <p>
           On the site, your individual ratings are visible to you only. Other students cannot see
           them, and neither can admins. Others see only averages and how many votes each value
-          got, and only once a course or professor has at least 10 votes. The few team members
+          got, and only once a course or professor has at least 5 votes. The few team members
           who manage the database itself have technical access to everything in it, including
           individual ratings.
         </p>

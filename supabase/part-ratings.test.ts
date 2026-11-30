@@ -357,10 +357,16 @@ describe("course_part_stats", () => {
     expect(seen[1].difficulty).toBeNull();
   });
 
-  it("shows the averages at 10 votes", async () => {
-    for (const user of await users(10)) await ratePart(user, [partA], [[7, 8, 9]]);
+  it("hides the averages at 4 votes and shows them at 5", async () => {
+    for (const user of await users(4)) await ratePart(user, [partA], [[7, 8, 9]]);
+    const hidden = await stats(student);
+    expect(hidden[0]).toMatchObject({ votes: 4, enough_votes: false });
+    expect(hidden[0].difficulty).toBeNull();
+
+    const [fifth] = await users(1);
+    await ratePart(fifth, [partA], [[7, 8, 9]]);
     const found = await stats(student);
-    expect(found[0]).toMatchObject({ votes: 10, enough_votes: true });
+    expect(found[0]).toMatchObject({ votes: 5, enough_votes: true });
     expect(Number(found[0].difficulty)).toBe(7);
   });
 });
@@ -369,8 +375,8 @@ describe("calendar_part_scores", () => {
   const scores = (userId: string | null) => rows(userId, "select * from public.calendar_part_scores()");
 
   async function vote() {
-    // Ten students rate part A and Ada.
-    for (const user of await users(10)) await ratePart(user, [partA], [[7, 8, 9]], { prof: [6, 7, 8] });
+    // Five students rate part A and Ada.
+    for (const user of await users(5)) await ratePart(user, [partA], [[7, 8, 9]], { prof: [6, 7, 8] });
   }
 
   it("can be called signed out, and is empty without votes", async () => {
@@ -399,6 +405,47 @@ describe("calendar_part_scores", () => {
     expect(row.teach).toBeNull();
     expect(row.score).toBeNull();
     expect(row.load).toBeCloseTo(7.5, 9);
+  });
+});
+
+describe("calendar_without_professor", () => {
+  const found = (userId: string | null) => rows(userId, "select * from public.calendar_without_professor()");
+
+  it("names the courses and parts without a visible professor, also to signed-out visitors", async () => {
+    await db.query("insert into public.courses (code, name, programme_id, year) values ('CSE3', 'Nobody', 'CSE', 1)");
+    // CSE1 has Ada and Bob, its parts A and B one each and C none; CSE2 has Ada; AE1 has Ada
+    // and its part X none.
+    const expected = [
+      { code: "AE1", part: "X" },
+      { code: "CSE1", part: "C" },
+      { code: "CSE3", part: null },
+    ];
+    for (const user of [null, student, admin]) expect(await found(user)).toEqual(expected);
+  });
+
+  it("treats a hidden professor as no professor, for the course and for its parts", async () => {
+    await db.query("update public.professors set hidden = true where id = $1", [ada]);
+    // Bob still teaches CSE1 and its part B.
+    expect(await found(null)).toEqual([
+      { code: "AE1", part: null },
+      { code: "AE1", part: "X" },
+      { code: "CSE1", part: "A" },
+      { code: "CSE1", part: "C" },
+      { code: "CSE2", part: null },
+    ]);
+  });
+
+  it("can be called by signed-out visitors and hands out only codes and part names", async () => {
+    const fn = "public.calendar_without_professor()";
+    expect(await one<boolean>("select has_function_privilege('anon', $1, 'execute')", [fn])).toBe(true);
+    expect(await one<boolean>("select has_function_privilege('authenticated', $1, 'execute')", [fn])).toBe(true);
+    const open = await one<boolean>(
+      "select coalesce(bool_or(a.grantee = 0), false) from pg_proc p, aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a where p.oid = $1::regprocedure",
+      [fn],
+    );
+    expect(open).toBe(false);
+    const columns = (await db.query<Row>(`select * from ${fn} limit 0`)).fields.map((f) => f.name);
+    expect(columns).toEqual(["code", "part"]);
   });
 });
 

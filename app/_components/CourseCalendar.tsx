@@ -16,6 +16,7 @@ import {
   parseChoice,
   partNumbers,
   partScoreKey,
+  ratingText,
   type CalendarCourse,
   type CalendarPart,
   type Choice,
@@ -25,7 +26,7 @@ import {
 } from "@/lib/calendar";
 import styles from "./CourseCalendar.module.css";
 import { ElectivesDialog } from "./ElectivesDialog";
-import { CIRCLES, Ratings, ratingText } from "./CourseRatings";
+import { CIRCLES, Ratings } from "./CourseRatings";
 
 const QUARTERS = [1, 2, 3, 4];
 
@@ -227,7 +228,10 @@ export function CourseCalendar({
               {name}
             </span>
           ))}
-          <span>Blue: a light subject, a strong professor. A dash: too few votes so far.</span>
+          <span>
+            Blue: a light subject, a strong professor. A question mark: too few votes so far. A dash: no
+            professor listed.
+          </span>
         </p>
       ) : (
         <p className={styles.hint}>The ratings are not available right now. Try again in a moment.</p>

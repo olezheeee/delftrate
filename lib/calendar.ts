@@ -34,10 +34,66 @@ export function partScoreKey(code: string, part: string): string {
 // the overall difficulty (higher is harder), the subject's load, and the teaching score of
 // the course's default professor. Each is null until its block has enough votes; the score needs both blocks.
 // They come from the database function calendar_scores().
-export type CourseNumbers = { score: number | null; load: number | null; teach: number | null };
+// noProfessor: the course (or part) has no visible professor, so its teaching value and its
+// difficulty will never come, however many votes it gets (calendar_without_professor()).
+// The calendar shows a dash for those two instead of the "?" of too few votes so far.
+export type CourseNumbers = {
+  score: number | null;
+  load: number | null;
+  teach: number | null;
+  noProfessor?: boolean;
+};
 
 // The numbers of a part's tile, and whether its load and score are those of the whole course.
 export type PartNumbers = CourseNumbers & { borrowed: boolean };
+
+// One decimal, as on the course's own page. A full 10 is written without it: "10.0" does
+// not fit in a small circle.
+export function tenth(value: number): string {
+  const text = value.toFixed(1);
+  return text === "10.0" ? "10" : text;
+}
+
+// The names of the numbers in the text a screen reader gets, in the order of the circles.
+const RATING_NAMES = [
+  { kind: "score", name: "difficulty" },
+  { kind: "load", name: "subject load" },
+  { kind: "teach", name: "professor" },
+] as const satisfies readonly { kind: keyof CourseNumbers; name: string }[];
+
+// For a screen reader, which gets the numbers in the link's name instead of the circles.
+// A number that is not shown yet is said as "not enough votes yet", never as the "?" on screen.
+// A part that shows the numbers of its whole course says so, once, naming only the borrowed
+// numbers it shows (its difficulty and load: see partNumbers()). Without a professor the
+// difficulty and the professor are not waiting for votes, so they are said to be missing
+// for that reason instead (the dashes on screen).
+export function ratingText(numbers: CourseNumbers & { borrowed?: boolean }): string {
+  const noProfessor = numbers.noProfessor === true;
+  const known: string[] = [];
+  const missing: string[] = [];
+  const borrowed: string[] = [];
+  for (const { kind, name } of RATING_NAMES) {
+    if (noProfessor && kind !== "load") continue;
+    const value = numbers[kind];
+    if (value === null) {
+      missing.push(name);
+    } else {
+      known.push(`${name} ${tenth(value)}`);
+      if (numbers.borrowed && kind !== "teach") borrowed.push(name);
+    }
+  }
+  const text: string[] = [];
+  if (known.length > 0) text.push(`${known.join(", ")} out of 10`);
+  if (borrowed.length > 0) text.push(`${borrowed.join(" and ")} of the whole course`);
+  if (missing.length > 0) {
+    // With nothing else to say, "not enough votes yet" covers every number.
+    text.push(
+      known.length === 0 && !noProfessor ? "not enough votes yet" : `not enough votes yet for ${missing.join(" and ")}`,
+    );
+  }
+  if (noProfessor) text.push("no professor listed, so no difficulty");
+  return text.join(", ");
+}
 
 // The numbers a part's tile shows. calendar_part_scores() counts only ratings of the part
 // itself, so a course that has just been split into parts would lose the numbers it had
@@ -45,6 +101,9 @@ export type PartNumbers = CourseNumbers & { borrowed: boolean };
 // its tile shows the load and score of the whole course, and its teaching value is the
 // part's own lecturer's when there is one, otherwise the course's. Once the part has its own
 // load, every number on the tile is its own.
+// The tile has no professor to wait for when its teaching value can come from nowhere: from
+// the part's lecturers only once it has its own load, otherwise from neither the part's
+// lecturers nor the course's professors.
 export function partNumbers(course: CourseNumbers | undefined, part: CourseNumbers | undefined): PartNumbers {
   if (part && part.load !== null) return { ...part, borrowed: false };
   return {
@@ -52,6 +111,7 @@ export function partNumbers(course: CourseNumbers | undefined, part: CourseNumbe
     load: course?.load ?? null,
     teach: part?.teach ?? course?.teach ?? null,
     borrowed: !!course && (course.score !== null || course.load !== null),
+    ...(part?.noProfessor && course?.noProfessor ? { noProfessor: true } : {}),
   };
 }
 

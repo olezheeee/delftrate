@@ -6,8 +6,8 @@
 // behind it does not scroll while it is open.
 import Link from "next/link";
 import { useEffect, useId, useRef, type CSSProperties } from "react";
-import { courseHref, difficultyColour, type CalendarCourse, type CourseNumbers } from "@/lib/calendar";
-import { Ratings, ratingText } from "./CourseRatings";
+import { courseHref, difficultyColour, ratingText, type CalendarCourse, type CourseNumbers } from "@/lib/calendar";
+import { Ratings } from "./CourseRatings";
 import styles from "./ElectivesDialog.module.css";
 
 export function ElectivesDialog({
