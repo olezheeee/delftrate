@@ -22,9 +22,9 @@ it("says lecture time for a booklet counted from lectures", () => {
   expect(card(12)).toContain("with the lecture time and exam weight of each");
 });
 
-it("says course material for a booklet with no lectures counted", () => {
+it("says share of the material for a booklet with no lectures counted", () => {
   const html = card(0);
-  expect(html).toContain("with the course material and exam weight of each");
+  expect(html).toContain("with the share of the material and exam weight of each");
   expect(html).not.toContain("lecture time");
 });
 
@@ -43,7 +43,7 @@ it("shows a tile that is no link where a course has no exam booklet", () => {
   expect(html).toContain('href="/courses/X/booklet/knowledge"');
   expect(html).toContain("Booklet 2");
   expect(html).toContain("No exam booklet");
-  expect(html).toContain("No past papers were uploaded for this course.");
+  expect(html).toContain("No past papers were summarised for this course.");
   expect(html).not.toContain("/booklet/exams");
 });
 

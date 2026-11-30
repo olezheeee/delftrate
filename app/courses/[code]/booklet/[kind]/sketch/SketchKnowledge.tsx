@@ -24,7 +24,7 @@ const IMPORTANCE: Record<Importance, string> = {
 export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBooklet; exams: ExamBooklet | null }) {
   // With past papers a topic has a share of the exam points and a suggested number of
   // hours. Without them (a project) there is only the lecture time (or course material).
-  // A course with no exams.json (no past papers were uploaded) behaves as without past papers.
+  // A course with no exams.json (no past papers were summarised) behaves as without past papers.
   const counted = exams?.available === true;
   const word = materialWords(knowledge.basis.lectures);
   const statistics = topicStatistics(knowledge, exams).map((row) => ({
@@ -147,7 +147,7 @@ export function SketchKnowledge({ knowledge, exams }: { knowledge: KnowledgeBook
         ) : !exams ? (
           <p className={styles.note}>
             The circle shows each topic&apos;s share of the {word.share}. There is no exam booklet for this course
-            because no past papers were uploaded, so no exam points are counted and no study time is suggested: the
+            because no past papers were summarised, so no exam points are counted and no study time is suggested: the
             shares say how the {word.divided} divided, not where the hours of the course go.
           </p>
         ) : (

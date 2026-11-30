@@ -18,7 +18,7 @@ it("gives the knowledge booklet alone for a course with no exams.json", async ()
   expect(material.exams).toBeNull();
 });
 
-// Alone, the knowledge booklet would tell students that no past papers were uploaded.
+// Alone, the knowledge booklet would tell students that no past papers were summarised.
 it("gives neither booklet when exams.json is there but not valid", async () => {
   vi.doMock("@/content/resources/AE1110-I/exams.json", () => ({ default: { course: "AE1110-I" } }));
   vi.spyOn(console, "error").mockImplementation(() => {});

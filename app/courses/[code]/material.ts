@@ -6,6 +6,8 @@ export function materialWords(lectures: number) {
   return {
     // "12% of the lecture time", "Where the lecture time goes", the card's "with the lecture time".
     time: counted ? "lecture time" : "course material",
+    // The card's "with the lecture time of each": "lecture time", or "share of the material" where nothing is timed.
+    card: counted ? "lecture time" : "share of the material",
     // "its share of the lecture material".
     share: counted ? "lecture material" : "course material",
     // The legend beside the circle.

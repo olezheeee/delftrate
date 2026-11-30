@@ -62,7 +62,7 @@ export function Resources({
             <b>What to know</b>
             <small>
               {plural(booklets.knowledge.topics, "topic", "topics")}, with the{" "}
-              {materialWords(booklets.knowledge.lectures).time}
+              {materialWords(booklets.knowledge.lectures).card}
               {booklets.exams && booklets.exams.papers > 0 ? " and exam weight" : ""} of each
             </small>
           </Link>
@@ -81,7 +81,7 @@ export function Resources({
             <div className={`${styles.booklet} ${styles.missing}`}>
               <span className="mono">Booklet 2</span>
               <b>No exam booklet</b>
-              <small>No past papers were uploaded for this course.</small>
+              <small>No past papers were summarised for this course.</small>
             </div>
           )}
         </div>

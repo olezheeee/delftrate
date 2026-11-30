@@ -20,7 +20,7 @@ vi.mock("next/link", () => ({
 const ROOT = join(import.meta.dirname, "../../../../../../content/resources");
 // A page needs the knowledge booklet. A folder with exams.json but no knowledge.json is
 // refused by the test in content/resources, in words; here it is left out. A course with
-// only knowledge.json (no past papers were uploaded) is drawn without an exam booklet.
+// only knowledge.json (no past papers were summarised) is drawn without an exam booklet.
 const withKnowledge = readdirSync(ROOT).filter(
   (name) => statSync(join(ROOT, name)).isDirectory() && existsSync(join(ROOT, name, "knowledge.json")),
 );
@@ -132,7 +132,7 @@ describe("a course with no exam booklet", () => {
       expect(html).not.toContain("/booklet/exams");
       expect(html).not.toMatch(/The (exam|assessment) booklet/);
       expect(text(html)).toContain(
-        "There is no exam booklet for this course because no past papers were uploaded",
+        "There is no exam booklet for this course because no past papers were summarised",
       );
     });
   });
@@ -141,7 +141,7 @@ describe("a course with no exam booklet", () => {
     const { knowledge, exams } = other;
     const html = renderToStaticMarkup(<SketchKnowledge knowledge={knowledge} exams={exams} />);
     expect(html).toContain("/booklet/exams");
-    expect(text(html)).not.toContain("no past papers were uploaded");
+    expect(text(html)).not.toContain("no past papers were summarised");
   });
 });
 

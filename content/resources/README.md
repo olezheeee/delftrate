@@ -25,6 +25,8 @@ Engineering bachelor: the AE student Drive (a public
 and the [Treasure cave](https://aerotreasurecave.thinkific.com/). Neither is an official
 TU Delft source, and we say so wherever we show them. The same rules below hold: links
 only, books by title only (and no solution manuals of textbooks), booklets in our own words.
+The Treasure cave keeps its files on Thinkific's file host, so its links start with
+`https://import.cdn.thinkific.com/`. These are the cave's own links, as its pages give them.
 
 ## Rules (keep these when you add or change a file)
 
@@ -54,7 +56,7 @@ only, books by title only (and no solution manuals of textbooks), booklets in ou
   that only meet get a space between them: `w[v[i] ]` and `[ [1, 2], [3, 4] ]`.
 - **A course whose archive holds no past papers** and whose assessment the sources do not
   describe has no `exams.json`, only `knowledge.json`. The page says there is no exam
-  booklet because no past papers were uploaded. `exams.json` without `knowledge.json` is an
+  booklet because no past papers were summarised. `exams.json` without `knowledge.json` is an
   error.
 - Where both booklets exist they carry the same `title`, and the exam booklet weighs the
   topics of the knowledge booklet (or `Other`).

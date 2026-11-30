@@ -32,7 +32,13 @@ async function Booklet({ params }: { params: PageProps<"/courses/[code]/booklet/
   await requireUser();
   if (kind !== "knowledge" && kind !== "exams") notFound();
 
-  const code = decodeURIComponent(rawCode);
+  // A broken escape in the address (such as %E0%A4%A) is a course that does not exist.
+  let code: string;
+  try {
+    code = decodeURIComponent(rawCode);
+  } catch {
+    notFound();
+  }
   const [exists, { knowledge, exams }] = await Promise.all([courseExists(code), getCourseMaterial(code)]);
   // A booklet belongs to a course of the site: without the course, its link back leads
   // nowhere. The exam booklet needs the knowledge booklet (it gives a topic its number and
