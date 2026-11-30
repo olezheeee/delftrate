@@ -315,9 +315,27 @@ Production is the live site students use. It is three services and a domain: a S
 
 The region goes into the privacy statement. `app/privacy/page.tsx` still has a placeholder for it (`PLACEHOLDERS.region`). Once production exists, fill it in as "EU, Frankfurt (Germany)", through a pull request.
 
+### Plan and backups
+
+Oleg decides between the free plans and the paid ones. These are the facts this guide relies on, from the vendors' own pages, checked on 30 November 2026. Prices change: look at the pricing pages again on the day you decide.
+
+| | Free | Paid |
+|---|---|---|
+| Supabase, price | Free plan, $0 | Pro, from $25 a month ([pricing](https://supabase.com/pricing)). The plan belongs to the organization, not to one project: every project in a Pro organization is on Pro ([billing](https://supabase.com/docs/guides/platform/billing-on-supabase)). Each project also pays for its compute, about $10 a month for the smallest size, and the plan includes $10 of compute credit ([compute](https://supabase.com/docs/guides/platform/manage-your-usage/compute)). So production and development together in one Pro organization come to about $35 a month; production alone in its own Pro organization to about $25 |
+| Supabase, pausing | A project with too little database activity over 7 days is paused; the owner gets an email about a week before. Visits to the site count as activity. A paused project is offline until someone presses **Resume project** in the dashboard ([project pausing](https://supabase.com/docs/guides/platform/project-pausing)). In a quiet holiday week, the site could go down | never paused for inactivity |
+| Supabase, backups | no automatic backups; Supabase recommends exporting the data yourself ([backups](https://supabase.com/docs/guides/platform/backups)) | daily backups, the last 7 days can be restored. Restoring to any moment (point-in-time recovery) is an add-on, $100 a month per 7 days kept ([pricing](https://supabase.com/pricing)) |
+| Supabase, size | 500 MB database, 50,000 monthly active users, 5 GB egress; at most 2 active free projects, so development and production would use both ([pricing](https://supabase.com/pricing)) | 8 GB disk, 100,000 monthly active users, 250 GB egress included, more is paid per use ([pricing](https://supabase.com/pricing)) |
+| Vercel, price | Hobby, $0 | Pro, $20 a month per developer seat ([Hobby plan](https://vercel.com/docs/plans/hobby)) |
+| Vercel, who may use it | only "for your personal or non-commercial use" ([terms, section 4](https://vercel.com/legal/terms)). Whether DelftRate counts as non-commercial is Oleg's call | commercial use allowed |
+| Vercel, team | no team collaboration features, so the project lives in one lead's account; cannot connect to a repository owned by a GitHub organization ([limits](https://vercel.com/docs/limits)) | team members, organization repositories |
+| Vercel, usage per month | 100 GB Fast Data Transfer, 1,000,000 function invocations, 4 hours of Active CPU, 100 deployments a day. Above a limit, the feature usually stops until 30 days have passed ([Hobby plan](https://vercel.com/docs/plans/hobby)) | 1 TB Fast Data Transfer included, the rest paid per use ([pricing](https://vercel.com/pricing)) |
+| Vercel, rollback | only to the deployment directly before ([Instant Rollback](https://vercel.com/docs/instant-rollback)) | to any earlier production deployment |
+
+Not verified: how long a paused free Supabase project can still be resumed (Supabase's own pages disagree), and whether hosted Supabase lets you download any backup on the free plan. Check both on Supabase's pages before relying on them.
+
 ### 1. The production Supabase project
 
-1. In the Supabase dashboard, press **New project**, in the same organization as development. Name it `delftrate-prod` and choose the region **Central EU (Frankfurt)** (eu-central-1). Choose a strong database password and keep it in the team's password manager (or with Oleg): every push needs it. Oleg decides between the free plan and Pro; he has the facts in pull request #41.
+1. In the Supabase dashboard, press **New project**, in the organization Oleg chose: the same organization as development on the free plan, or the one he chose for Pro (see "Plan and backups" above: the plan belongs to the organization). Name it `delftrate-prod` and choose the region **Central EU (Frankfurt)** (eu-central-1). Choose a strong database password and keep it in the team's password manager (or with Oleg): every push needs it.
 2. Note the project ref: the first part of the project URL, as in "The database".
 3. Do not link the folder to it. `npx supabase link` stores one project in `supabase/.temp` (not in Git), and `npm run db:push`, `npm run db:import` and `npm run db:types` all use that linked project (`--remote` with no value). The folder stays linked to development. Every Supabase CLI command (version 3.4.0) that reads or writes a database takes `--remote=<ref>` to name a project for that one command only, without changing the link. So production commands always carry `--remote=<production-ref>` and never go through the npm scripts.
 
@@ -327,13 +345,27 @@ The region goes into the privacy statement. `app/privacy/page.tsx` still has a p
    npx supabase link --project-ref kajuxdduoupzsfusydly
    ```
 
-4. Apply every migration. First a dry run that only lists the files:
+4. Apply every migration. `supabase db push` sends whatever files are in `supabase/migrations` on your computer, so it must run from `main` as it is on GitHub, never from a `task/...` branch or `develop`. Production gets what has been released, and nothing else:
+
+   ```
+   git checkout main
+   git pull
+   git status --short
+   ```
+
+   `git status --short` must print nothing; a stray file there (even one Git does not track yet) would be sent too. Then list the migration files of `main`:
+
+   ```
+   git ls-tree --name-only HEAD supabase/migrations/
+   ```
+
+   Then a dry run that only lists the files it would apply:
 
    ```
    npx supabase db push --remote=<production-ref> --dry-run
    ```
 
-   The list must include `20261126000001_forget_password_on_confirmation.sql` and end with the newest file in `supabase/migrations`. Then run it for real. It asks for confirmation and for the production database password.
+   On a new project the two lists must be exactly the same files, no more and no fewer, and include `20261126000001_forget_password_on_confirmation.sql`. If they differ, stop and ask Oleg. Then run it for real. It asks for confirmation and for the production database password.
 
    ```
    npx supabase db push --remote=<production-ref>
@@ -342,7 +374,7 @@ The region goes into the privacy statement. `app/privacy/page.tsx` still has a p
    Never add `--include-seed`.
 5. Check in the Table Editor as in "The database", step 4. Also check that `courses` is empty.
 
-**No example data on production.** The example courses on development (CSE1001, CSE1002, CSE2001, CSE2002 and AE2001, with fictional professors and votes) come from `supabase/seed.sql`. They reach a database only through `--include-seed` on `db push`, or through `supabase db reset`, which loads the seed (it is switched on in `supabase/config.jsonc`). The migrations themselves add no courses, only the programme names. So on production: never `--include-seed`, never `db reset`. If example courses ever show up on production, stop and tell Oleg. Do not delete them by hand: deleting a course deletes its ratings.
+**No example data on production.** Development has example data: fictional courses, professors and votes from `supabase/seed.sql` (the file lists them). They reach a database only through `--include-seed` on `db push`, or through `supabase db reset`, which loads the seed (it is switched on in `supabase/config.jsonc`). The migrations themselves add no courses, only the programme names. So on production: never `--include-seed`, never `db reset`. If example courses ever show up on production, stop and tell Oleg. Do not delete them by hand: deleting a course deletes its ratings.
 
 6. Import the courses with the production command from "Importing the courses":
 
@@ -356,19 +388,23 @@ The region goes into the privacy statement. `app/privacy/page.tsx` still has a p
 
 ### 2. Sign-in and email on production
 
-Every row of the table in "Sign-in and email settings" applies to production too. Go through it again on the production project. These rows differ or are added:
+Do this subsection in this order: the settings, then the registration check, then CAPTCHA protection last. The check below calls Supabase directly, without a bot-check token, and Supabase refuses such calls once CAPTCHA protection is on. The site itself is not affected by the order: it checks Turnstile on its own server.
 
-| Where | Setting | Value |
-|---|---|---|
-| Emails, SMTP Settings | Sender email | an address on `<your-domain>`, for example `noreply@<your-domain>`, once the domain is verified in Resend (#39). Not `onboarding@resend.dev` |
-| URL Configuration | Site URL | `https://<your-domain>` |
-| URL Configuration | Redirect URLs | `https://<your-domain>/**` |
-| Sign In / Providers | Phone, Anonymous sign-ins and every provider other than Email | off |
-| Sign In / Providers | Allow new users to sign up | on |
+1. Every row of the table in "Sign-in and email settings" applies to production too, except the three **Attack Protection** rows, which come in step 4. Go through it again on the production project. Email OTP length is 8 there, as on development. These rows differ or are added:
 
-Our emails carry a code, not a link, so the site URL is in no email today. Set it anyway, so Supabase never builds a link to localhost.
+   | Where | Setting | Value |
+   |---|---|---|
+   | Emails, SMTP Settings | Sender email | an address on `<your-domain>`, for example `noreply@<your-domain>`, once the domain is verified in Resend (#39). Not `onboarding@resend.dev` |
+   | Rate Limits | Emails sent per hour | higher than development, for launch (decided in #38). Every new student needs at least one email, so it must cover the busiest hour; Oleg sets the number |
+   | URL Configuration | Site URL | `https://<your-domain>` |
+   | URL Configuration | Redirect URLs | `https://<your-domain>/**` |
+   | Sign In / Providers | Phone, Anonymous sign-ins and every provider other than Email | off |
+   | Sign In / Providers | Allow new users to sign up | on |
 
-Rate limits: do the check from "Sign-in and email settings" on production, before launch.
+   Our emails carry a code, not a link, so the site URL is in no email today. Set it anyway, so Supabase never builds a link to localhost.
+2. Make the Management API call from "Sign-in and email settings" (`security_sb_forwarded_for_enabled`) once for production, with the production ref as `PROJECTREF`. Without it, Supabase counts every student as one address, so the whole site shares one set of limits (30 per 5 minutes). `CLIENT_IP_HEADER` in Vercel (subsection 3) is the other half of this.
+3. Do the registration check below. It needs working email, so steps 3 and 4 may have to wait until the domain is verified in Resend (subsection 4 and #39). Do them before launch either way.
+4. Switch on CAPTCHA protection: the three **Attack Protection** rows of "Sign-in and email settings". The captcha secret is the secret key of the production Turnstile widget, the same value as `TURNSTILE_SECRET_KEY` in Vercel's Production environment (subsection 3), never Cloudflare's test secret. Do this before the site's address is shared with anyone.
 
 **Check that the registration migration is on production.** Registration has two steps. Step 1 makes an unconfirmed account with a random password nobody knows. Step 2 confirms the address with the code and only then saves the real password (see `app/(auth)/actions.ts`). The migration `forget_password_on_confirmation` makes the database forget the old password at the moment of confirmation, so a request that stops between the two leaves an account nobody can log in to by password. Both calls run inside one request on the server, so you cannot stop between them on the site. The migration tests (`supabase/database.test.ts`) prove the behaviour. On production, check it once, in two parts.
 
@@ -380,7 +416,7 @@ select tgname from pg_trigger where tgname = 'forget_password_on_confirmation';
 
 It must return one row. If it returns none, the migration is missing: go back to step 4 of subsection 1.
 
-Then the interrupted registration itself. This plays a stranger who makes an account with a password of their own, and an owner who only enters the code. You need a student address that has no account yet and whose mail you can read, and email must work (#39). Run these in Git Bash or the Mac Terminal (not cmd), with the production ref and publishable key filled in.
+Then the interrupted registration itself. This plays a stranger who makes an account with a password of their own, and an owner who only enters the code. You need a student address that has no account yet and whose mail you can read, and email must work (#39). CAPTCHA protection must still be off (step 4 above comes after this); with it on, steps 1 and 3 are refused with a captcha error. If you repeat the check later, switch CAPTCHA protection off only for these few minutes and on again straight after. Run these in Git Bash or the Mac Terminal (not cmd), with the production ref and publishable key filled in.
 
 1. Make an unconfirmed account with a password you know:
 
@@ -388,10 +424,10 @@ Then the interrupted registration itself. This plays a stranger who makes an acc
    curl -s https://<production-ref>.supabase.co/auth/v1/signup -H "apikey: <publishable-key>" -H "Content-Type: application/json" -d '{"email":"name@student.tudelft.nl","password":"Known-password-1"}'
    ```
 
-2. Confirm it with the six-digit code from the email, and do nothing else:
+2. Confirm it with the eight-digit code from the email, in a separate request, and do nothing else:
 
    ```
-   curl -s https://<production-ref>.supabase.co/auth/v1/verify -H "apikey: <publishable-key>" -H "Content-Type: application/json" -d '{"type":"signup","email":"name@student.tudelft.nl","token":"123456"}'
+   curl -s https://<production-ref>.supabase.co/auth/v1/verify -H "apikey: <publishable-key>" -H "Content-Type: application/json" -d '{"type":"signup","email":"name@student.tudelft.nl","token":"12345678"}'
    ```
 
 3. Try to log in with the known password. It must fail with `invalid_credentials`:
@@ -409,11 +445,11 @@ Then the interrupted registration itself. This plays a stranger who makes an acc
 
 5. Clean up: in Authentication, Users, delete the test account. (The owner of a real account in this state gets in with "Forgot your password?".)
 
-If step 3 logs in, stop: the migration is not working on production, and the site must not launch. Tell Oleg.
+If step 3 logs in, stop: the migration is not working on production, and the site must not launch. Tell Oleg. Otherwise go on with step 4 at the top of this subsection: switch on CAPTCHA protection.
 
 ### 3. Hosting on Vercel
 
-1. Sign in to Vercel with the GitHub account that owns the repository (olezheeee). Press **Add New**, **Project**, and import `olezheeee/delftrate`. On the free Hobby plan the repository must stay under a personal GitHub account: Hobby cannot deploy a private repository of a GitHub organization. Hobby is for personal, non-commercial use and has no team members, so the Vercel project lives in one lead's account; whether that is enough is part of Oleg's plan decision (#41).
+1. Sign in to Vercel with the GitHub account that owns the repository (olezheeee). Press **Add New**, **Project**, and import `olezheeee/delftrate`. On the free Hobby plan the repository must stay under a personal GitHub account: Hobby cannot deploy a private repository of a GitHub organization. Hobby is for personal, non-commercial use and has no team members, so the Vercel project lives in one lead's account; whether that is enough is part of Oleg's plan decision (see "Plan and backups").
 2. Settings:
 
    | Setting | Value |
@@ -425,15 +461,23 @@ If step 3 logs in, stop: the migration is not working on production, and the sit
    | Production Branch (Settings, Environments, Production, Branch Tracking) | `main` |
 
    Vercel picks `main` by default when it exists, but check it, because our default branch on GitHub is `develop`.
-3. Environment variables. The app reads exactly two, both in `lib/supabase/env.ts` and listed in `.env.example`:
+3. Environment variables (Settings, Environment Variables). The app reads six, all listed in `.env.example`; where each comes from is in "Keys for the site" (under "Sign-in and email settings"). A name that starts with `NEXT_PUBLIC_` is put into the code that every browser downloads, so only public values may have that prefix. The two secrets have no prefix: they stay on Vercel's servers. When you add them, choose the type **Secret**, so they cannot be read back after saving ([environment variables](https://vercel.com/docs/environment-variables), checked 30 November 2026). Never give a secret a `NEXT_PUBLIC_` name, and never put one in the repository, a pull request or a chat.
 
-   | Name | What it is | Secret? | Production value | Preview value |
-   |---|---|---|---|---|
-   | `NEXT_PUBLIC_SUPABASE_URL` | the project URL, `https://<ref>.supabase.co` | no, it is sent to every browser | the production project URL | the development project URL (`https://kajuxdduoupzsfusydly.supabase.co`) |
-   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | the publishable key (Project Settings, API Keys) | no: it is public by design and sent to every browser; the access rules in the database protect the data | the production key | the development key |
+   | Name | Public or secret | Production value | Preview value |
+   |---|---|---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | public | the production project URL, `https://<production-ref>.supabase.co` | the development project URL (`https://kajuxdduoupzsfusydly.supabase.co`) |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | public by design; the access rules in the database protect the data | the production publishable key | the development publishable key |
+   | `SUPABASE_SECRET_KEY` | **secret**, server only. It opens the whole project | the production secret key (`sb_secret_...`, Project Settings, API Keys) | the development secret key |
+   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | public | the site key of the production Turnstile widget, whose hostname list holds `<your-domain>` | Cloudflare's test site key from `.env.example` |
+   | `TURNSTILE_SECRET_KEY` | **secret**, server only | the secret key of the same production widget | Cloudflare's test secret from `.env.example` |
+   | `CLIENT_IP_HEADER` | not secret | `x-real-ip` | `x-real-ip` |
 
-   There are no other variables. The app has no service role key (secret key) and must never get one in Vercel: anything named `NEXT_PUBLIC_` is put into the browser code. The Resend API key lives only in the Supabase dashboard (SMTP settings), not in Vercel. `NEXT_PUBLIC_` values are written into the build, so after changing one, redeploy (Deployments, the three dots, **Redeploy**).
-4. Previews never use the production database. Vercel builds every pushed branch as a preview. Give the Preview environment the development values only, and the Production environment the production values only; do not tick both environments for one value. Keep Vercel's Deployment Protection (Vercel Authentication) on for previews, so only team members open them. A preview is for looking at a change: it registers and rates against development.
+   Previews get Cloudflare's test keys because a Turnstile widget only loads on the hostnames listed for it, and preview addresses change with every branch; Cloudflare's test keys work on any address ([Turnstile testing](https://developers.cloudflare.com/turnstile/troubleshooting/testing/), [hostname management](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/), checked 30 November 2026). The bot check on previews then always passes, which is acceptable only because previews use development and are behind Vercel Authentication (step 4). Production must never get the test keys.
+
+   `CLIENT_IP_HEADER` must name a header the hosting sets itself to the visitor's one address; never `x-forwarded-for` or any other header a visitor could send. On Vercel `x-real-ip` holds the visitor's address and Vercel overwrites it, so a visitor cannot choose it ([request headers](https://vercel.com/docs/headers/request-headers), checked 30 November 2026).
+
+   The Resend API key lives only in the Supabase dashboard (SMTP settings), not in Vercel. A changed variable only reaches new deployments, and `NEXT_PUBLIC_` values are written into the build, so after changing any variable, redeploy (Deployments, the three dots, **Redeploy**).
+4. Previews never use the production database or production's secrets. Vercel builds every pushed branch as a preview. Give the Preview environment the development values only, and the Production environment the production values only; do not tick both environments for one value (`CLIENT_IP_HEADER` is the only one that is the same; add it to each). Keep Vercel's Deployment Protection (Vercel Authentication) on for previews, so only team members open them. A preview is for looking at a change: it registers and rates against development.
 5. Search engines. `next.config.ts` sends `X-Robots-Tag: noindex, nofollow` on every page, and `app/robots.ts` allows crawling on purpose, so crawlers can see that header. The comment in `next.config.ts` says this is deliberate: rating pages name professors. So launch day changes nothing here, and the site stays out of search results.
 
    If the leads decide that pages may be indexed (Oleg decides, with the privacy statement in mind), that is a code change through a pull request: remove the `headers()` entry with `X-Robots-Tag` from `next.config.ts`, or limit it (for example keep it on course pages and drop it on the home page). `app/robots.ts` already allows crawling and needs no change. After such a release, check with the command below; no line means the page can be indexed.
@@ -454,18 +498,30 @@ The same domain sends the email through Resend. Those records (SPF, DKIM and DMA
 ### 5. Deploying a release
 
 - A release is a pull request from `develop` into `main`, opened by a lead. Oleg reviews it with `/code-review` on Fable 5.2 (see CONTRIBUTING.md, "The cycle", step 6). After that, any lead merges. Vercel builds `main` and puts it live within a few minutes. Nobody deploys by hand.
-- Migrations first. Before merging a release that contains new migration files, push them to production. Run the dry run and check that the list is exactly the new files of the release:
+- Migrations first. Before merging a release that contains new migration files, push them to production, from the commit being released: the head of the release pull request, which is `develop`. Never from a `task/...` branch. `supabase db push` sends whatever is in `supabase/migrations` on your computer.
 
   ```
+  git checkout develop
+  git pull
+  git status --short
+  git rev-parse HEAD
+  gh pr view <release-pr-number> --json headRefOid -q .headRefOid
+  ```
+
+  `git status --short` must print nothing, and the last two lines must show the same commit. If they differ, someone pushed to `develop` after the review: stop and ask Oleg. Then list the new migration files of the release, and do the dry run:
+
+  ```
+  git fetch origin
+  git diff --name-only --diff-filter=A origin/main HEAD -- supabase/migrations/
   npx supabase db push --remote=<production-ref> --dry-run
   ```
 
-  Then run it without `--dry-run`. Only then merge. The new code expects the new schema ("Importing the courses" says the same: migrations before the code that uses them). A migration must therefore also keep the old code working until the merge; ask Oleg if one cannot.
+  The dry run must list exactly the new files of the release: the same files as the `git diff` line, no more and no fewer. Anything else, stop and ask Oleg. Then run it without `--dry-run`. Only then merge. The new code expects the new schema ("Importing the courses" says the same: migrations before the code that uses them). A migration must therefore also keep the old code working until the merge; ask Oleg if one cannot.
 - If the release changes `data/courses`, run the production import after the migrations.
 - After the deploy, open the site, log in and open a course page.
 - Rolling back a bad deploy: in Vercel, open the project overview, Production Deployment, and press **Instant Rollback**. It switches the domain back to the previous production deployment in seconds. On the free Hobby plan only the deployment directly before can be restored; Pro can pick any earlier production deployment. After a rollback Vercel stops putting new `main` deployments live by itself. When the fix is merged, press **Manage** on the production deployment tile and promote the new deployment, which turns automatic deploys back on. The fix itself goes the normal way: a `task/...` pull request into `develop`, then a release. Never commit to `main`.
 - A rollback does not undo migrations: the database keeps the new schema. If a migration was wrong, the fix is a new migration (never edit one that is merged), with the `fable-review` label. That is why migrations must keep the previous code working.
-- Restoring data depends on the plan (the facts are in pull request #41). On Pro, Database, Backups lists the daily backups of the last 7 days to restore from. The free plan makes no backups: there is only what the team saved itself, for example with `npx supabase db dump --remote=<production-ref> --data-only -f <file>`. Ask Oleg before restoring: it replaces everything written since.
+- Restoring data depends on the plan (see "Plan and backups"). On Pro, Database, Backups lists the daily backups of the last 7 days to restore from. The free plan makes no backups: there is only what the team saved itself, for example with `npx supabase db dump --remote=<production-ref> --data-only -f <file>`. Ask Oleg before restoring: it replaces everything written since.
 
 ### 6. Once a year, before 30 August 2027
 
