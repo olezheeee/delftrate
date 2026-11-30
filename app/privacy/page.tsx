@@ -12,17 +12,10 @@ const SUPABASE_REGION = "Frankfurt, Germany (European Union).";
 // The region where Resend processes the data.
 const RESEND_REGION = "Ireland (European Union).";
 
-// PLACEHOLDERS: the text below is not known yet and must be replaced before launch. It is shown
-// in the page on purpose, so nobody can miss it.
-const PLACEHOLDERS = {
-  contact: "[PLACEHOLDER: contact address]",
-};
+// Where people send questions and requests about their data.
+const CONTACT_EMAIL = "o.fishman@student.tudelft.nl";
 
 const LAST_UPDATED = "30 November 2026";
-
-function Placeholder({ children }: { children: string }) {
-  return <span className={styles.placeholder}>{children}</span>;
-}
 
 // Static page: it reads no data and needs no sign-in.
 export default function PrivacyPage() {
@@ -124,7 +117,7 @@ export default function PrivacyPage() {
         <h2>Your rights and contact</h2>
         <p>
           You can ask what we store about you, and ask us to correct or delete it. Contact:{" "}
-          <Placeholder>{PLACEHOLDERS.contact}</Placeholder>
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
         </p>
       </main>
       <SiteFooter />
