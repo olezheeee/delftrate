@@ -8,9 +8,10 @@ import { requireProfile } from "@/lib/auth/session";
 import { withStartProfessor } from "@/lib/course-sheet";
 import { getCourseSheet, getOwnRating } from "@/lib/course-sheet-data";
 import { ratingLock } from "@/lib/rating";
-import { papersNoun } from "@/lib/resources";
+import { papersNoun, type ExamBooklet, type KnowledgeBooklet } from "@/lib/resources";
 import { getCourseMaterial } from "@/lib/resources-data";
 import { CourseCard } from "./CourseCard";
+import type { BookletPair } from "./Resources";
 import { GlassPhoto } from "@/app/_components/GlassPhoto";
 import { SiteFooter } from "@/app/_components/SiteFooter";
 import styles from "./CourseCard.module.css";
@@ -89,15 +90,17 @@ async function Course({
       lock={lock}
       resources={material.resources}
       booklets={{
-        knowledge: material.knowledge && {
-          topics: material.knowledge.topics.length,
-          lectures: material.knowledge.basis.lectures,
-        },
-        exams: material.exams && {
-          papers: material.exams.basis.papers.length,
-          noun: papersNoun(material.exams),
-        },
+        ...summarise(material),
+        parts: material.parts.map((part) => ({ slug: part.slug, name: part.name, ...summarise(part) })),
       }}
     />
   );
+}
+
+// What the card needs to know about one pair of booklets.
+function summarise({ knowledge, exams }: { knowledge: KnowledgeBooklet | null; exams: ExamBooklet | null }): BookletPair {
+  return {
+    knowledge: knowledge && { topics: knowledge.topics.length, lectures: knowledge.basis.lectures },
+    exams: exams && { papers: exams.basis.papers.length, noun: papersNoun(exams) },
+  };
 }

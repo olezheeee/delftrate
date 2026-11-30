@@ -763,7 +763,7 @@ export function CourseCard({
                     <h3 className={`${styles.partName} ${styles.body2}`}>{part.name}</h3>
                     <p className={`${styles.partMeta} ${styles.caption}`}>
                       Q{part.quarter}
-                      {part.lecturers.length > 0 && ` · ${part.lecturers.map((l) => l.name).join(", ")}`}
+                      {part.lecturers.length > 0 && !part.everyLecturer && ` · ${part.lecturers.map((l) => l.name).join(", ")}`}
                     </p>
                   </div>
                   {part.load !== null && (

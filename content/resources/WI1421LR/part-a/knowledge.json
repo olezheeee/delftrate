@@ -1,0 +1,288 @@
+{
+  "course": "WI1421LR",
+  "title": "Calculus I, Part A",
+  "ects": 3,
+  "summary": "Calculus I Part A for aerospace engineering, the first of two parts that are examined separately. It covers vectors, complex numbers, inverse trigonometric and hyperbolic functions, implicit differentiation, limits and linearisation, substitution and integration by parts, improper integrals and first-order differential equations. The exam is nine multiple-choice questions without a calculator. The sources hold past papers, not lectures, so how the part is taught is not known.",
+  "basis": {
+    "lectures": 0,
+    "description": "Made from the Part A content summary and exam guide, not from lectures. Time shares count the 135 questions of 15 papers (2012 to 2020); no points are printed, so every question counts equally. The course is 6 EC in two parts; 3 EC per part is our assumption of an equal split.",
+    "caveat": "The papers run from 2012 to the January 2020 practice exam and nothing later was in the folder. No slides, reader or book chapters were in it, so topics taught but never examined are missing. The equal split of the 6 EC over the two parts is not stated in the sources."
+  },
+  "topics": [
+    {
+      "name": "Vectors: dot, cross and triple product",
+      "lectures": [
+        "Stewart sections 12.3 and 12.4: dot and cross product"
+      ],
+      "timeShare": 11,
+      "importance": "essential",
+      "know": [
+        "Dot product: a scalar, [[a · b = a_1 b_1 + a_2 b_2 + a_3 b_3 = |a| |b| cos(θ)]]; its sign says acute, perpendicular or obtuse",
+        "Cross product: perpendicular to both vectors, direction by the right-hand rule, [[|a × b| = |a| |b| sin(θ)]], and b × a = -(a × b)",
+        "Components of the cross product by expanding the determinant along the first row: [[a × b = (a_2 b_3 - a_3 b_2, a_3 b_1 - a_1 b_3, a_1 b_2 - a_2 b_1)]]",
+        "[[Triangle area = (1/2) |AB × AC|]]; the full norm is the area of the parallelogram",
+        "Scalar triple product: [[V = |a · (b × c)|]] is the volume of the parallelepiped, and it is zero exactly when the three vectors are coplanar",
+        "A cyclic shift of a triple product keeps its sign, swapping two vectors flips it, and a × a = 0",
+        "The cross product of two edges of a triangle is a normal vector of the plane through its three points"
+      ],
+      "do": [
+        "Find the area of a triangle from three vertices: pick one vertex, form two edge vectors, take the cross product and pull out common factors before the norm",
+        "Treat points in the plane as points with third coordinate 0, so the cross product is (0, 0, c)",
+        "Find the unknown coordinate that gives a prescribed parallelepiped volume",
+        "Decide which of several rules for cross and triple products are true or false"
+      ],
+      "pitfalls": [
+        "Giving the parallelogram area (the full norm) instead of the triangle area (half): the answer options always include both",
+        "Forgetting that a volume equation |...| = c has two solutions, and that the options include sign-flipped triple products"
+      ]
+    },
+    {
+      "name": "Complex numbers",
+      "lectures": [
+        "Stewart Appendix H: complex numbers"
+      ],
+      "timeShare": 11,
+      "importance": "essential",
+      "know": [
+        "Polar form [[z = r e^{iθ} = r (cos(θ) + i sin(θ))]] with modulus r = √(a^2 + b^2); take θ from the signs of the real and imaginary parts",
+        "Multiplying multiplies the moduli and adds the arguments, dividing divides and subtracts them: [[z^n = r^n e^{i n θ}]]",
+        "An argument is only fixed up to 2kπ: reduce it at the end and then convert back with cos and sin of standard angles",
+        "Conjugate: [[z · conj(z) = |z|^2]], and conj(z) = r e^{-iθ}",
+        "The n-th roots of w = ρ e^{iφ}: [[z_k = ρ^{1/n} e^{i (φ + 2 k π)/n} for k = 0, ..., n - 1]]",
+        "Polar forms used in every paper: [[1 + i √3 = 2 e^{i π/3}, √3 + i = 2 e^{i π/6}, 1 + i = √2 e^{i π/4}]]",
+        "The same numbers with another sign: -1 + i √3 = 2 e^{2 i π/3}, -√3 + i = 2 e^{5 i π/6} and -1 + i = √2 e^{3 i π/4}"
+      ],
+      "do": [
+        "Compute a quotient of high powers such as (√3 - i)^7 / (1 + i √3)^6: polar form of each base, powers, subtract the arguments, reduce, convert back",
+        "Solve z^3 = 8 with the root formula, or by factoring z^3 - 8 = (z - 2)(z^2 + 2z + 4)",
+        "Simplify an expression that mixes z, its conjugate and powers, by writing everything with modulus and argument"
+      ],
+      "pitfalls": [
+        "Taking the argument from arctan(b/a) without checking the quadrant: -√3 + i has argument 5 π/6, not -π/6",
+        "Misjudging the modulus of a power: |1 - i| = √2, so (1 - i)^26 has modulus 2^13"
+      ]
+    },
+    {
+      "name": "Inverse trig and hyperbolic functions",
+      "lectures": [
+        "Stewart sections 1.5 and 1.6: inverse functions",
+        "Stewart section 3.11: hyperbolic functions"
+      ],
+      "timeShare": 10,
+      "importance": "important",
+      "know": [
+        "Ranges: [[arcsin in [-π/2, π/2], arccos in [0, π], arctan in (-π/2, π/2)]]",
+        "Put y = arcsin(x), so sin(y) = x; the range of y fixes the sign of cos(y) when you take a square root",
+        "Compositions: [[cos(arcsin x) = √(1 - x^2), sin(arctan x) = x / √(1 + x^2), cos(arctan x) = 1 / √(1 + x^2)]]",
+        "Tangent compositions: tan(arcsin x) = x / √(1 - x^2) and tan(arccos x) = √(1 - x^2) / x",
+        "Double angle: [[sin(2y) = 2 sin(y) cos(y)]] and cos(2y) = cos^2(y) - sin^2(y) = 2 cos^2(y) - 1 = 1 - 2 sin^2(y)",
+        "Hyperbolic functions: [[sinh x = (e^x - e^{-x})/2, cosh x = (e^x + e^{-x})/2]], tanh x = sinh x / cosh x and cosh x ≥ 1",
+        "Hyperbolic identity: [[cosh^2 x - sinh^2 x = 1]], so tanh x = sinh x / √(1 + sinh^2 x)"
+      ],
+      "do": [
+        "Simplify expressions such as cos(2 arctan x), sin(2 arcsin x) and tan(arccos x) with a right-angled triangle",
+        "Choose the double-angle form that needs only the function you know, for example for cos(2 arccos x) + cos(2 arcsin x)",
+        "Differentiate an inverse trig function of an inner function, such as arccos(2x + 1), with the chain rule and simplify the root",
+        "Find tanh x from a given sinh x with the hyperbolic identity"
+      ],
+      "pitfalls": [
+        "A wrong sign of a root: tan(arcsin(2x)) from the identity gives plus or minus, and the sign has to match the sign of x"
+      ]
+    },
+    {
+      "name": "Implicit and chain-rule differentiation",
+      "lectures": [
+        "Stewart sections 3.4 and 3.5: implicit differentiation and the chain rule"
+      ],
+      "timeShare": 13,
+      "importance": "essential",
+      "know": [
+        "Implicit differentiation: treat y as y(x), so d/dx of y^n is n y^{n-1} y', and use the product rule on every xy term",
+        "Chain rule: [[(f(g(x)))' = f'(g(x)) g'(x)]], also written as (u^n)' = n u^{n-1} u'",
+        "Inverse trig derivatives: [[(arcsin x)' = 1/√(1 - x^2), (arccos x)' = -1/√(1 - x^2), (arctan x)' = 1/(1 + x^2)]]",
+        "Other derivatives used: (ln|x|)' = 1/x, (a^x)' = a^x ln(a), (sinh x)' = cosh x and (cosh x)' = sinh x",
+        "Tangent line at a point: [[y - y_0 = r (x - x_0) with r = y' at that point]]",
+        "A horizontal tangent has the numerator of y' equal to 0, a vertical tangent has the denominator equal to 0, and the line is then x = x_0"
+      ],
+      "do": [
+        "Find the slope or the tangent line of an implicitly defined curve at a given point, and substitute the point before solving for y' so the equation is linear in one unknown",
+        "Compare the answer with the options in their rearranged form",
+        "Find the points with a horizontal tangent: set the numerator of y' to 0 and combine it with the curve",
+        "Show that the tangent at a point is vertical, because the coefficient of y' vanishes there"
+      ],
+      "pitfalls": [
+        "Recalling the slope from an earlier paper: the same curve returns at a mirrored point and the slope changes sign, so recompute it",
+        "Dropping the factor y' on a y-term, or the product rule on an xy term"
+      ]
+    },
+    {
+      "name": "Limits and linearisation",
+      "lectures": [
+        "Stewart sections 2.3, 2.6 and 4.4: limits and l'Hospital",
+        "Stewart section 3.10: linearisation and differentials"
+      ],
+      "timeShare": 7,
+      "importance": "important",
+      "know": [
+        "[[l'Hospital: the limit of f/g equals the limit of f'/g' for 0/0 or ∞/∞]], repeated while the form stays indeterminate",
+        "A difference of square roots at infinity: multiply by the conjugate and divide by x, which gives [[√(a x^2 + b x) - √(a x^2 + c x) → (b - c) / (2 √a)]]",
+        "Standard limits at 0: [[sin(kx)/x → k, (1 - cos(kx))/x^2 → k^2/2]] and [[t ln(t) → 0 as t → 0 from above]]",
+        "Growth order at infinity: ln(x) is slower than every power of x, and every power is slower than e^x",
+        "Squeeze theorem: if g ≤ f ≤ h and g and h have the same limit L, then f → L",
+        "Linearisation [[L(x) = f(a) + f'(a)(x - a)]] and the differential [[dy = f'(x) dx]] for a small change",
+        "Roots near a known value: √x ≈ √a + (x - a)/(2 √a) and the cube root of x ≈ the cube root of a + (x - a)/(3 a^{2/3})"
+      ],
+      "do": [
+        "Compute two limits in one question, usually l'Hospital plus a conjugate",
+        "Estimate a value such as √99.8 or the cube root of 7.9 with a linearisation around a nearby value where f(a) is exact",
+        "Use the differential to estimate a change, for example the change of an angle when a length grows by a given percentage",
+        "Decide whether a function squeezed between two given bounds can exist, by computing the limit of both bounds first"
+      ],
+      "pitfalls": [
+        "In a squeeze question, not checking both bounds first: if their limits differ, no such function exists",
+        "Choosing a point a for the linearisation that is far from x or whose f(a) is not exact"
+      ]
+    },
+    {
+      "name": "Integration by substitution",
+      "lectures": [
+        "Stewart section 5.5: substitution"
+      ],
+      "timeShare": 10,
+      "importance": "essential",
+      "know": [
+        "Look for an inner function whose derivative is also a factor of the integrand",
+        "For a definite integral the limits change with the variable: [[∫_a^b f(g(x)) g'(x) dx = ∫_{g(a)}^{g(b)} f(u) du]]",
+        "Antiderivatives to know without a formula sheet: [[1/(1 + u^2) gives arctan(u), 1/√(1 - u^2) gives arcsin(u), 1/u gives ln|u|, 1/√u gives 2 √u]]",
+        "Pairs that come back: ln(x) with 1/x, √x with 1/√x, 1/x with 1/x^2, e^x with 1/(1 + e^{2x}), and arctan(x) with 1/(1 + x^2)",
+        "With √x in the integrand put t = √x, so dx = 2t dt; [[∫ e^{√x}/√x dx = 2 e^{√x} + C]]",
+        "A substitution u = x √x turns √x/(1 + x^3) into a multiple of 1/(1 + u^2)"
+      ],
+      "do": [
+        "Evaluate integrals such as (ln x)^2 / x, e^{√x} / √x and e^{1/x} / x^2 with a substitution that also changes the limits",
+        "Recognise from the final form of the integrand which arctan or arcsin antiderivative it leads to",
+        "Write the substitution out in full (u, du and the new limits) before integrating"
+      ],
+      "pitfalls": [
+        "Forgetting the factor 2 from dx = 2t dt, or keeping the old limits after the substitution"
+      ]
+    },
+    {
+      "name": "Integration by parts",
+      "lectures": [
+        "Stewart section 7.1: integration by parts"
+      ],
+      "timeShare": 10,
+      "importance": "essential",
+      "know": [
+        "Parts: [[∫ u dv = u v - ∫ v du]]; differentiate the factor that simplifies (ln, inverse trig, polynomial) and integrate the other",
+        "ln(x) or arctan(x) alone: take dv = dx, which gives [[∫ ln x dx = x ln x - x]] and [[∫ arctan x dx = x arctan x - (1/2) ln(1 + x^2)]]",
+        "For x^n, (ln x)^2 or t^2 e^t apply parts repeatedly, once for each power",
+        "Cyclic case: for e^{at} sin(bt) parts twice gives the same integral back, so solve for it",
+        "With √x inside an exponential, substitute t = √x first, then use parts",
+        "Gamma integral, found by parts n times: [[∫_0^{∞} x^n e^{-x} dx = n!]]",
+        "After parts the remaining integrand is often rational: 2x^2/(1 + x^2) = 2 - 2/(1 + x^2), which gives ∫ ln(1 + x^2) dx = x ln(1 + x^2) - 2x + 2 arctan(x) + C"
+      ],
+      "do": [
+        "Evaluate ∫_1^e ln(x)/x^2 dx, a value that came back in several papers",
+        "Evaluate an integral that needs the substitution t = √x followed by parts, such as √x e^{√x}",
+        "Find an antiderivative of ln(1 + x^2) or ln(x + √(1 + x^2)) by parts",
+        "Evaluate an integral such as ∫_0^π e^{-t} sin(t) dt by parts twice and solving for it"
+      ],
+      "pitfalls": [
+        "Choosing u and dv the wrong way round so the integral gets harder: differentiate the ln, the inverse trig function or the polynomial"
+      ]
+    },
+    {
+      "name": "Improper integrals",
+      "lectures": [
+        "Stewart section 7.8: improper integrals"
+      ],
+      "timeShare": 12,
+      "importance": "essential",
+      "know": [
+        "Type 1: infinite interval. Type 2: integrand unbounded at an endpoint or inside the interval. Replace each bad point by a limit",
+        "[[An improper integral converges when the limit is finite]]; over the whole real line split at a point, and both halves must converge",
+        "The p-integrals have opposite conditions: [[∫_1^{∞} dx/x^p converges if and only if p > 1; ∫_0^1 dx/x^p converges if and only if p < 1]]",
+        "The comparison test, for 0 ≤ f ≤ g: [[if the integral of g converges, so does that of f; if the integral of f diverges, so does that of g]]",
+        "Standard values: [[∫_0^{∞} e^{-ax} dx = 1/a for a > 0]] and ∫_{-∞}^{∞} dx/(1 + x^2) = π",
+        "Other values from the papers: ∫_0^1 ln(x) dx = -1, ∫_0^∞ x e^{-x^2} dx = 1/2 and ∫_0^∞ e^{-√x} dx = 2",
+        "Bounded factors such as sin x, cos^2 x, arctan x and e^{-x} are replaced by a constant bound before comparing"
+      ],
+      "do": [
+        "Decide which of three improper integrals converge, and read the answer in the grid of eight options",
+        "Find every bad point first: ±∞, an endpoint where the integrand blows up, or a zero of the denominator inside the interval",
+        "Compute the value of an improper integral with an antiderivative and a limit, using l'Hospital for t ln(t) or t e^t",
+        "Check the direction of a comparison before concluding"
+      ],
+      "pitfalls": [
+        "Comparing in the wrong direction: below a convergent integral converges, above a divergent one diverges, not the reverse",
+        "Missing a singularity inside the interval: dx/(2 - 3x) on [0, 1] blows up at 2/3 and diverges"
+      ]
+    },
+    {
+      "name": "Separable and linear first-order equations",
+      "lectures": [
+        "Stewart sections 9.3 to 9.5: separable and linear equations"
+      ],
+      "timeShare": 7,
+      "importance": "important",
+      "know": [
+        "Separable y' = f(x) g(y): [[∫ dy/g(y) = ∫ f(x) dx + C]]; a zero of g is a constant solution",
+        "Linear y' + P(x) y = Q(x): divide by the coefficient of y' first, then [[I(x) = e^{∫ P dx} and (I y)' = I Q]]",
+        "Integrating factors that recur: P = -1/x gives I = 1/x, P = 2/x gives I = x^2, P = k gives I = e^{kx}",
+        "The initial condition fixes C and is applied last; check the given domain (x > 0 or x < 0)",
+        "Logistic growth: [[dP/dt = k P (1 - P/M)]], with M the carrying capacity, solved as ln|P/(M - P)| = kt + C"
+      ],
+      "do": [
+        "Solve an initial-value problem such as x y' = y + x^2 sin(x) with y(π) = 0 with an integrating factor",
+        "Solve a separable equation such as y' = x e^y or y' = (1 + x^2)(1 + y^2) and write y explicitly",
+        "Solve a logistic equation for the time between two values of the population",
+        "Check an answer from the options by substituting the initial point"
+      ],
+      "pitfalls": [
+        "Taking the wrong sign of P in the integrating factor: P = -1/x gives 1/x, not x",
+        "Losing a constant solution by dividing by g(y)"
+      ]
+    },
+    {
+      "name": "Mixing problems",
+      "lectures": [
+        "Stewart sections 9.3 and 9.5: mixing problems"
+      ],
+      "timeShare": 9,
+      "importance": "essential",
+      "know": [
+        "y(t) is the amount of salt; the rate in is the inflow concentration times the inflow rate, the rate out is y / V(t) times the outflow rate",
+        "Model: [[dy/dt = c r_in - r_out y / V(t) with V(t) = V_0 + (r_in - r_out) t]]; pure water in means c = 0",
+        "Equal flows: the volume is constant, the equation is separable and linear, and [[y(t) = c V + (y_0 - c V) e^{-r t / V}]]",
+        "Unequal flows: V(t) changes, the equation is linear and the integrating factor is a power of V(t)",
+        "Time until an amount y_1 is reached with constant volume: [[t = (V/r) ln((c V - y_0)/(c V - y_1))]]",
+        "Units: g/l times l/min gives g/min, so keep minutes and litres throughout"
+      ],
+      "do": [
+        "Write V(t) first and let it decide between separation and an integrating factor",
+        "Find the amount of salt after a given time, or the time until a given amount is reached, with constant or changing volume",
+        "Apply the same model to a concentration in percent, as in a drink that is topped up"
+      ],
+      "pitfalls": [
+        "Using the starting volume in the outflow term when inflow and outflow differ",
+        "Fixing the constant C from the wrong moment: the initial amount y(0) is used after integrating, not before"
+      ]
+    }
+  ],
+  "prerequisites": [
+    "Secondary-school algebra and trigonometry: exact values of standard angles and the double-angle identities, since no calculator is allowed",
+    "The standard derivative rules and antiderivatives, and the rules for exponentials and logarithms",
+    "Basic vectors in the plane and in three dimensions, and the idea of a limit"
+  ],
+  "practical": null,
+  "studyAdvice": [
+    "Make the vector, inverse trig and complex number questions automatic. Vectors and complex numbers were in all 15 papers and inverse trig in 13, about a third of every exam and nearly all easy. Learn the polar forms of 1 ± i √3, √3 ± i and 1 ± i by heart.",
+    "Drill substitution and parts (26 of 135 questions, values that repeat across years) and the routine for improper integrals (all 15 papers, 5 of the 13 hard questions): memorise the two p-integral rules and the standard comparison bounds.",
+    "Make a template of the mixing problem (12 of 15 papers, half of them rated hard): write V(t) first and let it decide between separation and an integrating factor.",
+    "Do implicit differentiation every time: it is in all 15 papers. Substitute the point before solving for y' to save time and algebra.",
+    "Memorise the formulas, because there has been no formula sheet since October 2018: inverse trig derivatives, double-angle formulas, cosh^2 - sinh^2 = 1, the standard antiderivatives and the integrating factor.",
+    "With no calculator keep every answer exact, and check the multiple-choice options against what you computed instead of guessing."
+  ]
+}

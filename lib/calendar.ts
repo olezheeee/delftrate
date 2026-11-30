@@ -172,7 +172,8 @@ export function parseChoice(input: { programme?: unknown; year?: unknown }): Cho
 }
 
 // A place in a grid. Rows and columns count from 0; a block covers `span` columns and
-// `height` rows.
+// `height` rows. The outer grid counts columns in quarters; the tiles inside a block count
+// them in sub-columns (see CalendarBlock.columnsPerQuarter).
 export type Placed<T> = { item: T; row: number; column: number; span: number; height: number };
 
 // Courses of one module are drawn together, as on the Aerospace curriculum sheet: AE1110-I
@@ -185,18 +186,33 @@ export type CalendarBlock = {
   isModule: boolean;
   firstQuarter: number;
   lastQuarter: number;
-  // The tiles inside, placed in a grid that starts at this block's first quarter.
+  // How many sub-columns one quarter has inside this block: the least common multiple, over
+  // every course and quarter in the block, of the number of parts the course has in that
+  // quarter (a course without parts counts 1). Parts of one course in the same quarter are
+  // drawn side by side in it, so AE1110-I with three parts in quarter 1 gives 3.
+  columnsPerQuarter: number;
+  // The tiles inside, placed in a grid that starts at this block's first quarter. Their
+  // `column` and `span` count sub-columns, `columnsPerQuarter` of them to a quarter.
   tiles: Placed<CalendarTile>[];
 };
 
 export type CalendarLayout = {
   rows: number;
   blocks: Placed<CalendarBlock>[];
+  // The largest columnsPerQuarter of the blocks, 1 when there are none.
+  columnsPerQuarter: number;
   // The electives of the year, by name. They have no block of their own.
   electives: CalendarCourse[];
 };
 
 type Span = { first: number; last: number };
+
+function gcd(a: number, b: number): number {
+  return b === 0 ? a : gcd(b, a % b);
+}
+function lcm(a: number, b: number): number {
+  return (a / gcd(a, b)) * b;
+}
 
 // The quarters of a course as one unbroken stretch. A course listed for quarters 1 and 3
 // is drawn from 1 to 3: the grid has no way to show a gap inside one rectangle.
@@ -281,17 +297,34 @@ export function layoutCalendar(courses: CalendarCourse[]): CalendarLayout {
       }));
       const first = Math.min(...spans.map((s) => s.first));
       const last = Math.max(...spans.map((s) => s.last));
+      // The parts of a course that share a quarter, in the course's own order.
+      const siblings = (tile: CalendarTile) =>
+        tile.part ? tile.course.parts!.filter((p) => p.quarter === tile.part!.quarter) : [];
+      const columnsPerQuarter = tiles.reduce((l, tile) => lcm(l, Math.max(1, siblings(tile).length)), 1);
       const inside = pack(
         spans
           .sort((a, b) => byQuarterThenCode(a, b) || a.order - b.order)
-          .map((s) => ({ item: s.tile, span: { first: s.first, last: s.last } })),
-        first,
+          .map((s) => {
+            // Only now do the spans turn into sub-columns, so the order above stays in quarters.
+            const near = siblings(s.tile);
+            if (!s.tile.part || near.length === 0) {
+              return {
+                item: s.tile,
+                span: { first: (s.first - first) * columnsPerQuarter, last: (s.last - first + 1) * columnsPerQuarter - 1 },
+              };
+            }
+            const width = columnsPerQuarter / near.length;
+            const start = (s.first - first) * columnsPerQuarter + near.indexOf(s.tile.part) * width;
+            return { item: s.tile, span: { first: start, last: start + width - 1 } };
+          }),
+        0,
       );
       const block: CalendarBlock = {
         code,
         isModule: tiles.length > 1,
         firstQuarter: first,
         lastQuarter: last,
+        columnsPerQuarter,
         tiles: inside.placed,
       };
       return { block, code, first, last };
@@ -303,7 +336,38 @@ export function layoutCalendar(courses: CalendarCourse[]): CalendarLayout {
     blocks.map((b) => ({ item: b.block, span: { first: b.first, last: b.last } })),
     1,
   );
-  return { rows, blocks: placed, electives };
+  const columnsPerQuarter = Math.max(1, ...placed.map((b) => b.item.columnsPerQuarter));
+  return { rows, blocks: placed, columnsPerQuarter, electives };
+}
+
+// A narrow part tile (a quarter split in 3 on a phone) cannot always hold a long word, and the
+// browser does not hyphenate a word with a capital, so it would break anywhere ("Aerodyna|mics").
+// This puts one soft hyphen into every word of 10 letters or more, for the name the eye sees
+// only (never an aria-label): after a known prefix ("Aero-dynamics"), or else before the
+// consonant between two vowels nearest the middle ("Mathe-matics"), with at least 4 letters on
+// each side. A word with no such place stays whole; shorter words ("mechanics") always do.
+export const SOFT_HYPHEN = "\u00ad";
+const PREFIXES = ["aero", "astro", "electro", "hydro", "micro", "thermo"];
+const VOWEL = /^[aeiouy]$/i;
+const CONSONANT = /^[b-df-hj-np-tv-xz]$/i;
+
+function hyphenAt(word: string): number | null {
+  const lower = word.toLowerCase();
+  const prefix = PREFIXES.find((p) => lower.startsWith(p) && word.length - p.length >= 4);
+  if (prefix) return prefix.length;
+  let best: number | null = null;
+  for (let at = 4; at <= word.length - 4; at++) {
+    if (!VOWEL.test(word[at - 1]) || !CONSONANT.test(word[at]) || !VOWEL.test(word[at + 1])) continue;
+    if (best === null || Math.abs(at - word.length / 2) < Math.abs(best - word.length / 2)) best = at;
+  }
+  return best;
+}
+
+export function softHyphens(text: string): string {
+  return text.replace(/\p{L}{10,}/gu, (word) => {
+    const at = hyphenAt(word);
+    return at === null ? word : word.slice(0, at) + SOFT_HYPHEN + word.slice(at);
+  });
 }
 
 // Where a click on a course leads. The course sheet needs an account, so a signed-out

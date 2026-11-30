@@ -140,7 +140,9 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
-  min-width: 720px;
+  /* 720px normally. A quarter split in 3 needs about 350px a quarter to keep its tiles
+     readable, and the scroll box around the grid lets a phone swipe across. */
+  min-width: max(720px, calc(var(--split, 1) * 350px));
   padding-bottom: 8px;
   /* One blurred surface behind the four lanes and the gaps between them. */
   border-radius: 16px;
@@ -376,12 +378,35 @@
     grid-column: 1 / -1;
     grid-row: 2;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     gap: 9px;
+    row-gap: 6px;
     margin-top: 9px;
   }
   .overall b {
     font-size: 23px;
+  }
+}
+/* A tile of about 70px (a quarter split in 3 on a phone) keeps the name and the difficulty
+   number only. The link's aria-label still carries everything, and the parts hidden here are
+   aria-hidden already, so a screen reader loses nothing. */
+@container (max-width: 64px) {
+  .code,
+  .pair,
+  .overall span {
+    display: none;
+  }
+  .name {
+    font-size: 12px;
+    line-height: 1.2;
+    hyphens: auto;
+  }
+  .overall b {
+    font-size: 19px;
+  }
+  .scores {
+    margin-top: 6px;
   }
 }
 
@@ -422,6 +447,18 @@
   background: hsl(210 14% 5% / 0.66);
   border-radius: 9px;
   padding: 10px 11px;
+}
+/* A part that shares its quarter with others is narrow: less room around the text, and a
+   smaller name, so "Aerodynamics" fits on one line on a wide screen. Where it still does not
+   fit, it breaks at the soft hyphen the page puts in (softHyphens in lib/calendar.ts). */
+.part[data-narrow] {
+  padding: 9px 6px;
+}
+.part[data-narrow] .name {
+  font-size: 12px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  hyphens: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

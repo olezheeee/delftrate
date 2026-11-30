@@ -5,7 +5,13 @@ import { join } from "node:path";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { markedParts, parseExamBooklet, parseKnowledgeBooklet } from "@/lib/resources";
+import {
+  crossCheckPart,
+  markedParts,
+  parseBookletParts,
+  parseExamBooklet,
+  parseKnowledgeBooklet,
+} from "@/lib/resources";
 import { pencil } from "./colours";
 import { Pie } from "./figures";
 import { SketchExam } from "./SketchExam";
@@ -32,6 +38,13 @@ function load(code: string) {
   const read = (file: string) => JSON.parse(readFileSync(join(ROOT, code, file), "utf8"));
   return { knowledge: parseKnowledgeBooklet(read("knowledge.json")), exams: parseExamBooklet(read("exams.json")) };
 }
+
+// The pairs of booklets per part: one for every part a parts.json lists.
+const partPairs = readdirSync(ROOT).flatMap((code) => {
+  const manifest = join(ROOT, code, "parts.json");
+  if (!existsSync(manifest)) return [];
+  return parseBookletParts(JSON.parse(readFileSync(manifest, "utf8"))).parts.map((part) => ({ code, part }));
+});
 
 function count(html: string, piece: string): number {
   return html.split(piece).length - 1;
@@ -256,5 +269,66 @@ describe("formulas in the booklets", () => {
     const plain = { ...knowledge, summary: "No formulas, just words: x and y." };
     const html = renderToStaticMarkup(<SketchKnowledge knowledge={plain} exams={exams} />);
     expect(html).toContain("No formulas, just words: x and y.</p>");
+  });
+});
+
+describe("booklets per part", () => {
+  const pairs = partPairs.map(({ code, part }) => {
+    const read = (file: string) => {
+      const path = join(ROOT, code, part.slug, file);
+      return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
+    };
+    const exams = read("exams.json");
+    return {
+      code,
+      part,
+      knowledge: parseKnowledgeBooklet(read("knowledge.json")),
+      exams: exams && parseExamBooklet(exams),
+    };
+  });
+
+  for (const { code, part, knowledge, exams } of pairs) {
+    it(`${code}/${part.slug}: draws both booklets`, () => {
+      expect(crossCheckPart(code, part, knowledge, exams)).toEqual([]);
+      const first = renderToStaticMarkup(<SketchKnowledge knowledge={knowledge} exams={exams} part={part} />);
+      expect(strays(first, knowledge)).toEqual([]);
+      expect(first).toContain(part.name);
+      if (exams) {
+        expect(first).toContain(`href="/courses/${code}/booklet/exams/${part.slug}"`);
+        const second = renderToStaticMarkup(<SketchExam exams={exams} knowledge={knowledge} part={part} />);
+        expect(strays(second, exams)).toEqual([]);
+        expect(second).toContain(`href="/courses/${code}/booklet/knowledge/${part.slug}"`);
+      } else {
+        expect(first).not.toContain("/booklet/exams");
+      }
+    });
+  }
+
+  // Without this, a parts.json the loop above cannot find would leave the checks empty.
+  it("finds the parts of Calculus I", () => {
+    expect(partPairs.filter(({ code }) => code === "WI1421LR").map(({ part }) => part.slug)).toEqual([
+      "part-a",
+      "part-b",
+    ]);
+  });
+});
+
+// Whatever the content holds, the link across carries the part's slug (and none without one).
+describe("the link across", () => {
+  const { knowledge, exams } = load(courses[0]);
+  const part = { slug: "part-a", name: "Part A" };
+
+  it("carries the slug of the part in both booklets", () => {
+    expect(renderToStaticMarkup(<SketchKnowledge knowledge={knowledge} exams={exams} part={part} />)).toContain(
+      `href="/courses/${knowledge.course}/booklet/exams/part-a"`,
+    );
+    expect(renderToStaticMarkup(<SketchExam exams={exams} knowledge={knowledge} part={part} />)).toContain(
+      `href="/courses/${knowledge.course}/booklet/knowledge/part-a"`,
+    );
+  });
+
+  it("is the course's own booklet without a part", () => {
+    const html = renderToStaticMarkup(<SketchKnowledge knowledge={knowledge} exams={exams} />);
+    expect(html).toContain(`href="/courses/${knowledge.course}/booklet/exams"`);
   });
 });
