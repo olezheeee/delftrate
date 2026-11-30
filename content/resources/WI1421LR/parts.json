@@ -1,0 +1,7 @@
+{
+  "course": "WI1421LR",
+  "parts": [
+    { "slug": "part-a", "name": "Part A" },
+    { "slug": "part-b", "name": "Part B" }
+  ]
+}

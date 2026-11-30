@@ -1,6 +1,6 @@
 // Tests that the published scores follow from the saved ratings: after a new rating and
 // after a changed one, the counts and averages a student sees are exactly right, also
-// around the minimum of 10 votes. Every number is read as a student of the course's programme.
+// around the minimum of 5 votes. Every number is read as a student of the course's programme.
 import type { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildCourseSheet } from "../lib/course-sheet";
@@ -88,7 +88,7 @@ afterEach(async () => {
 });
 
 describe("the score after rating", () => {
-  it("moves the averages to the new mean when a rating lands on a course with 10 votes", async () => {
+  it("moves the averages to the new mean when a rating lands on a course that already shows its averages", async () => {
     await giveVotes(null, 10, 6);
     await giveVotes(ada, 10, 6);
     await rate(student, ada, [10, 8, 4, 9, 7, 5]);
@@ -104,15 +104,15 @@ describe("the score after rating", () => {
     expectAverages(p, PROFESSOR, [69 / 11, 67 / 11, 65 / 11]);
   });
 
-  it("raises the count below 10 votes without showing averages, until the tenth vote", async () => {
-    await giveVotes(null, 8, 6);
-    await giveVotes(ada, 8, 6);
+  it("raises the count below 5 votes without showing averages, until the fifth vote", async () => {
+    await giveVotes(null, 3, 6);
+    await giveVotes(ada, 3, 6);
 
     await rate(student, ada, [10, 8, 4, 9, 7, 5]);
     let s = await subject();
     let p = await professorRow(ada);
-    expect(num(s.votes)).toBe(9);
-    expect(num(p.votes)).toBe(9);
+    expect(num(s.votes)).toBe(4);
+    expect(num(p.votes)).toBe(4);
     expect(s.enough_votes).toBe(false);
     expect(p.enough_votes).toBe(false);
     for (const key of SUBJECT) expect(s[key], key).toBeNull();
@@ -121,12 +121,12 @@ describe("the score after rating", () => {
     await rate(other, ada, [2, 4, 6, 1, 3, 5]);
     s = await subject();
     p = await professorRow(ada);
-    expect(num(s.votes)).toBe(10);
-    expect(num(p.votes)).toBe(10);
+    expect(num(s.votes)).toBe(5);
+    expect(num(p.votes)).toBe(5);
     expect(s.enough_votes).toBe(true);
     expect(p.enough_votes).toBe(true);
-    expectAverages(s, SUBJECT, [(48 + 10 + 2) / 10, (48 + 8 + 4) / 10, (48 + 4 + 6) / 10]);
-    expectAverages(p, PROFESSOR, [(48 + 9 + 1) / 10, (48 + 7 + 3) / 10, (48 + 5 + 5) / 10]);
+    expectAverages(s, SUBJECT, [(18 + 10 + 2) / 5, (18 + 8 + 4) / 5, (18 + 4 + 6) / 5]);
+    expectAverages(p, PROFESSOR, [(18 + 9 + 1) / 5, (18 + 7 + 3) / 5, (18 + 5 + 5) / 5]);
   });
 
   it("changes the averages and keeps the vote count when a rating is changed", async () => {
@@ -166,9 +166,9 @@ describe("the score after rating", () => {
     expectAverages(b, PROFESSOR, [64 / 11, 64 / 11, 64 / 11]);
   });
 
-  it("shows on the course sheet only from the tenth vote, with the right combined score", async () => {
-    await giveVotes(null, 8, 6);
-    await giveVotes(ada, 8, 6);
+  it("shows on the course sheet only from the fifth vote, with the right combined score", async () => {
+    await giveVotes(null, 3, 6);
+    await giveVotes(ada, 3, 6);
 
     // The page lists the professors of the course and reads both stats functions.
     async function sheet() {
@@ -195,13 +195,13 @@ describe("the score after rating", () => {
 
     await rate(student, ada, [10, 8, 4, 9, 7, 5]);
     const before = (await sheet()).sheet;
-    expect(before.subject.votes).toBe(9);
+    expect(before.subject.votes).toBe(4);
     expect(before.subject.averages).toBeNull();
     expect(before.professors.find((p) => p.id === ada)?.combined).toBeNull();
 
     await rate(other, ada, [2, 4, 6, 1, 3, 5]);
     const { sheet: after, typedSubject, typed } = await sheet();
-    expect(after.subject.votes).toBe(10);
+    expect(after.subject.votes).toBe(5);
     expect(after.subject.averages).not.toBeNull();
     const combined = after.professors.find((p) => p.id === ada)?.combined;
     expect(combined).not.toBeNull();

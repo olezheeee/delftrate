@@ -3,14 +3,16 @@
 --
 -- It holds no users. Every vote here is a manual vote, which needs no account, so the
 -- averages work on a project where nobody has registered yet.
--- Safe to run twice: rows that already exist are left alone. A course of this file whose
--- code is already taken by a real course is skipped, together with its links and votes.
+-- Safe to run twice: rows that already exist are left alone, except the votes of the example
+-- courses, which are set to the numbers below again (so a database seeded before the
+-- minimum dropped to 5 votes gets the short examples short again). A course of this file
+-- whose code is already taken by a real course is skipped, together with its links and votes.
 --
 -- What to expect when signed in as a student:
 --   CSE1001  two professors with enough votes; van Houten is the best rated one
 --   CSE1002  one professor, enough votes
---   CSE2001  subject has 9 votes: no subject averages, so no combined score
---   CSE2002  subject has enough votes, its only professor has 6: no combined score
+--   CSE2001  subject one vote short on interest (4 of 5): no subject averages, so no combined score
+--   CSE2002  subject has enough votes, its only professor has 4: no combined score
 --   AE2001   one professor, enough votes
 --   AE3001   one visible professor, and one hidden professor with better ratings who must
 --            not appear anywhere and must not be used for the combined score
@@ -56,7 +58,12 @@ on conflict do nothing;
 
 -- Each line is one criterion: its target average and its number of votes. The votes are
 -- split over the two whole values around the target, so that their average is the target
--- (7.2 with 20 votes becomes 16 votes of 7 and 4 votes of 8).
+-- (7.2 with 20 votes becomes 16 votes of 7 and 4 votes of 8). A target must be one the
+-- votes can reach: 7.7 with 5 votes would come out as 7.8.
+--
+-- Loading the file again sets every count of these criteria to the split below and removes
+-- the values the split no longer uses, so an older seed's counts do not linger. Only the
+-- criteria listed here are touched, and only on the example courses of this file.
 with targets (course_id, professor_id, criterion, average, votes) as (
   values
     -- CSE1001 Calculus for Engineers: subject, van Houten, Lindeboom
@@ -77,9 +84,9 @@ with targets (course_id, professor_id, criterion, average, votes) as (
     ('00000000-0000-4000-a000-000000000202', '00000000-0000-4000-a000-000000000102', 'understanding', 8.8, 20),
     ('00000000-0000-4000-a000-000000000202', '00000000-0000-4000-a000-000000000102', 'approachability', 8.3, 20),
     -- CSE2001 Control Systems: subject one vote short on interest, Bellandi
-    ('00000000-0000-4000-a000-000000000203', null, 'difficulty', 8.0, 10),
-    ('00000000-0000-4000-a000-000000000203', null, 'exam_level', 7.7, 10),
-    ('00000000-0000-4000-a000-000000000203', null, 'interest', 8.0, 9),
+    ('00000000-0000-4000-a000-000000000203', null, 'difficulty', 8.0, 5),
+    ('00000000-0000-4000-a000-000000000203', null, 'exam_level', 7.8, 5),
+    ('00000000-0000-4000-a000-000000000203', null, 'interest', 8.0, 4),
     ('00000000-0000-4000-a000-000000000203', '00000000-0000-4000-a000-000000000105', 'engagement', 9.0, 20),
     ('00000000-0000-4000-a000-000000000203', '00000000-0000-4000-a000-000000000105', 'understanding', 9.1, 20),
     ('00000000-0000-4000-a000-000000000203', '00000000-0000-4000-a000-000000000105', 'approachability', 8.8, 20),
@@ -87,9 +94,9 @@ with targets (course_id, professor_id, criterion, average, votes) as (
     ('00000000-0000-4000-a000-000000000204', null, 'difficulty', 5.8, 20),
     ('00000000-0000-4000-a000-000000000204', null, 'exam_level', 6.1, 20),
     ('00000000-0000-4000-a000-000000000204', null, 'interest', 7.2, 20),
-    ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'engagement', 9.5, 6),
-    ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'understanding', 9.5, 6),
-    ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'approachability', 9.5, 6),
+    ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'engagement', 9.5, 4),
+    ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'understanding', 9.5, 4),
+    ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'approachability', 9.5, 4),
     -- AE2001 Aerodynamics I: subject, Dekkers
     ('00000000-0000-4000-a000-000000000205', null, 'difficulty', 8.1, 20),
     ('00000000-0000-4000-a000-000000000205', null, 'exam_level', 8.0, 20),
@@ -122,15 +129,38 @@ split as (
         where cp.course_id = t.course_id and cp.professor_id = t.professor_id
       )
     )
+),
+wanted as (
+  select course_id, professor_id, criterion, low as value, (votes - high_votes)::smallint as count
+    from split
+  union all
+  select course_id, professor_id, criterion, (low + 1)::smallint, high_votes
+    from split
+    where high_votes > 0
+),
+-- Values of these criteria that the split does not use (left by an older seed). The delete
+-- and the insert below touch different rows, so they can share one statement.
+stale as (
+  delete from public.manual_votes m
+  using split s
+  where m.course_id = s.course_id
+    and m.professor_id is not distinct from s.professor_id
+    and m.criterion = s.criterion
+    and not exists (
+      select 1 from wanted w
+      where w.course_id = m.course_id
+        and w.professor_id is not distinct from m.professor_id
+        and w.criterion = m.criterion
+        and w.value = m.value
+    )
 )
 insert into public.manual_votes (course_id, professor_id, criterion, value, count)
-select course_id, professor_id, criterion, low, (votes - high_votes)::smallint
-  from split
-union all
-select course_id, professor_id, criterion, (low + 1)::smallint, high_votes
-  from split
-  where high_votes > 0
-on conflict do nothing;
+select course_id, professor_id, criterion, value, count
+  from wanted
+on conflict on constraint manual_votes_one_count_per_value do update
+  set count = excluded.count
+  -- An unchanged count is not written again, so loading twice logs nothing.
+  where public.manual_votes.count is distinct from excluded.count;
 
 -- The real curriculum, for the calendar on the home page: every bachelor course of the two
 -- launch programmes with its year and quarters, as printed on the curriculum sheets

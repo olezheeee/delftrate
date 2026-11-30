@@ -6,27 +6,28 @@ vi.mock("next/cache", () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
 
 type Answer = { data: unknown[] | null; error: { message: string } | null; count: number | null };
 const answers: Record<string, Answer> = {};
-// Each read waits until both have started, so a test fails if they run one after the other.
+// Each read waits until all three have started, so a test fails if they run one after the other.
 let started = 0;
-let bothStarted: () => void = () => {};
-const both = new Promise<void>((resolve) => (bothStarted = resolve));
+let allStarted: () => void = () => {};
+const all = new Promise<void>((resolve) => (allStarted = resolve));
 vi.mock("./supabase/public", () => ({
   createPublicClient: () => ({
     rpc: async (name: string) => {
-      if (++started === 2) bothStarted();
-      await both;
+      if (++started === 3) allStarted();
+      await all;
       return answers[name];
     },
   }),
 }));
 
-const { getCalendarScores, withPartScores } = await import("./calendar-scores");
+const { getCalendarScores, withPartScores, withoutProfessor } = await import("./calendar-scores");
 
 const ok = (data: unknown[]): Answer => ({ data, error: null, count: data.length });
 
 describe("getCalendarScores", () => {
   beforeEach(() => {
     vi.spyOn(console, "error").mockImplementation(() => {});
+    answers.calendar_without_professor = ok([]);
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -55,6 +56,37 @@ describe("getCalendarScores", () => {
     expect(console.error).toHaveBeenCalledOnce();
   });
 
+  it("marks the courses and parts without a professor, also those without numbers", async () => {
+    answers.calendar_scores = ok([{ code: "AE1241", score: null, load: 6, teach: null }]);
+    answers.calendar_part_scores = ok([]);
+    answers.calendar_without_professor = ok([
+      { code: "AE1241", part: null },
+      { code: "AE1241", part: "Q3" },
+      { code: "AE1110", part: null },
+    ]);
+    expect(await getCalendarScores()).toEqual({
+      AE1241: { score: null, load: 6, teach: null, noProfessor: true },
+      "AE1241::Q3": { score: null, load: null, teach: null, noProfessor: true },
+      AE1110: { score: null, load: null, teach: null, noProfessor: true },
+    });
+  });
+
+  it("keeps every number when the courses without a professor cannot be read, and logs it", async () => {
+    answers.calendar_scores = ok([{ code: "AE1241", score: 5, load: 6, teach: 7 }]);
+    answers.calendar_part_scores = ok([]);
+    answers.calendar_without_professor = { data: null, error: { message: "no such function" }, count: null };
+    expect(await getCalendarScores()).toEqual({ AE1241: { score: 5, load: 6, teach: 7 } });
+    expect(console.error).toHaveBeenCalledOnce();
+  });
+
+  it("treats a cut-off list of courses without a professor as a failure of that list only", async () => {
+    answers.calendar_scores = ok([]);
+    answers.calendar_part_scores = ok([]);
+    answers.calendar_without_professor = { data: [{ code: "A", part: null }], error: null, count: 2 };
+    expect(await getCalendarScores()).toEqual({});
+    expect(console.error).toHaveBeenCalledOnce();
+  });
+
   it("fails when the courses' numbers cannot be read", async () => {
     answers.calendar_scores = { data: null, error: { message: "down" }, count: null };
     answers.calendar_part_scores = ok([]);
@@ -67,5 +99,13 @@ describe("withPartScores", () => {
     const courses = { A: { score: 1, load: 2, teach: 3 } };
     withPartScores(courses, [{ code: "A", part: "P", score: 4, load: 5, teach: 6 }]);
     expect(courses).toEqual({ A: { score: 1, load: 2, teach: 3 } });
+  });
+});
+
+describe("withoutProfessor", () => {
+  it("does not change the numbers it is given", () => {
+    const scores = { A: { score: null, load: 2, teach: null } };
+    withoutProfessor(scores, [{ code: "A", part: null }]);
+    expect(scores).toEqual({ A: { score: null, load: 2, teach: null } });
   });
 });

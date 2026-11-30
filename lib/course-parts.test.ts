@@ -30,6 +30,16 @@ describe("buildCourseParts", () => {
     const [part] = buildCourseParts([row("x", 1, ["b", "ghost", "a"])], [], profs);
     expect(part.lecturers).toEqual(profs);
   });
+  it("flags a part that lists every lecturer of a course with at least 2", () => {
+    expect(buildCourseParts([row("x", 1, ["a"])], [], profs)[0].everyLecturer).toBe(false);
+    expect(buildCourseParts([row("x", 1, ["a", "b"])], [], profs)[0].everyLecturer).toBe(true);
+  });
+  it("never flags a course with one lecturer", () => {
+    expect(buildCourseParts([row("x", 1, ["a"])], [], [profs[0]])[0].everyLecturer).toBe(false);
+  });
+  it("still flags it when a link to an unknown lecturer is dropped", () => {
+    expect(buildCourseParts([row("x", 1, ["a", "ghost", "b"])], [], profs)[0].everyLecturer).toBe(true);
+  });
   it("gives averages and load with enough votes", () => {
     const [part] = buildCourseParts([row("x", 1)], [stat("x")], profs);
     expect(part).toMatchObject({ votes: 12, averages: { difficulty: 6, exam_level: 8, interest: 5 }, load: 7 });

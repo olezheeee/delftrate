@@ -167,7 +167,8 @@ function Card({ entry, query }: { entry: CourseListEntry; query: string }) {
         <span className={styles.meta}>
           <b>{oneDecimal(entry.sheet.subject.load)}</b> subject load
           <br />
-          <b>{oneDecimal(entry.professor?.teach)}</b> professor
+          {/* Without a professor there is nothing to wait for, so a dash rather than a question mark. */}
+          <b>{entry.professor ? oneDecimal(entry.professor.teach) : "–"}</b> professor
         </span>
       </span>
     </Link>

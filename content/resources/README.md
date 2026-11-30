@@ -9,8 +9,9 @@ only some of the files, simply shows less.
 | `resources.json` | The study material of the course, as titles and links | `scripts/import_lightspace.py` (Computer Science); written by hand from the two archives' file lists (Aerospace) |
 | `knowledge.json` | Booklet 1, "What to know": topics, lecture time, importance | written per course |
 | `exams.json` | Booklet 2, "The exam": what the past papers show. Absent for a course with no past papers and no described assessment | written per course |
+| `parts.json` | Only for a course with a pair of booklets per part: the list of parts (see "Booklets per part") | written by hand |
 
-The format of all three is defined and checked in `lib/resources.ts`. A file that does
+The format of these files is defined and checked in `lib/resources.ts`. A file that does
 not pass is not shown, and `content/resources/content.test.ts` (part of `npm test`) fails.
 
 ## Where it comes from
@@ -84,8 +85,43 @@ the same numbers are made a little differently:
 - **Exam points** are counted over all the papers listed in `basis.papers`. For Aerospace
   that can be more than six, and the papers are older (mostly 2010 to 2020); `basis.note`
   says so.
-- **Two halves**: a course examined in two halves (Calculus I, Physics) has one pair of
-  booklets. Each half's shares are scaled by one half.
+- **Two halves**: a course examined in two halves has either one pair of booklets or one
+  pair per part. Calculus I has a pair per part (see "Booklets per part"). Physics still has
+  one pair, with each half's shares scaled by one half, and can move to per-part booklets the
+  same way.
+
+## Booklets per part
+
+A course examined in parts may have a pair of booklets for each part instead of one pair
+for the whole course. The course page then shows a row of two tiles per part ("Part A ·
+Booklet 1", "Part A · Booklet 2"), and the booklets live at
+`/courses/<CODE>/booklet/<knowledge|exams>/<slug>`.
+
+```
+content/resources/WI1421LR/
+  resources.json          stays at the top level
+  parts.json              the manifest
+  part-a/knowledge.json   required, one per part
+  part-a/exams.json       optional, as for a whole course
+  part-b/knowledge.json
+  part-b/exams.json
+```
+
+- **The manifest** `parts.json` has exactly two keys: `course` (the folder's code) and
+  `parts`, 2 to 8 entries of exactly `slug` and `name`. A `slug` is lower-case words joined
+  by hyphens (`part-a`), at most 30 characters, unique; it is also the name of the folder.
+  A `name` is plain text (no `[[marks]]`), at most 60 characters, unique ignoring case.
+- **The manifest names are the course's part names in `data/courses`, in order.**
+  `content.test.ts` compares them with the `parts` of the course in `data/courses/<programme>.json`.
+- **Each file** uses exactly the format of `knowledge.json` and `exams.json` above, with
+  `course` the folder's code and `ects` that part's share of the course.
+- **The title rule.** The two booklets of one part carry the same `title`, and that title
+  contains the part's `name` (case-sensitive), for example "Calculus I, Part A".
+  `crossCheckPart` checks it, together with the checks of a whole course.
+- **No top-level pair.** A course with `parts.json` has no `knowledge.json` or `exams.json`
+  beside it. A part whose knowledge booklet is missing or not valid is left out of the page.
+- The folder holds `resources.json`, `parts.json` and the folders `parts.json` lists, and
+  nothing else; a part's folder holds `knowledge.json` and `exams.json` only.
 
 ## Refreshing
 

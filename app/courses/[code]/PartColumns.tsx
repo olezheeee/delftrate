@@ -55,7 +55,7 @@ export function PartColumns({
               <h4 className={`${styles.rowName} ${styles.body2}`} id={`part-${part.id}`}>
                 {part.name}
               </h4>
-              {part.lecturers.length > 0 && (
+              {part.lecturers.length > 0 && !part.everyLecturer && (
                 <p className={`${styles.rowWith} ${styles.caption}`}>
                   with {part.lecturers.map((lecturer) => lecturer.name).join(", ")}
                 </p>
