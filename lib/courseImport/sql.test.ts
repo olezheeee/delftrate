@@ -80,7 +80,7 @@ describe("course import SQL", () => {
          where c.code = 'T1' and p.name = 'Ada'`,
       )).rows[0];
     const { c, p } = await ids();
-    const student = await createUser(db, { programme: "CSE" });
+    const student = await createUser(db, { programme: "CSE", year: 2 });
     await as(db, student, (tx) =>
       tx.query("select public.submit_rating($1, $2, 6, 6, 6, 6, 6, 6)", [c, p]),
     );

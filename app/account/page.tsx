@@ -6,6 +6,7 @@ import { SiteFooter } from "@/app/_components/SiteFooter";
 import styles from "@/app/ui/form.module.css";
 import { programmeName } from "@/lib/auth/programmes";
 import { getProfile, requireUser } from "@/lib/auth/session";
+import { DeleteAccount } from "./delete-account";
 import { ProfileForm } from "./profile-form";
 
 export const metadata: Metadata = { title: "Your account — DelftRate" };
@@ -78,6 +79,7 @@ async function Account() {
           Log out
         </button>
       </form>
+      <DeleteAccount />
     </>
   );
 }

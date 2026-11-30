@@ -5,7 +5,8 @@
 // difficulty as "5.4/10", and under it two circles for the subject's load and the professor.
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { amsterdamDayOf, yearPosition } from "@/lib/academic-year";
 import { PROGRAMMES, YEARS, programmeName } from "@/lib/auth/programmes";
 import {
   courseHref,
@@ -23,6 +24,19 @@ import {
 import styles from "./CourseCalendar.module.css";
 
 const QUARTERS = [1, 2, 3, 4];
+
+// Today's Amsterdam day, known on the client only: the home page is prerendered, so a date
+// read on the server would freeze. null on the server and in the first client render.
+function subscribeToday(notify: () => void): () => void {
+  const timer = window.setInterval(notify, 60 * 60 * 1000);
+  document.addEventListener("visibilitychange", notify);
+  return () => {
+    window.clearInterval(timer);
+    document.removeEventListener("visibilitychange", notify);
+  };
+}
+const todayNow = () => amsterdamDayOf(new Date());
+const todayOnServer = () => null;
 
 // CSS grid lines count from 1; `offset` skips rows above the blocks (the quarter names).
 function cell(placed: Placed<unknown>, offset = 0): CSSProperties {
@@ -114,6 +128,9 @@ export function CourseCalendar({
     );
   }, [courses, choice]);
 
+  const today = useSyncExternalStore(subscribeToday, todayNow, todayOnServer);
+  const now = today ? yearPosition(today) : null;
+
   const listed = layout
     ? layout.blocks.reduce((sum, block) => sum + block.item.courses.length, 0)
     : 0;
@@ -188,6 +205,10 @@ export function CourseCalendar({
       </div>
 
       {/* What the numbers of a course are. */}
+      {layout && layout.rows > 0 && now && (
+        <p className={styles.announce}>Today falls in quarter {now.quarter}.</p>
+      )}
+
       {layout && layout.rows > 0 && (scores ? (
         <p className={styles.legend}>
           <span className={styles.legendItem}>
@@ -236,6 +257,23 @@ export function CourseCalendar({
                 Q{quarter}
               </span>
             ))}
+            {now && (
+              // The "now" line sits in the grid cell of today's quarter, so it is exact
+              // whatever the gaps: `left` is a share of that column's own width.
+              <div
+                className={styles.nowColumn}
+                style={{ gridColumn: now.quarter, gridRow: `1 / span ${layout.rows + 1}` }}
+                aria-hidden="true"
+              >
+                <span
+                  className={styles.now}
+                  data-late={now.fraction > 0.8 ? "" : undefined}
+                  style={{ left: `${now.fraction * 100}%` }}
+                >
+                  <span className={`mono ${styles.nowLabel}`}>Now</span>
+                </span>
+              </div>
+            )}
             {layout.blocks.map((block, index) => {
               const { item } = block;
               const style = { ...cell(block, 1), "--i": index } as CSSProperties;

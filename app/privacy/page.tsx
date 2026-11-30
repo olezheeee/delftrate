@@ -10,7 +10,6 @@ export const metadata: Metadata = { title: "Privacy — DelftRate" };
 const PLACEHOLDERS = {
   region: "[PLACEHOLDER: region where Supabase stores the data]",
   mailRegion: "[PLACEHOLDER: where the email provider processes the data]",
-  retention: "[PLACEHOLDER: retention period, to be decided with Oleg]",
   contact: "[PLACEHOLDER: contact address]",
 };
 
@@ -106,9 +105,8 @@ export default function PrivacyPage() {
 
         <h2>How long we keep it</h2>
         <p>
-          Until you delete your account. <Placeholder>{PLACEHOLDERS.retention}</Placeholder> The
-          team is still deciding how account deletion works, and whether your ratings are then
-          removed or kept without a link to you.
+          Until you delete your account. You can do that yourself on your account page. It removes
+          your account and every rating you gave, and the scores no longer count them.
         </p>
 
         <h2>Your rights and contact</h2>

@@ -103,9 +103,9 @@ beforeEach(async () => {
     "insert into public.course_professors (course_id, professor_id) values ($1, $2), ($1, $3), ($4, $5)",
     [cse, ada, bob, ae, eve],
   );
-  student = await createUser(db, { programme: "CSE" });
-  other = await createUser(db, { programme: "CSE" });
-  aeStudent = await createUser(db, { programme: "AE" });
+  student = await createUser(db, { programme: "CSE", year: 2 });
+  other = await createUser(db, { programme: "CSE", year: 2 });
+  aeStudent = await createUser(db, { programme: "AE", year: 2 });
   admin = await createUser(db, { programme: "AE", admin: true });
 });
 
@@ -178,8 +178,8 @@ describe("profiles", () => {
   });
 
   it("a user changes their year, but not the admin flag or the programme", async () => {
-    await rows(student, "update public.profiles set year = 2 where id = $1", [student]);
-    expect(await one("select year from public.profiles where id = $1", [student])).toBe(2);
+    await rows(student, "update public.profiles set year = 3 where id = $1", [student]);
+    expect(await one("select year from public.profiles where id = $1", [student])).toBe(3);
 
     await expect(rows(student, "update public.profiles set is_admin = true where id = $1", [student])).rejects.toThrow(
       /permission denied/,
@@ -190,7 +190,7 @@ describe("profiles", () => {
 
     // Someone else's row is simply not there to update.
     await rows(student, "update public.profiles set year = 5 where id = $1", [other]);
-    expect(await one("select year from public.profiles where id = $1", [other])).toBe(1);
+    expect(await one("select year from public.profiles where id = $1", [other])).toBe(2);
   });
 });
 
@@ -745,7 +745,7 @@ describe("the site totals", () => {
     await db.query("insert into auth.users default values");
     expect((await totals(null)).students).toBe(4);
 
-    await createUser(db, { programme: "CSE" });
+    await createUser(db, { programme: "CSE", year: 2 });
     await db.query("insert into public.courses (code, name, programme_id, year) values ('CSE2', 'Logic', 'CSE', 1)");
     expect(await totals(null)).toEqual({ votes: 0, students: 5, courses: 3 });
   });
@@ -1449,7 +1449,7 @@ describe("the seed data", () => {
 
   beforeAll(async () => {
     seeded = await createTestDatabase({ seed: true });
-    seedStudent = await createUser(seeded, { programme: "CSE" });
+    seedStudent = await createUser(seeded, { programme: "CSE", year: 2 });
     seedAdmin = await createUser(seeded, { programme: "AE", admin: true });
   });
 

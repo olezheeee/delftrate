@@ -410,6 +410,7 @@ export type Database = {
         }[]
       }
       cancel_unfinished_registration: { Args: never; Returns: boolean }
+      delete_own_account: { Args: never; Returns: undefined }
       course_professor_stats: {
         Args: { p_course_id?: string }
         Returns: {
