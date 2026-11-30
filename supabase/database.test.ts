@@ -137,6 +137,8 @@ describe("a signed-out visitor", () => {
       "profiles",
       "professors",
       "course_professors",
+      "course_parts",
+      "course_part_professors",
       "subject_ratings",
       "professor_ratings",
       "manual_votes",
@@ -1426,6 +1428,146 @@ describe("the counts of student vote changes", () => {
     for (const user of [null, student, admin]) {
       await expect(rows(user, "select * from private.rating_counts")).rejects.toThrow(/permission denied/);
     }
+  });
+});
+
+describe("the parts of a course", () => {
+  let partA: string;
+  let partB: string;
+
+  beforeEach(async () => {
+    partA = await one(
+      "insert into public.course_parts (course_id, name, position, quarter) values ($1, 'Part A', 1, 1) returning id",
+      [cse],
+    );
+    partB = await one(
+      "insert into public.course_parts (course_id, name, position, quarter) values ($1, 'Part B', 2, 2) returning id",
+      [cse],
+    );
+    await db.query(
+      "insert into public.course_part_professors (part_id, course_id, professor_id) values ($1, $3, $4), ($2, $3, $5)",
+      [partA, partB, cse, ada, bob],
+    );
+  });
+
+  const partCount = () => one<number>("select count(*)::int from public.course_parts");
+  const linkCount = () => one<number>("select count(*)::int from public.course_part_professors");
+
+  it("is closed to a signed-out visitor", async () => {
+    for (const table of ["course_parts", "course_part_professors"]) {
+      await expect(rows(null, `select * from public.${table}`), table).rejects.toThrow(/permission denied/);
+    }
+  });
+
+  it("has one part name per course whatever its capitals, and a key from each lecturer to professors", async () => {
+    const add = (course: string, name: string, position: number) =>
+      rows(admin, "insert into public.course_parts (course_id, name, position, quarter) values ($1, $2, $3, 1)", [course, name, position]);
+    await expect(add(cse, "part a", 3)).rejects.toThrow(/unique|duplicate/);
+    await add(ae, "part a", 1); // another course may reuse the name
+    expect(
+      await one<number>(
+        `select count(*)::int from pg_constraint where conrelid = 'public.course_part_professors'::regclass
+           and confrelid = 'public.professors'::regclass and contype = 'f'`,
+      ),
+    ).toBe(1);
+  });
+
+  it("is drawn on the public calendar through calendar_course_parts()", async () => {
+    await rows(admin, "insert into public.course_parts (course_id, name, position, quarter) values ($1, 'Part X', 1, 3)", [ae]);
+    const expected = [
+      { code: "AE1", name: "Part X", position: 1, quarter: 3 },
+      { code: "CSE1", name: "Part A", position: 1, quarter: 1 },
+      { code: "CSE1", name: "Part B", position: 2, quarter: 2 },
+    ];
+    for (const user of [null, student]) {
+      expect(await rows(user, "select * from public.calendar_course_parts()")).toEqual(expected);
+    }
+  });
+
+  it("is added by an admin and read by a student", async () => {
+    const part = await rows(
+      admin,
+      "insert into public.course_parts (course_id, name, position, quarter) values ($1, 'Part C', 3, 3) returning id",
+      [ae],
+    );
+    await rows(admin, "insert into public.course_part_professors (part_id, course_id, professor_id) values ($1, $2, $3)", [
+      part[0].id,
+      ae,
+      eve,
+    ]);
+    expect(await rows(student, "select name from public.course_parts where course_id = $1 order by position", [cse])).toEqual([
+      { name: "Part A" },
+      { name: "Part B" },
+    ]);
+    expect(
+      await rows(student, "select part_id, professor_id from public.course_part_professors where course_id = $1 order by professor_id", [cse]),
+    ).toHaveLength(2);
+    expect(await partCount()).toBe(3);
+    expect(await linkCount()).toBe(3);
+  });
+
+  it("cannot be written by a student", async () => {
+    await expect(
+      rows(student, "insert into public.course_parts (course_id, name, position, quarter) values ($1, 'X', 5, 1)", [cse]),
+    ).rejects.toThrow(/row-level security/);
+    await expect(
+      rows(student, "insert into public.course_part_professors (part_id, course_id, professor_id) values ($1, $2, $3)", [partA, cse, bob]),
+    ).rejects.toThrow(/row-level security/);
+    await rows(student, "update public.course_parts set name = 'Changed'");
+    await rows(student, "delete from public.course_parts");
+    await rows(student, "delete from public.course_part_professors");
+    expect(await partCount()).toBe(2);
+    expect(await linkCount()).toBe(2);
+    expect(await one("select count(*)::int from public.course_parts where name = 'Changed'")).toBe(0);
+  });
+
+  it("refuses a part lecturer who does not teach the course, and a part with the wrong course", async () => {
+    await expect(
+      rows(admin, "insert into public.course_part_professors (part_id, course_id, professor_id) values ($1, $2, $3)", [partA, cse, eve]),
+    ).rejects.toThrow(/foreign key/);
+    // eve teaches ae, but partA does not belong to ae.
+    await expect(
+      rows(admin, "insert into public.course_part_professors (part_id, course_id, professor_id) values ($1, $2, $3)", [partA, ae, eve]),
+    ).rejects.toThrow(/foreign key/);
+    expect(await linkCount()).toBe(2);
+  });
+
+  it("refuses bad values", async () => {
+    const add = (course: string, name: string, position: number, quarter: number) =>
+      rows(admin, "insert into public.course_parts (course_id, name, position, quarter) values ($1, $2, $3, $4)", [
+        course,
+        name,
+        position,
+        quarter,
+      ]);
+    await expect(add(cse, "Part A", 3, 1)).rejects.toThrow(/unique|duplicate/);
+    await add(ae, "Part A", 1, 1); // the same name in another course
+    for (const quarter of [0, 5]) await expect(add(cse, "Q", 3, quarter)).rejects.toThrow(/check/);
+    await expect(add(cse, "  ", 3, 1)).rejects.toThrow(/check/);
+    await expect(add(cse, "Zero", 0, 1)).rejects.toThrow(/check/);
+    await expect(add(cse, "Same position", 1, 1)).rejects.toThrow(/unique|duplicate/);
+  });
+
+  it("hides the links of a hidden professor from a student, not from an admin", async () => {
+    await rows(admin, "update public.professors set hidden = true where id = $1", [ada]);
+    expect(await rows(student, "select professor_id from public.course_part_professors")).toEqual([{ professor_id: bob }]);
+    expect(await rows(admin, "select professor_id from public.course_part_professors")).toHaveLength(2);
+  });
+
+  it("loses a lecturer when the course link is removed, and its parts with the course", async () => {
+    await db.query("delete from public.course_professors where course_id = $1 and professor_id = $2", [cse, ada]);
+    expect(await rows(admin, "select professor_id from public.course_part_professors")).toEqual([{ professor_id: bob }]);
+    await db.query("delete from public.courses where id = $1", [cse]);
+    expect(await partCount()).toBe(0);
+    expect(await linkCount()).toBe(0);
+  });
+
+  it("swaps the positions of two parts in one transaction", async () => {
+    await rows(admin, "update public.course_parts set position = 3 - position where course_id = $1", [cse]);
+    expect(await rows(admin, "select name from public.course_parts where course_id = $1 order by position", [cse])).toEqual([
+      { name: "Part B" },
+      { name: "Part A" },
+    ]);
   });
 });
 

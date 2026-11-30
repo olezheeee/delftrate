@@ -1,14 +1,44 @@
 import { cacheLife, cacheTag } from "next/cache";
-import type { CalendarCourse } from "./calendar";
+import type { CalendarCourse, CalendarPart } from "./calendar";
 import { createPublicClient } from "./supabase/public";
 
 // Whatever changes courses (the import, the admin panel) calls revalidateTag with this, so
 // the calendar shows the change at once instead of when the cache runs out.
 export const COURSES_TAG = "courses";
 
-// Every course with its quarters, for the calendar on the home page. The list is public
-// and the same for everyone, so it is cached and shared between visitors.
+type PartRow = { code: string; name: string; quarter: number };
+
+// Every course with its quarters and, where it has them, its parts (separate exams), for
+// the calendar on the home page. The list is public and the same for everyone, so both reads
+// are cached and shared between visitors. They are cached apart, and this function is not
+// cached itself: a failed read of the parts must not be stored with the courses for hours.
+// A read that fails throws, so nothing of it is cached, and the next visitor tries again.
 export async function getCalendarCourses(): Promise<CalendarCourse[]> {
+  const [courses, parts] = await Promise.all([
+    readCourses(),
+    // If the parts cannot be read (the migration is not applied yet, say), the calendar
+    // still works: the courses are then drawn whole, for this visit only.
+    readCourseParts().catch((error: unknown) => {
+      console.error("The course parts could not be read.", error);
+      return [];
+    }),
+  ]);
+  return withParts(courses, parts);
+}
+
+// Hangs each course's parts under it. The parts come ordered by code and position, so
+// pushing keeps each course's parts in order.
+export function withParts(courses: CalendarCourse[], parts: readonly PartRow[]): CalendarCourse[] {
+  const partsOf = new Map<string, CalendarPart[]>();
+  for (const row of parts) {
+    partsOf.set(row.code, [...(partsOf.get(row.code) ?? []), { name: row.name, quarter: row.quarter }]);
+  }
+  return courses.map((course) =>
+    partsOf.has(course.code) ? { ...course, parts: partsOf.get(course.code) } : course,
+  );
+}
+
+async function readCourses(): Promise<CalendarCourse[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(COURSES_TAG);
@@ -30,4 +60,22 @@ export async function getCalendarCourses(): Promise<CalendarCourse[]> {
     year: row.year,
     quarters: row.quarters,
   }));
+}
+
+// The parts come from their own database function. The same life and tag as the courses:
+// the import and the admin panel change both, and say so with the tag.
+async function readCourseParts(): Promise<PartRow[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(COURSES_TAG);
+
+  const { data, error, count } = await createPublicClient().rpc("calendar_course_parts", undefined, {
+    count: "exact",
+  });
+  if (error) throw new Error(`The course parts could not be read: ${error.message}`);
+  // A cut-off list would draw some courses with only some of their parts.
+  if (count !== null && data.length < count) {
+    throw new Error(`Only ${data.length} of ${count} course parts were read: the API row limit was reached.`);
+  }
+  return data.map((row) => ({ code: row.code, name: row.name, quarter: row.quarter }));
 }

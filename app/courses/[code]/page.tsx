@@ -72,6 +72,7 @@ async function Course({
       sheet={withStartProfessor(found.sheet, professor)}
       ranks={found.ranks}
       details={found.details}
+      parts={found.parts}
       ownRating={ownRating}
       lock={lock}
       resources={material.resources}
