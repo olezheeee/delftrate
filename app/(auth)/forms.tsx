@@ -2,17 +2,18 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   Field,
   Messages,
+  PasswordField,
   ProfileFields,
   ResendButton,
   SubmitButton,
   type FormState,
 } from "@/app/ui/form";
 import styles from "@/app/ui/form.module.css";
-import { CODE_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/auth/validation";
+import { ACCOUNT_EMAIL_ENDINGS, CODE_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/auth/validation";
 import {
   completeRegistration,
   login,
@@ -74,37 +75,107 @@ function ResendHint() {
   );
 }
 
+// initialEmail is the address the code was sent to, from the pending-email cookie. The
+// form shows it rather than letting it be edited, so the page always says where the code
+// went; "Change email" sends a code to another address instead (intent=change in
+// completeRegistration, which also moves the cookie, so initialEmail follows). Without the
+// cookie (it expired, or the page was opened directly) the address is an ordinary field.
 export function CompleteRegistrationForm({ initialEmail = "" }: { initialEmail?: string }) {
   const [state, action] = useActionState(completeRegistration, EMPTY);
-  const email = state.values?.email ?? initialEmail;
+  const sentTo = initialEmail;
+
+  // Whether the address is being changed. The button below opens it. A failed change keeps
+  // it open (the action sends back changing=1); every other answer closes it.
+  const [changing, setChanging] = useState(false);
+  const [answered, setAnswered] = useState(state);
+  if (answered !== state) {
+    setAnswered(state);
+    setChanging(state.values?.changing === "1");
+  }
+  const editing = sentTo !== "" && changing;
+  // Messages belong to the view they came from: one from before "Change email" was chosen
+  // is about the old address, and one from a failed change is not about the code.
+  const fromChange = state.values?.changing === "1";
+  const showMessages = editing === fromChange;
+
   return (
     <form action={action} className={styles.form}>
       <BotCheck>
-        <Messages state={state} />
-        <Field
-          label="Email address"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          defaultValue={email}
-          error={state.fieldErrors?.email}
-        />
-        <CodeField value={state.values?.code} error={state.fieldErrors?.code} />
-        <Field
-          label="Choose a password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          required
-          minLength={MIN_PASSWORD_LENGTH}
-          hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
-          error={state.fieldErrors?.password}
-        />
-        <ProfileFields state={state} />
+        {showMessages && <Messages state={state} />}
+        {editing ? (
+          <>
+            <input type="hidden" name="intent" value="change" />
+            <Field
+              label="New email address"
+              name="email"
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              required
+              autoFocus
+              defaultValue={fromChange ? state.values?.email : ""}
+              hint={`We send a new code there. It ends in ${ACCOUNT_EMAIL_ENDINGS}.`}
+              error={state.fieldErrors?.email}
+            />
+          </>
+        ) : sentTo ? (
+          <div className={styles.field}>
+            <input type="hidden" name="email" value={sentTo} />
+            <span className={styles.label}>Code sent to</span>
+            <p className={styles.address}>{sentTo}</p>
+            {state.fieldErrors?.email && !fromChange && (
+              <p className={styles.fieldError}>{state.fieldErrors.email}</p>
+            )}
+            <p className={styles.hint}>
+              Wrong address?{" "}
+              <button type="button" className={styles.textButton} onClick={() => setChanging(true)}>
+                Change email
+              </button>
+            </p>
+          </div>
+        ) : (
+          <Field
+            label="Email address"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            defaultValue={state.values?.email}
+            error={state.fieldErrors?.email}
+          />
+        )}
+        {!editing && (
+          <>
+            <CodeField value={state.values?.code} error={state.fieldErrors?.code} />
+            <PasswordField
+              label="Choose a password"
+              name="password"
+              autoComplete="new-password"
+              required
+              minLength={MIN_PASSWORD_LENGTH}
+              hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
+              error={state.fieldErrors?.password}
+            />
+            <ProfileFields state={state} />
+          </>
+        )}
+        {/* One widget for both views, so switching between them does not draw it again. */}
         <Turnstile resetSignal={state} />
-        <SubmitButton pendingLabel="Creating your account…">Create account</SubmitButton>
-        <ResendHint />
+        {editing ? (
+          <>
+            <SubmitButton pendingLabel="Sending the code…">Send me a code</SubmitButton>
+            <p className={styles.hint}>
+              <button type="button" className={styles.textButton} onClick={() => setChanging(false)}>
+                Keep {sentTo}
+              </button>
+            </p>
+          </>
+        ) : (
+          <>
+            <SubmitButton pendingLabel="Creating your account…">Create account</SubmitButton>
+            <ResendHint />
+          </>
+        )}
       </BotCheck>
     </form>
   );
@@ -128,10 +199,9 @@ export function LoginForm() {
           defaultValue={state.values?.email}
           error={state.fieldErrors?.email}
         />
-        <Field
+        <PasswordField
           label="Password"
           name="password"
-          type="password"
           autoComplete="current-password"
           required
           error={state.fieldErrors?.password}
@@ -188,10 +258,9 @@ export function ResetPasswordForm({ initialEmail = "" }: { initialEmail?: string
           error={state.fieldErrors?.email}
         />
         <CodeField value={state.values?.code} error={state.fieldErrors?.code} />
-        <Field
+        <PasswordField
           label="New password"
           name="password"
-          type="password"
           autoComplete="new-password"
           required
           minLength={MIN_PASSWORD_LENGTH}

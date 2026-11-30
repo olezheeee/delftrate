@@ -18,6 +18,7 @@ import {
   PENDING_EMAIL_COOKIE,
   isSecureRequest,
   pendingEmailCookieOptions,
+  readPendingEmail,
 } from "@/lib/auth/pending-email";
 import { safeNextPath, SIGNED_IN_HOME } from "@/lib/auth/routes";
 import {
@@ -80,6 +81,16 @@ function shellPassword(): string {
   return crypto.randomUUID() + crypto.randomUUID().slice(0, 32) + "aA1!";
 }
 
+// Makes the shell account for an address and has Supabase email it a code. Returns what to
+// tell the student when that failed, otherwise null.
+async function startShell(email: string): Promise<string | null> {
+  const auth = await createAuthClient();
+  const { error } = await auth.signUp({ email, password: shellPassword() });
+  // Asking again within a minute is not a failure: the code sent a moment ago still works.
+  if (error && !emailSentMomentAgo(error)) return authErrorMessage(error, "register");
+  return null;
+}
+
 // Step 1 of registering: only the email address. The account that Supabase makes here is
 // an empty shell with a password nobody knows. Everything that matters (the real password,
 // the programme and the year) is set in step 2 by whoever holds the emailed code, so
@@ -91,15 +102,8 @@ export async function register(_previous: FormState, formData: FormData): Promis
   const refused = await botCheckRefusal(formData);
   if (refused) return { error: refused, values: input };
 
-  const auth = await createAuthClient();
-  const { error } = await auth.signUp({
-    email: result.data.email,
-    password: shellPassword(),
-  });
-  // Asking again within a minute is not a failure: the code sent a moment ago still works.
-  if (error && !emailSentMomentAgo(error)) {
-    return { error: authErrorMessage(error, "register"), values: input };
-  }
+  const failure = await startShell(result.data.email);
+  if (failure) return { error: failure, values: input };
   // The same answer for an address that already has an account: Supabase sends nothing
   // then, and the next page says so. That is also why "asked again within a minute" is not
   // shown above: Supabase says it only for an address without an account.
@@ -126,6 +130,37 @@ export async function completeRegistration(
     programme: input.programme,
     year: input.year,
   };
+
+  // The student typed the wrong address and switches to another one. The old unconfirmed
+  // shell for the wrong address is left as it is: it has a random password nobody knows and
+  // no profile, and it cannot be removed without its code (cancel_unfinished_registration
+  // only removes the caller's own account). Whoever owns that address can still register
+  // normally.
+  if (field(formData, "intent") === "change") {
+    // "changing" keeps the change-email field open in the form after a failure.
+    const changing = { email: input.email, changing: "1" };
+    const result = validateAccountEmail({ email: input.email });
+    if (!result.ok) return { fieldErrors: result.errors, values: changing };
+    const { email } = result.data;
+    const waiting = readPendingEmail((await cookies()).get(PENDING_EMAIL_COOKIE)?.value);
+    if (waiting && waiting === email) {
+      return {
+        fieldErrors: { email: "This is the address we already sent the code to." },
+        values: changing,
+      };
+    }
+    const refused = await botCheckRefusal(formData);
+    if (refused) return { error: refused, values: changing };
+    const failure = await startShell(email);
+    if (failure) return { error: failure, values: changing };
+    // The same answer whether or not the address already has an account: Supabase sends
+    // nothing then, and the notice says "if".
+    await rememberEmail(email);
+    return {
+      notice: `If ${email} has no account yet, we sent it a code. Enter it below.`,
+      values: { email, code: "" },
+    };
+  }
 
   if (field(formData, "intent") === "resend") {
     const result = validateAccountEmail(input);

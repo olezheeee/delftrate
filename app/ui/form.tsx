@@ -1,7 +1,17 @@
 "use client";
 
 // Building blocks shared by the account forms.
-import { createContext, useContext, useId, type InputHTMLAttributes, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type InputHTMLAttributes,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { useFormStatus } from "react-dom";
 import { PROGRAMMES, YEARS } from "@/lib/auth/programmes";
 import styles from "./form.module.css";
@@ -21,26 +31,42 @@ export function Field({
   error,
   hint,
   className,
+  trailing,
+  inputRef,
   ...input
 }: {
   label: string;
   error?: string;
   hint?: string;
+  // Internal, for PasswordField: something drawn at the right edge of the input, and a ref to it.
+  trailing?: (inputId: string) => ReactNode;
+  inputRef?: Ref<HTMLInputElement>;
 } & InputHTMLAttributes<HTMLInputElement>) {
   const id = useId();
   const describedBy = [error && `${id}-error`, hint && !error && `${id}-hint`].filter(Boolean).join(" ");
+  const control = (
+    <input
+      id={id}
+      ref={inputRef}
+      className={[styles.input, className].filter(Boolean).join(" ")}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={describedBy || undefined}
+      {...input}
+    />
+  );
   return (
     <div className={styles.field}>
       <label className={styles.label} htmlFor={id}>
         {label}
       </label>
-      <input
-        id={id}
-        className={[styles.input, className].filter(Boolean).join(" ")}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy || undefined}
-        {...input}
-      />
+      {trailing ? (
+        <div className={styles.inputRow}>
+          {control}
+          {trailing(id)}
+        </div>
+      ) : (
+        control
+      )}
       {hint && !error && (
         <p id={`${id}-hint`} className={styles.hint}>
           {hint}
@@ -52,6 +78,50 @@ export function Field({
         </p>
       )}
     </div>
+  );
+}
+
+// A password field with a Show / Hide button at the right edge. The input stays
+// uncontrolled (its value is never read here); only its type changes. Spell-check and
+// auto-capitalise are off so a shown password is not sent to spell-check services. The
+// field goes back to hidden when its form is submitted.
+export function PasswordField({
+  className,
+  ...props
+}: { label: string; error?: string; hint?: string } & Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+  const [shown, setShown] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const form = inputRef.current?.form;
+    if (!form) return;
+    const hide = () => setShown(false);
+    form.addEventListener("submit", hide);
+    return () => form.removeEventListener("submit", hide);
+  }, []);
+
+  return (
+    <Field
+      {...props}
+      className={[styles.hasToggle, className].filter(Boolean).join(" ")}
+      type={shown ? "text" : "password"}
+      spellCheck={false}
+      autoCapitalize="none"
+      autoCorrect="off"
+      inputRef={inputRef}
+      trailing={(inputId) => (
+        <button
+          type="button"
+          className={styles.reveal}
+          aria-pressed={shown}
+          aria-controls={inputId}
+          aria-label={shown ? "Hide password" : "Show password"}
+          onClick={() => setShown((value) => !value)}
+        >
+          {shown ? "Hide" : "Show"}
+        </button>
+      )}
+    />
   );
 }
 

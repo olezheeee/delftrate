@@ -85,6 +85,42 @@
 .input[aria-invalid="true"] {
   border-color: #ff8f8f;
 }
+.inputRow {
+  position: relative;
+}
+.inputRow .hasToggle {
+  padding-right: 76px; /* typed text never runs under the Show / Hide button */
+}
+.reveal {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  min-width: 58px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: hsl(var(--fg) / 0.6);
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.reveal:hover {
+  color: #fff;
+}
+.reveal:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* The address a code was sent to, shown instead of an input on the code page. */
+.address {
+  margin: 0;
+  color: #fff;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
 .code {
   font-family: var(--mono);
   font-size: 22px;
@@ -252,6 +288,7 @@
 @media (prefers-reduced-motion: reduce) {
   .button,
   .input,
+  .reveal,
   .choice span {
     transition: none;
   }
