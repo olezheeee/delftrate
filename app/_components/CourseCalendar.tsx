@@ -9,10 +9,12 @@ import { useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } f
 import { amsterdamDayOf, yearPosition } from "@/lib/academic-year";
 import { PROGRAMMES, YEARS, programmeName } from "@/lib/auth/programmes";
 import {
+  blockRows,
   difficultyColour,
   layoutCalendar,
   LOAD_SCALE,
   parseChoice,
+  partLines,
   partNumbers,
   partScoreKey,
   ratingText,
@@ -328,6 +330,8 @@ export function CourseCalendar({
                   />
                 );
               }
+              const lines = partLines(item);
+              const rows = blockRows(item, lines);
               return (
                 <div key={item.code} className={`${styles.block} ${styles.module}`} style={style}>
                   <span className={styles.moduleCode}>{item.code}</span>
@@ -335,9 +339,10 @@ export function CourseCalendar({
                     className={styles.parts}
                     style={{
                       gridTemplateColumns: `repeat(${block.span * item.columnsPerQuarter}, minmax(0, 1fr))`,
+                      gridTemplateRows: rows.template,
                     }}
                   >
-                    {item.tiles.map((tile) => (
+                    {item.tiles.map((tile, i) => (
                       <CourseLink
                         key={tile.item.part ? partScoreKey(tile.item.course.code, tile.item.part.name) : tile.item.course.code}
                         course={tile.item.course}
@@ -347,8 +352,21 @@ export function CourseCalendar({
                         signedIn={signedIn}
                         className={`${styles.course} ${styles.part}`}
                         narrow={tile.span < item.columnsPerQuarter}
-                        style={cell(tile)}
+                        style={{
+                          gridColumn: `${tile.column + 1} / span ${tile.span}`,
+                          gridRow: rows.tiles[i],
+                        }}
                       />
+                    ))}
+                    {lines.map((line, i) => (
+                      <span
+                        key={`line:${line.code}`}
+                        className={styles.courseLine}
+                        aria-hidden="true"
+                        style={{ gridColumn: `${line.column + 1} / span ${line.span}`, gridRow: rows.lines[i] }}
+                      >
+                        <span className={styles.courseLineName}>{line.name}</span>
+                      </span>
                     ))}
                   </div>
                 </div>

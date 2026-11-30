@@ -507,6 +507,40 @@
   letter-spacing: -0.01em;
   hyphens: auto;
 }
+/* Under the part tiles of one course: a thin accent line with the course's full name, so the tiles
+   read as one course in parts. Only for the eye: each tile's aria-label already names the course.
+   It sits in its own grid row below the tiles, so the rating glow of a tile (data-rate) reaches
+   past it but never changes its size, and it is drawn after the tiles so its text stays above
+   that glow. It takes no clicks, so hover and focus on the tiles are not affected. */
+.courseLine {
+  /* Positioned so it paints above the glow of a tile that is hovered (which is lifted). */
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 4px;
+  pointer-events: none;
+}
+.courseLine::before,
+.courseLine::after {
+  content: "";
+  flex: 1 1 0;
+  min-width: 10px;
+  height: 1px;
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.courseLineName {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--accent) 72%, transparent);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .block {
