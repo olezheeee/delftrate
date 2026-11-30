@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+import { partScoreKey } from "./calendar";
+import { rateStates, type RateStateCourse } from "./rating-states";
+
+const course = (over: Partial<RateStateCourse> = {}): RateStateCourse => ({
+  id: "c1",
+  code: "AE1111",
+  programme: "AE",
+  year: 1,
+  quarters: [1],
+  firstCohort: null,
+  previous: null,
+  elective: false,
+  professorCount: 1,
+  parts: [],
+  ...over,
+});
+
+const run = (
+  courses: RateStateCourse[],
+  over: { ratedCourses?: string[]; ratedParts?: string[]; year?: number; programme?: string; today?: string } = {},
+) =>
+  rateStates({
+    courses,
+    ratedCourseIds: new Set(over.ratedCourses ?? []),
+    ratedPartIds: new Set(over.ratedParts ?? []),
+    student: { programme: over.programme ?? "AE", year: over.year ?? 2 },
+    today: over.today ?? "2026-11-30",
+  });
+
+const twoParts = (extra: Partial<RateStateCourse> = {}) =>
+  course({
+    quarters: [1, 2],
+    parts: [
+      { id: "p1", name: "Part A", quarter: 1, lecturerCount: 1 },
+      { id: "p2", name: "Part B", quarter: 2, lecturerCount: 1 },
+    ],
+    ...extra,
+  });
+
+describe("rateStates", () => {
+  it("shows a finished year-1 course as open to a year-2 student", () => {
+    expect(run([course({ quarters: [2] })])).toEqual({ AE1111: "open" });
+  });
+
+  it("shows a rated course as done even when it is locked", () => {
+    expect(run([course({ year: 3, quarters: [4] })], { ratedCourses: ["c1"], year: 1 })).toEqual({ AE1111: "done" });
+  });
+
+  it("shows a year-1 Q1 course as open after its exam week", () => {
+    expect(run([course()], { year: 1 })).toEqual({ AE1111: "open" });
+  });
+
+  it("does not show a year-1 course ending in Q2 as open on 30 November", () => {
+    expect(run([course({ quarters: [2] })], { year: 1 })).toEqual({});
+  });
+
+  it("gives no states for another programme", () => {
+    expect(run([course({ programme: "CSE" })])).toEqual({});
+  });
+
+  it("gives no states for electives", () => {
+    expect(run([course({ elective: true })], { ratedCourses: ["c1"] })).toEqual({});
+  });
+
+  it("does not show a course without professors as open", () => {
+    expect(run([course({ professorCount: 0 })])).toEqual({});
+  });
+
+  it("keys a course with a single part by its code", () => {
+    const one = course({ parts: [{ id: "p1", name: "Only", quarter: 1, lecturerCount: 1 }] });
+    expect(run([one])).toEqual({ AE1111: "open" });
+  });
+
+  it("does not show the parts of a Q1 and Q2 course as open before the whole course has finished", () => {
+    expect(run([twoParts()], { year: 1 })).toEqual({});
+  });
+
+  it("shows a rated part as done while its sibling is open", () => {
+    expect(run([twoParts()], { ratedParts: ["p1"] })).toEqual({
+      [partScoreKey("AE1111", "Part A")]: "done",
+      [partScoreKey("AE1111", "Part B")]: "open",
+    });
+  });
+
+  it("does not mark the parts done because the whole course was rated", () => {
+    const states = run([twoParts()], { ratedCourses: ["c1"] });
+    expect(states).toEqual({
+      [partScoreKey("AE1111", "Part A")]: "open",
+      [partScoreKey("AE1111", "Part B")]: "open",
+    });
+  });
+
+  it("counts the lecturers of the part when the parts have their own pages", () => {
+    const parts = [
+      { id: "p1", name: "Part A", quarter: 1, lecturerCount: 0 },
+      { id: "p2", name: "Part B", quarter: 1, lecturerCount: 2 },
+    ];
+    expect(run([course({ parts, professorCount: 2 })])).toEqual({
+      [partScoreKey("AE1111", "Part B")]: "open",
+    });
+  });
+
+  it("counts the professors of the course when the parts have no pages of their own", () => {
+    const parts = [
+      { id: "p1", name: "Part A", quarter: 1, lecturerCount: 0 },
+      { id: "p2", name: "Part B", quarter: 2, lecturerCount: 0 },
+    ];
+    expect(Object.values(run([course({ parts, quarters: [1, 2], professorCount: 2 })]))).toEqual(["open", "open"]);
+  });
+
+  it("judges a student of an older cohort by the previous course", () => {
+    // New course in year 1 Q4, first taken by cohort 2026; a year-2 student took the old one in Q1.
+    const states = run(
+      [course({ quarters: [4], firstCohort: 2026, previous: { year: 1, quarters: [1] } })],
+      { year: 2 },
+    );
+    expect(states).toEqual({ AE1111: "open" });
+  });
+});

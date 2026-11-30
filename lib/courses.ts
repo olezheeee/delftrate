@@ -5,10 +5,9 @@ import { createPublicClient } from "./supabase/public";
 // The tag of the cached course and part lists. Nothing expires it today: the import is plain
 // SQL run in the database and cannot reach the cache, and the admin panel changes no course
 // or part (only votes and hidden professors). The lists use the "minutes" profile (revalidate
-// 1 minute, stale 5 minutes, expire 1 hour): the first request more than a minute after the
-// entry was made still gets the old lists and refreshes them in the background, and an open
-// browser keeps its copy up to 5 minutes. So an import shows within a few minutes, or at once
-// after a redeploy. Code that starts to change courses or parts must call
+// 1 minute, stale 5 minutes, expire 1 hour): the server copy lasts one minute, then the next
+// request reads the database again, and an open browser keeps its copy up to 5 minutes. So an
+// import shows within a few minutes. Code that starts to change courses or parts must call
 // updateTag(COURSES_TAG).
 export const COURSES_TAG = "courses";
 
@@ -17,7 +16,7 @@ type PartRow = { code: string; name: string; quarter: number };
 // Every course with its quarters and, where it has them, its parts (separate exams), for
 // the calendar on the home page. The list is public and the same for everyone, so both reads
 // are cached and shared between visitors. They are cached apart, and this function is not
-// cached itself: a failed read of the parts must not be stored with the courses for hours.
+// cached itself: a failed read of the parts must not be stored with the courses for minutes.
 // A read that fails throws, so nothing of it is cached, and the next visitor tries again.
 export async function getCalendarCourses(): Promise<CalendarCourse[]> {
   const [courses, parts] = await Promise.all([

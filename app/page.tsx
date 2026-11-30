@@ -2,15 +2,21 @@ import { io } from "next/cache";
 import { Suspense } from "react";
 import { getCurrentUser, getProfile } from "@/lib/auth/session";
 import { getViewAs } from "@/lib/auth/view-as";
+import { amsterdamDayOf } from "@/lib/academic-year";
 import { parseChoice, type CalendarCourse } from "@/lib/calendar";
 import { getCalendarScores, RATINGS_WAIT_MS, within, type CalendarScores } from "@/lib/calendar-scores";
 import { getCalendarCourses } from "@/lib/courses";
+import { getRateStates } from "@/lib/rating-states-data";
+import type { RateStates } from "@/lib/rating-states";
 import { BackgroundVideo } from "./_components/BackgroundVideo";
 import { CourseCalendar } from "./_components/CourseCalendar";
 import calendarStyles from "./_components/CourseCalendar.module.css";
 import { SiteFooter } from "./_components/SiteFooter";
 import { TopBar } from "./_components/TopBar";
 import styles from "./page.module.css";
+
+// A user id that no account has: the rating states of a student who has rated nothing.
+const NOBODY = "00000000-0000-0000-0000-000000000000";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -65,18 +71,30 @@ async function Calendar({ searchParams }: { searchParams: PageProps<"/">["search
   );
 
   let signedIn = false;
+  // Which tiles this student may rate now or has rated. Personal, so read here per request
+  // and never cached; the calendar waits for it only so long, like the ratings.
+  let states: Promise<RateStates | null> = Promise.resolve(null);
   try {
-    signedIn = (await getCurrentUser()) !== null;
-    // An address that names no programme leaves the choice to "View as" (the owner only),
-    // and otherwise to the user's own profile.
-    if (signedIn && !choice.programme) {
-      const view = await getViewAs();
-      if (view) {
-        choice = parseChoice({ programme: view.programme, year: view.year });
-      } else {
-        const profile = await getProfile();
-        if (profile) choice = parseChoice({ programme: profile.programme_id, year: profile.year });
-      }
+    const user = await getCurrentUser();
+    signedIn = user !== null;
+    const profile = user ? await getProfile() : null;
+    // "View as" (the owner only): the calendar is shown for the chosen programme and year
+    // instead of the user's own.
+    const view = user ? await getViewAs() : null;
+    const student = view ?? (profile ? { programme: profile.programme_id, year: profile.year } : null);
+    // An address that names no programme leaves the choice to that student.
+    if (student && !choice.programme) {
+      choice = parseChoice({ programme: student.programme, year: student.year });
+    }
+    if (user && student) {
+      states = within(
+        // Under "View as" no rating counts as given, as on the course pages: the id of nobody.
+        getRateStates(view ? NOBODY : user.id, student, amsterdamDayOf(new Date())),
+        RATINGS_WAIT_MS,
+      ).catch((error) => {
+        console.error("Home page: your rating states could not be read.", error);
+        return null;
+      });
     }
   } catch (error) {
     // The calendar works without knowing who is looking at it.
@@ -84,6 +102,12 @@ async function Calendar({ searchParams }: { searchParams: PageProps<"/">["search
   }
 
   return (
-    <CourseCalendar courses={await loading} scores={await scores} initial={choice} signedIn={signedIn} />
+    <CourseCalendar
+      courses={await loading}
+      scores={await scores}
+      rateStates={await states}
+      initial={choice}
+      signedIn={signedIn}
+    />
   );
 }

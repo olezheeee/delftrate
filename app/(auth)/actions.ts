@@ -304,7 +304,23 @@ export async function login(_previous: FormState, formData: FormData): Promise<F
   const started = await startSession(data.session);
   if (started.error) return { error: GENERIC_PROBLEM, values };
   await forgetEmail();
-  redirect(safeNextPath(field(formData, "next")));
+  // A page that was asked for wins, as it always did; a page that needs the profile sends an
+  // account without one to finish it anyway (requireProfile).
+  const next = safeNextPath(field(formData, "next"));
+  redirect(next === SIGNED_IN_HOME ? await homeFor(started.supabase, data.user?.id) : next);
+}
+
+// Where a signed-in user goes when no other page was asked for. An account without a profile
+// goes to the account page, which asks for the programme and year: that is how a
+// registration whose profile could not be saved gets finished (see UNFINISHED_ACCOUNT).
+// When the profile cannot be read, the usual home: the pages that need it check again.
+async function homeFor(
+  supabase: Awaited<ReturnType<typeof startSession>>["supabase"],
+  userId: string | undefined,
+): Promise<string> {
+  if (!userId) return SIGNED_IN_HOME;
+  const { data, error } = await supabase.from("profiles").select("id").eq("id", userId).maybeSingle();
+  return !error && !data ? "/account" : SIGNED_IN_HOME;
 }
 
 async function endSession(): Promise<void> {
@@ -411,5 +427,5 @@ export async function resetPassword(_previous: FormState, formData: FormData): P
     };
   }
   await forgetEmail();
-  redirect(SIGNED_IN_HOME);
+  redirect(await homeFor(supabase, verified.data.user?.id));
 }

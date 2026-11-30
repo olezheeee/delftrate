@@ -24,6 +24,15 @@ describe("the real course files", () => {
     ]);
     for (const part of course.parts) expect(part.professors).toEqual(course.professors);
   });
+  it("split Engineering Drawing into Common conventions in quarter 1 and 3D in quarter 2, each with both lecturers", () => {
+    const course = find("AE1111-II");
+    expect(course.parts.map((p) => [p.name, p.quarter])).toEqual([
+      ["Common conventions", 1],
+      ["3D", 2],
+    ]);
+    for (const part of course.parts) expect(part.professors).toEqual(course.professors);
+    expect(course.taughtInParallel).toBeFalsy();
+  });
   it("flag exactly Calculus I, Calculus II and the CSE Calculus as taught in parallel", () => {
     expect(courses.filter((c) => c.taughtInParallel).map((c) => c.code).sort()).toEqual([
       "CSE12A",

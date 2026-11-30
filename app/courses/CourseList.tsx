@@ -1,18 +1,24 @@
 "use client";
 
-// The list of all courses: search, programme chips, sorting and the grid of cards.
+// The list of all courses: search, four drop-down filters, sorting and the grid of cards.
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState, type CSSProperties } from "react";
-import { programmeName } from "@/lib/auth/programmes";
+import { PROGRAMMES, programmeName, YEARS } from "@/lib/auth/programmes";
 import {
+  applyFilters,
   courseHref,
-  filterCourses,
+  filtersSearch,
+  hasFilters,
   matchedProfessor,
-  programmeCounts,
+  matchesQuery,
+  NO_FILTERS,
+  parseFilters,
   sortCourses,
+  type CourseFilters,
   type CourseListEntry,
   type CourseSort,
-  type ProgrammeFilter,
+  type ScoreBand,
 } from "@/lib/course-list";
 import { VERDICT_LABELS } from "@/lib/score";
 import {
@@ -34,13 +40,57 @@ const SORTS: { id: CourseSort; label: string }[] = [
   { id: "az", label: "A–Z" },
 ];
 
+const DIFFICULTY_OPTIONS: { id: ScoreBand; label: string }[] = [
+  { id: "0-2", label: "0–2 · easiest" },
+  { id: "3-4", label: "3–4" },
+  { id: "5-6", label: "5–6" },
+  { id: "7-8", label: "7–8" },
+  { id: "9-10", label: "9–10 · hardest" },
+];
+const TEACHING_OPTIONS: { id: ScoreBand; label: string }[] = [
+  { id: "0-2", label: "0–2 · weakest" },
+  { id: "3-4", label: "3–4" },
+  { id: "5-6", label: "5–6" },
+  { id: "7-8", label: "7–8" },
+  { id: "9-10", label: "9–10 · strongest" },
+];
+
+// Keeps the choices in the address, so a reload, the back button or a shared link brings
+// them back. The page is not navigated: only the address bar changes.
+function writeAddress(filters: CourseFilters) {
+  const search = filtersSearch(filters);
+  window.history.replaceState(null, "", search ? `?${search}` : window.location.pathname);
+}
+
 export function CourseList({ entries }: { entries: CourseListEntry[] }) {
   const [query, setQuery] = useState("");
-  const [programme, setProgramme] = useState<ProgrammeFilter>("ALL");
+  // The filters are what the address names, from the start and whenever the address changes.
+  // The page's state is kept across navigations, so without this a click on "Courses" (an
+  // address with no filters) would leave the list filtered while the address shows none.
+  // choose writes the address itself; replaceState updates useSearchParams, which then lands
+  // here with the same filters.
+  const address = useSearchParams().toString();
+  const [filters, setFilters] = useState<CourseFilters>(() => parseFilters(new URLSearchParams(address)));
+  const [seen, setSeen] = useState(address);
+  if (seen !== address) {
+    setSeen(address);
+    setFilters(parseFilters(new URLSearchParams(address)));
+  }
   const [sort, setSort] = useState<CourseSort>("hardest");
 
-  const chips = programmeCounts(entries, query);
-  const shown = sortCourses(filterCourses(entries, { programme, query }), sort);
+  const choose = (change: Partial<CourseFilters>) => {
+    const next = { ...filters, ...change };
+    setFilters(next);
+    writeAddress(next);
+  };
+  const clearFilters = () => {
+    setFilters(NO_FILTERS);
+    writeAddress(NO_FILTERS);
+  };
+  const band = (value: string): ScoreBand | null => (value === "" ? null : (value as ScoreBand));
+
+  const searched = entries.filter((entry) => matchesQuery(entry, query));
+  const shown = sortCourses(applyFilters(searched, filters), sort);
   const trimmed = query.trim();
 
   return (
@@ -59,20 +109,6 @@ export function CourseList({ entries }: { entries: CourseListEntry[] }) {
             autoComplete="off"
           />
         </div>
-        <div className={styles.chips} role="group" aria-label="Filter by programme">
-          {chips.map((chip) => (
-            <button
-              key={chip.id}
-              type="button"
-              className={styles.chip}
-              aria-pressed={programme === chip.id}
-              onClick={() => setProgramme(chip.id)}
-            >
-              {chip.label}
-              <small>{chip.count}</small>
-            </button>
-          ))}
-        </div>
         <div className={styles.sort} role="group" aria-label="Sort courses">
           {SORTS.map((option) => (
             <button
@@ -86,13 +122,87 @@ export function CourseList({ entries }: { entries: CourseListEntry[] }) {
           ))}
         </div>
       </div>
+      <div className={styles.filters}>
+        <div className={styles.field}>
+          <label htmlFor="filter-programme">Programme</label>
+          <select
+            id="filter-programme"
+            value={filters.programme ?? ""}
+            onChange={(event) =>
+              choose({ programme: PROGRAMMES.find((p) => p.id === event.target.value)?.id ?? null })
+            }
+          >
+            <option value="">All programmes</option>
+            {PROGRAMMES.map((programme) => (
+              <option key={programme.id} value={programme.id}>
+                {programme.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className={styles.field}>
+          <label htmlFor="filter-year">Year</label>
+          <select
+            id="filter-year"
+            value={filters.year ?? ""}
+            onChange={(event) => choose({ year: event.target.value === "" ? null : Number(event.target.value) })}
+          >
+            <option value="">All years</option>
+            {YEARS.map((year) => (
+              <option key={year} value={year}>
+                Year {year}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className={styles.field}>
+          <label htmlFor="filter-difficulty">Difficulty</label>
+          <select
+            id="filter-difficulty"
+            value={filters.difficulty ?? ""}
+            onChange={(event) => choose({ difficulty: band(event.target.value) })}
+          >
+            <option value="">Any difficulty</option>
+            {DIFFICULTY_OPTIONS.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className={styles.field}>
+          <label htmlFor="filter-teaching">Teaching quality</label>
+          <select
+            id="filter-teaching"
+            value={filters.teaching ?? ""}
+            onChange={(event) => choose({ teaching: band(event.target.value) })}
+          >
+            <option value="">Any teaching quality</option>
+            {TEACHING_OPTIONS.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      {(filters.difficulty || filters.teaching) && (
+        <p className={styles.hint}>Courses with too few votes for a score are not shown.</p>
+      )}
       <div className={styles.facname}>
         <span className="mono">
-          {programme === "ALL" ? "All programmes" : programmeName(programme)}
+          {filters.programme === null ? "All programmes" : programmeName(filters.programme)}
           {trimmed ? ` · “${trimmed}”` : ""}
         </span>
-        <span className="mono" aria-live="polite">
-          {countText(shown.length)}
+        <span className={styles.count}>
+          {hasFilters(filters) && (
+            <button type="button" className={styles.clear} onClick={clearFilters}>
+              Clear filters
+            </button>
+          )}
+          <span className="mono" aria-live="polite">
+            {countText(shown.length)}
+          </span>
         </span>
       </div>
       <div className={styles.grid}>
@@ -104,7 +214,7 @@ export function CourseList({ entries }: { entries: CourseListEntry[] }) {
               type="button"
               onClick={() => {
                 setQuery("");
-                setProgramme("ALL");
+                clearFilters();
               }}
             >
               Clear search and filters

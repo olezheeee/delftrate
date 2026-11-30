@@ -412,6 +412,35 @@
   outline: 3px solid #fff;
   outline-offset: 3px;
 }
+/* Once rated: the button turns peach and stops pulsing, since nothing is asked of the student. */
+.rate[data-rated] {
+  border-color: var(--glass-peach-edge);
+  background: var(--glass-peach);
+  text-shadow: var(--glass-peach-text-glow);
+  box-shadow: var(--glass-peach-glow);
+  animation: none;
+}
+.rate[data-rated]:hover {
+  background: linear-gradient(180deg, rgb(247 164 126 / 0.62), rgb(247 164 126 / 0.26));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.65),
+    inset 0 0 28px rgb(247 164 126 / 0.35),
+    0 0 14px rgb(247 164 126 / 0.9),
+    0 0 44px rgb(247 164 126 / 0.55);
+}
+.rate[data-rated]:active {
+  background: linear-gradient(180deg, rgb(247 164 126 / 0.36), rgb(247 164 126 / 0.14));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    inset 0 2px 8px rgb(0 0 0 / 0.25),
+    0 0 8px rgb(247 164 126 / 0.5);
+}
+/* The one-line note about a course, under its title. */
+.courseNote {
+  margin: var(--s-8) 0 0;
+  color: hsl(var(--fg) / 0.7);
+  max-width: 60ch;
+}
 
 /* Rank tiles. */
 .tiles {
