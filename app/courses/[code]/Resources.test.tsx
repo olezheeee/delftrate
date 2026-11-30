@@ -59,3 +59,45 @@ it("shows no tile for the exam booklet where the course has none of the booklets
   );
   expect(html).not.toContain("Booklet");
 });
+
+const parted = () =>
+  renderToStaticMarkup(
+    <Resources
+      code="X"
+      resources={null as unknown as CourseResources}
+      booklets={{
+        // The pair of the whole course is ignored when parts are given.
+        knowledge: { topics: 1, lectures: 1 },
+        exams: { papers: 1, noun: "past papers" },
+        parts: [
+          { slug: "part-a", name: "Part A", knowledge: { topics: 5, lectures: 6 }, exams: { papers: 3, noun: "past papers" } },
+          { slug: "part-b", name: "Part B", knowledge: { topics: 4, lectures: 0 }, exams: null },
+        ],
+      }}
+    />,
+  ).replace(/<!-- -->/g, "");
+
+it("links the booklets of every part, named by the part", () => {
+  const html = parted();
+  expect(html).toContain('href="/courses/X/booklet/knowledge/part-a"');
+  expect(html).toContain('href="/courses/X/booklet/exams/part-a"');
+  expect(html).toContain('href="/courses/X/booklet/knowledge/part-b"');
+  expect(html).toContain("Part A · Booklet 1");
+  expect(html).toContain("Part A · Booklet 2");
+  expect(html).toContain("Part B · Booklet 1");
+  expect(html.indexOf("Part A · Booklet 1")).toBeLessThan(html.indexOf("Part B · Booklet 1"));
+});
+
+it("shows no whole-course booklet link when parts are given", () => {
+  const html = parted();
+  expect(html).not.toContain('href="/courses/X/booklet/knowledge"');
+  expect(html).not.toContain('href="/courses/X/booklet/exams"');
+  expect(html).not.toContain("1 topic,");
+});
+
+it("shows the tile without a link for a part with no exam booklet", () => {
+  const html = parted();
+  expect(html).toContain("Part B · Booklet 2");
+  expect(html).toContain("No exam booklet");
+  expect(html).not.toContain("/booklet/exams/part-b");
+});

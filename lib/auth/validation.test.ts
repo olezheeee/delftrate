@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { PROGRAMMES, YEARS } from "./programmes";
 import {
+  CODE_LENGTH,
   codeError,
   emailError,
   normalizeCode,
@@ -20,7 +21,7 @@ import {
 
 const good = {
   email: "s.student@student.tudelft.nl",
-  code: "123456",
+  code: "12345678",
   password: "correct horse",
   programme: "CSE",
   year: "2",
@@ -62,7 +63,7 @@ describe("email", () => {
     });
     const result = validateRegistration({
       email: "a@gmail.com",
-      code: "123456",
+      code: "12345678",
       password: "a good password",
       programme: "CSE",
       year: "1",
@@ -110,14 +111,15 @@ describe("password", () => {
 
 describe("code", () => {
   it("ignores spaces", () => {
-    expect(normalizeCode(" 123 456\n")).toBe("123456");
+    expect(normalizeCode(" 1234 5678\n")).toBe("12345678");
   });
 
-  it("is exactly six digits", () => {
-    expect(codeError("123456")).toBeUndefined();
+  it("is exactly CODE_LENGTH digits", () => {
+    expect(CODE_LENGTH).toBe(8);
+    expect(codeError("1".repeat(CODE_LENGTH))).toBeUndefined();
     expect(codeError("")).toMatch(/Enter the code/);
-    for (const bad of ["12345", "1234567", "12345a", "１２３４５６"]) {
-      expect(codeError(bad), bad).toMatch(/6 digits/);
+    for (const bad of ["1".repeat(CODE_LENGTH - 1), "1".repeat(CODE_LENGTH + 1), "1234567a", "１２３４５６７８", "123456"]) {
+      expect(codeError(bad), bad).toMatch(/8 digits/);
     }
   });
 });
@@ -128,7 +130,7 @@ describe("registration", () => {
       ok: true,
       data: {
         email: "s.student@student.tudelft.nl",
-        code: "123456",
+        code: "12345678",
         password: "correct horse",
         programme: "CSE",
         year: 2,
@@ -151,7 +153,7 @@ describe("registration", () => {
   });
 
   it("survives fields that are missing or are not text", () => {
-    const result = validateRegistration({ email: null, code: 123456, password: undefined, programme: {}, year: 2 });
+    const result = validateRegistration({ email: null, code: 12345678, password: undefined, programme: {}, year: 2 });
     expect(result.ok).toBe(false);
   });
 });
@@ -201,16 +203,16 @@ describe("code forms", () => {
   });
 
   it("verification needs the email and a well-formed code", () => {
-    expect(validateCode({ email: "a@student.tudelft.nl", code: "123 456" })).toEqual({
+    expect(validateCode({ email: "a@student.tudelft.nl", code: "1234 5678" })).toEqual({
       ok: true,
-      data: { email: "a@student.tudelft.nl", code: "123456" },
+      data: { email: "a@student.tudelft.nl", code: "12345678" },
     });
-    expect(validateCode({ email: "", code: "123456" }).ok).toBe(false);
+    expect(validateCode({ email: "", code: "12345678" }).ok).toBe(false);
     expect(validateCode({ email: "a@student.tudelft.nl", code: "12" }).ok).toBe(false);
   });
 
   it("a password reset also needs a valid new password", () => {
-    expect(validatePasswordReset({ email: "a@student.tudelft.nl", code: "123456", password: "new password" }).ok).toBe(true);
+    expect(validatePasswordReset({ email: "a@student.tudelft.nl", code: "12345678", password: "new password" }).ok).toBe(true);
     const result = validatePasswordReset({ email: "a@student.tudelft.nl", code: "1", password: "short" });
     expect(result.ok).toBe(false);
     if (!result.ok) expect(Object.keys(result.errors).sort()).toEqual(["code", "password"]);

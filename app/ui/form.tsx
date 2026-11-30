@@ -1,7 +1,7 @@
 "use client";
 
 // Building blocks shared by the account forms.
-import { useId, type InputHTMLAttributes, type ReactNode } from "react";
+import { createContext, useContext, useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { PROGRAMMES, YEARS } from "@/lib/auth/programmes";
 import styles from "./form.module.css";
@@ -134,10 +134,22 @@ export function Messages({ state }: { state: FormState }) {
   );
 }
 
+// Whether the form's buttons may send it yet, and the id of the text that says why not
+// (read out with the disabled button). A form with a bot check sets it: see BotCheck in
+// app/(auth)/Turnstile.tsx. Forms without one can always be sent.
+export type SendGate = { ready: boolean; reasonId?: string };
+export const SendGateContext = createContext<SendGate>({ ready: true });
+
 export function SubmitButton({ children, pendingLabel }: { children: ReactNode; pendingLabel: string }) {
   const { pending } = useFormStatus();
+  const gate = useContext(SendGateContext);
   return (
-    <button type="submit" className={styles.button} disabled={pending}>
+    <button
+      type="submit"
+      className={styles.button}
+      disabled={pending || !gate.ready}
+      aria-describedby={gate.ready ? undefined : gate.reasonId}
+    >
       {pending ? pendingLabel : children}
     </button>
   );
@@ -147,6 +159,7 @@ export function SubmitButton({ children, pendingLabel }: { children: ReactNode; 
 // browser's "required" checks, so a new code can be asked for with the code field empty.
 export function ResendButton({ children }: { children: ReactNode }) {
   const { pending } = useFormStatus();
+  const gate = useContext(SendGateContext);
   return (
     <button
       type="submit"
@@ -154,7 +167,8 @@ export function ResendButton({ children }: { children: ReactNode }) {
       value="resend"
       formNoValidate
       className={styles.textButton}
-      disabled={pending}
+      disabled={pending || !gate.ready}
+      aria-describedby={gate.ready ? undefined : gate.reasonId}
     >
       {children}
     </button>

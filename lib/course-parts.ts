@@ -21,6 +21,10 @@ export type CoursePart = {
   name: string;
   quarter: number;
   lecturers: { id: string; name: string }[];
+  // The part lists every lecturer of a course that has at least 2. That says nothing the lecturer
+  // section does not, and is how a course is entered when nobody knows who teaches which part
+  // (Calculus I), so the pages leave the names out. A course with one lecturer still names him.
+  everyLecturer: boolean;
   votes: number;
   averages: SubjectAverages | null;
   load: number | null;
@@ -63,6 +67,7 @@ export function buildCourseParts(
         name: row.name,
         quarter: row.quarter,
         lecturers: lecturers.map(({ id, name }) => ({ id, name })),
+        everyLecturer: professors.length >= 2 && lecturers.length === professors.length,
         votes: stat ? Number(stat.votes) : 0,
         averages,
         load: averages ? load(averages) : null,

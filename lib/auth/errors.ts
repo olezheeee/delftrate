@@ -1,3 +1,5 @@
+import { BOT_CHECK_FAILED } from "./turnstile";
+
 // Turns an error from Supabase Auth into a sentence for the user. Supabase's own messages
 // are written for developers and change between versions; its error codes do not.
 
@@ -53,6 +55,8 @@ export function authErrorMessage(error: AuthFailure, flow: AuthFlow): string {
       return ASKED_TOO_SOON.test(error.message ?? "")
         ? "You asked for an email a moment ago. Wait a minute before asking again."
         : "We sent too many emails in a short time. Wait a few minutes and try again.";
+    case "captcha_failed":
+      return BOT_CHECK_FAILED;
     case "over_request_rate_limit":
       return "Too many attempts. Wait a few minutes and try again.";
     case "validation_failed":

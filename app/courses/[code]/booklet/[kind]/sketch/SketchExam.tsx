@@ -1,10 +1,18 @@
 // Booklet 2: what the past papers show, and how to prepare. Drawn by hand: ink on a white
 // sheet, the diagrams in coloured pencil. A course without past papers (a project) gets
 // "the assessment": how it is graded, without numbers and without diagrams.
-import { OTHER_TOPIC, papersNoun, type ExamBooklet, type KnowledgeBooklet, type PaperKind } from "@/lib/resources";
+import {
+  OTHER_TOPIC,
+  bookletHref,
+  papersNoun,
+  type BookletPart,
+  type ExamBooklet,
+  type KnowledgeBooklet,
+  type PaperKind,
+} from "@/lib/resources";
 import { GREY, pencil } from "./colours";
 import { Badge, Bar, Pie, scaleMax } from "./figures";
-import { Formula, Lines, Rests, Section, Sheet, courseHref, plural } from "./parts";
+import { Formula, Lines, Rests, Section, Sheet, plural } from "./parts";
 import styles from "./Sketch.module.css";
 
 const KIND_LABELS: Record<PaperKind, string> = {
@@ -25,7 +33,16 @@ function unit(value: number | null, one: string, many: string): string {
   return value === 1 ? one : many;
 }
 
-export function SketchExam({ exams, knowledge }: { exams: ExamBooklet; knowledge: KnowledgeBooklet }) {
+export function SketchExam({
+  exams,
+  knowledge,
+  part,
+}: {
+  exams: ExamBooklet;
+  knowledge: KnowledgeBooklet;
+  // The part of the course the booklets are about; null or absent for a course with one pair.
+  part?: BookletPart | null;
+}) {
   const papers = exams.basis.papers;
   const years = papers.flatMap((paper) => (paper.year === null ? [] : [paper.year]));
   const first = Math.min(...years);
@@ -63,7 +80,7 @@ export function SketchExam({ exams, knowledge }: { exams: ExamBooklet; knowledge
       code={exams.course}
       title={exams.title}
       about={exams.available ? "the exam" : "the assessment"}
-      other={{ href: `${courseHref(exams.course)}/booklet/knowledge`, label: "The what to know booklet" }}
+      other={{ href: bookletHref(exams.course, "knowledge", part?.slug), label: "The what to know booklet" }}
       intro={
         <>
           <p className={styles.lead}><Formula text={exams.summary} /></p>
