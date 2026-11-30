@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { amsterdamDayOf, rateableReason } from "@/lib/academic-year";
 import { requireProfile } from "@/lib/auth/session";
-import { getViewAs } from "@/lib/auth/view-as";
+import { formatViewAs, getViewAs } from "@/lib/auth/view-as";
 import { dialogLecturers } from "@/lib/course-parts";
 import { withStartProfessor } from "@/lib/course-sheet";
 import { getCourseSheet, getOwnRating } from "@/lib/course-sheet-data";
@@ -17,6 +17,7 @@ import { bookletSummary } from "./booklet-summary";
 import { PartIndex } from "./PartIndex";
 import { GlassPhoto } from "@/app/_components/GlassPhoto";
 import { SiteFooter } from "@/app/_components/SiteFooter";
+import { ViewAsSync } from "@/app/_components/ViewAsSync";
 import styles from "./CourseCard.module.css";
 
 // What a student who has rated nothing starts from.
@@ -78,7 +79,10 @@ async function Course({
     // Parts are rated on their own pages, so the student's own rating is not read here.
     const material = await getCourseMaterial(found.course.code);
     return (
-      <PartIndex course={found.course} parts={found.parts} resources={material.resources} booklets={bookletSummary(material)} />
+      <>
+        <ViewAsSync view={view ? formatViewAs(view) : ""} />
+        <PartIndex course={found.course} parts={found.parts} resources={material.resources} booklets={bookletSummary(material)} />
+      </>
     );
   }
   // The study material is keyed by the course code as the database spells it.
@@ -132,25 +136,28 @@ async function Course({
     professorCount: offered.length,
   });
   return (
-    <CourseCard
-      // Keyed by the user: the card keeps the ratings in state, and another person signing in
-      // on this browser must not see the previous person's values.
-      // While viewing as another student, the view is part of the key too, so the sliders
-      // never carry over from one view to the next.
-      key={view ? `${user.id}:${view.programme}:${view.year}` : user.id}
-      course={found.course}
-      sheet={withStartProfessor(found.sheet, professor)}
-      ranks={found.ranks}
-      details={found.details}
-      parts={found.parts}
-      ownRating={ownRating}
-      lock={lock}
-      closedParts={closedParts}
-      wholeOpen={wholeOpen}
-      viewOnly={view !== null}
-      resources={material.resources}
-      booklets={bookletSummary(material)}
-      bestTally={found.best}
-    />
+    <>
+      <ViewAsSync view={view ? formatViewAs(view) : ""} />
+      <CourseCard
+        // Keyed by the user: the card keeps the ratings in state, and another person signing in
+        // on this browser must not see the previous person's values.
+        // While viewing as another student, the view is part of the key too, so the sliders
+        // never carry over from one view to the next.
+        key={view ? `${user.id}:${view.programme}:${view.year}` : user.id}
+        course={found.course}
+        sheet={withStartProfessor(found.sheet, professor)}
+        ranks={found.ranks}
+        details={found.details}
+        parts={found.parts}
+        ownRating={ownRating}
+        lock={lock}
+        closedParts={closedParts}
+        wholeOpen={wholeOpen}
+        viewOnly={view !== null}
+        resources={material.resources}
+        booklets={bookletSummary(material)}
+        bestTally={found.best}
+      />
+    </>
   );
 }

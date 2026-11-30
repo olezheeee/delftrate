@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { amsterdamDayOf } from "@/lib/academic-year";
 import { requireProfile } from "@/lib/auth/session";
-import { getViewAs } from "@/lib/auth/view-as";
+import { formatViewAs, getViewAs } from "@/lib/auth/view-as";
 import { withStartProfessor } from "@/lib/course-sheet";
 import { getCourseSheet, getOwnRating } from "@/lib/course-sheet-data";
 import { findPartBySlug, partSlug, partsHaveOwnPages } from "@/lib/part-pages";
@@ -17,6 +17,7 @@ import { CourseCard } from "../../CourseCard";
 import { partBookletSummary } from "../../booklet-summary";
 import { GlassPhoto } from "@/app/_components/GlassPhoto";
 import { SiteFooter } from "@/app/_components/SiteFooter";
+import { ViewAsSync } from "@/app/_components/ViewAsSync";
 import styles from "../../CourseCard.module.css";
 
 // What a student who has rated nothing starts from.
@@ -94,29 +95,32 @@ async function Part({
     professorCount: sheet.professors.length,
   });
   return (
-    <CourseCard
-      // Keyed by the user: the card keeps the ratings in state, and another person signing in
-      // on this browser must not see the previous person's values.
-      // While viewing as another student, the view is part of the key too, so the sliders
-      // never carry over from one view to the next.
-      key={view ? `${user.id}:${view.programme}:${view.year}` : user.id}
-      course={found.course}
-      sheet={withStartProfessor(sheet, professor)}
-      ranks={NO_PART_RANKS}
-      details={partDetails(found.details, part)}
-      parts={[part]}
-      ownRating={ownRatingForPart(own, part)}
-      lock={lock}
-      viewOnly={view !== null}
-      // One shared list: each paper holds all the parts.
-      resources={material.resources}
-      booklets={partBookletSummary(material, partSlug(part.name))}
-      part={{
-        name: part.name,
-        quarter: part.quarter,
-        courseHref: `/courses/${encodeURIComponent(found.course.code)}`,
-        borrowsCourseNumbers: borrowsCourseNumbers(part, found.sheet),
-      }}
-    />
+    <>
+      <ViewAsSync view={view ? formatViewAs(view) : ""} />
+      <CourseCard
+        // Keyed by the user: the card keeps the ratings in state, and another person signing in
+        // on this browser must not see the previous person's values.
+        // While viewing as another student, the view is part of the key too, so the sliders
+        // never carry over from one view to the next.
+        key={view ? `${user.id}:${view.programme}:${view.year}` : user.id}
+        course={found.course}
+        sheet={withStartProfessor(sheet, professor)}
+        ranks={NO_PART_RANKS}
+        details={partDetails(found.details, part)}
+        parts={[part]}
+        ownRating={ownRatingForPart(own, part)}
+        lock={lock}
+        viewOnly={view !== null}
+        // One shared list: each paper holds all the parts.
+        resources={material.resources}
+        booklets={partBookletSummary(material, partSlug(part.name))}
+        part={{
+          name: part.name,
+          quarter: part.quarter,
+          courseHref: `/courses/${encodeURIComponent(found.course.code)}`,
+          borrowsCourseNumbers: borrowsCourseNumbers(part, found.sheet),
+        }}
+      />
+    </>
   );
 }

@@ -69,7 +69,8 @@ async function AdminHome() {
           </h2>
           <p className={styles.note}>
             See the calendar and the course pages as a student of another programme and year. Ratings
-            are not saved while this is on; everything else in this panel still works as usual.
+            are not saved while this is on; everything else in this panel still works as usual. Scores
+            with too few votes stay visible to you, because you are an admin.
           </p>
           <form action={startViewAs} className={styles.viewAs}>
             <label className={styles.label}>
