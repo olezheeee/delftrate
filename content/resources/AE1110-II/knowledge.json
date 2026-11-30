@@ -1,0 +1,318 @@
+{
+  "course": "AE1110-II",
+  "title": "Introduction to Aerospace Engineering-II",
+  "ects": 4,
+  "summary": "The structures and materials half of the introduction to aerospace engineering: how materials behave and are made, how aircraft and spacecraft structures are built, how loads travel through them and turn into stresses, how a material and a section are chosen for low weight, and how fatigue, cracks and joints decide safety. It is built on the Structures and Materials reader (AE1102) in twelve chapters with exercises. The sources do not say how the course is taught or examined.",
+  "basis": {
+    "lectures": 0,
+    "description": "Chapters 1 to 12 of the Structures and Materials reader (AE1102, October 2011), with its exercises and answers. Time shares count the 208 pages of the twelve chapters, each with its exercise pages; front matter and the answers section are left out.",
+    "caveat": "The reader is from 2011 with errata from 2019, and it carries the old course code AE1102. No lecture slides and no past papers were available, so the shares say how much of the reader a topic takes, not how much it is examined."
+  },
+  "topics": [
+    {
+      "name": "Material physics and properties",
+      "lectures": ["Reader chapter 1"],
+      "timeShare": 10,
+      "importance": "essential",
+      "know": [
+        "Stress and strain take the geometry out of load and elongation data; [[engineering stress is the load over the original section, σ = P / A]]",
+        "Yield strength is read from the 0.2 percent offset line, drawn parallel to the elastic slope",
+        "Stiff versus flexible (slope E), rigid versus soft (yield), strong versus weak (ultimate), ductile versus brittle (plastic strain at fracture) and strain hardening",
+        "Strength is not stiffness: wing flexibility is a question of stiffness, final failure one of strength",
+        "Toughness is the area under the stress-strain curve (J/m^3); impact toughness and fracture toughness are different quantities",
+        "Isotropic relations: [[Hooke σ = E ε, transverse strain = -ν times longitudinal strain, G = E / (2 (1 + ν))]]",
+        "Biaxial Hooke's law by superposition, and the apparent stiffness [[E* = E / (1 - ν^2)]] when the contraction is prevented",
+        "A quasi-isotropic laminate has plies in several directions; [[first estimate E_lam = Σ (fibre fraction times E) over the directions]]"
+      ],
+      "do": [
+        "Read yield and ultimate strength, stiffness and ductility off a stress-strain curve",
+        "Compute the strains of a sheet loaded in two directions with the biaxial form of Hooke's law",
+        "Estimate the stiffness of a laminate from its 0°, ±45° and 90° fractions, as in the tail and fuselage lay-ups",
+        "Work out the permanent elongation of a sheet that is loaded past its yield strain"
+      ],
+      "pitfalls": [
+        "Mixing up engineering stress (original area) and true stress (actual area)",
+        "Calling a flexible structure weak, or a weak one flexible"
+      ]
+    },
+    {
+      "name": "Environment and durability",
+      "lectures": ["Reader chapter 2"],
+      "timeShare": 7,
+      "importance": "useful",
+      "know": [
+        "Higher temperature lowers E and strength and raises the ultimate strain; exposure time matters, and allowables are room-temperature values times knock-down factors",
+        "Polymers: the glass transition temperature separates glassy from rubbery; operate well below it, and moisture lowers it",
+        "Creep is slow deformation at constant stress below yield, relevant at high temperature (turbine blades)",
+        "At low temperature E and yield rise, but some low-carbon steels turn brittle",
+        "Humidity: metals corrode, composites absorb moisture; in fibre metal laminates it enters only at edges and holes",
+        "Space environment: radiation, atomic oxygen and outgassing in vacuum",
+        "[[Galvanic corrosion needs two materials with a potential difference and an electrolyte]]; remedy by isolating them or with sacrificial zinc",
+        "Thermal expansion coefficient [[α = (1/V) dV/dT]], and thermal mismatch that leaves residual stress after curing"
+      ],
+      "do": [
+        "Decide which layer of a bonded pair ends in tension after cooling from the cure temperature",
+        "Name the environmental threat for a given part, such as aluminium against carbon composite"
+      ],
+      "pitfalls": [
+        "Forgetting that the layer with the larger expansion coefficient ends in tension after curing and cooling"
+      ]
+    },
+    {
+      "name": "Material types and rule of mixtures",
+      "lectures": ["Reader chapter 3"],
+      "timeShare": 9,
+      "importance": "essential",
+      "know": [
+        "Four categories: metal alloys, polymers, ceramics and composites; polymers and ceramics are not used in highly loaded structures",
+        "Material, shape and manufacturing are interrelated: changing one affects the other two",
+        "Alloying changes strength and ductility, not E or density",
+        "Thermoplastics melt, are reversible, recyclable and weldable; thermosets cure irreversibly",
+        "A composite combines two or more distinct, complementary substances; the fibres carry the load, the matrix supports them and transfers load in shear",
+        "Rule of mixtures: [[density = v_f ρ_f + v_m ρ_m and E_UD = v_f E_f + v_m E_m, with v_f + v_m = 1]]",
+        "The rule holds for density and E, not for strength or failure strain; ply failure strain is set by the fibres",
+        "Symmetric cross-ply: [[E_CP = (v_f / 2) E_f + (1 - v_f / 2) E_m]], since half the fibres act as matrix"
+      ],
+      "do": [
+        "Compute the density and stiffness of a unidirectional or cross-ply composite from fibre and matrix data",
+        "Compute the density of a fibre metal laminate from its metal fraction and its fibre-reinforced layers",
+        "Match a material to a typical use: steel in landing gear, aluminium in fuselage and wing, titanium at elevated temperature, glass, carbon and aramid fibres"
+      ],
+      "pitfalls": [
+        "Applying the rule of mixtures to strength or failure strain",
+        "Forgetting that the transverse fibres of a cross-ply add almost nothing in the load direction"
+      ]
+    },
+    {
+      "name": "Manufacturing",
+      "lectures": ["Reader chapter 4"],
+      "timeShare": 7,
+      "importance": "useful",
+      "know": [
+        "Metals: casting for complex parts, machining for small tolerances, bulk and sheet forming by plastic deformation",
+        "Spring back is the elastic part of the deformation and is larger for a higher yield strength",
+        "Forging leaves residual stresses, so it is followed by careful, symmetric machining",
+        "Composites place fibres dry, wet or pre-impregnated (prepreg); lay-up is manual or automated, with a vacuum bag and autoclave for prepreg",
+        "Filament winding suits closed cylindrical shapes only; pultrusion needs continuous 0° fibres and a thermoset matrix",
+        "Resin injection (RTM, VARTM, vacuum infusion) works for thermosets only; [[the pressure differential is above 1 bar for RTM and VARTM and about 1 bar for vacuum infusion]]",
+        "Thermoplastic composites need a melt step at high temperature and pressure, and viscosity limits their size"
+      ],
+      "do": [
+        "Choose a manufacturing process for a part from its shape and material",
+        "Compare the three resin injection methods on mould type and pressure"
+      ],
+      "pitfalls": [
+        "Choosing filament winding or pultrusion for a shape they cannot make"
+      ]
+    },
+    {
+      "name": "Aircraft and spacecraft structures",
+      "lectures": ["Reader chapter 5"],
+      "timeShare": 12,
+      "importance": "essential",
+      "know": [
+        "Primary structure: failure means loss of the vehicle; secondary structure carries only local air and inertia loads",
+        "A truss gets its rigidity from the diagonal function: wires work in tension only, rods in both, sheet in shear",
+        "Four functions of sheet: [[tension, compression (only when stiffened), shear (diagonal) and sealing]]",
+        "A beam is girders (normal forces) plus a web plate (shear); a sandwich is face sheets (normal) plus a core (shear)",
+        "Integral machined panels are cheap and have few parts, but no crack barriers, so they are less damage tolerant than built-up ones",
+        "Fuselage parts: skin, frames, stringers or longerons, bulkheads; wing parts: skins, ribs and spars",
+        "Rib functions: keep the profile, transfer air and fuel loads, prevent crushing and buckling, introduce local loads, seal fuel bays",
+        "A closed torsion box carries torsion with a thinner wing and lower weight than a single spar or two spars, and bending and torsion stiffness can be tuned separately"
+      ],
+      "do": [
+        "Name the parts of a fuselage and a wing and say what each carries",
+        "Explain why a wing is built as a torsion box rather than around a single I-beam",
+        "Choose stiffener shapes for the wing skins: hat stiffeners for the upper skin in compression, L or Z profiles for the inspectable lower skin",
+        "Name the drawbacks of sandwich structure, such as difficult joints and moisture"
+      ],
+      "pitfalls": [
+        "Letting flat unstiffened sheet carry compression, where it bulges"
+      ]
+    },
+    {
+      "name": "Loads and load paths",
+      "lectures": ["Reader chapter 6"],
+      "timeShare": 8,
+      "importance": "important",
+      "know": [
+        "Loads are concentrated or distributed, static or dynamic",
+        "A load path is the physical route from the applied force to the forces in equilibrium with it, and it must be able to carry the load",
+        "Cantilever beam: girder forces are zero at the tip and grow linearly to the root, while the web shear is constant",
+        "A web plate out of line with the applied force makes the beam bend and rotate",
+        "Dynamic loads: flutter and buffeting; keep natural frequencies out of the excitation range",
+        "Cantilever tip deflection under the same total load P: [[P l^3 / (3 E I) when concentrated at the tip and P l^3 / (15 E I) when distributed and decreasing to the tip]]",
+        "Root equilibrium of girder forces N at height H with tip load P at length L: [[P L = N H]]",
+        "Spacecraft loads: pre-launch handling, launch (quasi-static, sine, acoustic or random, shock) and in-orbit shock, pressure and thermal loads"
+      ],
+      "do": [
+        "Trace the load path of a wind load on the fin through fin, fuselage skin and landing gear",
+        "Find the girder forces at the root of a cantilever wing from the tip load",
+        "Sort the loads on a fuselage by zone: upper tension and fatigue, lower compression, sides shear"
+      ],
+      "pitfalls": [
+        "Forgetting that removing the web stops the girder force from growing towards the root"
+      ]
+    },
+    {
+      "name": "Translating loads to stresses",
+      "lectures": ["Reader chapter 7"],
+      "timeShare": 9,
+      "importance": "essential",
+      "know": [
+        "Thin-walled cylinder: [[σ_circ = Δp R / t and σ_long = Δp R / (2 t)]], so the hoop stress is twice the longitudinal stress",
+        "Sphere: [[σ_sphere = Δp R / (2 t)]]",
+        "Strains follow from the biaxial Hooke's law; for a metal with ν = 0.3 the hoop strain is about 4.25 times the longitudinal strain",
+        "At a cylinder to hemisphere joint, match the circumferential strains: [[t_sphere / t_cyl = (1 - ν) / (2 - ν) times R_sphere / R_cyl]]",
+        "Frames restrain the fuselage skin from expanding (pillowing); pressurisation occurs every flight, so a factor 2 is applied instead of a limit load",
+        "Closed thin wall in torsion: [[M_T = 2 q A, so τ = M_T / (2 A t)]], with a constant shear flow that depends only on the enclosed area",
+        "Spar: webs turn transverse forces into shear flow, caps turn shear flow into normal forces; [[q = D / h, N = M / h and dM/dx = -D]]",
+        "Web shear stress τ = D / (h t) and cap stress σ = M / (h A); shear buckling of webs is elastic, not failure"
+      ],
+      "do": [
+        "Size the wall of a pressure vessel from the pressure difference, radius and allowable stress",
+        "Find the wall thickness ratio of a cylinder and a sphere that join without a strain jump",
+        "Compute the shear stress in a closed fuselage section from a torque",
+        "Build up the shear and moment lines of a multi-bay spar from tip to root"
+      ],
+      "pitfalls": [
+        "Mixing up the hoop and the longitudinal stress, which decides where weld seams run",
+        "Taking the shear buckling wrinkles of a web for failure: they are elastic"
+      ]
+    },
+    {
+      "name": "Strength, stiffness and material indices",
+      "lectures": ["Reader chapter 8"],
+      "timeShare": 7,
+      "importance": "important",
+      "know": [
+        "The goal is low structural weight, not low material density; performance depends on material and geometry together",
+        "A specific property is the property divided by the density, and the right index depends on the load case and geometry",
+        "Hanging bar: [[σ = ρ g L, and breaking length L_ult = σ_ult / (ρ g)]]",
+        "Tension bar of given load and length: [[W = ρ A L = F L / (σ / ρ)]], so maximise σ/ρ for strength or E/ρ for stiffness",
+        "Thin-walled compression is governed by buckling: [[σ_cr ∝ E t^2 / (L b)]], so a low-density material with a thicker sheet wins",
+        "Indices: E/γ for specific modulus (fuselage skin under pressure), √E/γ for column stability, E^{1/3} / γ for sheet stability (upper wing skin)",
+        "Compare materials at design-relevant strength: yield for aluminium, about 0.35 percent strain for composites"
+      ],
+      "do": [
+        "Compare steel and aluminium for a tension bar on cross-section and mass",
+        "Choose the right index for a fuselage skin and for an upper wing skin and say why",
+        "Compare two sheet materials for the same compressive load and length on thickness and weight"
+      ],
+      "pitfalls": [
+        "Picking the material with the lowest density instead of the best index for the load case"
+      ]
+    },
+    {
+      "name": "Design and certification",
+      "lectures": ["Reader chapter 9"],
+      "timeShare": 6,
+      "importance": "important",
+      "know": [
+        "Safety is hard to measure, and about 70 percent of accidents relate to human factors; manufacturer, operator and airworthiness authority share structural safety",
+        "Requirements cover strength (with or without damage), loads (the most difficult, tied to risk) and life time",
+        "Safe life, [[safety by retirement]], after a set number of flights, landings or hours",
+        "Fail safe, [[safety by design]]: retaining residual strength after partial failure through redundancy and multiple load paths",
+        "Damage tolerance, [[safety by inspection]]: sustaining the anticipated loads with damage until it is detected and repaired",
+        "Only landing gear and its attachments are still designed safe-life",
+        "Test pyramid: coupons, elements, details, sub-components, components and full-scale tests",
+        "Case histories: the Comet cracks at the window corners, and the Aloha 737 corroded lap joint with multiple site damage"
+      ],
+      "do": [
+        "Say which design philosophy fits a given component and why",
+        "Explain how the Comet and Aloha accidents changed the way structures are designed and inspected"
+      ],
+      "pitfalls": [
+        "Treating damage tolerance as the same as fail safe: it adds inspection and assumes initial flaws"
+      ]
+    },
+    {
+      "name": "Space structures",
+      "lectures": ["Reader chapter 10"],
+      "timeShare": 6,
+      "importance": "useful",
+      "know": [
+        "A spacecraft primary structure is sized for launch loads, not for space",
+        "Strutted structures carry compression in the struts, so stability is critical; a central cylinder is one thrust tube with systems on platforms and shear webs",
+        "A launcher has a fairing, stages (tanks load-bearing or not), a conical thrust structure and an adaptor",
+        "Sizing order: first the lowest natural frequency above the required minimum, then the quasi-static loads",
+        "Clamped beam with tip mass: [[k_x = E A / L and k_y = 3 E I / L^3]]",
+        "Natural frequency [[f_n = (1 / (2 π)) √(k / m)]], which gives the requirements on E A and E I",
+        "Check [[σ_tot = m g_x / A + M y / I against the allowable]] and the Euler load π^2 E I / (4 L^2) for a clamped-free column"
+      ],
+      "do": [
+        "Size a thin-walled cylinder that carries a point mass for a minimum axial and lateral frequency",
+        "Check the resulting quasi-static stresses and the buckling load"
+      ],
+      "pitfalls": [
+        "Sizing for the quasi-static loads first: the reader sizes for the lowest natural frequency first and checks the quasi-static stresses after"
+      ]
+    },
+    {
+      "name": "Fatigue and durability",
+      "lectures": ["Reader chapter 11"],
+      "timeShare": 10,
+      "importance": "essential",
+      "know": [
+        "A notch makes the load lines bypass it and gives a peak stress at its root: [[K_t = σ_peak / σ_nom]]",
+        "[[K_t of a circular hole in an infinite sheet is 3, independent of the diameter]]; an elliptical hole gives K_t = 1 + 2 a / b",
+        "Linear elastic materials such as CFRP fail when the peak stress reaches the ultimate; ductile metals redistribute by yielding and fail at about 0.9 times the ultimate on the net section",
+        "Saint-Venant: a disturbance stays local, so global and local analysis can be separated",
+        "Reinforcing can weaken: doublers and patches attract load",
+        "Fatigue: many cycles below the ultimate cause permanent loss of capacity; the amplitude is decisive, and a lower mean stress raises the S-N curve",
+        "Miner rule: [[damage D_i = n_i / N_i, failure when Σ n_i / N_i is 1]]",
+        "Crack: [[K = S √(π a), with critical value K_Ic (fracture toughness), and a_crit = (1/π) (K_Ic / S_crit)^2]]"
+      ],
+      "do": [
+        "Find the nominal stress and the failure load of a strip with a hole, for a metal and for a composite",
+        "Compute the critical crack length for a given material and stress",
+        "Compute the stress amplitude and the mean stress from a maximum and a minimum stress",
+        "Read the stress concentration factor of a stepped axle from its table"
+      ],
+      "pitfalls": [
+        "Using K_t for a crack, where the radius tends to zero and the stress intensity factor must be used",
+        "Forgetting that most of the S-N life is crack initiation, and that scatter is large"
+      ]
+    },
+    {
+      "name": "Structural joints",
+      "lectures": ["Reader chapter 12"],
+      "timeShare": 9,
+      "importance": "important",
+      "know": [
+        "Three techniques: mechanical fastening (shear and tension), welding (shear and tension) and adhesive bonding (shear only)",
+        "Rivets are permanent, cheap and inspectable; bolts are removable and give high-strength joints",
+        "Load transfer happens by bearing, friction and by-pass; single lap joints add secondary bending",
+        "Welding (laser or friction stir) gives an integral structure with no crack barrier; composites are welded only if thermoplastic",
+        "Bonding avoids holes and gives much longer fatigue lives, but is not inspectable, so it is never the single load path in primary structure",
+        "A bonded lap has shear peaks at its ends, and peel stresses are the most critical",
+        "Rivet strength: [[shear F = (π/4) D^2 τ_f, net section F = (W - D) t σ_f, bearing F = D t p_b]]",
+        "Joint strength is [[the smallest of rivet shear, net section, bearing and shear-out loads]]"
+      ],
+      "do": [
+        "Compute the failure load of a riveted joint for each failure mode and take the smallest",
+        "Choose between riveting, bolting, welding and bonding for a given joint",
+        "Name the failure modes of a composite bolted joint and how to avoid them"
+      ],
+      "pitfalls": [
+        "Counting on rivet shear failure as the design mode: it is sequential and catastrophic and should be avoided",
+        "Using a unidirectional laminate with all plies in the load direction, which fails by shear-out"
+      ]
+    }
+  ],
+  "prerequisites": [
+    "Statics: equilibrium of forces and moments, free-body diagrams and internal forces in beams",
+    "Basic mechanics of materials: stress, strain and the bending of beams, with the second moment of area",
+    "Algebra and calculus, to rearrange formulas and to handle square roots and cube roots",
+    "Basic aircraft vocabulary: wing, fuselage, spar, rib and skin"
+  ],
+  "practical": null,
+  "studyAdvice": [
+    "Chapters 5, 11 and 1 are the biggest parts of the reader, but every chapter has exercises with answers; treat the exercises as the way to learn the formulas.",
+    "Learn the chain from load to stress well: the pressure vessel formulas, torsion of a closed section and the spar with web and caps.",
+    "For the material choice chapters, learn which index goes with which load case, and be able to derive it from the weight formula.",
+    "Know the three design philosophies (safe life, fail safe, damage tolerance) with one example of each.",
+    "Use the materials preparation quiz first for chapters 1 to 4.",
+    "The reader is old: check on Brightspace which chapters and which formulas the course asks today."
+  ]
+}

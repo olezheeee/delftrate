@@ -1,0 +1,26 @@
+{
+  "course": "AE2135-II",
+  "source": {
+    "name": "Treasure cave",
+    "title": "Vibrations",
+    "url": "https://aerotreasurecave.thinkific.com/",
+    "retrieved": "2026-11-29"
+  },
+  "groups": [
+    {
+      "kind": "notes",
+      "items": [
+        {
+          "title": "Summary I 2019-2020",
+          "url": "https://drive.google.com/file/d/1s9rzbw7FcQaFrL67LtpGxkY46JeeXaS_/view",
+          "section": "Treasure cave"
+        },
+        {
+          "title": "Summary II 2019-2020",
+          "url": "https://drive.google.com/file/d/1UJHPQhhIHf_q9bP6zHgWA0-xrfmsPldH/view",
+          "section": "Treasure cave"
+        }
+      ]
+    }
+  ]
+}

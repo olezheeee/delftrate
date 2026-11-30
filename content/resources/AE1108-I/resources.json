@@ -1,0 +1,92 @@
+{
+  "course": "AE1108-I",
+  "source": {
+    "name": "AE student Drive",
+    "title": "AE1108-I Aerospace Materials",
+    "url": "https://drive.google.com/drive/folders/1dZGAi5JMTwOhmLdMA0l1R0KZyfQ91zl1",
+    "retrieved": "2026-11-29"
+  },
+  "groups": [
+    {
+      "kind": "exams",
+      "items": [
+        {
+          "title": "Exam January 2013",
+          "url": "https://drive.google.com/file/d/1uvODPvVs3UTpNkg3l_tnCiE4p6L_4Ige/view",
+          "section": "Old Exams",
+          "size": "566 KB"
+        },
+        {
+          "title": "Example exam December 2017",
+          "url": "https://drive.google.com/file/d/1CLTNw-VMEJ86k2bJqWGZ8VOUpng1CK1e/view",
+          "section": "Old Exams",
+          "size": "837 KB"
+        },
+        {
+          "title": "Exam January 2020",
+          "url": "https://drive.google.com/file/d/1AbWyPRwyyT8db2YYs_B0zFCO6dGwssgj/view",
+          "section": "Old Exams",
+          "size": "4 MB"
+        },
+        {
+          "title": "Resit April 2020",
+          "url": "https://drive.google.com/file/d/1UYJlayCVPfoWayzGfHOfSC9lEBaaayP4/view",
+          "section": "Old Exams",
+          "size": "606 KB"
+        }
+      ]
+    },
+    {
+      "kind": "solutions",
+      "items": [
+        {
+          "title": "Exam January 2013 - answers",
+          "url": "https://drive.google.com/file/d/1gxTRCxfD3u7Jf47gavoUEnucO25Pg7qy/view",
+          "section": "Old Exams",
+          "size": "377 KB"
+        },
+        {
+          "title": "Example exam December 2017 - answers",
+          "url": "https://drive.google.com/file/d/1iiyMH1XoVC3J76-o_m7nWfl0JbRl2dDL/view",
+          "section": "Old Exams",
+          "size": "619 KB"
+        },
+        {
+          "title": "Exam January 2020 - answers",
+          "url": "https://drive.google.com/file/d/1fHQmctcY1Amn0-NUV5-cd8UvOFvz5CZ9/view",
+          "section": "Old Exams",
+          "size": "6 MB"
+        }
+      ]
+    },
+    {
+      "kind": "notes",
+      "items": [
+        {
+          "title": "Summary - Sidekick Purzel (2018)",
+          "url": "https://drive.google.com/file/d/1AHxuQeWME24YdDy0NSR52olZIpPdsoK4/view",
+          "size": "15 MB"
+        },
+        {
+          "title": "Formula sheet (2021)",
+          "url": "https://drive.google.com/file/d/1JBXbYiY4UUJeBgVq48puDs9ePISN_eey/view",
+          "size": "212 KB"
+        }
+      ]
+    },
+    {
+      "kind": "textbooks",
+      "items": [
+        {
+          "title": "Materials: Engineering, Science, Processing and Design, 4th edition - M. F. Ashby, H. Shercliff and D. Cebon"
+        },
+        {
+          "title": "Materials: Engineering, Science, Processing and Design, 1st edition - M. F. Ashby, H. Shercliff and D. Cebon"
+        },
+        {
+          "title": "Introduction to Aerospace Structures and Materials - R. C. Alderliesten"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,297 @@
+{
+  "course": "AE1108-II",
+  "title": "Aerospace Mechanics of Materials",
+  "ects": 3,
+  "summary": "Mechanics of materials for aerospace structures, following Hibbeler chapters 1 to 12: internal loads, axial and thermal problems, torsion, bending and shear stress, combined loading, Mohr's circle and failure, and beam deflection with indeterminate beams. The sources hold no lecture slides, reader or syllabus, so how the course is taught is not known; it is examined by a three-hour written exam of four open problems.",
+  "basis": {
+    "lectures": 0,
+    "description": "No lecture slides, reader or syllabus were available. Topics and formulas come from what 13 past papers from April 2013 to July 2019 test, with chapter numbers from Hibbeler. Time shares count the 1285 exam points of those papers, so they show weight in the exams, not lecture time.",
+    "caveat": "Points per part are printed only from April 2018; for older papers each problem's points are split equally over its parts, so those shares are estimates. The papers are 2013 to 2019 and the course may have changed since. The weights of 2014 April, 2014 June, 2015 April and 2017 June are counted as 25 points per problem."
+  },
+  "topics": [
+    {
+      "name": "Equilibrium and internal-load diagrams",
+      "lectures": [
+        "Hibbeler chapter 1",
+        "Hibbeler sections 6.1 and 6.2"
+      ],
+      "timeShare": 12,
+      "importance": "essential",
+      "know": [
+        "Free body diagram of every member, with all reactions drawn and named before any equation is written",
+        "Supports: pin (2 forces), roller (1 force), clamp (2 forces and a moment), and an internal hinge that gives [[M = 0]] at that point",
+        "Internal loads by the method of sections: normal force N, shear V, bending moment M and torque T; a 3D member has six, N, V_x, V_y, T, M_x and M_y",
+        "Equilibrium: [[ΣF = 0 and ΣM = 0]] in every direction, three equations in 2D and six in 3D",
+        "Load, shear and moment: [[dV/dz = -w(z) and dM/dz = V]], with signs that follow the chosen convention, which must be stated on the diagram",
+        "Shape of the diagrams: with no load V is constant and M linear; with a uniform load V is linear and M quadratic; M has a local extreme where V = 0",
+        "A point force P gives a jump of P in V, and a point moment M_0 gives a jump of M_0 in M",
+        "Resultants: a uniform load w over length a is w a at a/2; a triangular load with peak w_0 is (1/2) w_0 a at a/3 from the large end"
+      ],
+      "do": [
+        "Draw the shear and moment diagrams of cantilever and simply supported beams with uniform loads, point loads and point moments",
+        "Find the reactions at the clamp of a 3D bent bar such as a bicycle pedal, a fork or a road sign",
+        "Model a wing, wing box, fuselage or propeller as a cantilever and find its critical section",
+        "Find the place and value of the largest bending moment from the point where V = 0"
+      ],
+      "pitfalls": [
+        "In 2019 only the final diagrams were graded: values, signs and units at every key point are needed, even when the reactions are right"
+      ]
+    },
+    {
+      "name": "Axial load, thermal strain and springs",
+      "lectures": [
+        "Hibbeler chapters 3 and 4"
+      ],
+      "timeShare": 7,
+      "importance": "useful",
+      "know": [
+        "Hooke's law with Young's modulus: [[σ = N / A, ε = δ / L and σ = E ε]]",
+        "Elongation of a bar: [[δ = Σ N L / (E A)]] for constant pieces, or ∫ N(z) / (E A(z)) dz over L when N or A varies",
+        "Thermal elongation [[δ_T = α ΔT L]]; the total elongation is the mechanical part plus the thermal part, and cooling shortens",
+        "A statically determinate bar that is free to expand has no thermal stress",
+        "Axial stiffness [[k = E A / L]]; springs in series add as [[1/k_eq = Σ 1/k_i]] and springs in parallel as [[k_eq = Σ k_i]]",
+        "A rigid bar that turns through a small angle θ about a pivot, with a spring at arm a: F = k a θ and M = k a^2 θ"
+      ],
+      "do": [
+        "Find the stress and the elongation of stepped or tapered bars and of members with a distributed axial load, such as a turbine blade",
+        "Check that a gap stays open after heating and spinning",
+        "Model a landing gear with strut, shock absorber and tyre as springs in series",
+        "Choose a cross-section for a stress or stiffness requirement"
+      ],
+      "pitfalls": [
+        "Looking for thermal stress in a bar with one free end, which has none",
+        "Checking the wrong segment: the stress is N / A per segment, and the smallest cross-section is the first to check"
+      ]
+    },
+    {
+      "name": "Indeterminate axial and thermal problems",
+      "lectures": [
+        "Hibbeler sections 4.4 to 4.6"
+      ],
+      "timeShare": 8,
+      "importance": "important",
+      "know": [
+        "More unknown reactions than equilibrium equations: add a compatibility equation for the displacements",
+        "Bar between two walls: [[the total elongation is zero]], or equal to the gap that is left",
+        "Parallel members, such as a pipe around a rod or two cables on a rigid beam, have the same elongation or elongations linked by the geometry",
+        "A fabrication error (misfit) gives residual forces after assembly",
+        "Bar fixed at both ends and heated by ΔT with no load: [[σ = -E α ΔT]], compressive when heated",
+        "Gap g that closes: [[δ_free - δ_reaction = g]]",
+        "Rigid beam pinned at A with cables at distances a and b: [[δ_1 / a = δ_2 / b]] for small rotations"
+      ],
+      "do": [
+        "Solve by the method: FBD and equilibrium, count the degree of indeterminacy, remove one support and find its free displacement from load and temperature, apply the redundant force and require the support condition, then find the stress in each segment",
+        "Find the force in each of two parallel members from equal elongation (load plus temperature) and F_1 + F_2 = P",
+        "Find the force that keeps a cooled bar at its original length"
+      ],
+      "pitfalls": [
+        "A force that must keep a bar at its length also has to undo the shrinkage that is already there, so it is larger than the load of the earlier part (April 2018 question 1)"
+      ]
+    },
+    {
+      "name": "Torsion",
+      "lectures": [
+        "Hibbeler chapter 5"
+      ],
+      "timeShare": 13,
+      "importance": "essential",
+      "know": [
+        "Shear stress grows linearly with the radius and is largest at the outer surface: [[τ = T ρ / J]]",
+        "Polar moment: [[J = (π/2) c^4 for a solid shaft and J = (π/2)(c_o^4 - c_i^4) for a hollow one]]",
+        "Angle of twist: [[φ = Σ T L / (G J)]] per segment, or ∫ T(z) / (G J(z)) dz over L for a tapered shaft; the direction follows the right-hand rule",
+        "Power: [[P = T ω with ω = 2 π f]], and ω = 2 π n / 60 when n is in rpm",
+        "Closed thin-walled section, A_m the area inside the wall midline: [[q = τ t = T / (2 A_m)]] and φ = T L / (4 A_m^2 G) times ∮ ds / t",
+        "Indeterminate shafts need compatibility: [[φ_AB + φ_BC = 0]] with both ends fixed, [[r_B φ_B = r_E φ_E]] for gears, [[φ_1 = φ_2 and T_1 + T_2 = T]] for parts joined rigidly",
+        "The internal torque diagram along the shaft is drawn like an axial-force diagram"
+      ],
+      "do": [
+        "Relate torque, power and speed in the shafts of a turbine, wind turbine or gas turbine",
+        "Find the minimum wall thickness of a thin-walled wing box for a stress and a twist limit",
+        "Find the thickness of a square tube that reinforces a shaft to cut the twist by a given percentage",
+        "Find the reaction torques and the rotation of two geared shafts, with direction",
+        "Find the twist of a tapered shaft with ∫ dz / J(z)"
+      ],
+      "pitfalls": [
+        "Directions of twist not stated: use the right-hand rule and say so",
+        "Misreading a length in the figure: in July 2019 BC is 2 m, because the 5 m in the figure runs from A to C",
+        "Mixing solid and thin-walled J, or N·mm and N·m"
+      ]
+    },
+    {
+      "name": "Bending stress and section properties",
+      "lectures": [
+        "Hibbeler chapter 6",
+        "Hibbeler appendix A"
+      ],
+      "timeShare": 6,
+      "importance": "essential",
+      "know": [
+        "The neutral axis passes through the centroid and the stress is linear in the distance y: [[σ = -M y / I]]",
+        "Biaxial bending: [[σ = -M_z y / I_z + M_y z / I_y]]; check the signs by sketching the tension and compression sides",
+        "Centroid of a built-up section: [[ȳ = Σ y_i A_i / Σ A_i]]",
+        "[[Parallel-axis theorem: I = Σ (I_i + A_i d_i^2)]], with I = b h^3 / 12 for a rectangle about its own centroid",
+        "Thin-walled I-beam with flanges b, web height h and thickness t: I ≈ 2 b t (h/2)^2 + t h^3 / 12, neglecting the b t^3 / 12 terms of the thin parts",
+        "Thin-walled circular tube of radius r and thickness t: [[I ≈ π r^3 t and J ≈ 2 π r^3 t]]",
+        "The maximum stress sits at the extreme fibre of the section with the largest |M|; for an unsymmetric section check both top and bottom fibre"
+      ],
+      "do": [
+        "Find the place and value of the maximum tensile stress along a beam and in its section",
+        "Find the allowable load for a stress limit, or the required wall thickness",
+        "Find the stress in a wing box that bends about two axes under lift and drag",
+        "Find the centroid and I of a T, U, I, box or channel-plus-plate section"
+      ],
+      "pitfalls": [
+        "Checking only one fibre of an unsymmetric section, or leaving out the sign check of the tension and compression sides"
+      ]
+    },
+    {
+      "name": "Transverse shear, shear flow and joints",
+      "lectures": [
+        "Hibbeler chapter 7"
+      ],
+      "timeShare": 9,
+      "importance": "important",
+      "know": [
+        "Shear formula and shear flow: [[τ = V Q / (I t) and q = V Q / I]], with Q the first moment of the area beyond the cut about the neutral axis",
+        "Transverse shear stress is zero at free edges and largest at the neutral axis for common sections; [[a rectangle has τ_max = 3 V / (2 A)]]",
+        "Shear flow q (force per length) is what nails, bolts, welds or adhesive carry between parts",
+        "Fastener spacing, with n fasteners per row and allowable force F each: [[q s ≤ n F, so s_max = n F / q]]",
+        "In thin-walled sections the shear flow follows the wall, into and out of the web; narrowing a flange changes where the maximum sits",
+        "Closed section with shear force and torque: [[q = q_V ± T / (2 A_m)]], adding where the two flows have the same direction"
+      ],
+      "do": [
+        "Find the maximum nail or bolt spacing for an allowable force per fastener, or the cheapest nail from a table",
+        "Find the required shear strength of an adhesive",
+        "Find the stress in a weld line, then apply Mohr's circle and Tresca to it",
+        "Find the force per bolt in the highest loaded row of a wing box under shear force plus torque",
+        "Size a thin-walled section for a bending limit and a shear limit and take the larger thickness"
+      ],
+      "pitfalls": [
+        "Taking the wrong t: use the joint width, and count the number of fasteners per row",
+        "The maximum moment and the maximum shear sit at different sections, so check both limits"
+      ]
+    },
+    {
+      "name": "Combined loading",
+      "lectures": [
+        "Hibbeler chapter 8"
+      ],
+      "timeShare": 11,
+      "importance": "essential",
+      "know": [
+        "Superpose the stress of every internal load at one point of the critical section, usually the clamp",
+        "Normal stress at a point: [[σ = N / A ± M_x y / I_x ± M_y x / I_y]]",
+        "Shear stress at a point: [[τ = T c / J ± V Q / (I t)]] for a circular section, [[τ = T / (2 A_m t) ± V Q / (I t)]] for a closed thin-walled section",
+        "At the top or bottom of a tube Q = 0, so transverse shear drops out; at the sides it is largest",
+        "Thin-walled pressure vessel such as a fuselage, radius r and thickness t: [[σ_hoop = p r / t and σ_axial = p r / (2 t)]]",
+        "For a circular tube J = 2 I"
+      ],
+      "do": [
+        "Follow the method: internal loads at the section (six in 3D), section properties A, I, J and Q, the stress of each load with sign and direction, then the stress element and Mohr's circle",
+        "Find σ and τ at a given point of a pipe, hollow shaft or road sign under axial force, bending and torque",
+        "Find the hoop and axial stress of a pressurised fuselage"
+      ],
+      "pitfalls": [
+        "In 3D, taking moments of each force about one axis only: take them about all three",
+        "Mixing N·mm and N·m between the loads and the section properties"
+      ]
+    },
+    {
+      "name": "Mohr's circle and failure criteria",
+      "lectures": [
+        "Hibbeler chapters 9 and 10"
+      ],
+      "timeShare": 10,
+      "importance": "essential",
+      "know": [
+        "Plane stress transformation: principal stresses and planes, and the maximum in-plane shear",
+        "Centre and radius: [[σ_avg = (σ_x + σ_y) / 2 and R = √(((σ_x - σ_y)/2)^2 + τ_xy^2)]]",
+        "Principal stresses [[σ_{1,2} = σ_avg ± R]] with [[tan 2 θ_p = 2 τ_xy / (σ_x - σ_y)]]",
+        "A rotation θ of the element is 2 θ on the circle, in the same sense",
+        "Stress on a plane rotated by θ: σ_{x'} = σ_avg + (σ_x - σ_y)/2 cos 2 θ + τ_xy sin 2 θ",
+        "In plane stress σ_3 = 0: [[the absolute maximum shear is R when σ_1 and σ_2 have opposite signs, and max(|σ_1|, |σ_2|) / 2 when they have the same sign]]",
+        "Tresca for ductile materials: [[σ_Y ≥ 2 τ_abs]]; von Mises in plane stress: [[σ_Y ≥ √(σ_1^2 - σ_1 σ_2 + σ_2^2)]]"
+      ],
+      "do": [
+        "Find the minimum yield stress so that a shaft, pipe or weld does not yield",
+        "Rank several stress states by severity",
+        "Find the strain-gauge direction for the maximum principal stress, or the normal stress a gauge at a given angle reads",
+        "Find the orientation of the critical failure plane",
+        "Draw three Mohr's circles when σ_1 and σ_2 have the same sign"
+      ],
+      "pitfalls": [
+        "Using τ_abs instead of 2 τ_abs for Tresca",
+        "Missing the circle through σ_3 = 0 when σ_1 and σ_2 have the same sign, as in a pressurised fuselage (April 2019 question 2)"
+      ]
+    },
+    {
+      "name": "Beam deflection",
+      "lectures": [
+        "Hibbeler sections 12.1 to 12.5"
+      ],
+      "timeShare": 12,
+      "importance": "essential",
+      "know": [
+        "Elastic curve from the moment-curvature relation: [[E I d^2v/dz^2 = -M(z)]] integrated twice, or [[E I d^4v/dz^4 = w(z)]] integrated four times; the sign depends on the axes, so state them",
+        "Macaulay (discontinuity) functions give one M(z) for the whole beam; a term is zero when its bracket is negative, and [[∫<z - a>^n dz is <z - a>^{n+1} / (n+1)]]",
+        "A uniform load that stops at z = b needs a cancelling load: w/2 <z - a>^2 - w/2 <z - b>^2",
+        "Boundary conditions: [[clamp v = 0 and v' = 0; pin or roller v = 0]]; free end M = 0 and V = 0 when integrating from the load",
+        "Cantilever tip values: [[tip load P gives v = P L^3 / (3 E I) and θ = P L^2 / (2 E I)]]; uniform load w gives v = w L^4 / (8 E I) and θ = w L^3 / (6 E I)",
+        "Cantilever with a tip moment M: v = M L^2 / (2 E I) and θ = M L / (E I); with load P at distance a from the clamp: v_tip = P a^3 / (3 E I) + P a^2 (L - a) / (2 E I)",
+        "Simply supported beam at midspan: [[central load P gives v = P L^3 / (48 E I); uniform load w gives v = 5 w L^4 / (384 E I)]]",
+        "Superposition of the standard cases from the table at the back of the book"
+      ],
+      "do": [
+        "Find the tip deflection and slope, with direction, of a wing modelled as a cantilever under a uniform, stepped or parabolic lift",
+        "Find the EI needed for a deflection limit",
+        "Find the deflection of a bent 3D structure from the bending of one arm plus the twist of the other",
+        "Integrate with Macaulay functions from the free end or from the clamp, whichever makes the boundary conditions easy"
+      ],
+      "pitfalls": [
+        "Boundary conditions at the wrong end: decide first whether z = 0 is the free end or the clamp",
+        "A uniform load that ends before the support, with no cancelling term",
+        "Directions of deflection not stated"
+      ]
+    },
+    {
+      "name": "Indeterminate beams and frames",
+      "lectures": [
+        "Hibbeler sections 12.6 to 12.9"
+      ],
+      "timeShare": 12,
+      "importance": "important",
+      "know": [
+        "Degree of static indeterminacy: [[unknowns minus independent equilibrium equations]]; an internal hinge adds the equation M = 0",
+        "Choose the redundants, release them, and restore them by compatibility",
+        "Elastic supports: a strut or spring at a point, a second beam underneath, or an axial strut between two wings",
+        "Spring of stiffness k at point C: [[v_C(loads) - v_C(R) = R / k]]",
+        "Two cantilevers meeting at C: [[v_C(1) - R L_1^3 / (3 E I_1) = R L_2^3 / (3 E I_2)]]",
+        "Two beams joined by an axial strut of length h: [[v_upper - v_lower = S h / (E A)]]",
+        "Propped cantilever with uniform load, clamp at A and roller at B: [[R_B = 3 w L / 8 and M_A = w L^2 / 8]]"
+      ],
+      "do": [
+        "Follow the method: FBD of each member and count unknowns against equations, split into the given loads plus each redundant alone, write compatibility at the connection, solve the redundant, then find the reactions by equilibrium",
+        "Compare the new deflection with the old one and explain the change",
+        "Answer the qualitative question of what changes when a pin becomes a clamp or a spring"
+      ],
+      "pitfalls": [
+        "The load beyond the connection point still bends the inner part: carry it to the point as a force plus a moment, w a and w a^2 / 2"
+      ]
+    }
+  ],
+  "prerequisites": [
+    "Static equilibrium and free body diagrams in 2D and 3D, which every part of the course uses",
+    "Integrating simple functions, needed for the moment-curvature relation and for Macaulay functions",
+    "Basic trigonometry with double angles, for rotating the stress element and Mohr's circle"
+  ],
+  "practical": null,
+  "studyAdvice": [
+    "Combined loading and Mohr's circle together are 21 percent of all points and every paper has at least one of them. Drill the whole chain: internal loads at a clamp in 3D, section properties, the stress element, the circle and [[Tresca: σ_Y ≥ 2 τ_abs]].",
+    "Deflection and indeterminate beams are 24 percent of the points. Put the standard cantilever and simply supported cases on your formula sheet and practise Macaulay functions with both choices of axis.",
+    "Torsion is the largest single topic and a full 25-point problem in three of the last four papers: gears, both ends fixed, misfit, compound and thin-walled sections.",
+    "Make shear and moment diagrams automatic. They are in every paper and are the input for every stress and deflection part that follows.",
+    "Shear flow and joints are rated hard and appear in 10 of 13 papers. Practise finding Q for built-up sections and the spacing of fasteners.",
+    "Axial and thermal problems are 16 percent of all points over the 13 papers but have not appeared since April 2018. They are quick points when they return.",
+    "Column buckling and energy methods are in none of the 13 papers, and von Mises and 3D Mohr circles only in April 2013, so they can wait until the rest is solid."
+  ]
+}

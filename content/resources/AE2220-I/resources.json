@@ -1,0 +1,51 @@
+{
+  "course": "AE2220-I",
+  "source": {
+    "name": "Treasure cave",
+    "title": "Applied Numerical Analysis",
+    "url": "https://aerotreasurecave.thinkific.com/",
+    "retrieved": "2026-11-29"
+  },
+  "groups": [
+    {
+      "kind": "solutions",
+      "items": [
+        {
+          "title": "Quiz I 2019-2020 - solutions",
+          "url": "https://drive.google.com/file/d/16mDwzUF0UgZToi3jGmCltf1_vJso6V-1/view",
+          "section": "Treasure cave"
+        },
+        {
+          "title": "Quiz II 2019-2020 - solutions",
+          "url": "https://drive.google.com/file/d/1D7qrc2_Jtj1GO47IAdSNQxtxITbF12ms/view",
+          "section": "Treasure cave"
+        },
+        {
+          "title": "Quiz III 2019-2020 - solutions",
+          "url": "https://drive.google.com/file/d/1N-k2ufAcGnIg_0DMRMO4x8v-ba2QjMI7/view",
+          "section": "Treasure cave"
+        }
+      ]
+    },
+    {
+      "kind": "notes",
+      "items": [
+        {
+          "title": "Summary I 2019-2020",
+          "url": "https://drive.google.com/file/d/1IOFu4SMSN2jDOx3VMsTV0DjK3A60zUZO/view",
+          "section": "Treasure cave"
+        },
+        {
+          "title": "Summary II 2019-2020",
+          "url": "https://drive.google.com/file/d/1XcfnTT9bJlFjLqqLjcjp7NqmxOq2DU21/view",
+          "section": "Treasure cave"
+        },
+        {
+          "title": "Summary III 2019-2020",
+          "url": "https://drive.google.com/file/d/1jx1PXmTKADyKZ9nP3JMIplX1IxIIqTfm/view",
+          "section": "Treasure cave"
+        }
+      ]
+    }
+  ]
+}

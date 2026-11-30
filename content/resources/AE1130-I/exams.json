@@ -1,0 +1,214 @@
+{
+  "course": "AE1130-I",
+  "title": "Statics",
+  "available": true,
+  "summary": "One written exam of 3 hours with five open problems; answers without working do not count. Trusses and N, V and M diagrams are in every paper and together carry 45 percent of the points. A 3D equilibrium problem, a virtual-work problem and a centroid with moment of inertia problem complete most papers.",
+  "basis": {
+    "papers": [
+      {
+        "name": "Exam January 2019",
+        "year": 2019,
+        "kind": "other",
+        "questions": 5,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam November 2017",
+        "year": 2017,
+        "kind": "other",
+        "questions": 5,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam January 2017",
+        "year": 2017,
+        "kind": "other",
+        "questions": 5,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam November 2016",
+        "year": 2016,
+        "kind": "other",
+        "questions": 5,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam January 2016",
+        "year": 2016,
+        "kind": "other",
+        "questions": 5,
+        "points": 100,
+        "minutes": 180
+      },
+      {
+        "name": "Exam January 2015",
+        "year": 2015,
+        "kind": "other",
+        "questions": 5,
+        "points": 10,
+        "minutes": 180
+      },
+      {
+        "name": "Exam November 2014",
+        "year": 2014,
+        "kind": "other",
+        "questions": 5,
+        "points": 10,
+        "minutes": 180
+      },
+      {
+        "name": "Exam January 2014",
+        "year": 2014,
+        "kind": "other",
+        "questions": 5,
+        "points": 10,
+        "minutes": 180
+      },
+      {
+        "name": "Exam November 2013",
+        "year": 2013,
+        "kind": "other",
+        "questions": 5,
+        "points": 10,
+        "minutes": 180
+      }
+    ],
+    "note": "Each paper counted at 100 points; 2013 to 2015 print weights adding to 10 (shown as 10 points), scaled to 100. Mixed problems without printed sub-question points (all but November 2016, January 2017, January 2019) are split by estimate. Questions count the five problems. Question-type shares are estimated from the tables of those three papers. Answer models exist for 7 papers, not January 2016 or November 2017. The papers predate the present course; none from 2018."
+  },
+  "format": {
+    "mode": "Written on paper, closed book; calculators allowed (stated from 2016), with a moment-of-inertia sheet printed in most papers",
+    "duration": "3 hours; each problem prints a time guide of 15 to 60 minutes",
+    "structure": "5 open problems of 15 to 25 points, each with 1 to 6 sub-questions. A typical paper has a truss problem, a frame or beam with N, V and M diagrams, a 3D equilibrium problem, a centroid and moment of inertia problem and a virtual-work problem.",
+    "grading": "100 points per paper. The sources do not state a grade formula or pass mark. Units and neatness are marked; from November 2017 the answer sheets have answer boxes and work outside the box is not graded.",
+    "aids": "Calculator from 2016, and the moment-of-inertia sheet printed in the papers from 2013 to January 2017 (the scans of November 2017 and January 2019 do not show one)"
+  },
+  "topicWeights": [
+    {
+      "topic": "Internal forces and N-V-M diagrams",
+      "share": 24,
+      "appearsIn": 9,
+      "asks": "Often the largest problem of the paper: N, V and M diagrams of a beam or bent frame with offset loads, a hinge or inclined members, with signs and key values, then the largest moment and its position. Papers up to January 2015 also give a diagram and ask for the loads."
+    },
+    {
+      "topic": "Trusses",
+      "share": 21,
+      "appearsIn": 9,
+      "asks": "Zero-force members, support reactions and a handful of member forces by sections and joints, often problem 1; the answers go in a table with signs."
+    },
+    {
+      "topic": "3D rigid-body equilibrium",
+      "share": 14,
+      "appearsIn": 6,
+      "asks": "A boom, sign, solar panel or flap held by a ball joint or hinge and several cables: coordinates, unit vectors, moments about the joint and then forces. In every paper since November 2016."
+    },
+    {
+      "topic": "Area moments of inertia",
+      "share": 12,
+      "appearsIn": 9,
+      "asks": "Moments of inertia of a composite section about its centroid or a given point, with the thin-walled shortcut compared with the exact value, or a reasoned comparison of profiles."
+    },
+    {
+      "topic": "Virtual work",
+      "share": 10,
+      "appearsIn": 6,
+      "asks": "Find a reaction, an internal moment or a holding force by virtual work, with a kinematic diagram, often at a finite angle; sometimes a check of an earlier equilibrium result. In every paper since January 2016."
+    },
+    {
+      "topic": "Centroids",
+      "share": 7,
+      "appearsIn": 9,
+      "asks": "A centroid of a composite section in every paper, sometimes with a hole size chosen to put the centroid on a given point."
+    },
+    {
+      "topic": "2D equilibrium, frames and hinged structures",
+      "share": 7,
+      "appearsIn": 9,
+      "asks": "Support reactions of a beam or frame with a hinge, cable or roller, often as the first step of a larger problem and as separately marked free-body-diagram parts."
+    },
+    {
+      "topic": "Moments and equivalent systems",
+      "share": 3,
+      "appearsIn": 1,
+      "asks": "Once: a force system reduced to a force and a couple, in the shuttle docking problem of January 2016."
+    },
+    {
+      "topic": "Force vectors and particle equilibrium",
+      "share": 2,
+      "appearsIn": 1,
+      "asks": "Once: equilibrium of three bars pinned at one point under a rope load, in November 2013."
+    }
+  ],
+  "questionTypes": [
+    {
+      "type": "Truss analysis",
+      "share": 19,
+      "description": "Zero-force members, reactions and member forces by the method of sections and joints, answered in a table."
+    },
+    {
+      "type": "3D equilibrium with cables",
+      "share": 19,
+      "description": "Coordinates, unit vectors and moments about a joint to find cable forces and joint reactions."
+    },
+    {
+      "type": "Centroid and inertia calculation",
+      "share": 17,
+      "description": "A composite section worked in a table, with the parallel-axis theorem and the thin-walled comparison."
+    },
+    {
+      "type": "Free-body diagrams and reactions",
+      "share": 16,
+      "description": "Draw the free body and find support reactions, often as the first step of a larger problem."
+    },
+    {
+      "type": "N, V and M diagrams",
+      "share": 15,
+      "description": "Segment-wise internal forces and the diagrams with signs and key values, plus the largest moment."
+    },
+    {
+      "type": "Virtual work",
+      "share": 13,
+      "description": "Kinematic diagram, then a reaction, moment or holding force from the work equation."
+    },
+    {
+      "type": "Reasoned justification",
+      "share": 1,
+      "description": "Say which section profiles share a moment of inertia, with a motivation instead of a calculation."
+    }
+  ],
+  "recurring": [
+    "Truss: zero-force members, then reactions, then four or so member forces by sections, in all 9 papers.",
+    "A frame or beam with support reactions and then N, V and M diagrams, in all 9 papers; an offset load has to be moved to the member axis with its couple first.",
+    "3D equilibrium of a boom, sign, panel or flap on cables and a ball joint or hinge, in every paper since November 2016.",
+    "A composite section: centroid, then moment of inertia about the centroid or a given point, in all 9 papers.",
+    "Virtual work for a reaction, an internal moment or a holding force, in every paper since January 2016; the kinematic diagram earns its own points.",
+    "Structures with an internal hinge: cut at the hinge, solve the part with three unknowns first (January 2014, November 2016, January 2017).",
+    "Reading the loads from a given V or M diagram appeared in four papers from November 2013 to January 2015."
+  ],
+  "trends": [
+    "The 3D equilibrium problem became a fixture from November 2016, usually 20 to 24 points.",
+    "Virtual work is in every paper since January 2016, at 10 to 20 points.",
+    "November 2016, January 2017 and January 2019 print points per sub-question, with separately marked free-body-diagram parts; from November 2017 the answers go in boxes.",
+    "Reading loads from a given diagram has not appeared since January 2015, though the same relations check every N, V and M diagram."
+  ],
+  "strategy": [
+    "Do the free-body diagram points first: about 20 points per paper are easy FBD, reaction and zero-force parts.",
+    "For trusses, find the reactions, remove the zero-force members, cut through the asked members and take moments about the point where two cut members meet.",
+    "For frames, split at every load change, corner and support, write N(x), V(x) and M(x) per segment and check [[dM/dx = V]] before drawing.",
+    "For 3D problems, set the coordinates and unit vectors first and take moments about the ball joint, so the joint reactions drop out.",
+    "For virtual work, release the constraint you want, draw the kinematic diagram, write the work of each load along its own displacement and cancel δθ.",
+    "Show all working, give SI units and write answers inside the answer box."
+  ],
+  "pitfalls": [
+    "Missing signs or key values in N, V and M diagrams.",
+    "Moving an offset load without its couple.",
+    "Claiming zero-force members at loaded joints.",
+    "Sign errors in position vectors and cross products.",
+    "Parallel-axis distance taken to the wrong axis.",
+    "Forgetting the work of couples or spring torques, or using small angles where not allowed; also answers without calculations, missing units or work outside the answer box."
+  ]
+}

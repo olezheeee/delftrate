@@ -20,8 +20,11 @@ export type CourseMaterial = {
   exams: ExamBooklet | null;
 };
 
-// A course without the file (every Aerospace course, for one) is the usual case, not an
-// error: the import fails and the answer is null.
+// A course without the file (a course with no folder yet, for one) is the usual case, not an
+// error: the import fails and the answer is null. A file that is there but not valid is
+// INVALID, which is not the same: a course with no exams.json has no past papers.
+const INVALID = Symbol("invalid");
+
 async function load<T>(file: string, importing: () => Promise<{ default: unknown }>, parse: (value: unknown) => T) {
   let raw: unknown;
   try {
@@ -35,25 +38,32 @@ async function load<T>(file: string, importing: () => Promise<{ default: unknown
     // The test in content/resources/ keeps this from happening. If it does, the course card
     // still works, without the part that could not be read.
     console.error(`Study material: ${file} is not valid.`, error);
-    return null;
+    return INVALID;
   }
 }
+
+const valid = <T>(value: T | null | typeof INVALID): T | null => (value === INVALID ? null : value);
 
 export async function getCourseMaterial(code: string): Promise<CourseMaterial> {
   // The code comes from the address bar and ends up in a file path: only a plain course
   // code may pass.
   if (!isCourseCode(code)) return { resources: null, knowledge: null, exams: null };
 
-  const [resources, knowledge, exams] = await Promise.all([
+  const [read, knowledge, examsRead] = await Promise.all([
     load(`${code}/resources.json`, () => import(`@/content/resources/${code}/resources.json`), parseResources),
     load(`${code}/knowledge.json`, () => import(`@/content/resources/${code}/knowledge.json`), parseKnowledgeBooklet),
     load(`${code}/exams.json`, () => import(`@/content/resources/${code}/exams.json`), parseExamBooklet),
   ]);
-  // A booklet filed under the wrong course is not shown.
-  const sound = crossCheck(code, knowledge, exams).length === 0;
+  const resources = valid(read);
+  const exams = valid(examsRead);
+  // A booklet filed under the wrong course is not shown. Nor is the knowledge booklet when the
+  // exam booklet is there but cannot be read: alone, the page would say no past papers were
+  // uploaded.
+  const sound =
+    knowledge !== INVALID && examsRead !== INVALID && crossCheck(code, knowledge, exams).length === 0;
   return {
     resources: resources?.course === code ? resources : null,
-    knowledge: sound ? knowledge : null,
+    knowledge: sound ? valid(knowledge) : null,
     exams: sound ? exams : null,
   };
 }

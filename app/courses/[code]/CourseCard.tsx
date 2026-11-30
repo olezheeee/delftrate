@@ -2,20 +2,21 @@
 
 // The card of one course: the combined score that counts up with the Rate button beside it, the
 // rank tiles, the professor switcher, the subject and professor bars (a bar with votes opens a
-// chart under it), the study plan and Resources. The rating game (rating dials and a progress
+// chart under it), the study plan and Resources. The rating game (a face slider per criterion and a progress
 // strip) lives in a dialog that the Rate button opens (RatingDialog.tsx), with fireworks when the
-// rating is posted.
+// rating is posted. Posting sends one complete rating per chosen lecturer (submitRating in
+// actions.ts); the page then renders again, so the saved values come back as `ownRating`.
 //
 // After the professor block comes "Resources" (Resources.tsx): the study material and the two
 // booklets of the course.
-//
-// Still to do (Pack 5): posting the rating through submit_rating().
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
+  useTransition,
   useId,
   type CSSProperties,
   type KeyboardEvent,
@@ -25,6 +26,16 @@ import { programmeName } from "@/lib/auth/programmes";
 import { studyPlan, type CourseRanks, type Rank } from "@/lib/course-insights";
 import type { CourseDetails } from "@/lib/course-sheet-data";
 import { PROFESSOR_CRITERIA, SUBJECT_CRITERIA, type CourseSheet } from "@/lib/course-sheet";
+import {
+  MAX_LECTURERS,
+  postResultMessage,
+  ratingLockMessage,
+  startingValues,
+  type OwnRating,
+  type PostResult,
+  type RatingLock,
+} from "@/lib/rating";
+import { choiceSignature, initialChoice, lecturerKey, ratingProgress } from "@/lib/rating-choice";
 import type { CourseResources } from "@/lib/resources";
 import { VERDICT_LABELS, type Verdict } from "@/lib/score";
 import {
@@ -34,8 +45,11 @@ import {
   scaleFor,
   type CourseVoteDetails,
 } from "@/lib/vote-details";
-import { BeamDial } from "./BeamDial";
+import { submitRating } from "./actions";
 import { Fireworks } from "./Fireworks";
+import { LecturerColumns } from "./LecturerColumns";
+import { FaceSlider } from "./sliders/FaceSlider";
+import { TileRow } from "./sliders/TileRow";
 import { CriterionChart } from "./CriterionChart";
 import { RatingDialog } from "./RatingDialog";
 import styles from "./CourseCard.module.css";
@@ -108,7 +122,7 @@ function useCountUp(target: number | null): number {
 }
 
 // The big number while it counts. A component of its own, so only this number renders again on
-// every frame of the count, not the whole card with its six dials.
+// every frame of the count, not the whole card with its rating controls.
 function CountUp({ target }: { target: number }) {
   return <>{one(useCountUp(target))}</>;
 }
@@ -367,6 +381,8 @@ export function CourseCard({
   booklets,
   ranks,
   details = {},
+  ownRating,
+  lock,
 }: {
   course: CourseDetails;
   sheet: CourseSheet;
@@ -374,6 +390,8 @@ export function CourseCard({
   booklets: BookletSummary;
   ranks: CourseRanks;
   details?: CourseVoteDetails;
+  ownRating: OwnRating;
+  lock: RatingLock | null;
 }) {
   const [professorId, setProfessorId] = useState(sheet.startProfessorId);
   const [rateOpen, setRateOpen] = useState(false);
@@ -386,9 +404,32 @@ export function CourseCard({
     setProfessorId(id);
     setOpenRow((current) => (current !== null && current.startsWith(`${SUBJECT_BLOCK}:`) ? current : null));
   };
-  const [rating, setRating] = useState<Record<string, number>>({});
+  // The student's saved rating is the start, so the sliders show what they gave before.
+  const [rating, setRating] = useState<Record<string, number>>(() => startingValues(ownRating));
   const [burst, setBurst] = useState(0);
-  // The professor the rating was posted for, so the ready message never shows for another one.
+  // The lecturers the student says taught them; the ones they rated before start ticked. The values
+  // stay in `rating` when one is unticked.
+  const [chosen, setChosen] = useState<Set<string>>(() =>
+    initialChoice(
+      sheet.professors.map((p) => p.id),
+      Object.keys(ownRating.professors),
+    ),
+  );
+  const [pending, startPosting] = useTransition();
+  const router = useRouter();
+  const [failure, setFailure] = useState<string | null>(null);
+  const toggleLecturer = (id: string) => {
+    // While a rating is on its way, the answer must belong to what was sent.
+    if (pending) return;
+    setSubmittedFor(null);
+    setFailure(null);
+    setChosen((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  };
+  // The choice the rating was posted for, so the ready message never shows for another one.
   const [submittedFor, setSubmittedFor] = useState<string | null>(null);
   const card = useRef<HTMLElement>(null);
   // Hidden start states (bars, tips) apply only once this runs, so no JavaScript shows the final
@@ -400,23 +441,107 @@ export function CourseCard({
 
   const professor = sheet.professors.find((p) => p.id === professorId) ?? null;
   const combined = professor?.combined ?? null;
-  // A professor's three values are kept under that professor, so they stay behind when
-  // another professor is picked.
-  const professorKey = (criterion: Criterion) => `${professor?.id}:${criterion.key}`;
-  const keys = [
-    ...SUBJECT_CRITERIA.map((criterion) => criterion.key),
-    ...(professor ? PROFESSOR_CRITERIA.map(professorKey) : []),
-  ];
-  const left = keys.filter((key) => rating[key] === undefined).length;
-  const rated = keys.length - left;
-  const total = keys.length;
-  const complete = total > 0 && left === 0;
-  // "" stands for a course without a professor, so its rating can be submitted too.
-  const submitted = submittedFor !== null && submittedFor === (professor?.id ?? "");
+  const lecturerIds = sheet.professors.map((p) => p.id);
+  const { rated, total, left, complete, needsChoice } = ratingProgress(lecturerIds, chosen, rating);
+  const signature = choiceSignature(lecturerIds, chosen);
+  const submitted = submittedFor !== null && submittedFor === signature;
+  const hasRating = ownRating.subject !== null || Object.keys(ownRating.professors).length > 0;
+  // The same numbers as the saved rating: posting would change nothing.
+  const unchanged =
+    ownRating.subject !== null &&
+    SUBJECT_CRITERIA.every((c) => ownRating.subject?.[c.key] === rating[c.key]) &&
+    lecturerIds
+      .filter((id) => chosen.has(id))
+      .every((id) => {
+        const saved = ownRating.professors[id];
+        return saved !== undefined && PROFESSOR_CRITERIA.every((c) => saved[c.key] === rating[lecturerKey(id, c.key)]);
+      });
+  // The server takes at most MAX_LECTURERS lecturers per post, so the dialog says so before posting.
+  const tooMany = lecturerIds.filter((id) => chosen.has(id)).length > MAX_LECTURERS;
+  const canPost = lock === null && complete && !pending && !unchanged && !tooMany;
+  // There is no delete: a lecturer unticked now keeps the earlier rating, only this post leaves it out.
+  const keptOut = sheet.professors.filter((p) => ownRating.professors[p.id] !== undefined && !chosen.has(p.id));
+  const keptOutNames = keptOut.map((p) => p.name);
+  const keptOutList =
+    keptOutNames.length > 1
+      ? `${keptOutNames.slice(0, -1).join(", ")} and ${keptOutNames[keptOutNames.length - 1]}`
+      : (keptOutNames[0] ?? "");
+  const keptOutNote =
+    keptOut.length === 1
+      ? `Your earlier rating of ${keptOutList} stays saved. Unticking only leaves it out of this post.`
+      : `Your earlier ratings of ${keptOutList} stay saved. Unticking only leaves them out of this post.`;
+
+  // The line under the sliders, most important first.
+  const dialogStatus = (): string => {
+    if (pending) return "Saving your rating…";
+    if (failure !== null) return failure;
+    if (needsChoice) return "Choose who taught you, then rate them.";
+    if (!complete) return `${left} left to rate.`;
+    if (tooMany) return `Choose at most ${MAX_LECTURERS} lecturers per post.`;
+    if (submitted) return "Your rating is saved.";
+    if (unchanged) return "This is your saved rating. Move a slider to change it.";
+    return "Ready to post.";
+  };
+
+  const post = () => {
+    if (!canPost) return;
+    const input = {
+      courseId: course.id,
+      subject: {
+        difficulty: rating.difficulty,
+        exam_level: rating.exam_level,
+        interest: rating.interest,
+      },
+      lecturers: lecturerIds
+        .filter((id) => chosen.has(id))
+        .map((id) => ({
+          professorId: id,
+          values: {
+            engagement: rating[lecturerKey(id, "engagement")],
+            understanding: rating[lecturerKey(id, "understanding")],
+            approachability: rating[lecturerKey(id, "approachability")],
+          },
+        })),
+    };
+    const sentFor = signature;
+    startPosting(async () => {
+      let result: PostResult;
+      try {
+        result = await submitRating(input);
+      } catch (error) {
+        // The request itself failed, so it is not known whether the rating was saved.
+        console.error("submitRating did not return", error);
+        result = {
+          ok: false,
+          saved: [],
+          notSaved: [],
+          error: "We could not confirm that your rating was saved. Check your connection and reload the page.",
+        };
+        // The server may have saved some of it before the answer was lost: read the page again, so
+        // the saved values and the vote counts are what the database holds.
+        router.refresh();
+      }
+      // After an await the state updates need their own transition.
+      startPosting(() => {
+        if (result.ok) {
+          // The dialog closes first: it sits in the top layer, above everything else on the
+          // page, so the fireworks would otherwise play behind it.
+          setRateOpen(false);
+          setBurst((current) => current + 1);
+          setSubmittedFor(sentFor);
+          setFailure(null);
+        } else {
+          setFailure(postResultMessage(result, (id) => sheet.professors.find((p) => p.id === id)?.name));
+        }
+      });
+    });
+  };
   const set = (key: string) => (value: number | null) => {
+    if (pending) return;
     setSubmittedFor(null);
-    // null comes from a dial whose touch drag the browser cancelled to scroll, and puts that
-    // dial back to not rated.
+    setFailure(null);
+    // null comes from a rating control whose touch drag the browser cancelled to scroll, and puts
+    // that control back to not rated.
     setRating((current) => {
       if (value !== null) return { ...current, [key]: value };
       const next = { ...current };
@@ -494,10 +619,11 @@ export function CourseCard({
           >
             Rate
           </button>
-          {/* Posting closes the dialog, so the confirmation is said here, on the card. Always in
-              the page, so the change of text is announced. */}
+          {/* Posting closes the dialog, so the confirmation is said here, on the card. A failure shows
+              in the dialog, and here too when the student closed it while saving. Always in the page,
+              so the change of text is announced. */}
           <p role="status" className={`${styles.rateStatus} ${styles.caption}`}>
-            {submitted ? "Your rating is ready. Posting opens soon, so it is not saved yet." : ""}
+            {submitted ? "Your rating is saved." : !rateOpen && failure !== null ? failure : ""}
           </p>
         </section>
 
@@ -620,85 +746,73 @@ export function CourseCard({
           title={`Rate ${course.code}`}
           subtitle={course.name}
         >
-          <p className={`${styles.legend} ${styles.caption}`}>
-            0 to 10 in steps of 0.5 · posting opens soon, nothing is saved yet
-          </p>
-          <div className={styles.strip} data-complete={complete ? "" : undefined}>
-            <span className={`${styles.stripText} ${styles.body2}`}>
-              {rated} of {total} rated
-            </span>
-            <span className={styles.segments} aria-hidden="true">
-              {Array.from({ length: total }, (_, i) => (
-                <span key={i} className={styles.segment} data-on={i < rated ? "" : undefined} />
-              ))}
-            </span>
-          </div>
-          {/* Nothing is saved yet. Posting goes through submit_rating() (Pack 5). Until then the Post
-              button stays disabled; the onSubmit and the fireworks are kept so Pack 5 only has to
-              enable posting. */}
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (!complete) return;
-              // The dialog closes first: it sits in the top layer, above everything else on the
-              // page, so the fireworks would otherwise play behind it.
-              setRateOpen(false);
-              setBurst((current) => current + 1);
-              setSubmittedFor(professor?.id ?? "");
-            }}
-            noValidate
-          >
-            <h3 className={`${styles.group} ${styles.body2}`}>The subject</h3>
-            <div className={styles.dials}>
-              {SUBJECT_CRITERIA.map((criterion) => (
-                <div key={criterion.key} className={styles.dialCell}>
-                  <BeamDial
-                    id={`rate-${criterion.key}`}
-                    label={criterion.label}
-                    hint={criterion.hint}
-                    value={rating[criterion.key] ?? null}
-                    onChange={set(criterion.key)}
-                    scale={criterion.key === "interest" ? "quality" : "hardness"}
-                  />
-                </div>
-              ))}
-            </div>
-            {professor && (
-              <>
-                {sheet.professors.length > 1 && (
-                  <div className={styles.dialogPick}>
-                    <Switcher professors={sheet.professors} selected={professor.id} onSelect={pickProfessor} />
-                  </div>
-                )}
-                <h3 className={`${styles.group} ${styles.body2}`}>{professor.name}</h3>
-                <div className={styles.dials}>
-                  {PROFESSOR_CRITERIA.map((criterion) => (
-                    <div key={professorKey(criterion)} className={styles.dialCell}>
-                      <BeamDial
-                        id={`rate-${professor.id}-${criterion.key}`}
-                        label={criterion.label}
-                        hint={criterion.hint}
-                        value={rating[professorKey(criterion)] ?? null}
-                        onChange={set(professorKey(criterion))}
-                      />
-                    </div>
+          <p className={`${styles.legend} ${styles.caption}`}>0 to 10 in steps of 0.5</p>
+          {lock !== null ? (
+            // The face sliders have no disabled mode, so a locked course shows the reason instead.
+            <p role="status" className={`${styles.status} ${styles.body2}`}>
+              {ratingLockMessage(lock, course.programme)}
+            </p>
+          ) : (
+            <>
+              <div className={styles.strip} data-complete={complete ? "" : undefined}>
+                <span className={`${styles.stripText} ${styles.body2}`}>
+                  {rated} of {total} rated
+                </span>
+                <span className={styles.segments} aria-hidden="true">
+                  {Array.from({ length: total }, (_, i) => (
+                    <span key={i} className={styles.segment} data-on={i < rated ? "" : undefined} />
                   ))}
+                </span>
+              </div>
+              {/* One complete rating per chosen lecturer goes to submitRating, with the subject values
+                  in each. */}
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  post();
+                }}
+                noValidate
+              >
+                <h3 className={`${styles.group} ${styles.body2}`}>The subject</h3>
+                <TileRow>
+                  {SUBJECT_CRITERIA.map((criterion) => (
+                    <FaceSlider
+                      key={criterion.key}
+                      id={`rate-${criterion.key}`}
+                      label={criterion.label}
+                      hint={criterion.hint}
+                      value={rating[criterion.key] ?? null}
+                      onChange={set(criterion.key)}
+                      scale={criterion.key === "interest" ? "quality" : "hardness"}
+                      ends={{ low: criterion.low, high: criterion.high }}
+                    />
+                  ))}
+                </TileRow>
+                <LecturerColumns
+                  lecturers={sheet.professors}
+                  chosen={chosen}
+                  onToggle={toggleLecturer}
+                  rating={rating}
+                  onRate={set}
+                />
+                <div className={styles.formFoot}>
+                  <p role="status" className={`${styles.status} ${styles.body2}`}>
+                    {dialogStatus()}
+                  </p>
+                  {/* aria-disabled, not disabled, while saving or unchanged: the button keeps focus. */}
+                  <button
+                    type="submit"
+                    className={`${styles.post} ${styles.body2}`}
+                    disabled={!complete}
+                    aria-disabled={!canPost || undefined}
+                  >
+                    {pending ? "Saving…" : hasRating ? "Update rating" : "Post rating"}
+                  </button>
                 </div>
-              </>
-            )}
-            <div className={styles.formFoot}>
-              <p role="status" className={`${styles.status} ${styles.body2}`}>
-                {!complete
-                  ? `${left} left to rate.`
-                  : submitted
-                    ? "Your rating is ready. Posting opens soon, so it is not saved yet."
-                    : "Posting ratings is not open yet."}
-              </p>
-              <button type="submit" className={`${styles.post} ${styles.body2}`} disabled>
-                Post rating
-              </button>
-            </div>
-          </form>
+                {keptOut.length > 0 && <p className={`${styles.keptOut} ${styles.caption}`}>{keptOutNote}</p>}
+              </form>
+            </>
+          )}
         </RatingDialog>
       </main>
     </>

@@ -66,8 +66,9 @@ describe.each(courses)("%s", (code) => {
       exams = parseExamBooklet(rawExams);
       expect(exams).toEqual(rawExams);
     }
-    // A course has both booklets or neither.
-    expect(knowledge === null, "one booklet is missing").toBe(exams === null);
+    // The exam booklet needs the knowledge booklet. The other way round is allowed: a course
+    // whose archive holds no past papers has no exams.json, and the page says so.
+    expect(knowledge !== null || exams === null, "exams.json without knowledge.json").toBe(true);
     expect(crossCheck(code, knowledge, exams)).toEqual([]);
     // The suggested study time divides the hours of the course and nothing else.
     if (knowledge && exams?.available) {

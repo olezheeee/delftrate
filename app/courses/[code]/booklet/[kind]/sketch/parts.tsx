@@ -1,6 +1,7 @@
 // Pieces both hand-drawn booklets are built from.
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { parseFormula, type FormulaPart } from "@/lib/formula";
 import { markedParts } from "@/lib/resources";
 import { PrintButton } from "../PrintButton";
 import { Underline } from "./figures";
@@ -29,7 +30,8 @@ export function Sheet({
   // The course, and what this booklet is about: "Calculus" and "what to know".
   title: string;
   about: string;
-  other: { href: string; label: string };
+  // Absent for a course with no other booklet: then there is no link across.
+  other?: { href: string; label: string };
   intro: ReactNode;
   children: ReactNode;
 }) {
@@ -37,7 +39,7 @@ export function Sheet({
     <main className={`${hand.variable} ${styles.sheet}`}>
       <nav className={styles.nav} aria-label="Booklet">
         <Link href={courseHref(code)}>← {code}</Link>
-        <Link href={other.href}>{other.label} →</Link>
+        {other && <Link href={other.href}>{other.label} →</Link>}
       </nav>
       <header className={styles.head}>
         {/* Print leaves out the way back, and with it the course code: here it is for the paper. */}
@@ -71,6 +73,25 @@ export function Section({ id, title, children }: { id?: string; title: string; c
   );
 }
 
+function drawn(parts: FormulaPart[]): ReactNode {
+  return parts.map((part, at) =>
+    part.type === "text" ? (
+      part.text
+    ) : part.type === "sub" ? (
+      <sub key={at}>{drawn(part.parts)}</sub>
+    ) : (
+      <sup key={at}>{drawn(part.parts)}</sup>
+    ),
+  );
+}
+
+// Text from a booklet file, with its formulas drawn: x_1 and x^2 as a real subscript and
+// superscript. Text without _ or ^ comes out as it went in. Not for attributes (aria-label,
+// title): those take the plain string.
+export function Formula({ text }: { text: string }) {
+  return <>{drawn(parseFormula(text))}</>;
+}
+
 // A plain list. The sign in front says what kind of line it is: a dash for a thing to
 // know, an arrow for a thing to do, an exclamation mark for a thing to watch out for.
 // What a line marks as "know this by heart" gets the highlighter.
@@ -79,7 +100,15 @@ export function Lines({ items, sign = "dash" }: { items: string[]; sign?: "dash"
     <ul className={styles.lines} data-sign={sign}>
       {items.map((item, index) => (
         <li key={index}>
-          {markedParts(item).map((part, at) => (part.marked ? <mark key={at}>{part.text}</mark> : part.text))}
+          {markedParts(item).map((part, at) =>
+            part.marked ? (
+              <mark key={at}>
+                <Formula text={part.text} />
+              </mark>
+            ) : (
+              <Formula key={at} text={part.text} />
+            ),
+          )}
         </li>
       ))}
     </ul>

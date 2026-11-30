@@ -1,0 +1,48 @@
+{
+  "course": "AE1222-I",
+  "source": {
+    "name": "AE student Drive",
+    "title": "AE1222-I Design & Construction",
+    "url": "https://drive.google.com/drive/folders/1M725gWd23AvXQgjsNW8_QUsJVUOTE9q_",
+    "retrieved": "2026-11-29"
+  },
+  "groups": [
+    {
+      "kind": "links",
+      "items": [
+        {
+          "title": "Design and construction 2018 - wingbox design (CATIA parts, Ansys analysis, compression panel data and Python scripts) and LS1 practicum parts",
+          "url": "https://drive.google.com/drive/folders/18_LtjcOaulAJxM6OgVMUCPg2b9RTQuuE"
+        },
+        {
+          "title": "Probe camera arm 2017 - structure choice, compression panel and vibration test spreadsheets",
+          "url": "https://drive.google.com/drive/folders/1MEnfppRGiOXfLeHGEwd2PAUDVgf_80WF"
+        },
+        {
+          "title": "Wing box 2017 - beam deflection measurements, iterative sheet and test report",
+          "url": "https://drive.google.com/drive/folders/1m1I9T8EFGzBqm4jmmU1HWu9q6AME-byj"
+        },
+        {
+          "title": "Wing box test report",
+          "url": "https://drive.google.com/file/d/1DQgOZDzeBtq-XtttqJNBcZSaTmhrb35l/view",
+          "section": "Wing Box 2017"
+        }
+      ]
+    },
+    {
+      "kind": "lectures",
+      "items": [
+        {
+          "title": "Project manual Design and Construction",
+          "url": "https://drive.google.com/file/d/1L2fPZMdyxv5sw3QFaoLid3edZMhZTJ_-/view",
+          "size": "8 MB"
+        },
+        {
+          "title": "Technical writing skills",
+          "url": "https://drive.google.com/file/d/1ZpTHQec_EBg_YH1SM_mKaSBK31bWFFv9/view",
+          "size": "774 KB"
+        }
+      ]
+    }
+  ]
+}
