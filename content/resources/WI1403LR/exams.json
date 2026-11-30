@@ -1,0 +1,319 @@
+{
+  "course": "WI1403LR",
+  "title": "Linear Algebra",
+  "available": true,
+  "summary": "Written exams of 3 hours with a graphing calculator allowed, with a June and an August paper in most years. Since 2013 question 1 is a short-answer part of six or seven items where only the answer counts; the older papers are reasoned throughout. The reasoned questions cover true/false proofs and definitions, least squares and projections, a system of differential equations, and a symmetric matrix with a quadratic form. Those last three tasks took about 60 percent of the points in 2013 to 2015.",
+  "basis": {
+    "papers": [
+      {
+        "name": "Exam August 2015",
+        "year": 2015,
+        "kind": "endterm",
+        "questions": 5,
+        "points": 90,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2015",
+        "year": 2015,
+        "kind": "endterm",
+        "questions": 5,
+        "points": 90,
+        "minutes": 180
+      },
+      {
+        "name": "Exam August 2014",
+        "year": 2014,
+        "kind": "endterm",
+        "questions": 6,
+        "points": 63,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2014",
+        "year": 2014,
+        "kind": "endterm",
+        "questions": 5,
+        "points": 63,
+        "minutes": 180
+      },
+      {
+        "name": "Exam August 2013",
+        "year": 2013,
+        "kind": "endterm",
+        "questions": 6,
+        "points": 63,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2013",
+        "year": 2013,
+        "kind": "endterm",
+        "questions": 6,
+        "points": 63,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2010",
+        "year": 2010,
+        "kind": "endterm",
+        "questions": 6,
+        "points": 63,
+        "minutes": 180
+      },
+      {
+        "name": "Exam April 2010",
+        "year": 2010,
+        "kind": "endterm",
+        "questions": null,
+        "points": 63,
+        "minutes": 180
+      },
+      {
+        "name": "Exam August 2009",
+        "year": 2009,
+        "kind": "endterm",
+        "questions": null,
+        "points": 63,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2009",
+        "year": 2009,
+        "kind": "endterm",
+        "questions": null,
+        "points": 63,
+        "minutes": 180
+      },
+      {
+        "name": "Exam August 2008",
+        "year": 2008,
+        "kind": "endterm",
+        "questions": null,
+        "points": 63,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2008",
+        "year": 2008,
+        "kind": "endterm",
+        "questions": null,
+        "points": 63,
+        "minutes": 180
+      },
+      {
+        "name": "Exam August 2007",
+        "year": 2007,
+        "kind": "endterm",
+        "questions": 6,
+        "points": 63,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2007",
+        "year": 2007,
+        "kind": "endterm",
+        "questions": null,
+        "points": 63,
+        "minutes": 180
+      },
+      {
+        "name": "Exam August 2006",
+        "year": 2006,
+        "kind": "endterm",
+        "questions": null,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2006",
+        "year": 2006,
+        "kind": "endterm",
+        "questions": null,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam August 2005",
+        "year": 2005,
+        "kind": "endterm",
+        "questions": null,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2005",
+        "year": 2005,
+        "kind": "endterm",
+        "questions": null,
+        "points": 63,
+        "minutes": 180
+      },
+      {
+        "name": "Exam August 2004",
+        "year": 2004,
+        "kind": "endterm",
+        "questions": null,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2004",
+        "year": 2004,
+        "kind": "endterm",
+        "questions": null,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam August 2003",
+        "year": 2003,
+        "kind": "endterm",
+        "questions": null,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Exam June 2003",
+        "year": 2003,
+        "kind": "endterm",
+        "questions": 5,
+        "points": 54,
+        "minutes": 180
+      }
+    ],
+    "note": "Shares count the 22 typed papers of 2003 to 2015, all with official solutions (505 sub-items, 1359 points). Points are printed per main question, so each is split equally over its sub-items; a question set with and without calculator counts half each. The 2014 and June 2015 solutions are partly illegible scans. Five handwritten 2016 to 2018 sets are not counted. No paper after 2018 is in the archive. Question-type shares are an estimate from the 2014 and 2015 papers."
+  },
+  "format": {
+    "mode": "Written on paper; from 2013 question 1 is answer-only, every other question has to be reasoned",
+    "duration": "3 hours",
+    "structure": "Five or six questions. From 2013, question 1 is short answer with 6 or 7 items (15 to 18 points in 2013 and 2014, 25 in 2015) and the rest are reasoned; the 2003, 2007 and 2010 papers open with true/false proofs instead. A paper was worth 90 points in 2015, 63 from 2007 to 2014 (and June 2005), and 45 or 54 from 2003 to 2006.",
+    "grading": "Grade = (points + 10) / 10 in 2015, so 5.5 = 45 of 90 points. From 2007 to 2014 it was (points + 7) / 7 on 63 points; June 2003 used (points + 6) / 6 on 54.",
+    "aids": "A graphing calculator is allowed (the models permitted at the VWO central exam), but not a guide for it. A formula sheet is not mentioned."
+  },
+  "topicWeights": [
+    {
+      "topic": "Linear systems and row reduction",
+      "share": 8,
+      "appearsIn": 22,
+      "asks": "Parameters in an augmented matrix: when the system is inconsistent, has one solution or has a given number of free variables, and the general solution in parametric form. Often a short-answer item."
+    },
+    {
+      "topic": "Linear transformations",
+      "share": 9,
+      "appearsIn": 19,
+      "asks": "The matrix of a composite of rotation, reflection, shear and projection; linearity of a map such as T(x) = (u · x) v, one-to-one and onto; in older papers polynomial maps and reflection in a plane."
+    },
+    {
+      "topic": "Matrix algebra and inverses",
+      "share": 3,
+      "appearsIn": 14,
+      "asks": "Values of k for which a matrix is invertible, matrix equations for X or A, finding B from column relations, true/false on products and inverses; LU factorisation once."
+    },
+    {
+      "topic": "Independence, subspaces and rank",
+      "share": 11,
+      "appearsIn": 21,
+      "asks": "Bases of Col A and Nul A with the rank theorem, a parameter that makes vectors dependent, a Nul A basis from column relations, and independence in true/false parts."
+    },
+    {
+      "topic": "Determinants",
+      "share": 7,
+      "appearsIn": 17,
+      "asks": "Volume or area from a determinant, with a parameter and both signs; the determinant of products, powers and inverses; true/false on det(A^T A) and orthogonal matrices."
+    },
+    {
+      "topic": "Orthogonality and projections",
+      "share": 8,
+      "appearsIn": 17,
+      "asks": "Projection onto a plane (with Gram-Schmidt when the spanning vectors are not orthogonal), a projection matrix onto a line, a basis of W^{⊥}, a reflection in W, and Pythagoras-type true/false items."
+    },
+    {
+      "topic": "Least squares and linear models",
+      "share": 15,
+      "appearsIn": 22,
+      "asks": "Fit a model to data through a design matrix and the normal equations, then a residual component or the error; reasoning about the number and form of least-squares solutions."
+    },
+    {
+      "topic": "Eigenvalues and diagonalisation",
+      "share": 12,
+      "appearsIn": 22,
+      "asks": "Diagonalise a 2 × 2 or 3 × 3 matrix, multiplicity puzzles, a parameter that makes 0 an eigenvalue; before 2010 also discrete systems and Markov chains."
+    },
+    {
+      "topic": "Systems of differential equations",
+      "share": 14,
+      "appearsIn": 21,
+      "asks": "One open question: solve x' = Ax, sketch the phase portrait, classify the origin, find when it is a spiral and the direction of turning at a point."
+    },
+    {
+      "topic": "Symmetric matrices and quadratic forms",
+      "share": 13,
+      "appearsIn": 22,
+      "asks": "One open question: the missing eigenspace of a symmetric 3 × 3 matrix, Q without cross terms with an orthogonal P, sometimes A = P D P^T or the case of a single eigenvalue, and the type of Q."
+    }
+  ],
+  "questionTypes": [
+    {
+      "type": "Short-answer items",
+      "share": 27,
+      "description": "Question 1 from 2013: six or seven quick items on a parameter system, a composite map, a determinant or volume, a diagonalisation or eigenspace dimension and a residual; answer only."
+    },
+    {
+      "type": "Least-squares and projection problems",
+      "share": 21,
+      "description": "A fit through a design matrix, a projection onto a plane with Gram-Schmidt, a basis of the orthogonal complement and reasoning about the number of least-squares solutions."
+    },
+    {
+      "type": "True/false proofs and definitions",
+      "share": 17,
+      "description": "A short proof or a counterexample for each statement, and definitions to write out, 8 to 16 points per question."
+    },
+    {
+      "type": "Differential equation systems",
+      "share": 17,
+      "description": "Solve x' = Ax, sketch the phase portrait, classify the origin as attractor, repellor, saddle or spiral, and give the direction of turning."
+    },
+    {
+      "type": "Symmetric matrix and quadratic form",
+      "share": 15,
+      "description": "Find a missing eigenspace, give an orthogonal P and the form without cross terms, and use the case of a single eigenvalue."
+    },
+    {
+      "type": "Linear map or matrix problem",
+      "share": 3,
+      "description": "A map given by a formula: show it is linear, give its standard matrix, decide whether it is one-to-one."
+    }
+  ],
+  "recurring": [
+    "A linear system with parameters α and β appears in 19 of 22 papers, as a short-answer item or part of a larger question; the last row of the echelon form decides every case.",
+    "Bases of Col A and Nul A appear in 17 of 22 papers, and least-squares model fitting in 18 of 22, often as sub-items of larger questions.",
+    "The system x' = Ax (solution, phase portrait, attractor, saddle or spiral) appears in 21 of 22 papers as an open question, and the symmetric matrix with a quadratic form in all 22.",
+    "Every paper has true/false proofs and definitions: 64 true/false items and 22 definitions in all, with [[linear transformation, orthogonal matrix and similar matrices five times each]].",
+    "Orthogonal projection onto W appears in 12 of 22 papers, usually as part of a 6 to 21 point question, often with Gram-Schmidt first.",
+    "Short-answer items return between papers: June 2015 item 1A came back in the 2018 June set, and 2015 August items 1D and 1F in the 2018 sets."
+  ],
+  "trends": [
+    "The papers from 2013 on open with a short-answer question; the 2003, 2007 and 2010 papers start with true/false proofs and are reasoned throughout.",
+    "The short-answer part grew from 15 to 18 points (6 or 7 items) in 2013 and 2014 to 25 points in 2015, when the paper became 90 points.",
+    "Papers were worth 45 or 54 points in 2003 to 2006 and 63 points in 2007 to 2014, with the grade formula changing to (points + 10) / 10 in 2015.",
+    "Discrete dynamical systems (last in 2009) and maps on polynomial spaces (last in 2007) have not been examined since.",
+    "In 2004 to 2010 one question came in a version with and without graphing calculator."
+  ],
+  "strategy": [
+    "Learn the fixed procedures for the differential-equations and symmetric-matrix questions first: 34 percent of the points in 2013 to 2015.",
+    "Secure the short answers: in 2015 a 5.5 (45 points) needs question 1 plus 20 of the 65 reasoned points.",
+    "For a true/false statement, write [[a 2 to 3 line proof from a definition or theorem if it is true, one concrete counterexample if it is false]], often a 2 × 2 matrix.",
+    "Learn the definitions word for word: linear transformation, orthogonal matrix, similar matrices, linear independence, basis, diagonalisable and null space.",
+    "Practise least squares and projections together, with Gram-Schmidt inside a projection and unusual design matrices.",
+    "Read through the older-only topics once, since they carried full questions before 2010."
+  ],
+  "pitfalls": [
+    "Forgetting the absolute value in volume questions, so one value of the parameter is lost.",
+    "Leaving the columns of P unnormalised: every official solution of the symmetric-matrix question warns about it.",
+    "Using the projection formula with a non-orthogonal basis: [[the formula needs an orthogonal basis]], so apply Gram-Schmidt first.",
+    "Reading answers off an unfinished echelon form, or giving the pivot columns of the echelon form as a basis of Col A.",
+    "Using the discrete-system criteria (comparing |λ| with 1) for x' = Ax.",
+    "Giving an example as the proof of a true statement, or writing u^2 or uv for vectors, which the 2013 August solutions do not accept."
+  ]
+}

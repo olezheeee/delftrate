@@ -6,9 +6,9 @@ only some of the files, simply shows less.
 
 | File | What it is | Made by |
 | --- | --- | --- |
-| `resources.json` | The study material of the course, as titles and links | `scripts/import_lightspace.py` |
+| `resources.json` | The study material of the course, as titles and links | `scripts/import_lightspace.py` (Computer Science); written by hand from the two archives' file lists (Aerospace) |
 | `knowledge.json` | Booklet 1, "What to know": topics, lecture time, importance | written per course |
-| `exams.json` | Booklet 2, "The exam": what the past papers show | written per course |
+| `exams.json` | Booklet 2, "The exam": what the past papers show. Absent for a course with no past papers and no described assessment | written per course |
 
 The format of all three is defined and checked in `lib/resources.ts`. A file that does
 not pass is not shown, and `content/resources/content.test.ts` (part of `npm test`) fails.
@@ -18,6 +18,15 @@ not pass is not shown, and `content/resources/content.test.ts` (part of `npm tes
 The material is collected by [Lightspace](https://lightspace.study), a student-run archive
 of the TU Delft Computer Science and Engineering bachelor. It is not an official TU Delft
 source, and we say so wherever we show it.
+
+The Aerospace material is collected by two student-run archives of the Aerospace
+Engineering bachelor: the AE student Drive (a public
+[Google Drive folder](https://drive.google.com/drive/folders/1F-LJHkjcxgfOEMrYkWE33JNS7TMrCp0P))
+and the [Treasure cave](https://aerotreasurecave.thinkific.com/). Neither is an official
+TU Delft source, and we say so wherever we show them. The same rules below hold: links
+only, books by title only (and no solution manuals of textbooks), booklets in our own words.
+The Treasure cave keeps its files on Thinkific's file host, so its links start with
+`https://import.cdn.thinkific.com/`. These are the cave's own links, as its pages give them.
 
 ## Rules (keep these when you add or change a file)
 
@@ -29,8 +38,13 @@ source, and we say so wherever we show it.
   It never repeats a slide, an exam question or a model answer.
 - **Only what was counted.** Every share, number of questions, points and minutes comes
   from the material. `basis` says what a booklet rests on and where it had to estimate.
-  A course without past papers has `available: false`, no numbers and no `recurring` lines.
+  A course whose sources describe the assessment but hold no past papers (the projects) has
+  `available: false`, no numbers and no `recurring` lines.
 - **Plain text.** No Markdown, LaTeX or links in a booklet: the page shows the text as it is.
+  Formulas use real symbols (`θ`, `∫`, `Σ`, `√`, `≤`, `→`), and a subscript or superscript is
+  written with `_` or `^`: `F_x`, `x^2`, `A^-1`, and braces for a longer group, `x_{n+1}`,
+  `e^{-x^2}`. The page draws them as a real subscript and superscript. Names of programs
+  (`my_list`) are left alone.
 - **One mark: what to know by heart.** In a line of a list (what to know, what to be able
   to do, the pitfalls, the exam lists) the bit a student has to memorise stands between
   `[[` and `]]`: `"Taylor coefficients: [[the coefficient of x^n is f^(n)(0)/n!]]"`. The
@@ -40,7 +54,11 @@ source, and we say so wherever we show it.
   booklet: a highlighter used on everything says nothing. Nowhere else (names, lecture
   names, summaries) may a mark stand. Two brackets together always mean a mark, so brackets
   that only meet get a space between them: `w[v[i] ]` and `[ [1, 2], [3, 4] ]`.
-- The two booklets come as a pair, carry the same `title`, and the exam booklet weighs the
+- **A course whose archive holds no past papers** and whose assessment the sources do not
+  describe has no `exams.json`, only `knowledge.json`. The page says there is no exam
+  booklet because no past papers were summarised. `exams.json` without `knowledge.json` is an
+  error.
+- Where both booklets exist they carry the same `title`, and the exam booklet weighs the
   topics of the knowledge booklet (or `Other`).
 
 ## How the numbers are made
@@ -56,6 +74,19 @@ source, and we say so wherever we show it.
   says how the taught sessions are divided, not where the hours go. Worked out by
   `topicStatistics` in `lib/resources.ts`, not stored.
 
+For Aerospace the booklets were converted from summaries made from the archives' files, and
+the same numbers are made a little differently:
+
+- **Course material** instead of lecture time: where a course has no lecture slides, the
+  share of a topic counts what the booklet's `basis.description` names (tutorial problems,
+  reader chapters or pages). `basis.lectures` is then 0, and the page says "course
+  material" instead of "lecture time".
+- **Exam points** are counted over all the papers listed in `basis.papers`. For Aerospace
+  that can be more than six, and the papers are older (mostly 2010 to 2020); `basis.note`
+  says so.
+- **Two halves**: a course examined in two halves (Calculus I, Physics) has one pair of
+  booklets. Each half's shares are scaled by one half.
+
 ## Refreshing
 
 ```
@@ -64,6 +95,9 @@ python3 scripts/import_lightspace.py CSE21C     # one course
 npx vitest run content                          # check everything
 npx vitest run content -t CSE21C                # check one course
 ```
+
+The import script covers only the Computer Science courses. The Aerospace `resources.json`
+files are written by hand.
 
 The import only rewrites `resources.json`. It reads the public course pages, keeps to the
 site's `robots.txt` and waits between requests. Courses the archive files under another

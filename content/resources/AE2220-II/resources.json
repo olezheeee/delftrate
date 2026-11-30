@@ -1,0 +1,51 @@
+{
+  "course": "AE2220-II",
+  "source": {
+    "name": "Treasure cave",
+    "title": "Computational Modelling",
+    "url": "https://aerotreasurecave.thinkific.com/",
+    "retrieved": "2026-11-29"
+  },
+  "groups": [
+    {
+      "kind": "solutions",
+      "items": [
+        {
+          "title": "Quiz I 2019-2020 - solutions",
+          "url": "https://drive.google.com/file/d/1twnZXQLB-eJaL3Oui3_zI1JdrCWEjcy1/view",
+          "section": "Treasure cave"
+        },
+        {
+          "title": "Quiz II 2019-2020 - solutions",
+          "url": "https://drive.google.com/file/d/1fMDwkRJJKjFkbE6JrgL7L_4G2JFcpYRY/view",
+          "section": "Treasure cave"
+        },
+        {
+          "title": "Quiz III 2019-2020 - solutions",
+          "url": "https://drive.google.com/file/d/1yd-90n0O8NpCZAip_jqcpBp5k3-eZ7yp/view",
+          "section": "Treasure cave"
+        }
+      ]
+    },
+    {
+      "kind": "notes",
+      "items": [
+        {
+          "title": "Summary I 2019-2020",
+          "url": "https://drive.google.com/file/d/1QMTHtzy-G_QvRDvUOlSfSdg3ZqLlDlFz/view",
+          "section": "Treasure cave"
+        },
+        {
+          "title": "Summary II 2019-2020",
+          "url": "https://drive.google.com/file/d/1Q8L1LsuD6atAPsPibf8C6Yl4zh7qtvDG/view",
+          "section": "Treasure cave"
+        },
+        {
+          "title": "Summary III 2019-2020",
+          "url": "https://drive.google.com/file/d/1zmw0d4SmmzIWv6pdJa3OAoTYvnlMrxv0/view",
+          "section": "Treasure cave"
+        }
+      ]
+    }
+  ]
+}

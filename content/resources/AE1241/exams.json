@@ -1,0 +1,348 @@
+{
+  "course": "AE1241",
+  "title": "Physics",
+  "available": true,
+  "summary": "Two multiple-choice exams, one per half, each with four options and one answer on a response form; there are no open questions. Thermodynamics had 22 questions in 2 hours (April 2019) and 25 in 3 hours (July 2019). Waves and Electromagnetism has three partial exams of 17 questions in 2 hours and full exams or resits of 25 questions in 3 hours. All questions weigh the same; the sources state no pass mark.",
+  "basis": {
+    "papers": [
+      {
+        "name": "Waves and Electromagnetism resit August 2019",
+        "year": 2019,
+        "kind": "resit",
+        "questions": 25,
+        "points": 25,
+        "minutes": 180
+      },
+      {
+        "name": "Thermodynamics exam July 2019",
+        "year": 2019,
+        "kind": "other",
+        "questions": 25,
+        "points": null,
+        "minutes": 180
+      },
+      {
+        "name": "Waves and Electromagnetism partial exam ch. 27-31 June 2019",
+        "year": 2019,
+        "kind": "midterm",
+        "questions": 20,
+        "points": 20,
+        "minutes": 120
+      },
+      {
+        "name": "Thermodynamics partial exam April 2019",
+        "year": 2019,
+        "kind": "midterm",
+        "questions": 22,
+        "points": null,
+        "minutes": 120
+      },
+      {
+        "name": "Waves and Electromagnetism partial exam ch. 27-31 June 2018",
+        "year": 2018,
+        "kind": "midterm",
+        "questions": null,
+        "points": null,
+        "minutes": null
+      },
+      {
+        "name": "Waves and Electromagnetism partial exam ch. 21-26 May 2018",
+        "year": 2018,
+        "kind": "midterm",
+        "questions": 17,
+        "points": 17,
+        "minutes": 120
+      },
+      {
+        "name": "Waves and Electromagnetism partial exam ch. 14-16 May 2018",
+        "year": 2018,
+        "kind": "midterm",
+        "questions": 17,
+        "points": 17,
+        "minutes": 120
+      },
+      {
+        "name": "Waves and Electromagnetism resit August 2017",
+        "year": 2017,
+        "kind": "resit",
+        "questions": 25,
+        "points": 25,
+        "minutes": 180
+      },
+      {
+        "name": "Waves and Electromagnetism partial exam ch. 27-31 June 2017",
+        "year": 2017,
+        "kind": "midterm",
+        "questions": 17,
+        "points": 17,
+        "minutes": 120
+      },
+      {
+        "name": "Waves and Electromagnetism partial exam ch. 21-26 May 2017",
+        "year": 2017,
+        "kind": "midterm",
+        "questions": 17,
+        "points": 17,
+        "minutes": 120
+      },
+      {
+        "name": "Waves and Electromagnetism partial exam ch. 14-16 May 2017",
+        "year": 2017,
+        "kind": "midterm",
+        "questions": 17,
+        "points": 17,
+        "minutes": 120
+      },
+      {
+        "name": "Waves and Electromagnetism resit August 2016",
+        "year": 2016,
+        "kind": "resit",
+        "questions": 25,
+        "points": 25,
+        "minutes": 180
+      },
+      {
+        "name": "Waves and Electromagnetism partial exam ch. 27-31 June 2016",
+        "year": 2016,
+        "kind": "midterm",
+        "questions": 17,
+        "points": 17,
+        "minutes": 120
+      },
+      {
+        "name": "Waves and Electromagnetism partial exam ch. 21-26 May 2016",
+        "year": 2016,
+        "kind": "midterm",
+        "questions": 17,
+        "points": 17,
+        "minutes": 120
+      },
+      {
+        "name": "Waves and Electromagnetism partial exam ch. 14-16 May 2016",
+        "year": 2016,
+        "kind": "midterm",
+        "questions": 17,
+        "points": 17,
+        "minutes": 120
+      },
+      {
+        "name": "Waves and Electromagnetism resit August 2015",
+        "year": 2015,
+        "kind": "resit",
+        "questions": 25,
+        "points": 25,
+        "minutes": 180
+      },
+      {
+        "name": "Waves and Electromagnetism partial exam ch. 27-31 June 2015",
+        "year": 2015,
+        "kind": "midterm",
+        "questions": 17,
+        "points": 17,
+        "minutes": 120
+      },
+      {
+        "name": "Waves and Electromagnetism partial exam ch. 21-26 May 2015",
+        "year": 2015,
+        "kind": "midterm",
+        "questions": 17,
+        "points": 17,
+        "minutes": 120
+      },
+      {
+        "name": "Waves and Electromagnetism partial exam ch. 14-16 May 2015",
+        "year": 2015,
+        "kind": "midterm",
+        "questions": 17,
+        "points": 17,
+        "minutes": 120
+      },
+      {
+        "name": "Waves and Electromagnetism partial exam ch. 21-26 May 2013",
+        "year": 2013,
+        "kind": "midterm",
+        "questions": 15,
+        "points": 15,
+        "minutes": 90
+      },
+      {
+        "name": "Waves and Electromagnetism resit August 2012",
+        "year": 2012,
+        "kind": "resit",
+        "questions": 20,
+        "points": 20,
+        "minutes": 180
+      },
+      {
+        "name": "Waves and Electromagnetism exam June 2012",
+        "year": 2012,
+        "kind": "endterm",
+        "questions": 20,
+        "points": 20,
+        "minutes": 180
+      },
+      {
+        "name": "Waves and Electromagnetism resit August 2011",
+        "year": 2011,
+        "kind": "resit",
+        "questions": 20,
+        "points": 20,
+        "minutes": 180
+      },
+      {
+        "name": "Waves and Electromagnetism exam June 2011",
+        "year": 2011,
+        "kind": "endterm",
+        "questions": 20,
+        "points": 20,
+        "minutes": 180
+      },
+      {
+        "name": "Waves and Electromagnetism resit August 2010",
+        "year": 2010,
+        "kind": "resit",
+        "questions": 16,
+        "points": 16,
+        "minutes": 180
+      },
+      {
+        "name": "Waves and Electromagnetism exam July 2010",
+        "year": 2010,
+        "kind": "endterm",
+        "questions": 16,
+        "points": 16,
+        "minutes": 180
+      }
+    ],
+    "note": "Each half counts half: 47 equal-weight questions of the two 2019 Thermodynamics papers and 416 one-point questions of 24 Waves and Electromagnetism papers (no optics; June 2018 only questions 1 to 13). Question types are the guides' difficulty ratings of all 47 Thermodynamics questions and of 54 questions of three recent partials. Joined topics take the larger paper count, a lower bound. 14 second-half papers have keys, the 2019 papers marked answers. All predate the present course."
+  },
+  "format": {
+    "mode": "Written, multiple choice only: four options per question, marked on an answer sheet or response form",
+    "duration": "Partial exams 2 hours (one of 90 minutes in 2013), full exams and resits 3 hours",
+    "structure": "Thermodynamics: 22 questions (April 2019, chapters 20 and 14 to 15) or 25 questions (July 2019, chapters 17 to 20). Waves and Electromagnetism: three partial exams on chapters 14 to 16, 21 to 26 and 27 to 31, with 17 questions each (20 for the third in 2019), and full exams or resits with 25 questions on all chapters. Each half is examined on its own.",
+    "grading": "All questions count the same, one point each. The sources state neither a pass mark nor a grade formula. A faulty question of 2017 was voided and everyone received the point.",
+    "aids": "A normal calculator; no books, slides or notes. Most 2016-2018 papers print a formula sheet; the July 2019 Thermodynamics paper and the June and August 2019 Waves and Electromagnetism papers forbid one and print only constants. A 2020 student note mentions a chapter 14-16 sheet."
+  },
+  "topicWeights": [
+    {
+      "topic": "Temperature, gases and kinetic theory",
+      "share": 8,
+      "appearsIn": 1,
+      "asks": "July 2019 only: volume of a rising balloon and number of molecules from the ideal gas law, radius of a bimetallic strip, liquid overflowing a container, water cooled from 4 to 0 °C, pressure from kinetic theory, mean free path, and which gas has more mean kinetic energy."
+    },
+    {
+      "topic": "Heat, calorimetry and heat transfer",
+      "share": 6,
+      "appearsIn": 1,
+      "asks": "July 2019 only: heat removed to turn warm water into ice, mass of ice left in a calorimeter, condensation warming the air, heat exchanged by two bodies in contact, net radiated power of a body and the temperature of an insulated solar collector."
+    },
+    {
+      "topic": "First law and gas processes",
+      "share": 5,
+      "appearsIn": 1,
+      "asks": "July 2019 only: change in internal energy at constant pressure, net heat of an isobaric then isochoric step, heat along one of two paths between two states, which adiabatically compressed gas gains more pressure, and the temperature after an adiabatic expansion."
+    },
+    {
+      "topic": "Heat engines, Carnot and refrigerators",
+      "share": 11,
+      "appearsIn": 2,
+      "asks": "Both Thermodynamics papers: heat exhausted by an engine or a power plant per day, COP of a heat pump or fridge, power of a Carnot fridge, heat dumped by an air conditioner, ice made by a freezer, net work of a Carnot cycle and efficiency of a three-step cycle."
+    },
+    {
+      "topic": "Entropy",
+      "share": 12,
+      "appearsIn": 2,
+      "asks": "Both Thermodynamics papers, 11 of 47 questions: melting ice, a body in a bath or mixed with water, an ideal gas along a PV path, friction heat, heat between two reservoirs, the mass of ice from a given entropy change, and counting coin microstates."
+    },
+    {
+      "topic": "Oscillations",
+      "share": 6,
+      "appearsIn": 8,
+      "asks": "Thermodynamics April 2019 asks for the maximum acceleration of a vibrating floor and an amplitude from initial conditions. The first partial exams add effective spring constants, periods from static stretch, damped pendulums, floating blocks, U-tubes and forced amplitudes."
+    },
+    {
+      "topic": "Waves and sound",
+      "share": 13,
+      "appearsIn": 8,
+      "asks": "Wave speed at a cord junction, intensity at another distance, particle speed on a standing wave, a hanging rope, a function that is no wave solution, beats, pipes, two speakers, decibels for several sources, echoes and Doppler shifts, a sonic boom delay."
+    },
+    {
+      "topic": "Electric charge, field and Gauss's law",
+      "share": 6,
+      "appearsIn": 15,
+      "asks": "A charge on a pendulum in a horizontal field, a semicircle with varying charge density, the charge in a cube from a given field (9 papers), flux through a hemisphere, conductors with cavities, and the field outside a sphere with a cavity."
+    },
+    {
+      "topic": "Electric potential and capacitance",
+      "share": 7,
+      "appearsIn": 15,
+      "asks": "The field and force from a given V(x,y,z) (11 papers), potential at the centre of a charge arrangement, kinetic energy of a released charge, capacitor chains and networks, a dielectric in an isolated capacitor, and charge sharing between capacitors."
+    },
+    {
+      "topic": "Current and DC circuits",
+      "share": 7,
+      "appearsIn": 14,
+      "asks": "The largest Waves and Electromagnetism topic: Kirchhoff with internal resistances, batteries in parallel, RC charging from a non-zero start, resistance versus temperature, bulbs in series and parallel, time to recharge a battery, and the shunts of a multirange ammeter."
+    },
+    {
+      "topic": "Magnetic force and magnetic fields",
+      "share": 8,
+      "appearsIn": 14,
+      "asks": "A charge in a spectrometer or helix, the current in a rod on rails, a loop partly in a field, the field of several parallel wires, a square loop, two arcs joined by radial wires, Ampere's law for a hollow cylinder, and the torque on a magnetised bar."
+    },
+    {
+      "topic": "Induction, inductance, AC and EM waves",
+      "share": 11,
+      "appearsIn": 15,
+      "asks": "Flux change of a loop and its force when pulled out of a field, a rotating rod, generator turns, transformer line loss, coaxial solenoids, RL current at a given time, the notch filter (5 papers), resonance charge, and EM wave fields, energy density and radio range."
+    }
+  ],
+  "questionTypes": [
+    {
+      "type": "Single-method calculation",
+      "share": 38,
+      "description": "One standard formula or a few steps, such as a COP, a sound level, a notch frequency or the pressure from kinetic theory. Rated Easy in the guides."
+    },
+    {
+      "type": "Combined methods",
+      "share": 47,
+      "description": "Two or more methods joined, such as mixing then entropy, a Kirchhoff circuit, a capacitor network with a fixed charge or a template proof. Rated Medium."
+    },
+    {
+      "type": "Non-standard setup or trap",
+      "share": 15,
+      "description": "An unusual set-up, a limit or an easy-to-miss trap, such as the entropy of a gas along a PV path, a cavity in a sphere or a three-step cycle. Rated Hard."
+    }
+  ],
+  "recurring": [
+    "Entropy of a process is in both Thermodynamics papers: melting ice, mixing, a bath or an ideal gas, with [[ΔS = Q / T at constant temperature]] and [[m c ln(T_2 / T_1)]] for heating.",
+    "A Carnot-cycle net work question, [[W = n R (T_H - T_L) ln(V_b/V_a)]], is in both Thermodynamics papers, next to COP questions on fridges, air conditioners and heat pumps.",
+    "The charge in a cube from a given non-uniform field appears in 9 of 24 Waves and Electromagnetism papers; only the field components that change across the cube count.",
+    "Finding E from a given V(x,y,z) with [[E = -∇V]] appears in 11 papers, always with a sign-flipped vector among the options.",
+    "A notch filter frequency, [[f_0 = 1 / (2 π √(LC))]], is asked in 5 papers, and the C, 2C, 3C capacitor chain, the damping coefficient and a wire-and-loop field that cancels each come back in 4.",
+    "The hanging rope pulse, with round trip [[t = 4 √(L/g)]], is in the April 2019 Thermodynamics paper, the 2018 first partial and a 2015 paper; decibel questions on several equal engines or mowers also repeat.",
+    "Questions on RL current, transformer line loss and EM wave intensity or range come back in the third partial exams and are quick points once the formulas are known."
+  ],
+  "trends": [
+    "Formula sheets were printed with most 2016-2018 papers but are forbidden in the 2019 papers that state their rules, so the formulas must be known by heart.",
+    "Oscillations, waves and sound were set in the 2015-2019 resits (25 of 100 questions) and not before; the August 2019 resit has none, and the 2019 Thermodynamics papers contain waves, so they may have moved.",
+    "Optics (chapters 32 to 35) was examined only in the 2010-2012 full exams and is no longer part of the course.",
+    "The 2019 Thermodynamics papers asked nothing on sound, which is 25 of the 68 questions of the second-half first partials."
+  ],
+  "strategy": [
+    "Work through the past papers with keys, 14 of the 24 second-half papers have one; questions come back almost word for word.",
+    "Start with the largest topics: entropy and engines in Thermodynamics, and circuits in Waves and Electromagnetism, where the same methods return.",
+    "Learn the formulas without a sheet and practise the arithmetic on a plain calculator, in radians for sin(kx) and sin(ω t).",
+    "Convert every temperature to kelvin first in COP, efficiency and entropy questions, and write down the sign convention of ΔE_int = Q - W before the first law ones.",
+    "Use the four options: wrong options are the slips (C_P for C_V, Celsius, a lost sign), so a result that equals one of them is a warning.",
+    "Drill chapters 14 to 16 on the first partial exams, because the 2019 Thermodynamics papers did not cover decibels, Doppler or pipes."
+  ],
+  "pitfalls": [
+    "Celsius instead of kelvin in COP, efficiency or entropy",
+    "Fridge COP used for a heat pump, or the other way round",
+    "C_P instead of C_V for the internal energy change ([[ΔE_int = n C_V ΔT]]), and the wrong sign for work done on the system",
+    "Missing the bath, environment or calorimeter cup term, or the radiation from the surroundings",
+    "Sign of E = -∇V, battery removed versus connected with a dielectric, and the angle to the field versus the angle to the normal in torque",
+    "[[τ = L/R]] for RL against [[τ = RC]] for RC, rms against amplitude in EM intensity, and the echo that shifts twice"
+  ]
+}

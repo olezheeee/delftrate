@@ -1,0 +1,335 @@
+{
+  "course": "AE1110-I",
+  "title": "Introduction to Aerospace Engineering-I",
+  "ects": 5,
+  "summary": "A broad first course on flying: history, aircraft and instruments, the atmosphere, aerodynamics from airfoils to compressible flow, propulsion, flight mechanics and stability, and the materials and structures an aircraft is built from. From January 2016 the exam has four problems worth 100 points (one resit had five): an introductory problem with the atmosphere, performance and stability, a materials and structures problem, a flight mechanics problem and an aerodynamics problem. Questions are open and numeric, with derivations.",
+  "basis": {
+    "lectures": 0,
+    "description": "A handwritten 48-page course summary from 2017 in the folder. Time shares count its pages by topic (pages that cover two topics were split by area, accurate to about half a page); pages 49 to 54 repeat earlier formulas and are not counted. No lecture slides or reader were available.",
+    "caveat": "The material is the 2017 summary of the course coded AE1110-I; several papers of 2010 to 2013 carry the old code AE1101. Spaceflight is not included: it belongs to AE1110-II and no AE1110-I paper asks it. Content, grading and aids may have changed since."
+  },
+  "topics": [
+    {
+      "name": "History, aircraft types and instruments",
+      "lectures": [
+        "Summary pages 1 and 16 to 20"
+      ],
+      "timeShare": 9,
+      "importance": "useful",
+      "know": [
+        "Balloons came first (hot air, then gas), then Lilienthal's gliders, then the Wright brothers with the first powered and controlled flight",
+        "Record aircraft (Bell X-1 supersonic, X-15 hypersonic, SR-71) ran into heating and material limits",
+        "Glass cockpit parts: overhead panel, mode control panel, PFD, navigation display, EICAS, CDU and standby instruments",
+        "Control loop: pilot, flight control system, aircraft; the autopilot and autothrottle act through the FMS",
+        "Other aircraft types: helicopters, STOVL/VTOL, ground-effect craft, UAVs and personal air vehicles",
+        "Unit conversions printed on recent papers: [[1 ft = 0.3048 m, 1 kt = 0.514444 m/s, 1 nm = 1852 m, 1 hp = 745.7 W, 1 lb = 0.453592 kg]]",
+        "Flight level is pressure altitude in hundreds of feet: [[FL350 = 35 000 ft = 10 668 m]]",
+        "Helicopter dead-man zone: the combination of low speed and low height where autorotation is impossible"
+      ],
+      "do": [
+        "Explain how the pitot-static system gives airspeed (total minus static pressure), altitude (static pressure through ISA) and vertical speed (rate of change of static pressure)",
+        "Tell QNH, QFE and flight levels apart: flight levels use 1013.25 hPa above the transition altitude",
+        "Compute the incompressible airspeed from a pitot tube: [[V = √(2 (p_t - p) / ρ)]]",
+        "Say why large manned balloons use hot air rather than helium: cheaper and controllable by reheating"
+      ],
+      "pitfalls": []
+    },
+    {
+      "name": "Atmosphere (ISA) and airspeeds",
+      "lectures": [
+        "Summary pages 1 to 3 and 18"
+      ],
+      "timeShare": 7,
+      "importance": "essential",
+      "know": [
+        "Perfect gas [[p = ρ R T with R = 287 J/kgK]] and the hydrostatic equation dp = -ρ g dh",
+        "ISA sea level: [[p_0 = 101325 Pa, T_0 = 288.15 K, ρ_0 = 1.225 kg/m^3]]",
+        "Lapse rates: [[0-11 km -6.5, 11-20 km 0, 20-32 km +1.0, 32-47 km +2.8 K/km]]",
+        "Gradient layer: [[p/p_1 = (T/T_1)^{-g_0/(a R)}]], with ρ/ρ_1 = (T/T_1)^{-g_0/(a R) - 1} and an exponent of 5.2559 for a = -0.0065",
+        "Isothermal layer (11-20 km, T = 216.65 K): [[p/p_1 = ρ/ρ_1 = exp(-g_0 (h - h_1) / (R T))]], so h = h_1 - (R T / g_0) ln(p/p_1)",
+        "Values at 11 km: T = 216.65 K, ρ = 0.3639 kg/m^3; the papers use p of about 22 626 to 22 632 Pa",
+        "Airspeeds: IAS is about EAS (same dynamic pressure at ρ_0), TAS is the real speed through the air; [[V_EAS = V_TAS √(ρ/ρ_0), a = √(γ R T), M = V_TAS / a]]",
+        "Geometric against geopotential altitude, because gravity falls with height: h = R_e / (R_e + h_g) h_g, with R_e the Earth radius"
+      ],
+      "do": [
+        "Find density, pressure and temperature at a given flight level, choosing the layer first",
+        "Do the inverse: find the flight level from a given pressure or density in the troposphere or the isothermal layer",
+        "Convert between EAS and TAS and find the Mach number from TAS",
+        "Work out lift, required gas volume and maximum altitude of a gas or hot-air balloon: [[L = V ρ g (1 - M_gas / M_air)]] for gas, L = V ρ g ΔT / (T + ΔT) for hot air"
+      ],
+      "pitfalls": [
+        "Using the layer formula of the wrong layer: decide first whether the flight level is below or above 11 km",
+        "Converting ft, kts and lb carelessly: papers ask for three significant digits"
+      ]
+    },
+    {
+      "name": "Flow equations and viscous flow",
+      "lectures": [
+        "Summary pages 5, 21, 22 and 26 to 29"
+      ],
+      "timeShare": 12,
+      "importance": "important",
+      "know": [
+        "Continuity: [[ρ A V is constant along a stream tube]] (incompressible: A_1 V_1 = A_2 V_2)",
+        "Euler equation from F = m a on a fluid particle: [[dp = -ρ V dV]], for steady flow without friction and gravity",
+        "Bernoulli is Euler with constant density: [[p + 1/2 ρ V^2 = p_t = constant]], only for incompressible flow (M below 0.3)",
+        "Pressure coefficient [[C_p = (p - p_{∞}) / (1/2 ρ V_{∞}^2) = 1 - (V/V_{∞})^2]], equal to 1 at the stagnation point",
+        "Reynolds number Re = ρ V c / μ, with the chord c for airfoils",
+        "Boundary layer: laminar is thin with low friction; turbulent is thick with high friction but resists separation; higher Re moves transition forward",
+        "Profile drag is friction drag plus pressure drag; flat-plate skin friction: [[C_f = 0.074 / Re^{0.2} (turbulent), C_f = 1.328 / √Re (laminar)]]",
+        "Wind tunnel from stagnant air: p_0 - p_1 = 1/2 ρ V_1^2 and A_1/A_2 = V_2/V_1"
+      ],
+      "do": [
+        "Find the local speed or pressure on an airfoil from C_p",
+        "Find the test-section speed of a wind tunnel from a pitot-static tube and the contraction ratio",
+        "Estimate the friction drag of a wing as a flat plate, counting both surfaces: D_f = C_f 1/2 ρ V^2 S per side",
+        "Derive C_p = 1 at the stagnation point from Bernoulli and state the assumptions",
+        "Explain why golf-ball dimples lower drag: a turbulent boundary layer delays separation and shrinks the wake"
+      ],
+      "pitfalls": [
+        "Using Bernoulli where M is above 0.3 or the temperature changes; use the energy equation instead",
+        "Using the mean chord S/b and forgetting that a wing has two surfaces when finding friction drag"
+      ]
+    },
+    {
+      "name": "Compressible flow and nozzles",
+      "lectures": [
+        "Summary pages 23 to 26"
+      ],
+      "timeShare": 7,
+      "importance": "essential",
+      "know": [
+        "Enthalpy h = c_p T, c_p - c_v = R, [[γ = c_p/c_v = 1.4 for air]]; isentropic means adiabatic and reversible",
+        "Energy equation along a streamline: [[c_p T + 1/2 V^2 is constant]], so V = √(2 c_p (T_0 - T)); exams give c_p = 1008 for air",
+        "Isentropic relations: [[p_2/p_1 = (ρ_2/ρ_1)^γ = (T_2/T_1)^{γ/(γ - 1)}]]",
+        "Stagnation ratios: [[T_0/T = 1 + (γ - 1)/2 M^2]], p_0/p = (T_0/T)^{γ/(γ - 1)}, ρ_0/ρ = (T_0/T)^{1/(γ - 1)}",
+        "Area-velocity relation dA/A = (M^2 - 1) dV/V: subsonic flow speeds up in a converging duct, supersonic in a diverging one, and M = 1 only at the throat",
+        "Throat: T^{*}/T_0 = 2/(γ + 1) and V^{*} = √(γ R T^{*}); area ratio A/A^{*} = (1/M) [2/(γ + 1) (1 + (γ - 1)/2 M^2)]^{(γ + 1)/(2 (γ - 1))}",
+        "Flow regimes by Mach number up to hypersonic (M above 5); across a shock M, V and total pressure drop while p, T and ρ rise"
+      ],
+      "do": [
+        "Find the reservoir pressure and temperature, throat speed and expansion ratio of a supersonic wind tunnel",
+        "Find exit temperature and velocity of a rocket nozzle: T_e = T_0 (p_e/p_0)^{(γ - 1)/γ}, then V_e = √(2 c_p (T_0 - T_e))",
+        "Find TAS or Mach number from the stagnation-point temperature",
+        "Find a local speed from a measured temperature on an airfoil"
+      ],
+      "pitfalls": [
+        "Using 1.4 and 287 for a rocket gas, which has its own γ and R",
+        "Using Celsius instead of kelvin in the energy equation"
+      ]
+    },
+    {
+      "name": "Airfoils and finite wings",
+      "lectures": [
+        "Summary pages 4 to 6 and 30 to 35"
+      ],
+      "timeShare": 16,
+      "importance": "essential",
+      "know": [
+        "Airfoil geometry: chord, camber line, thickness; NACA 2412 means 2% camber at 40% chord and 12% thickness",
+        "Wing geometry: span, root and tip chord, taper C_t/C_r, area, sweep and dihedral, with [[aspect ratio A = b^2 / S]]",
+        "Forces: [[L = C_L 1/2 ρ V^2 S, D = C_D 1/2 ρ V^2 S, M = C_M 1/2 ρ V^2 S c̄]]",
+        "Lift curve: zero-lift angle (negative for a cambered airfoil), slope a_0 = C_l / (α - α_L0), C_{l,max} and stall; thin-airfoil theory gives a_0 = 2π per radian; flaps raise C_{L,max}, slats delay stall",
+        "Prandtl-Glauert, strictly for airfoils and M below 0.7: [[C_l = C_{l,0} / √(1 - M^2)]], and the same for C_p",
+        "Critical Mach number is the first local M = 1; raise it with a thinner or supercritical airfoil or sweep: [[M_{cr,swept} = M_cr / cos(Λ)]]",
+        "Finite wing: tip vortices, downwash, induced angle [[α_i = 57.3 C_L / (π A e_1)]] and wing slope a = a_0 / (1 + 57.3 a_0 / (π A e_1))",
+        "Drag: wing C_D = c_d + C_L^2 / (π A e_1); aircraft polar [[C_D = C_{D0} + C_L^2 / (π A e) = C_{D0} + k C_L^2]]; elliptic lift distribution has e_1 = 1"
+      ],
+      "do": [
+        "Find the airfoil lift slope from two points of the lift curve or from a pressure distribution (C_n = ∫ (C_{p,l} - C_{p,u}) d(x/c), C_l = C_n cos(α) - C_t sin(α))",
+        "Find the wing lift slope and C_L at a given geometric angle of attack",
+        "Find the profile angle of attack and profile c_d from wing data, and apply Prandtl-Glauert at subsonic Mach",
+        "Find the critical Mach number by intersecting the Prandtl-Glauert curve of C_{p,min} with the C_{p,cr} curve",
+        "Find wing C_L/C_D using a profile drag polar"
+      ],
+      "pitfalls": [
+        "Mixing degrees and radians in lift slopes and α_i: the 57.3 belongs only to degrees",
+        "Applying Prandtl-Glauert to a whole wing; the solutions note it is strictly valid only for airfoils"
+      ]
+    },
+    {
+      "name": "Propulsion",
+      "lectures": [
+        "Summary pages 9 to 11 and 37 to 39"
+      ],
+      "timeShare": 10,
+      "importance": "useful",
+      "know": [
+        "Thrust is the rate of change of momentum of the air: [[T = ṁ (V_j - V_0), ṁ = ρ A_inlet V_0]]",
+        "Airbreathing engines have four stages: intake, compression, combustion, exhaust",
+        "Engine types: piston/propeller, turboprop, turbojet (with afterburner), turbofan (bypass ratio), ramjet, pulsejet, rocket",
+        "Power: available [[P_a = T V_0]], jet power P_j = 1/2 ṁ (V_j^2 - V_0^2); propulsive efficiency [[η_j = 2 / (1 + V_j/V_0)]]",
+        "Big slow jets (high bypass) are efficient and quieter because V_j is close to V_0; total efficiency is η_th times η_j",
+        "Propeller: P_a = η_pr P_br = T V; blade pitch is fine for take-off, coarse for cruise, feathered or reversed",
+        "Fuel flow: jet F = c_T T per newton of thrust; propeller F = c_P P_br; as used in the exams, T = T_0 ρ/ρ_0 with altitude",
+        "A jet gives about constant thrust with speed; a propeller gives about constant power, with thrust falling as speed rises"
+      ],
+      "do": [
+        "Find the mass flow through an engine inlet in cruise",
+        "Find the exhaust speed from the required thrust, and the hot and cold (bypass) exhaust speeds",
+        "Compare the propulsive efficiency of two and four engines",
+        "Find turboprop efficiency from thrust, speed and shaft power"
+      ],
+      "pitfalls": [
+        "Using the jet speed instead of the flight speed V_0 for the inlet mass flow",
+        "Using total thrust or power where the question asks per engine"
+      ]
+    },
+    {
+      "name": "Equations of motion and level flight",
+      "lectures": [
+        "Summary pages 7, 35 to 40 and 43 to 48"
+      ],
+      "timeShare": 16,
+      "importance": "essential",
+      "know": [
+        "Angles: pitch θ = α + γ, with flight path angle γ, angle of attack α and thrust angle α_T",
+        "Equations of motion, symmetric flight: [[T cos(α_T) - D - W sin(γ) = (W/g) dV/dt]] and [[L + T sin(α_T) - W cos(γ) = (W/g) V dγ/dt]]",
+        "Assumptions to name: flat non-rotating Earth, symmetric, steady (dV/dt = 0), straight (dγ/dt = 0), and small γ or α_T = 0",
+        "Steady horizontal flight: [[T = D, L = W, V = √((W/S)(2/ρ)(1/C_L))]] and D = (C_D/C_L) W",
+        "Stall speed V_min = √((W/S)(2/ρ)(1/C_{L,max})); drag against speed is D = k_1 V^2 + k_2 / V^2",
+        "Minimum drag: [[C_L = √(C_{D0} / k), C_D = 2 C_{D0}, (L/D)_max = 1 / (2 √(C_{D0} k))]]; power required P_r = D V = W √((W/S)(2/ρ)) C_D / C_L^{3/2}",
+        "Speed stability: above the minimum-drag speed a disturbance corrects itself; below it the aircraft keeps decelerating",
+        "Flight envelope: stall line, V_MO (EAS), M_MO and ceiling; load-factor diagram with limit loads; turn n = 1/cos(φ), loop n = 1 + V^2/(g R)"
+      ],
+      "do": [
+        "Draw the free-body and kinematic diagrams and write both equations of motion with the assumptions",
+        "Find C_L, C_D, drag and required thrust or power in cruise",
+        "Find C_{L,max} from a stall speed in EAS or IAS, and the stall TAS at altitude",
+        "Find the maximum TAS at altitude and decide whether V_MO or M_MO is the active limit",
+        "Find the load factor in a turn or at the bottom of a loop, and the minimum speed of a tilt-rotor"
+      ],
+      "pitfalls": [
+        "Using the local density with a stall speed given in IAS or EAS; that speed goes with ρ_0",
+        "Leaving out one of the named assumptions, which costs points",
+        "Forgetting that mass in lb must be converted and multiplied by g"
+      ]
+    },
+    {
+      "name": "Climb, glide, range and endurance",
+      "lectures": [
+        "Summary pages 41 to 46"
+      ],
+      "timeShare": 10,
+      "importance": "important",
+      "know": [
+        "Excess thrust sets the climb angle and excess power the rate of climb: [[T - D = W sin(γ), L = W cos(γ), RC = V sin(γ) = (P_a - P_r) / W]]",
+        "Glide (T = 0): [[tan(γ) = D/L = C_D/C_L]], distance = h L/D; the shallowest glide is at (L/D)_max, and weight changes the speed but not the angle or distance",
+        "Flaps lower (L/D)_max and make the glide steeper",
+        "Range maximises distance per kg of fuel V/F; endurance minimises the fuel flow F",
+        "Propeller specific range V/F = η_pr / (c_P D); jet V/F = V / (c_T D)",
+        "Optimum C_L: [[max C_L/C_D at C_L = √(C_{D0}/k), max C_L^3/C_D^2 at C_L = √(3 C_{D0}/k) with C_D = 4 C_{D0}, max C_L^{1/2}/C_D at C_L = √(C_{D0}/(3k))]]",
+        "Max C_L/C_D gives jet endurance, propeller range, jet max climb angle and min glide angle; max C_L^3/C_D^2 gives propeller endurance, max RC and min sink rate; max C_L^{1/2}/C_D gives jet range",
+        "With altitude V_min rises and max RC falls; the absolute ceiling is where RC_max = 0 and the service ceiling where it drops to a small specified value"
+      ],
+      "do": [
+        "Read the rate of climb from a P-V diagram as the largest gap between P_a and P_r, and the minimum sink at minimum P_r",
+        "Derive the optimum C_L by setting the derivative of the ratio to zero, then compute V, P_r, RC or γ",
+        "Solve a climb at given thrust: D = T - W sin(γ), L = W cos(γ), solve the quadratic in C_L and reject a root above C_{L,max}",
+        "Find the best C_L for a polar with a linear term, C_D = C_{D0} + k_1 C_L + k_2 C_L^2"
+      ],
+      "pitfalls": [
+        "Thinking that a lower weight changes the glide angle; it changes only the speed",
+        "Mixing up C_D at minimum power (4 C_{D0}) and at minimum drag (2 C_{D0})"
+      ]
+    },
+    {
+      "name": "Stability and control",
+      "lectures": [
+        "Summary pages 6 to 8"
+      ],
+      "timeShare": 4,
+      "importance": "important",
+      "know": [
+        "Controls: elevator (pitch), ailerons (roll), rudder (yaw) and throttle; an aircraft has 6 degrees of freedom",
+        "Static stability: after a disturbance the first reaction is back towards equilibrium; dynamic stability is the motion over time",
+        "Longitudinal static stability needs [[C_{m,α} < 0]] for any configuration, with trim (C_m = 0) at a positive α",
+        "Moment about the cg: C_{m,cg} = C_{m,ac,wb} + C_{L,wb} l_cg / c̄ - C_{L,h} V_H, with tail volume [[V_H = S_h l_h / (S c̄)]]",
+        "Tail angle of attack α_h = α - ε + i_h with downwash ε = ε_0 + (dε/dα) α",
+        "Stability derivative [[C_{m,α} = a l_cg / c̄ - a_t V_H (1 - dε/dα)]]",
+        "Neutral point: [[l_np / c̄ = (a_t / a) V_H (1 - dε/dα)]]; the cg must stay in front of it; static margin = l_np - l_cg",
+        "Canard: l_np / c̄ = (a_c / a) V_c with V_c = S_c l_c / (S c̄) and l_np in front of the wing AC; the canard lift ahead of the cg destabilises, and a larger canard moves the neutral point forward"
+      ],
+      "do": [
+        "Derive C_{m,α} and l_np from a force and moment diagram",
+        "Find the minimum tail area for a given cg range, and the tail incidence i_h for trim",
+        "Explain static margin to a pilot: never load the cg behind the neutral point",
+        "Weigh a larger tail: more stability and cg range, but more weight and drag"
+      ],
+      "pitfalls": [
+        "Mixing the units of a and a_t (one per degree, the other per radian)",
+        "Keeping the conventional-tail signs for a canard, where the signs flip"
+      ]
+    },
+    {
+      "name": "Materials and weight",
+      "lectures": [
+        "Summary pages 12 and 14 to 16"
+      ],
+      "timeShare": 4,
+      "importance": "important",
+      "know": [
+        "The design goal is minimum empty weight for maximum payload and fuel; the snowball effect means one weight saving causes further savings",
+        "Empty weight covers structure, systems, crew and operational items",
+        "Specific properties (divided by density) count, not absolute strength or stiffness",
+        "Material groups: metal alloys and composites are used; pure polymers (low strength and stiffness) and ceramics (brittle) hardly at all",
+        "Metals are isotropic, elastic then plastic, ductile, cheap and easy to process; composites are anisotropic, linear elastic to failure and have high specific properties",
+        "Stress, strain, modulus: [[σ = F/A, ε = ΔL/L_0, E = σ/ε]]",
+        "Rule of mixtures with fibre volume fraction V_f: [[σ_UD = V_f σ_f + (1 - V_f) σ_m]] and ρ_c = V_f ρ_f + (1 - V_f) ρ_m",
+        "Lightest tension bar: m = ρ A L = (ρ/σ) F L, so minimise ρ/σ; allowable stress from an allowed strain is σ_allow = E ε_allow"
+      ],
+      "do": [
+        "Find the strength of a UD or cross-ply composite with the rule of mixtures",
+        "Read stress and strain at yield, maximum load and failure from a tensile test",
+        "Pick the stiffest material (highest E) and the lightest bar or panel for a given load",
+        "Explain the effect of fibre volume and loading across the fibres: strength and E drop, elongation rises"
+      ],
+      "pitfalls": [
+        "Comparing absolute instead of specific properties when choosing a material"
+      ]
+    },
+    {
+      "name": "Structures",
+      "lectures": [
+        "Summary pages 12 to 14"
+      ],
+      "timeShare": 5,
+      "importance": "important",
+      "know": [
+        "A structure carries loads, protects payload and systems and is a framework for systems; it needs strength, stiffness, low weight, durability and low cost",
+        "A truss becomes a beam: girders carry bending, diagonals or a web plate carry shear; a sandwich acts as a beam with face sheets as girders and the core carrying shear",
+        "Primary structure element (PSE): failure is catastrophic, such as the wing or tail; non-PSE parts are fairings and hatches",
+        "Fail safe means [[several load paths, one may fail]]; safe life means [[every element lasts the whole life]]",
+        "Limit load is the highest load expected once in a lifetime, with no permanent damage; [[ultimate load = safety factor × limit load]]",
+        "Thin-walled cylinder: [[σ_hoop = Δp R / t, σ_long = Δp R / (2 t)]], so the hoop stress is twice the longitudinal one",
+        "Required thickness for one load direction: t = P / (σ_allow w); design stress σ_allow = σ_failure / SF"
+      ],
+      "do": [
+        "Find tension, compression or zero-force bars in a truss from joint equilibrium",
+        "Say which bars to add or double to make a truss fail safe or safe life",
+        "Find the panel thickness under two in-plane loads, metal against UD composite",
+        "Find fuselage skin thickness under cabin pressure",
+        "Find the break location and force of a tension specimen, which breaks at its smallest section"
+      ],
+      "pitfalls": [
+        "A metal panel needs the larger of the two thicknesses, not their sum; a UD composite needs one layer per direction, added",
+        "Mixing mm and m in Δp R / σ"
+      ]
+    }
+  ],
+  "prerequisites": [
+    "Secondary-school mechanics: forces, moments, equilibrium and free-body diagrams",
+    "Calculus: differentiating a ratio and setting it to zero to find an optimum",
+    "Basic thermodynamics of a perfect gas, such as p = ρ R T and the first law",
+    "Working in SI units and converting feet, knots and pounds"
+  ],
+  "practical": null,
+  "studyAdvice": [
+    "Flight mechanics is about 31 percent of all exam points and appears in almost every paper. Drill the free-body and kinematic diagrams, the three assumptions and the three optimum-C_L derivations until they are automatic.",
+    "Practise the introductory problem as one chain: ISA, then TAS and EAS, then C_L, drag, thrust per engine, mass flow and propulsive efficiency. It supplies the first 30 or so points of every recent paper, in three significant digits.",
+    "Learn the stability derivation by heart, for the tail and the canard. It gives about 11 percent of the points from only 4 percent of the summary.",
+    "Know the compressible-flow toolkit: energy equation, isentropic ratios and throat conditions appear in 16 of 17 papers.",
+    "Materials and structures give about 19 percent of the points for short formulas: rule of mixtures, hoop stress, panel thickness and the fail safe and safe life definitions.",
+    "History and aircraft types, engine cycles and shock-wave relations are rarely or never examined; leave them until the calculation topics are secure."
+  ]
+}

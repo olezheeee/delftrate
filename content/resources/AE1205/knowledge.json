@@ -1,0 +1,299 @@
+{
+  "course": "AE1205",
+  "title": "Programming & Scientific Computing in Python for AE1",
+  "ects": 2,
+  "summary": "Python for first-year aerospace students: variables, types and errors, strings and lists, loops, functions and modules, files, plots with Matplotlib, NumPy arrays, numerical simulation with Euler steps, Pygame animation and number puzzles solved by brute force. The material is the course reader (v4.1, 186 pages). The exam is a three-hour paper: short pencil-and-paper questions first, then programs you write on a PC with the reader open.",
+  "basis": {
+    "lectures": 0,
+    "description": "The course reader 'Programming and Scientific Computing in Python for Aerospace Engineers', v4.1 (186 pages). Time shares count its pages 19 to 144 (126 pages), split by section heading. No lecture slides were in the archive, so no lectures were counted.",
+    "caveat": "Papers run from 2012 (then course code AE1106) to 2018, and papers up to 2017 use Python 2, the 2018 papers Python 3. Not counted in the shares: installation, py2exe, 'Go exploring' and the appendices. Simulation and algorithms take only 7 reader pages but more than half of the exam points."
+  },
+  "topics": [
+    {
+      "name": "Types, operators and errors",
+      "lectures": [
+        "Reader sections 1.4.1 and 1.4.2",
+        "Reader sections 2.1 to 2.8",
+        "Reader chapter 14"
+      ],
+      "timeShare": 14,
+      "importance": "important",
+      "know": [
+        "Implicit typing: the type follows the assigned value (int, float, complex, str, bool)",
+        "Short-hand operators += -= *= /=, power (written with two stars), remainder %, and booleans that count as 1 and 0 in arithmetic",
+        "Division: [[7/2 is 3.5 in Python 3 but 3 in Python 2, and 7//2 is 3 in both]]; floor division of -1//2 gives -1",
+        "In Python 3, [[input always returns a string]], so convert it with float() or int() before calculating",
+        "Conversions: [[int(3.9) is 3]] (it cuts off), round(3.5) is 4, int('12') is 12, str(12) is '12'; a % 2 == 0 tests for an even number",
+        "Precedence: [[power before * / // % before + - before comparisons before not, and, or]]",
+        "[[SyntaxError and IndentationError stop the program before it starts]]; NameError, TypeError and IndexError stop it at the offending line, and try / except can catch them"
+      ],
+      "do": [
+        "Name the error type or the wrong output of a short faulty program",
+        "Tell which Python version a paper uses and predict print output for that version",
+        "Catch a runtime error with try and except"
+      ],
+      "pitfalls": [
+        "Integer division in the Python 2 papers (2012 to 2016) is the most frequent trap, for example float(1/100) being 0.0",
+        "Using the result of input() as a number: a string % 2 raises a TypeError",
+        "In Python 3 a float passed to range, as in range(1, n/2+1), raises a TypeError"
+      ]
+    },
+    {
+      "name": "Strings, lists and tuples",
+      "lectures": [
+        "Reader sections 2.9 and 2.10",
+        "Reader section 8.5",
+        "Reader chapter 12"
+      ],
+      "timeShare": 13,
+      "importance": "important",
+      "know": [
+        "Indexing starts at 0 and a negative index counts from the end, so [[a[-1] is the last item]]",
+        "Slicing: [[a[start:stop:step], where stop is excluded]]; with a negative step the defaults run from the end down to the start",
+        "[[Lists are mutable; strings and tuples are not]], so changing a tuple item gives a TypeError",
+        "[[b = a copies the reference, not the list]], and a list of lists made by repeating an inner list shares that one inner list",
+        "String methods split, join, replace, lower, upper, find, strip, count; list methods append, insert, remove, sort, index",
+        "lst.sort() [[sorts in place and returns None]]",
+        "ord and chr turn characters into numbers and back, for example ord(c) - ord('a') runs 0 to 25",
+        "Dictionaries hold key and value pairs, sets hold unique items, and a class bundles data with methods (reader chapter 12)"
+      ],
+      "do": [
+        "Predict the print output of a program that uses slices, split, join, replace and sort",
+        "Write the list or words out with positive and negative indices before slicing",
+        "Shift letters with ord and chr, for example in a cipher or a letter score",
+        "Replace every fifth item of a list by slice assignment"
+      ],
+      "pitfalls": [
+        "Writing b = a.sort(), which stores None",
+        "Forgetting that punctuation stays attached to words after split()",
+        "Sorting words with capitals: capital letters sort before lower case"
+      ]
+    },
+    {
+      "name": "Loops and conditions",
+      "lectures": [
+        "Reader sections 1.4.3 and 1.4.4",
+        "Reader chapter 3"
+      ],
+      "timeShare": 13,
+      "importance": "essential",
+      "know": [
+        "if / elif / else: [[only the first true branch runs]]",
+        "A for loop runs over a fixed sequence; changing the loop variable or the range bound inside the loop does not change the passes",
+        "A while loop [[tests its condition only at the top of each pass]], so the rest of the body always finishes",
+        "[[break leaves the innermost loop]]; continue skips to the next pass of that loop",
+        "[[range excludes its end point]] and is empty when start is at least stop with a positive step",
+        "Nested loops: for i in range(n) with for j in range(i) makes [[0 + 1 + ... + (n-1) = n(n-1)/2 passes]]",
+        "Multiple assignment uses the old values on the right, so a, b = b, a swaps two values"
+      ],
+      "do": [
+        "Hand-trace nested loops with a table: one column per variable, one row per pass",
+        "Count iterations and accumulate sums, flags and counters",
+        "Spot an endless loop, such as a while whose variable never changes",
+        "Expand every range first, including negative steps, before tracing"
+      ],
+      "pitfalls": [
+        "Assuming a while loop stops in the middle of its body when the condition fails",
+        "Changing i inside for j in range(i/2) and expecting the range to change",
+        "Printing inside the loop (every pass) when the print stands after it (once), or the reverse"
+      ]
+    },
+    {
+      "name": "Functions and modules",
+      "lectures": [
+        "Reader sections 1.4.5 and 1.4.6",
+        "Reader chapters 4 to 6"
+      ],
+      "timeShare": 15,
+      "importance": "important",
+      "know": [
+        "def name(args): with an indented body; return ends the function",
+        "A function without return, or with a bare return, [[gives None]]",
+        "[[Variables assigned inside a function are local]]; a global of the same name is not changed (reader section 6.4)",
+        "Several outputs come back as a tuple: return x, y",
+        "A function must be defined before the line that calls it runs",
+        "Imports: import math, from math import *, import numpy as np, and your own modules from the same folder",
+        "math (sqrt, sin, atan2, pi) takes only scalars; random (random, randint, seed) gives reproducible numbers after seed, and randint includes both ends"
+      ],
+      "do": [
+        "Wrap a test such as isprime or a digit count in a function and loop over it",
+        "Return a result and store it in the caller instead of printing a local value",
+        "Write readable code: comments, a header, white space and clear names"
+      ],
+      "pitfalls": [
+        "Calling a function but not storing its result, so the global keeps its old value (None)",
+        "From math import * after import numpy as np: cos(array) is then a TypeError, so use np.cos",
+        "Swapped argument names: only the position of the arguments counts"
+      ]
+    },
+    {
+      "name": "File input and output",
+      "lectures": [
+        "Reader sections 8.1 to 8.4",
+        "Reader section 8.6"
+      ],
+      "timeShare": 6,
+      "importance": "useful",
+      "know": [
+        "Open, read or write, close; the modes are [[r for read, w for write, a for append]]",
+        "Every line read is [[a string that ends in a newline]]",
+        "Formatted data: skip comment and empty lines, split on the separator, convert each field to a number",
+        "np.genfromtxt reads a numeric table in one call, with delimiter and comments arguments"
+      ],
+      "do": [
+        "Read a comma-separated measurement file with comment lines and convert its fields",
+        "Write results to a text file line by line",
+        "Read a data file before plotting or animating it"
+      ],
+      "pitfalls": [
+        "Forgetting to convert the text fields to numbers after split",
+        "Letting a comment or empty line reach the conversion step"
+      ]
+    },
+    {
+      "name": "Plotting with Matplotlib",
+      "lectures": [
+        "Reader chapter 9"
+      ],
+      "timeShare": 8,
+      "importance": "useful",
+      "know": [
+        "plt.plot(x, y) needs [[two sequences of equal length]]",
+        "Nothing appears until [[plt.show()]] is called",
+        "Several plots in one window use plt.subplot(211), plt.subplot(212)",
+        "Labels, title, legend and axis limits; interactive plots, 3D and contour plots and plots on a map exist in the reader but are rarely examined"
+      ],
+      "do": [
+        "Plot a result and then zoom in to find an intersection or check a trajectory",
+        "Fix unequal lengths of a difference quotient: plot t[:-1] against v = (y[1:] - y[:-1]) / dt",
+        "Plot the columns of a 2D array, for example xtab[:,0] against xtab[:,1]"
+      ],
+      "pitfalls": [
+        "Plotting a scalar against an array, which fails with 'x and y must have same first dimension'",
+        "Arrays of different length in plt.plot",
+        "A missing plt.show()"
+      ]
+    },
+    {
+      "name": "NumPy arrays and logic",
+      "lectures": [
+        "Reader chapter 11"
+      ],
+      "timeShare": 15,
+      "importance": "essential",
+      "know": [
+        "An array has one type and a fixed size, and arithmetic is element by element, so a*b is not a matrix product",
+        "[[arange excludes its end point, linspace(a, b, n) includes it]], with spacing (b - a)/(n - 1)",
+        "Logical arrays: a > 5 gives True or False per element, and True counts as 1",
+        "Masking: [[a[cond] keeps the elements where cond is True]]",
+        "Combine masks with [[* for and, + for or]]; the keywords and / or on arrays raise an error",
+        "Vectorising replaces an if-then loop, for example temp = (h < 11)*tropo + (h >= 11)*strato",
+        "2D arrays: A[:,2] is a column, A[1:,2:] a block, np.zeros((100,4)) a table of zeros",
+        "Linear algebra: np.dot, np.linalg.inv, np.linalg.solve and transpose; least squares is [[x = (A^T A)^-1 A^T b]], or np.linalg.inv(A.T @ A) @ A.T @ b; SciPy has a polynomial fit"
+      ],
+      "do": [
+        "Write the arrays out, evaluate the condition per element and sum or print what the mask keeps",
+        "Build input arrays: a time axis, a block input, a 2D matrix and a column vector",
+        "Find upward zero crossings with a mask on neighbouring elements",
+        "Evaluate a function on a fine grid instead of looping"
+      ],
+      "pitfalls": [
+        "Counting the stop value of arange as part of the array",
+        "Using math.cos on an array instead of np.cos",
+        "Expecting a*b of two arrays to be a matrix product"
+      ]
+    },
+    {
+      "name": "Numerical integration and simulation",
+      "lectures": [
+        "Reader chapter 10"
+      ],
+      "timeShare": 3,
+      "importance": "essential",
+      "know": [
+        "Each time step: forces, then acceleration, then speed, then position (Euler integration)",
+        "The Euler step: [[a = F/m, v_new = v + a Δt, x_new = x + v_new Δt, t_new = t + Δt]]",
+        "Program structure (reader section 10.3): initialise, loop while the stop condition holds, update, store in tables, plot after the loop",
+        "Drag: [[D = C_D 0.5 ρ V^2 S]], acting opposite to the velocity; in 2D split it with atan2 or use the unit vector -v/V",
+        "A bounce on the ground: if y < 0, set y = -y and vy = -vy",
+        "Typical systems: a falling or thrown ball with drag, a bouncing ball, coconut trajectories, a satellite orbit, an aircraft take-off roll, the Lorenz equations, the volume of a vase by thin slices"
+      ],
+      "do": [
+        "Complete the gaps of an Euler simulation using the comments for units, direction and array shape",
+        "Write a simulation from the equations with the template and run the check case first",
+        "Compute all derivatives before updating any variable of a coupled system",
+        "Convert angles in degrees with np.radians before using sin and cos"
+      ],
+      "pitfalls": [
+        "Updating x first and then using the new x in the equation for y, which gives other numbers",
+        "Appending a NumPy vector that is changed in place without .copy()",
+        "Not reproducing the check case, or answering with too few decimals"
+      ]
+    },
+    {
+      "name": "Pygame animation",
+      "lectures": [
+        "Reader chapter 13"
+      ],
+      "timeShare": 11,
+      "importance": "useful",
+      "know": [
+        "The window is a surface; pixel coordinates have [[(0,0) at the top left and y pointing down]]",
+        "Surfaces and rectangles, images, and drawing shapes and lines",
+        "Draw on the hidden buffer, then show it with [[pygame.display.flip()]]",
+        "Game loop: timing, input (keyboard, mouse, events), update, draw",
+        "World coordinates are scaled to pixels by hand, for example xpix = 300 + 300*x and ypix = 300 - 300*y"
+      ],
+      "do": [
+        "Set up pygame, a window and a loop that stops when the QUIT event arrives",
+        "Scale world coordinates to pixels and flip the y axis",
+        "Measure real time with pygame.time.get_ticks to get dt for the update",
+        "Visualise a simulation in real time, such as balls under gravity"
+      ],
+      "pitfalls": [
+        "Forgetting to flip y when converting world coordinates to pixels"
+      ]
+    },
+    {
+      "name": "Algorithms and numeric puzzles",
+      "lectures": [
+        "Reader chapter 7"
+      ],
+      "timeShare": 2,
+      "importance": "essential",
+      "know": [
+        "An algorithm splits a problem into steps (flow chart, reader section 1.1); the example is bubble sort with a swap flag",
+        "Brute force: test every candidate with a function that returns True or False and collect the hits",
+        "Prime test: [[p > 1 and no divisor q from 2 up to int(sqrt(p))]]",
+        "Check case first: every Part IV problem gives a smaller case with its answer, and [['below' excludes the limit, 'up to' includes it]]",
+        "Digit tricks: str(n), sorted(str(n)), sum(int(c) for c in str(n)), bin(n).count('1')",
+        "Primes, 3n+1 sequences, binary representation, cellular automata, word sums and shortest routes are the usual subjects",
+        "Root finding and intersections: evaluate on a fine grid, look for sign changes, then refine by zooming or bisection",
+        "itertools permutations and combinations give all orderings or selections"
+      ],
+      "do": [
+        "Write a test function such as isprime and loop over all candidates",
+        "Reproduce the given check case exactly before running the real case",
+        "Find the crossings of two functions by plotting, then refining the sign changes",
+        "Add the terms of a series in a loop and compare with the given partial sum"
+      ],
+      "pitfalls": [
+        "Rounding before the end: round only in the final answer",
+        "Integer overflow with NumPy ints; use Python ints and test a perfect cube by rounding its cube root, cubing that and comparing",
+        "Giving the answer without having matched the check case"
+      ]
+    }
+  ],
+  "prerequisites": [
+    "None: the reader starts from installing Python and writing a first program"
+  ],
+  "practical": "The Drive holds programs written for the course's assignments in 2017 and 2018 (a Caesar cipher, an ISA calculator, Project Euler problems, Game of Life, a rockets game, a re-entry simulation, among others). The sources do not say whether or how the assignments are graded.",
+  "studyAdvice": [
+    "Simulations and number puzzles are 63 percent of the exam points but only 17 percent of the reader. Practise old Part IV programs on a PC with the reader open, as in the exam.",
+    "Learn the Euler template by heart: it came back in 7 of 11 papers, as a gap-fill or a full program, and the reader has only 4 pages on it.",
+    "Trace loops with a table, never by guessing: loops appear in all 11 papers and make up 36 of 141 questions.",
+    "Drill arange, linspace and masks: NumPy questions are in every paper.",
+    "Go through the error checklist for debug questions in this order: syntax, names, types, output. Check which Python version the paper uses.",
+    "Keep a pygame skeleton ready: it is rare (3 of 11 papers) but was worth 18 points in the August 2018 paper."
+  ]
+}
