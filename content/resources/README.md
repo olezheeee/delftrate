@@ -94,23 +94,23 @@ the same numbers are made a little differently:
 ## Booklets per part
 
 A course examined in parts may have a pair of booklets for each part instead of one pair
-for the whole course. The course page then shows a row of two tiles per part ("Part A ·
-Booklet 1", "Part A · Booklet 2"), and the booklets live at
+for the whole course. The course page then shows a row of two tiles per part ("Calculus 1A ·
+Booklet 1", "Calculus 1A · Booklet 2"), and the booklets live at
 `/courses/<CODE>/booklet/<knowledge|exams>/<slug>`.
 
 ```
 content/resources/WI1421LR/
-  resources.json          stays at the top level
-  parts.json              the manifest
-  part-a/knowledge.json   required, one per part
-  part-a/exams.json       optional, as for a whole course
-  part-b/knowledge.json
-  part-b/exams.json
+  resources.json               stays at the top level
+  parts.json                   the manifest
+  calculus-1a/knowledge.json   required, one per part
+  calculus-1a/exams.json       optional, as for a whole course
+  calculus-1b/knowledge.json
+  calculus-1b/exams.json
 ```
 
 - **The manifest** `parts.json` has exactly two keys: `course` (the folder's code) and
   `parts`, 2 to 8 entries of exactly `slug` and `name`. A `slug` is lower-case words joined
-  by hyphens (`part-a`), at most 30 characters, unique; it is also the name of the folder.
+  by hyphens (`calculus-1a`), at most 30 characters, unique; it is also the name of the folder.
   It must be the slug of the part's name (lower case, words joined by hyphens: "Flight mechanics"
   gives `flight-mechanics`), because the part's page uses the same address word.
   A `name` is plain text (no `[[marks]]`), at most 60 characters, unique ignoring case.
@@ -119,7 +119,7 @@ content/resources/WI1421LR/
 - **Each file** uses exactly the format of `knowledge.json` and `exams.json` above, with
   `course` the folder's code and `ects` that part's share of the course.
 - **The title rule.** The two booklets of one part carry the same `title`, and that title
-  contains the part's `name` (case-sensitive), for example "Calculus I, Part A".
+  contains the part's `name` (case-sensitive), for example "Calculus 1A".
   `crossCheckPart` checks it, together with the checks of a whole course.
 - **No top-level pair.** A course with `parts.json` has no `knowledge.json` or `exams.json`
   beside it. A part whose knowledge booklet is missing or not valid is left out of the page.

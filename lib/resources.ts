@@ -507,7 +507,7 @@ export function parseBookletParts(value: unknown): BookletParts {
   return { course: courseCode(root.course, "course"), parts };
 }
 
-// "/courses/WI1421LR/booklet/knowledge" for a course, "…/knowledge/part-a" for a part of it.
+// "/courses/WI1421LR/booklet/knowledge" for a course, "…/knowledge/calculus-1a" for a part of it.
 export function bookletHref(code: string, kind: "knowledge" | "exams", part?: string | null): string {
   const base = `/courses/${encodeURIComponent(code)}/booklet/${kind}`;
   return part ? `${base}/${encodeURIComponent(part)}` : base;

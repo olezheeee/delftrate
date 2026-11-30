@@ -19,16 +19,16 @@ describe("the real course files", () => {
     const course = find("WI1421LR");
     expect(course.professors).toHaveLength(10);
     expect(course.parts.map((p) => [p.name, p.quarter])).toEqual([
-      ["Part A", 1],
-      ["Part B", 2],
+      ["Calculus 1A", 1],
+      ["Calculus 1B", 2],
     ]);
     for (const part of course.parts) expect(part.professors).toEqual(course.professors);
   });
-  it("split Engineering Drawing into Common conventions in quarter 1 and 3D in quarter 2, each with both lecturers", () => {
+  it("split Engineering Drawing into Engineering drawing common conventions in quarter 1 and Engineering drawing 3D in quarter 2, each with both lecturers", () => {
     const course = find("AE1111-II");
     expect(course.parts.map((p) => [p.name, p.quarter])).toEqual([
-      ["Common conventions", 1],
-      ["3D", 2],
+      ["Engineering drawing common conventions", 1],
+      ["Engineering drawing 3D", 2],
     ]);
     for (const part of course.parts) expect(part.professors).toEqual(course.professors);
     expect(course.taughtInParallel).toBeFalsy();
@@ -75,6 +75,6 @@ describe("the real course files", () => {
   it("reach the import SQL", () => {
     const sql = importSql(courses);
     expect(sql).toContain("WI1421LR");
-    expect(sql).toContain("Part A");
+    expect(sql).toContain("Calculus 1A");
   });
 });

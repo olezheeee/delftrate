@@ -1,6 +1,6 @@
 {
   "course": "WI1421LR",
-  "title": "Calculus I, Part A",
+  "title": "Calculus 1A",
   "available": true,
   "summary": "One written exam of two hours, without a calculator: 9 multiple-choice questions with 8 answer options (A to H), where only the final answer counts. Q1 is always vectors and Q9 complex numbers; implicit differentiation, two or three integrals (at least one improper) and a mixing or other differential equation fill the middle. The sources do not say how this part combines with Part B into the course grade.",
   "basis": {
