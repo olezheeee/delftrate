@@ -340,7 +340,7 @@ describe("manual votes as the admin sees them: the 30 then 20 example", () => {
     expect(stats.difficulty_votes).toBe(32);
     expect(num(stats.difficulty)).toBeCloseTo(4.875, 2);
 
-    // Down to 20: exactly 10 votes are gone. (6 + 100) / 22 = 4.8181...
+    // Down to 20 votes of 5: (6 + 100) / 22 = 4.8181...
     await setManualVotes(admin, cse, null, "difficulty", 5, 20);
     stats = await subjectStats(admin, cse);
     expect(stats.difficulty_votes).toBe(22);
@@ -397,42 +397,37 @@ describe("manual votes make a professor visible to students", () => {
     expect(row?.enough_votes).toBe(false);
   };
 
-  it("only once every criterion reaches 10, counting students and manual votes together", async () => {
+  it("only once every criterion reaches the minimum, counting students and manual votes together", async () => {
     nothingShown(await professorStats(student, cse, ada));
     expect((await professorStats(student, cse, ada))?.votes).toBe(4);
 
-    // 4 + 5 = 9 votes in every criterion: still hidden from the student.
-    for (const c of ["engagement", "understanding", "approachability"]) await setManualVotes(admin, cse, ada, c, 5, 5);
+    // One manual vote in two of the three criteria: the block counts its smallest, still 4.
+    await setManualVotes(admin, cse, ada, "engagement", 5, 1);
+    await setManualVotes(admin, cse, ada, "understanding", 5, 1);
     nothingShown(await professorStats(student, cse, ada));
-    expect((await professorStats(student, cse, ada))?.votes).toBe(9);
+    expect((await professorStats(student, cse, ada))?.votes).toBe(4);
 
-    // One more in two of the three criteria: the block counts its smallest, still 9.
-    await setManualVotes(admin, cse, ada, "engagement", 5, 6);
-    await setManualVotes(admin, cse, ada, "understanding", 5, 6);
-    nothingShown(await professorStats(student, cse, ada));
-    expect((await professorStats(student, cse, ada))?.votes).toBe(9);
-
-    // The third criterion reaches 10 as well: now the student sees the averages.
-    await setManualVotes(admin, cse, ada, "approachability", 5, 6);
+    // The third criterion reaches 5 as well: now the student sees the averages.
+    await setManualVotes(admin, cse, ada, "approachability", 5, 1);
     const seen = await professorStats(student, cse, ada);
     expect(seen?.enough_votes).toBe(true);
-    expect(seen?.votes).toBe(10);
-    // (4 x 8 + 6 x 5) / 10 = 6.2 for every criterion
-    expect(num(seen?.engagement)).toBeCloseTo(6.2, 2);
-    expect(num(seen?.understanding)).toBeCloseTo(6.2, 2);
-    expect(num(seen?.approachability)).toBeCloseTo(6.2, 2);
+    expect(seen?.votes).toBe(5);
+    // (4 x 8 + 1 x 5) / 5 = 7.4 for every criterion
+    expect(num(seen?.engagement)).toBeCloseTo(7.4, 2);
+    expect(num(seen?.understanding)).toBeCloseTo(7.4, 2);
+    expect(num(seen?.approachability)).toBeCloseTo(7.4, 2);
   });
 });
 
 describe("hiding a professor as a student sees it", () => {
   it("removes them from the course and the list, and showing them again gives back the same numbers", async () => {
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 5; i++) {
       const s = await createUser(db, { programme: "CSE" });
       await rate(s, cse, ada, [5, 5, 5, 7, 6, 9]);
     }
     const before = await professorStats(student, cse, ada);
     expect(before?.enough_votes).toBe(true);
-    expect(before?.votes).toBe(10);
+    expect(before?.votes).toBe(5);
     expect(num(before?.engagement)).toBeCloseTo(7, 2);
 
     await setHidden(admin, ada, true);

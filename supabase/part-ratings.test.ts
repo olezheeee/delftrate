@@ -355,10 +355,16 @@ describe("course_part_stats", () => {
     expect(seen[1].difficulty).toBeNull();
   });
 
-  it("shows the averages at 10 votes", async () => {
-    for (const user of await users(10)) await ratePart(user, [partA], [[7, 8, 9]]);
+  it("hides the averages at 4 votes and shows them at 5", async () => {
+    for (const user of await users(4)) await ratePart(user, [partA], [[7, 8, 9]]);
+    const hidden = await stats(student);
+    expect(hidden[0]).toMatchObject({ votes: 4, enough_votes: false });
+    expect(hidden[0].difficulty).toBeNull();
+
+    const [fifth] = await users(1);
+    await ratePart(fifth, [partA], [[7, 8, 9]]);
     const found = await stats(student);
-    expect(found[0]).toMatchObject({ votes: 10, enough_votes: true });
+    expect(found[0]).toMatchObject({ votes: 5, enough_votes: true });
     expect(Number(found[0].difficulty)).toBe(7);
   });
 });
@@ -367,8 +373,8 @@ describe("calendar_part_scores", () => {
   const scores = (userId: string | null) => rows(userId, "select * from public.calendar_part_scores()");
 
   async function vote() {
-    // Ten students rate part A and Ada.
-    for (const user of await users(10)) await ratePart(user, [partA], [[7, 8, 9]], { prof: [6, 7, 8] });
+    // Five students rate part A and Ada.
+    for (const user of await users(5)) await ratePart(user, [partA], [[7, 8, 9]], { prof: [6, 7, 8] });
   }
 
   it("can be called signed out, and is empty without votes", async () => {

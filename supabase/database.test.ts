@@ -568,76 +568,76 @@ describe("averages", () => {
   });
 });
 
-describe("the minimum of 10 votes", () => {
-  it("is 10", async () => {
-    expect(await one("select public.min_votes()")).toBe(10);
+describe("the minimum of 5 votes", () => {
+  it("is 5", async () => {
+    expect(await one("select public.min_votes()")).toBe(5);
   });
 
-  it("hides a subject block with 9 votes from a non-admin and shows it with 10", async () => {
-    // 1 student vote and 8 manual votes on every subject criterion: 9 each.
+  it("hides a subject block with 4 votes from a non-admin and shows it with 5", async () => {
+    // 1 student vote and 3 manual votes on every subject criterion: 4 each.
     await rate(other, cse, ada, [10, 10, 10, 5, 5, 5]);
-    for (const criterion of SUBJECT) await setManualVotes(admin, cse, null, criterion, 1, 8);
+    for (const criterion of SUBJECT) await setManualVotes(admin, cse, null, criterion, 1, 3);
 
     expect(await subjectStats(student, cse)).toMatchObject({
       difficulty: null,
       exam_level: null,
       interest: null,
-      difficulty_votes: 9,
-      votes: 9,
+      difficulty_votes: 4,
+      votes: 4,
       enough_votes: false,
     });
     // An admin sees the averages anyway, with the flag saying students do not.
     const forAdmin = await subjectStats(admin, cse);
-    expect(Number(forAdmin.difficulty)).toBe(2);
+    expect(Number(forAdmin.difficulty)).toBeCloseTo(3.25);
     expect(forAdmin.enough_votes).toBe(false);
 
-    // The tenth vote is a student's own rating.
+    // The fifth vote is a student's own rating.
     await rate(student, cse, ada, [10, 10, 10, 5, 5, 5]);
     const shown = await subjectStats(student, cse);
-    expect(shown).toMatchObject({ votes: 10, enough_votes: true });
-    expect(Number(shown.difficulty)).toBeCloseTo(2.8);
-    expect(Number(shown.exam_level)).toBeCloseTo(2.8);
-    expect(Number(shown.interest)).toBeCloseTo(2.8);
+    expect(shown).toMatchObject({ votes: 5, enough_votes: true });
+    expect(Number(shown.difficulty)).toBeCloseTo(4.6);
+    expect(Number(shown.exam_level)).toBeCloseTo(4.6);
+    expect(Number(shown.interest)).toBeCloseTo(4.6);
   });
 
-  it("hides a professor block with 9 votes from a non-admin and shows it with 10", async () => {
-    for (const criterion of PROFESSOR) await setManualVotes(admin, cse, ada, criterion, 7, 9);
+  it("hides a professor block with 4 votes from a non-admin and shows it with 5", async () => {
+    for (const criterion of PROFESSOR) await setManualVotes(admin, cse, ada, criterion, 7, 4);
 
     expect(await professorStats(student, cse, ada)).toMatchObject({
       engagement: null,
       understanding: null,
       approachability: null,
-      votes: 9,
+      votes: 4,
       enough_votes: false,
     });
     expect(Number((await professorStats(admin, cse, ada))?.engagement)).toBe(7);
 
-    for (const criterion of PROFESSOR) await setManualVotes(admin, cse, ada, criterion, 7, 10);
+    for (const criterion of PROFESSOR) await setManualVotes(admin, cse, ada, criterion, 7, 5);
     const shown = await professorStats(student, cse, ada);
-    expect(shown).toMatchObject({ votes: 10, enough_votes: true });
+    expect(shown).toMatchObject({ votes: 5, enough_votes: true });
     expect(Number(shown?.engagement)).toBe(7);
   });
 
   it("keeps the whole block empty while one criterion is short", async () => {
     await setManualVotes(admin, cse, null, "difficulty", 5, 50);
     await setManualVotes(admin, cse, null, "exam_level", 5, 50);
-    await setManualVotes(admin, cse, null, "interest", 5, 9);
+    await setManualVotes(admin, cse, null, "interest", 5, 4);
 
     expect(await subjectStats(student, cse)).toMatchObject({
       difficulty: null,
       exam_level: null,
       interest: null,
       difficulty_votes: 50,
-      interest_votes: 9,
-      votes: 9,
+      interest_votes: 4,
+      votes: 4,
       enough_votes: false,
     });
   });
 
   it("is decided per block: one professor of a course can be shown while another is not", async () => {
     for (const criterion of PROFESSOR) {
-      await setManualVotes(admin, cse, ada, criterion, 8, 10);
-      await setManualVotes(admin, cse, bob, criterion, 8, 9);
+      await setManualVotes(admin, cse, ada, criterion, 8, 5);
+      await setManualVotes(admin, cse, bob, criterion, 8, 4);
     }
     expect((await professorStats(student, cse, ada))?.enough_votes).toBe(true);
     expect(await professorStats(student, cse, bob)).toMatchObject({ engagement: null, enough_votes: false });
@@ -763,7 +763,7 @@ describe("the site totals", () => {
 describe("the calendar scores", () => {
   const scores = (userId: string | null) => rows(userId, "select * from public.calendar_scores() order by code");
 
-  // Ten votes (the minimum) on each criterion of a block, at the given values.
+  // Votes on each criterion of a block, at the given values: enough for the minimum unless a smaller count is given.
   async function subjectVotes(course: string, values: number[], count = 10) {
     for (const [i, criterion] of SUBJECT.entries()) await setManualVotes(admin, course, null, criterion, values[i], count);
   }
@@ -818,8 +818,8 @@ describe("the calendar scores", () => {
   });
 
   it("show nothing of a block that is below the minimum", async () => {
-    await subjectVotes(cse, [7, 8, 6], 9);
-    await professorVotes(cse, ada, [9, 9, 9], 9);
+    await subjectVotes(cse, [7, 8, 6], 4);
+    await professorVotes(cse, ada, [9, 9, 9], 4);
     expect(await scores(null)).toEqual([]);
     expect(await scores(admin)).toEqual([]);
 
@@ -827,7 +827,7 @@ describe("the calendar scores", () => {
     await subjectVotes(cse, [7, 8, 6]);
     expect(await scores(null)).toEqual([{ code: "CSE1", score: null, load: 7.5, teach: null }]);
 
-    // One criterion of the professor stays one vote short.
+    // One criterion of the professor stays below the minimum.
     await setManualVotes(admin, cse, ada, "engagement", 9, 10);
     await setManualVotes(admin, cse, ada, "understanding", 9, 10);
     expect((await scores(null))[0]).toMatchObject({ score: null, teach: null });
@@ -906,12 +906,12 @@ describe("the calendar scores", () => {
   });
 
   it("count student ratings together with manual votes", async () => {
-    await subjectVotes(cse, [7, 8, 6], 9);
-    await professorVotes(cse, ada, [9, 9, 9], 9);
+    await subjectVotes(cse, [7, 8, 6], 4);
+    await professorVotes(cse, ada, [9, 9, 9], 4);
     await rate(student, cse, ada, [2, 3, 10, 4, 5, 6]);
     expect(await scores(null)).toEqual([{ code: "CSE1", ...(await pageNumbers(cse)) }]);
-    // Difficulty (9 * 7 + 2) / 10 = 6.5 and exam level (9 * 8 + 3) / 10 = 7.5.
-    expect((await scores(null))[0].load).toBe(7);
+    // Difficulty (4 * 7 + 2) / 5 = 6 and exam level (4 * 8 + 3) / 5 = 7.
+    expect((await scores(null))[0].load).toBe(6.5);
   });
 
   it("leave the criteria, the vote counts and the professors closed to a signed-out visitor", async () => {
@@ -970,7 +970,7 @@ describe("the course ranks", () => {
     >;
   const of = async (userId: string | null, course: string) => ranksFromRows(await ranks(userId, course));
 
-  // Votes on each criterion of a block, at the given values; ten is the minimum.
+  // Votes on each criterion of a block, at the given values: enough for the minimum unless a smaller count is given.
   async function subjectVotes(course: string, values: number[], count = 10) {
     for (const [i, criterion] of SUBJECT.entries()) await setManualVotes(admin, course, null, criterion, values[i], count);
   }
@@ -1090,8 +1090,8 @@ describe("the course ranks", () => {
   it("leave a rank empty below the minimum number of votes", async () => {
     await subjectVotes(cse, [5, 5, 5]);
     await professorVotes(cse, ada, [8, 8, 8]);
-    await professorVotes(cse, bob, [9, 9, 9], 9); // one vote short
-    await subjectVotes(ae, [7, 7, 7], 9); // one vote short
+    await professorVotes(cse, bob, [9, 9, 9], 4); // below the minimum
+    await subjectVotes(ae, [7, 7, 7], 4); // below the minimum
     await professorVotes(ae, eve, [6, 6, 6]);
 
     // Bob has a row but no ranks. The other course has no difficulty, so this one is alone.
@@ -1114,7 +1114,7 @@ describe("the course ranks", () => {
     const b = await rated("B", [2, 2, 5], 8);
     const c = await rated("C", [9, 9, 5], 8);
     await rated("D", [5, 7, 5], 8); // the same load as A
-    await subjectVotes(cse, [1, 1, 1], 9); // too few votes: does not count
+    await subjectVotes(cse, [1, 1, 1], 4); // too few votes: does not count
 
     // For A: B is lighter, C heavier, D equal. One of three.
     expect((await of(student, a.course)).lighterLoad).toBe(33);
@@ -1167,8 +1167,8 @@ describe("the course ranks", () => {
       for (const criterion of criteria) {
         const first = 3 + next(7);
         const second = first === 10 ? 9 : first + 1;
-        votes.push(`('${course}', ${quote(professor)}, '${criterion}', ${first}, ${short ? 4 : 5 + next(4)})`);
-        votes.push(`('${course}', ${quote(professor)}, '${criterion}', ${second}, ${short ? next(5) : 5 + next(4)})`);
+        votes.push(`('${course}', ${quote(professor)}, '${criterion}', ${first}, ${short ? 2 : 5 + next(4)})`);
+        votes.push(`('${course}', ${quote(professor)}, '${criterion}', ${second}, ${short ? next(3) : 5 + next(4)})`);
       }
     };
     for (const [i, course] of courseIds.entries()) {
@@ -1245,7 +1245,7 @@ describe("the vote distribution of a course", () => {
 
   it("leaves out a block below the minimum", async () => {
     await fillBlocks(10, 5);
-    await setManualVotes(admin, cse, ada, "understanding", 5, 9);
+    await setManualVotes(admin, cse, ada, "understanding", 5, 4);
     const all = await distribution(student);
     expect(all.filter((r) => r.professor_id === ada)).toEqual([]);
     expect(all).toHaveLength(3 * 11);
@@ -1649,8 +1649,8 @@ describe("the seed data", () => {
     // Two professors with enough votes: the best rated one is used.
     CSE1001: { professor: "Dr. Marijke van Houten", load: "7.4", teach: "9.2", score: "5.4", verdict: "Smooth ride" },
     CSE1002: { professor: "Prof. Ravi Menon", load: "8.0", teach: "8.8", score: "5.6", verdict: "Hard, but well taught" },
-    CSE2001: null, // subject one vote short
-    CSE2002: null, // only professor has 6 votes
+    CSE2001: null, // subject one vote short on interest
+    CSE2002: null, // only professor has 3 votes
     AE2001: { professor: "Dr. Anouk Dekkers", load: "8.1", teach: "9.0", score: "5.6", verdict: "Hard, but well taught" },
     // The better rated professor is hidden, so the visible one is used.
     AE3001: { professor: "Prof. Tomasz Wieliczko", load: "9.3", teach: "6.8", score: "6.9", verdict: "Brace yourself" },

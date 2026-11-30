@@ -9,8 +9,8 @@
 -- What to expect when signed in as a student:
 --   CSE1001  two professors with enough votes; van Houten is the best rated one
 --   CSE1002  one professor, enough votes
---   CSE2001  subject has 9 votes: no subject averages, so no combined score
---   CSE2002  subject has enough votes, its only professor has 6: no combined score
+--   CSE2001  subject one vote short on interest (4 of 5): no subject averages, so no combined score
+--   CSE2002  subject has enough votes, its only professor has 3: no combined score
 --   AE2001   one professor, enough votes
 --   AE3001   one visible professor, and one hidden professor with better ratings who must
 --            not appear anywhere and must not be used for the combined score
@@ -77,9 +77,9 @@ with targets (course_id, professor_id, criterion, average, votes) as (
     ('00000000-0000-4000-a000-000000000202', '00000000-0000-4000-a000-000000000102', 'understanding', 8.8, 20),
     ('00000000-0000-4000-a000-000000000202', '00000000-0000-4000-a000-000000000102', 'approachability', 8.3, 20),
     -- CSE2001 Control Systems: subject one vote short on interest, Bellandi
-    ('00000000-0000-4000-a000-000000000203', null, 'difficulty', 8.0, 10),
-    ('00000000-0000-4000-a000-000000000203', null, 'exam_level', 7.7, 10),
-    ('00000000-0000-4000-a000-000000000203', null, 'interest', 8.0, 9),
+    ('00000000-0000-4000-a000-000000000203', null, 'difficulty', 8.0, 5),
+    ('00000000-0000-4000-a000-000000000203', null, 'exam_level', 7.7, 5),
+    ('00000000-0000-4000-a000-000000000203', null, 'interest', 8.0, 4),
     ('00000000-0000-4000-a000-000000000203', '00000000-0000-4000-a000-000000000105', 'engagement', 9.0, 20),
     ('00000000-0000-4000-a000-000000000203', '00000000-0000-4000-a000-000000000105', 'understanding', 9.1, 20),
     ('00000000-0000-4000-a000-000000000203', '00000000-0000-4000-a000-000000000105', 'approachability', 8.8, 20),
@@ -87,9 +87,9 @@ with targets (course_id, professor_id, criterion, average, votes) as (
     ('00000000-0000-4000-a000-000000000204', null, 'difficulty', 5.8, 20),
     ('00000000-0000-4000-a000-000000000204', null, 'exam_level', 6.1, 20),
     ('00000000-0000-4000-a000-000000000204', null, 'interest', 7.2, 20),
-    ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'engagement', 9.5, 6),
-    ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'understanding', 9.5, 6),
-    ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'approachability', 9.5, 6),
+    ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'engagement', 9.5, 3),
+    ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'understanding', 9.5, 3),
+    ('00000000-0000-4000-a000-000000000204', '00000000-0000-4000-a000-000000000108', 'approachability', 9.5, 3),
     -- AE2001 Aerodynamics I: subject, Dekkers
     ('00000000-0000-4000-a000-000000000205', null, 'difficulty', 8.1, 20),
     ('00000000-0000-4000-a000-000000000205', null, 'exam_level', 8.0, 20),
