@@ -31,6 +31,9 @@ export function emailError(email: string): string | undefined {
 
 export const ACCOUNT_EMAIL_DOMAINS = ["student.tudelft.nl", "tudelft.nl"] as const;
 
+// The same domains as they are written to people: "@student.tudelft.nl or @tudelft.nl".
+export const ACCOUNT_EMAIL_ENDINGS = ACCOUNT_EMAIL_DOMAINS.map((d) => `@${d}`).join(" or ");
+
 // Only TU Delft addresses, of students (@student.tudelft.nl) and staff (@tudelft.nl), can get
 // a new account. The database enforces the same rule
 // (supabase/migrations/20261130230000_student_addresses_only.sql, widened to staff by
@@ -44,7 +47,7 @@ export function accountEmailError(email: string): string | undefined {
   // The format check allows exactly one "@", so the domain is everything after it.
   const domain = email.slice(email.indexOf("@") + 1);
   if (!(ACCOUNT_EMAIL_DOMAINS as readonly string[]).includes(domain)) {
-    return "Use your TU Delft address, ending in @student.tudelft.nl or @tudelft.nl.";
+    return `Use your TU Delft address, ending in ${ACCOUNT_EMAIL_ENDINGS}.`;
   }
   // One person, one account: "name+1@..." would reach the same mailbox as "name@...".
   if (email.slice(0, email.indexOf("@")).includes("+")) {

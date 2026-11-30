@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ACCEPTED_ACCOUNT_EMAILS, REFUSED_ACCOUNT_EMAILS } from "./account-email-cases";
+import {
+  ACCEPTED_ACCOUNT_EMAILS,
+  REFUSED_BY_DOMAIN,
+  REFUSED_BY_FORMAT,
+  REFUSED_BY_PLUS,
+} from "./account-email-cases";
 import { PROGRAMMES, YEARS } from "./programmes";
 import {
   CODE_LENGTH,
@@ -10,6 +15,7 @@ import {
   normalizeCode,
   normalizeEmail,
   passwordError,
+  ACCOUNT_EMAIL_ENDINGS,
   accountEmailError,
   validateCode,
   validateEmailOnly,
@@ -49,8 +55,24 @@ describe("email", () => {
     expect(accountEmailError(normalizeEmail(email))).toBeUndefined(),
   );
 
-  it.each(REFUSED_ACCOUNT_EMAILS)("refuses %s for an account", (email) =>
-    expect(accountEmailError(normalizeEmail(email))).toBeDefined(),
+  it("names both endings in the domain message", () => {
+    expect(ACCOUNT_EMAIL_ENDINGS).toBe("@student.tudelft.nl or @tudelft.nl");
+  });
+
+  it.each(REFUSED_BY_DOMAIN)("refuses %s with the domain message", (email) =>
+    expect(accountEmailError(normalizeEmail(email))).toBe(
+      "Use your TU Delft address, ending in @student.tudelft.nl or @tudelft.nl.",
+    ),
+  );
+
+  it.each(REFUSED_BY_PLUS)("refuses %s with the plus message", (email) =>
+    expect(accountEmailError(normalizeEmail(email))).toBe(
+      "Use your TU Delft address without a + part.",
+    ),
+  );
+
+  it.each(REFUSED_BY_FORMAT)("refuses %j as not an address", (email) =>
+    expect(accountEmailError(normalizeEmail(email))).toBeTypeOf("string"),
   );
 
   it("accepts other addresses where no account is made (log in, password reset)", () => {
@@ -127,6 +149,19 @@ describe("code", () => {
 });
 
 describe("registration", () => {
+  it("accepts a staff address", () => {
+    expect(validateRegistration({ ...good, email: " J.Doe@TUDelft.nl " })).toEqual({
+      ok: true,
+      data: {
+        email: "j.doe@tudelft.nl",
+        code: "12345678",
+        password: "correct horse",
+        programme: "CSE",
+        year: 2,
+      },
+    });
+  });
+
   it("accepts a complete form and returns clean values", () => {
     expect(validateRegistration({ ...good, email: " S.Student@student.tudelft.nl " })).toEqual({
       ok: true,

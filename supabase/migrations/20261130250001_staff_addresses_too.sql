@@ -2,7 +2,7 @@
 --
 -- Until now only "@student.tudelft.nl" addresses could have an account. Staff addresses,
 -- ending in "@tudelft.nl", are allowed as well. The rule is the same for both: one name,
--- then exactly "@student.tudelft.nl" or exactly "@tudelft.nl", and no "+" in the name.
+-- then exactly "@student.tudelft.nl" or exactly "@tudelft.nl", and no "+" or whitespace in the name.
 --
 -- The pattern is still anchored at both ends and the dots are escaped, so
 -- "a@ewi.tudelft.nl" (another subdomain), "a@tudelft.nl.evil.com", "a@nottudelft.nl" and
@@ -21,7 +21,7 @@ language plpgsql
 set search_path = ''
 as $$
 declare
-  pattern constant text := '^[^@+]+@(student\.)?tudelft\.nl$';
+  pattern constant text := '^[^@+[:space:]]+@(student\.)?tudelft\.nl$';
 begin
   if new.email is not null
     and (tg_op = 'INSERT' or new.email is distinct from old.email)

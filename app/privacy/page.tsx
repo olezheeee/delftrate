@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/app/_components/SiteFooter";
+import { ACCOUNT_EMAIL_ENDINGS } from "@/lib/auth/validation";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Privacy — DelftRate" };
@@ -41,16 +42,17 @@ export default function PrivacyPage() {
           is not an official TU Delft service, and TU Delft does not run it.
         </p>
 
-        <h2>What we store about students</h2>
+        <h2>What we store about people with an account</h2>
         <ul>
-          <li>Your email address. It must be a TU Delft address, ending in @student.tudelft.nl or @tudelft.nl.</li>
+          <li>Your email address. It must be a TU Delft address, ending in {ACCOUNT_EMAIL_ENDINGS}.</li>
           <li>Your password, only as a hash made by Supabase Auth. We cannot read it.</li>
           <li>Your programme and year.</li>
           <li>Sign-in session data, so you stay signed in.</li>
           <li>The ratings you give to courses and professors.</li>
         </ul>
+        <p>The same is stored for a member of TU Delft staff who registers.</p>
         <p>
-          On the site, your individual ratings are visible to you only. Other students cannot see
+          On the site, your individual ratings are visible to you only. Other people with an account cannot see
           them, and neither can admins. Others see only averages and how many votes each value
           got, and only once a course or professor has at least 5 votes. The few team members
           who manage the database itself have technical access to everything in it, including
