@@ -47,7 +47,11 @@
       "name": "Engineering Drawing",
       "year": 1,
       "quarters": [1, 2],
-      "professors": ["D M J Peeters", "E J van den Bos"]
+      "professors": ["D M J Peeters", "E J van den Bos"],
+      "parts": [
+        { "name": "Common conventions", "quarter": 1, "professors": ["D M J Peeters", "E J van den Bos"] },
+        { "name": "3D", "quarter": 2, "professors": ["D M J Peeters", "E J van den Bos"] }
+      ]
     },
     {
       "code": "AE1205",

@@ -1,5 +1,5 @@
-/* Three to a row at every width: on a 320 px phone a cell is about 91 px wide, 73 px inside its
-   padding. */
+/* Three to a row, and one to a row on a phone, where a face needs the whole width to be rated
+   with a finger. */
 .row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -9,8 +9,11 @@
   align-items: stretch;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .row {
-    column-gap: var(--s-8);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    row-gap: var(--s-12);
   }
 }

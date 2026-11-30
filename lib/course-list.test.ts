@@ -2,11 +2,15 @@ import { describe, expect, it } from "vitest";
 import {
   buildCourseList,
   courseHref,
-  filterCourses,
+  applyFilters,
+  bandOf,
+  filtersSearch,
   matchedProfessor,
   matchesQuery,
-  programmeCounts,
+  NO_FILTERS,
+  parseFilters,
   sortCourses,
+  type CourseFilters,
   type CourseListEntry,
   type CourseRow,
   type ProfessorLinkRow,
@@ -169,12 +173,88 @@ describe("the professor a search found", () => {
   });
 });
 
+// Entries with chosen numbers, so each filter is tried on its own.
+function withNumbers(code: string, programme: string, year: number, score: number | null, teach: number | null) {
+  const base = entry("AE1");
+  return {
+    ...base,
+    code,
+    programme,
+    year,
+    score,
+    professor: base.professor && { ...base.professor, teach },
+  } as CourseListEntry;
+}
+
 describe("filtering", () => {
-  it("combines the programme with the query", () => {
-    expect(codes(filterCourses(ENTRIES, { programme: "ALL", query: "" }))).toEqual(["AE1", "AE2", "CSE3"]);
-    expect(codes(filterCourses(ENTRIES, { programme: "AE", query: "" }))).toEqual(["AE1", "AE2"]);
-    expect(codes(filterCourses(ENTRIES, { programme: "AE", query: "dyn" }))).toEqual(["AE2"]);
-    expect(codes(filterCourses(ENTRIES, { programme: "CSE", query: "dyn" }))).toEqual([]);
+  const list = [
+    withNumbers("A", "AE", 1, 2.4, 8.6),
+    withNumbers("B", "AE", 2, 2.5, null),
+    withNumbers("C", "CSE", 1, null, 3),
+    withNumbers("D", "CSE", 3, 9.96, 7.5),
+  ];
+  const only = (change: Partial<CourseFilters>) => codes(applyFilters(list, { ...NO_FILTERS, ...change }));
+
+  it("puts a score into the band of the whole part of the number the card shows", () => {
+    expect(bandOf(2.4)).toBe("0-2");
+    expect(bandOf(2.5)).toBe("0-2");
+    expect(bandOf(2.9)).toBe("0-2");
+    expect(bandOf(2.96)).toBe("3-4");
+    expect(bandOf(3)).toBe("3-4");
+    expect(bandOf(4.9)).toBe("3-4");
+    expect(bandOf(5)).toBe("5-6");
+    expect(bandOf(8.6)).toBe("7-8");
+    expect(bandOf(8.9)).toBe("7-8");
+    expect(bandOf(9)).toBe("9-10");
+    expect(bandOf(0)).toBe("0-2");
+    expect(bandOf(10)).toBe("9-10");
+  });
+
+  it("reads the filters from the address and drops values it does not offer", () => {
+    const read = (query: string) => parseFilters(new URLSearchParams(query));
+    expect(read("programme=CSE&year=2&difficulty=3-4&teaching=9-10")).toEqual({
+      programme: "CSE",
+      year: 2,
+      difficulty: "3-4",
+      teaching: "9-10",
+    });
+    expect(read("programme=XX&year=7&difficulty=1-2&teaching=")).toEqual(NO_FILTERS);
+    expect(read("year=1.5")).toEqual(NO_FILTERS);
+  });
+
+  it("writes the filters back in a fixed order and leaves out empty ones", () => {
+    expect(filtersSearch({ programme: "AE", year: 1, difficulty: "3-4", teaching: "7-8" })).toBe(
+      "programme=AE&year=1&difficulty=3-4&teaching=7-8",
+    );
+    expect(filtersSearch({ ...NO_FILTERS, teaching: "7-8", programme: "CSE" })).toBe("programme=CSE&teaching=7-8");
+    expect(filtersSearch(NO_FILTERS)).toBe("");
+  });
+
+  it("a round trip through the address keeps the filters", () => {
+    const filters: CourseFilters = { programme: "CSE", year: 3, difficulty: "9-10", teaching: "0-2" };
+    expect(parseFilters(new URLSearchParams(filtersSearch(filters)))).toEqual(filters);
+  });
+
+  it("filters by programme and year", () => {
+    expect(only({ programme: "AE" })).toEqual(["A", "B"]);
+    expect(only({ year: 1 })).toEqual(["A", "C"]);
+    expect(only({ programme: "CSE", year: 1 })).toEqual(["C"]);
+  });
+
+  it("leaves out courses without a difficulty score when a difficulty band is chosen", () => {
+    expect(only({ difficulty: "0-2" })).toEqual(["A", "B"]);
+    expect(only({ difficulty: "3-4" })).toEqual([]);
+    expect(only({ difficulty: "9-10" })).toEqual(["D"]);
+  });
+
+  it("filters by the teaching score of the course's professor", () => {
+    expect(only({ teaching: "9-10" })).toEqual([]);
+    expect(only({ teaching: "7-8" })).toEqual(["A", "D"]);
+    expect(only({ teaching: "3-4" })).toEqual(["C"]);
+  });
+
+  it("with no filters every course stays", () => {
+    expect(only({})).toEqual(["A", "B", "C", "D"]);
   });
 });
 
@@ -224,23 +304,5 @@ describe("sorting", () => {
     const sorted = sortCourses(ENTRIES, "az");
     expect(sorted).not.toBe(ENTRIES);
     expect(codes(ENTRIES)).toEqual(before);
-  });
-});
-
-describe("programme counts", () => {
-  it("counts all courses and each programme", () => {
-    expect(programmeCounts(ENTRIES, "")).toEqual([
-      { id: "ALL", label: "All", count: 3 },
-      { id: "AE", label: "AE", count: 2 },
-      { id: "CSE", label: "CSE", count: 1 },
-    ]);
-  });
-
-  it("counts only the courses that match the query", () => {
-    expect(programmeCounts(ENTRIES, "dirk")).toEqual([
-      { id: "ALL", label: "All", count: 1 },
-      { id: "AE", label: "AE", count: 0 },
-      { id: "CSE", label: "CSE", count: 1 },
-    ]);
   });
 });

@@ -1,9 +1,12 @@
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { getCurrentUser, getProfile } from "@/lib/auth/session";
+import { amsterdamDayOf } from "@/lib/academic-year";
 import { parseChoice, type CalendarCourse } from "@/lib/calendar";
 import { getCalendarScores, RATINGS_WAIT_MS, within, type CalendarScores } from "@/lib/calendar-scores";
 import { getCalendarCourses } from "@/lib/courses";
+import { getRateStates } from "@/lib/rating-states-data";
+import type { RateStates } from "@/lib/rating-states";
 import { BackgroundVideo } from "./_components/BackgroundVideo";
 import { CourseCalendar } from "./_components/CourseCalendar";
 import calendarStyles from "./_components/CourseCalendar.module.css";
@@ -64,12 +67,25 @@ async function Calendar({ searchParams }: { searchParams: PageProps<"/">["search
   );
 
   let signedIn = false;
+  // Which tiles this student may rate now or has rated. Personal, so read here per request
+  // and never cached; the calendar waits for it only so long, like the ratings.
+  let states: Promise<RateStates | null> = Promise.resolve(null);
   try {
-    signedIn = (await getCurrentUser()) !== null;
+    const user = await getCurrentUser();
+    signedIn = user !== null;
+    const profile = user ? await getProfile() : null;
     // An address that names no programme leaves the choice to the user's own profile.
-    if (signedIn && !choice.programme) {
-      const profile = await getProfile();
-      if (profile) choice = parseChoice({ programme: profile.programme_id, year: profile.year });
+    if (profile && !choice.programme) {
+      choice = parseChoice({ programme: profile.programme_id, year: profile.year });
+    }
+    if (user && profile) {
+      states = within(
+        getRateStates(user.id, { programme: profile.programme_id, year: profile.year }, amsterdamDayOf(new Date())),
+        RATINGS_WAIT_MS,
+      ).catch((error) => {
+        console.error("Home page: your rating states could not be read.", error);
+        return null;
+      });
     }
   } catch (error) {
     // The calendar works without knowing who is looking at it.
@@ -77,6 +93,12 @@ async function Calendar({ searchParams }: { searchParams: PageProps<"/">["search
   }
 
   return (
-    <CourseCalendar courses={await loading} scores={await scores} initial={choice} signedIn={signedIn} />
+    <CourseCalendar
+      courses={await loading}
+      scores={await scores}
+      rateStates={await states}
+      initial={choice}
+      signedIn={signedIn}
+    />
   );
 }
