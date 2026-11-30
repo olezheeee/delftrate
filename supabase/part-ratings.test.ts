@@ -266,6 +266,75 @@ describe("part_ratings access", () => {
   });
 });
 
+describe("removing part ratings", () => {
+  const value = async (user: string, course = cse) => {
+    const found = await subjectRow(user, course);
+    return found.length === 0 ? null : [found[0].difficulty, found[0].exam_level, found[0].interest].map(Number);
+  };
+  const net = (course: string, criterion: string, at: number) =>
+    one<string>(
+      "select coalesce(sum(votes_in - votes_out), 0) from private.rating_counts where course_id = $1 and professor_id is null and criterion = $2 and value = $3",
+      [course, criterion, at],
+    ).then(Number);
+
+  it("works the course rating out again from the parts that are left", async () => {
+    await ratePart(student, [partA, partB], [[3, 3, 3], [8, 8, 8]]);
+    expect(await value(student)).toEqual([5.5, 5.5, 5.5]);
+    await db.query("delete from public.course_parts where id = $1", [partA]);
+    expect(await value(student)).toEqual([8, 8, 8]);
+    // Counted like any other change: the 5.5 went, the 8 came in.
+    expect(await net(cse, "difficulty", 5.5)).toBe(0);
+    expect(await net(cse, "difficulty", 8)).toBe(1);
+  });
+
+  it("removes the course rating of a student who rated only the removed part", async () => {
+    await ratePart(student, [partA, partB], [[3, 3, 3], [8, 8, 8]]);
+    await ratePart(other, [partA], [[6, 6, 6]]);
+    await db.query("delete from public.course_parts where id = $1", [partA]);
+    expect(await value(other)).toBeNull();
+    // A professor rating cannot stand without the subject rating, so it goes too.
+    expect(await one("select count(*)::int from public.professor_ratings where user_id = $1", [other])).toBe(0);
+    expect(await net(cse, "difficulty", 6)).toBe(0);
+    expect(await net(cse, "engagement", 8)).toBe(0);
+    // The other student keeps theirs.
+    expect(await value(student)).toEqual([8, 8, 8]);
+  });
+
+  it("works out each student once when one statement removes several parts", async () => {
+    await ratePart(student, [partA, partB, partC], [[3, 3, 3], [8, 8, 8], [5, 5, 5]]);
+    await db.query("delete from public.course_parts where id = any($1::uuid[])", [[partA, partB]]);
+    expect(await value(student)).toEqual([5, 5, 5]);
+  });
+
+  it("keeps the course rating when the course has no parts left", async () => {
+    await ratePart(student, [partA, partB], [[3, 3, 3], [8, 8, 8]]);
+    await db.query("delete from public.course_parts where course_id = $1", [cse]);
+    // An ordinary course again: the last worked-out rating stays as the student's vote.
+    expect(await value(student)).toEqual([5.5, 5.5, 5.5]);
+  });
+
+  it("still lets a whole course be deleted, and counts its votes as gone once", async () => {
+    await ratePart(student, [partA, partB], [[3, 3, 3], [8, 8, 8]]);
+    await ratePart(other, [partA], [[6, 6, 6]]);
+    await db.query("delete from public.courses where id = $1", [cse]);
+    expect(await one("select count(*)::int from public.subject_ratings where course_id = $1", [cse])).toBe(0);
+    expect(await one("select count(*)::int from public.part_ratings where course_id = $1", [cse])).toBe(0);
+    expect(await net(cse, "difficulty", 5.5)).toBe(0);
+    expect(await net(cse, "difficulty", 6)).toBe(0);
+  });
+
+  it("still lets an account be deleted, without writing the course rating back", async () => {
+    await ratePart(student, [partA, partB], [[3, 3, 3], [8, 8, 8]]);
+    await ratePart(other, [partA, partB], [[6, 6, 6], [8, 8, 8]]);
+    await db.query("delete from auth.users where id = $1", [student]);
+    expect(await value(student)).toBeNull();
+    expect(await one("select count(*)::int from public.part_ratings where user_id = $1", [student])).toBe(0);
+    expect(await net(cse, "difficulty", 5.5)).toBe(0);
+    // The other student is not touched.
+    expect(await value(other)).toEqual([7, 7, 7]);
+  });
+});
+
 describe("course_part_stats", () => {
   const stats = (userId: string | null) => rows(userId, "select * from public.course_part_stats($1)", [cse]);
 
