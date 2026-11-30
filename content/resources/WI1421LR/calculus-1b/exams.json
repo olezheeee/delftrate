@@ -2,7 +2,7 @@
   "course": "WI1421LR",
   "title": "Calculus 1B",
   "available": true,
-  "summary": "One written exam of two hours, without a calculator: 5 to 8 open questions worth 36 points in total, mostly split into parts, and every answer must be motivated. Undetermined coefficients is in every paper, series make up more than half of the points, and every paper has one short question on a tangent plane or a limit in two variables. The sources do not say how this part combines with Part A into the course grade.",
+  "summary": "One written exam of two hours, without a calculator: 5 to 8 open questions worth 36 points in total, mostly split into parts, and every answer must be motivated. Undetermined coefficients is in every paper, series make up more than half of the points, and every paper has one short question on a tangent plane or a limit in two variables. The sources do not say how this part combines with Calculus 1A into the course grade.",
   "basis": {
     "papers": [
       {
@@ -124,7 +124,7 @@
     "mode": "Written exam without a calculator, open questions with motivated answers",
     "duration": "2 hours on every paper",
     "structure": "5 to 8 open questions worth 36 points in total, mostly split into parts (a) to (d). Every paper has one undetermined-coefficients question and exactly one short multivariable question (a tangent plane or a limit in two variables). Sittings are in late January or February and in April.",
-    "grading": "Grade = (points + 4) / 4, rounded to one decimal, so 18 of 36 points gives a 5.5. How this part combines with Part A in the grade of WI1421LR is not stated.",
+    "grading": "Grade = (points + 4) / 4, rounded to one decimal, so 18 of 36 points gives a 5.5. How this part combines with Calculus 1A in the grade of WI1421LR is not stated.",
     "aids": "No calculator. Formula sheet allowed from 2013 to 2018 and not allowed in both 2019 papers."
   },
   "topicWeights": [
@@ -225,7 +225,7 @@
   ],
   "trends": [
     "The formula sheet was banned in both 2019 papers, so [[the standard series and the binomial coefficients must be known by heart]].",
-    "Part B changed in 2018: differential equations rose to as much as 34 percent of the points in 2018 and 2019, when series solutions were added, and arc length has not appeared since 2017.",
+    "Calculus 1B changed in 2018: differential equations rose to as much as 34 percent of the points in 2018 and 2019, when series solutions were added, and arc length has not appeared since 2017.",
     "Tests on numeric series have not appeared since April 2017."
   ],
   "strategy": [

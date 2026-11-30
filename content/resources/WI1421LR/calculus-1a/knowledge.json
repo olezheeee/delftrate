@@ -2,10 +2,10 @@
   "course": "WI1421LR",
   "title": "Calculus 1A",
   "ects": 3,
-  "summary": "Calculus I Part A for aerospace engineering, the first of two parts that are examined separately. It covers vectors, complex numbers, inverse trigonometric and hyperbolic functions, implicit differentiation, limits and linearisation, substitution and integration by parts, improper integrals and first-order differential equations. The exam is nine multiple-choice questions without a calculator. The sources hold past papers, not lectures, so how the part is taught is not known.",
+  "summary": "Calculus 1A for aerospace engineering, the first of two parts that are examined separately. It covers vectors, complex numbers, inverse trigonometric and hyperbolic functions, implicit differentiation, limits and linearisation, substitution and integration by parts, improper integrals and first-order differential equations. The exam is nine multiple-choice questions without a calculator. The sources hold past papers, not lectures, so how the part is taught is not known.",
   "basis": {
     "lectures": 0,
-    "description": "Made from the Part A content summary and exam guide, not from lectures. Time shares count the 135 questions of 15 papers (2012 to 2020); no points are printed, so every question counts equally. The course is 6 EC in two parts; 3 EC per part is our assumption of an equal split.",
+    "description": "Made from the Calculus 1A content summary and exam guide, not from lectures. Time shares count the 135 questions of 15 papers (2012 to 2020); no points are printed, so every question counts equally. The course is 6 EC in two parts; 3 EC per part is our assumption of an equal split.",
     "caveat": "The papers run from 2012 to the January 2020 practice exam and nothing later was in the folder. No slides, reader or book chapters were in it, so topics taught but never examined are missing. The equal split of the 6 EC over the two parts is not stated in the sources."
   },
   "topics": [

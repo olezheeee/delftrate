@@ -2,7 +2,7 @@
   "course": "WI1421LR",
   "title": "Calculus 1A",
   "available": true,
-  "summary": "One written exam of two hours, without a calculator: 9 multiple-choice questions with 8 answer options (A to H), where only the final answer counts. Q1 is always vectors and Q9 complex numbers; implicit differentiation, two or three integrals (at least one improper) and a mixing or other differential equation fill the middle. The sources do not say how this part combines with Part B into the course grade.",
+  "summary": "One written exam of two hours, without a calculator: 9 multiple-choice questions with 8 answer options (A to H), where only the final answer counts. Q1 is always vectors and Q9 complex numbers; implicit differentiation, two or three integrals (at least one improper) and a mixing or other differential equation fill the middle. The sources do not say how this part combines with Calculus 1B into the course grade.",
   "basis": {
     "papers": [
       {
@@ -132,7 +132,7 @@
     "mode": "Written exam without a calculator, multiple choice with the final answer only",
     "duration": "2 hours on every real paper; the January 2020 practice exam gives no exam time",
     "structure": "9 questions with 8 options (A to H). Q1 is vectors and Q9 complex numbers in all 15 papers. In between come inverse trig, implicit differentiation, two or three integrals (at least one improper and, in 12 papers, a mixing problem near the end) and a first-order differential equation. About 4 of the 9 questions are easy.",
-    "grading": "Points per question and the grading formula are not printed in the papers, and how this part combines with Part B in the grade of WI1421LR is not stated.",
+    "grading": "Points per question and the grading formula are not printed in the papers, and how this part combines with Calculus 1B in the grade of WI1421LR is not stated.",
     "aids": "No calculator in any paper. Formula sheet allowed from 2012 to January 2018, not allowed from October 2018 on."
   },
   "topicWeights": [

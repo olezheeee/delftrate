@@ -110,7 +110,8 @@ in the quarter of its exam, so `quarter` should be the exam's quarter. Add
 - Renaming an existing part needs a database rename first: the import matches parts by name, so
   a new name in the file would look like a missing part and a new one. A part with booklets also
   gets its new name in `content/resources/<code>/parts.json`, and its folder and slug follow the
-  name (see content/resources/README.md), so the booklets' addresses change.
+  name (see content/resources/README.md), so the booklets' addresses change: add a redirect from
+  the old addresses in `next.config.ts`, as for the Calculus I parts.
 
 ## Writing professors
 
