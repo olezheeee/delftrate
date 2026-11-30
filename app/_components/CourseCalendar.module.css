@@ -473,10 +473,9 @@
   width: 2px;
   margin-left: -1px;
   border-radius: 1px;
-  background: rgb(56 189 248);
-  box-shadow:
-    0 0 6px 1px rgb(56 189 248 / 0.8),
-    0 0 16px 4px rgb(56 189 248 / 0.35);
+  /* Dashed, with a soft glow that follows the dashes. */
+  background: repeating-linear-gradient(to bottom, rgb(56 189 248) 0 7px, transparent 7px 12px);
+  filter: drop-shadow(0 0 3px rgb(56 189 248 / 0.45));
 }
 .nowLabel {
   position: absolute;
