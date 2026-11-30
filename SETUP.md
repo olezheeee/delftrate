@@ -299,7 +299,7 @@ The site reads four variables. Locally they go into `.env.local` (copy `.env.exa
 | Variable | Where it comes from |
 |---|---|
 | `SUPABASE_SECRET_KEY` | Supabase, Project Settings > API Keys, the `sb_secret_...` key. For the local stack, `npx supabase status -o env` prints it as SECRET_KEY (see "Running the site on your computer"). |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare dashboard, Turnstile: add a widget for the site's domain and for `localhost`, then copy the site key. Locally, `.env.example` has Cloudflare's test key. |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare dashboard, Turnstile: add a widget for the site's domain (not `localhost`: local runs use the test key), then copy the site key. Locally, `.env.example` has Cloudflare's test key, which works on any address. |
 | `TURNSTILE_SECRET_KEY` | The same Turnstile widget, the secret key. This is also the secret you enter under Attack Protection in Supabase. Locally, `.env.example` has Cloudflare's test secret. |
 | `CLIENT_IP_HEADER` | The header in which the hosting tells us the visitor's address: `x-real-ip` on Vercel. Empty locally. Use only a header the hosting sets itself, never one the visitor can set. Without it, Supabase sees one address for everyone. |
 
