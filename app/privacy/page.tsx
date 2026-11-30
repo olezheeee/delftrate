@@ -6,19 +6,19 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Privacy — DelftRate" };
 
-// PLACEHOLDERS: every text below must be replaced before launch. They are shown in the page
-// on purpose, so nobody can miss them.
-const PLACEHOLDERS = {
-  region: "[PLACEHOLDER: region where Supabase stores the data]",
-  mailRegion: "[PLACEHOLDER: where the email provider processes the data]",
-  contact: "[PLACEHOLDER: contact address]",
-};
+// The region of the Supabase project (production is in Frankfurt, see SETUP.md).
+const SUPABASE_REGION = "Frankfurt, Germany (European Union).";
+
+// Where Resend sends the emails from: the region of our domain on the Resend domain page.
+const RESEND_SEND_REGION = "Ireland (European Union).";
+// Where Resend stores its records of each email, and for how long: from Resend's documentation
+// (GDPR page and DPA). The sending region does not change this.
+const RESEND_STORAGE = "in the United States, for 30 days.";
+
+// Where people send questions and requests about their data.
+const CONTACT_EMAIL = "o.fishman@student.tudelft.nl";
 
 const LAST_UPDATED = "30 November 2026";
-
-function Placeholder({ children }: { children: string }) {
-  return <span className={styles.placeholder}>{children}</span>;
-}
 
 // Static page: it reads no data and needs no sign-in.
 export default function PrivacyPage() {
@@ -90,12 +90,10 @@ export default function PrivacyPage() {
         <h2>Who processes the data</h2>
         <ul>
           <li>
-            Supabase, for the database and sign-in. Region:{" "}
-            <Placeholder>{PLACEHOLDERS.region}</Placeholder>
+            Supabase, for the database and sign-in. Region: {SUPABASE_REGION}
           </li>
           <li>
-            Resend, the email provider that sends the verification codes. Region:{" "}
-            <Placeholder>{PLACEHOLDERS.mailRegion}</Placeholder>
+            Resend, the email provider that sends the verification codes. It sends them from {RESEND_SEND_REGION} Resend stores its records of each email, including your email address, {RESEND_STORAGE}
           </li>
           <li>
             Vercel, which hosts the site. It receives every request to the site, including your
@@ -122,7 +120,7 @@ export default function PrivacyPage() {
         <h2>Your rights and contact</h2>
         <p>
           You can ask what we store about you, and ask us to correct or delete it. Contact:{" "}
-          <Placeholder>{PLACEHOLDERS.contact}</Placeholder>
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
         </p>
       </main>
       <SiteFooter />

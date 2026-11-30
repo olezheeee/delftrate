@@ -30,6 +30,13 @@ export function RatingDialog({
     if (!element) return;
     if (open && !element.open) element.showModal();
     else if (!open && element.open) element.close();
+    // When the page is hidden (the route stays mounted after a navigation) or unmounted, only
+    // effects are cleaned up: the modal must not stay in the top layer and block the next page.
+    // The close event this fires calls onClose, which only sets the card's open flag to false:
+    // harmless on a hidden route, and the dialog is then closed when the page comes back.
+    return () => {
+      if (element.open) element.close();
+    };
   }, [open]);
 
   // Locks the page scroll while open. The scrollbar leaves, so its width is kept as padding and

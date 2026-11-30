@@ -67,13 +67,3 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-/* A gap in the statement that the team still has to fill. Loud on purpose. */
-.placeholder {
-  padding: 1px 6px;
-  border: 1px dashed #ffd27f;
-  border-radius: 6px;
-  background: rgba(255, 210, 127, 0.12);
-  color: #ffd27f;
-  font-family: var(--mono);
-  font-size: 0.9em;
-}

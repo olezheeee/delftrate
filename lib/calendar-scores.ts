@@ -80,7 +80,7 @@ export function withoutProfessor(scores: CalendarScores, rows: readonly WithoutP
   return marked;
 }
 
-// Read again in the background once a minute old, and never shown older than five.
+// Read again once a minute old; a browser never shows a copy older than five minutes.
 const SCORES_LIFE = { stale: 300, revalidate: 60, expire: 300 };
 
 async function readCourseScores(): Promise<CalendarScores> {
