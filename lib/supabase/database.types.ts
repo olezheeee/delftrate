@@ -582,7 +582,6 @@ export type Database = {
           votes: number
         }[]
       }
-      delete_own_account: { Args: never; Returns: undefined }
       course_professor_stats: {
         Args: { p_course_id?: string }
         Returns: {
@@ -633,6 +632,7 @@ export type Database = {
           votes: number
         }[]
       }
+      delete_own_account: { Args: never; Returns: undefined }
       is_admin: { Args: never; Returns: boolean }
       min_votes: { Args: never; Returns: number }
       set_manual_votes: {
