@@ -102,7 +102,7 @@ cd delftrate
 npm install
 ```
 
-The project is now in `Documents\delftrate`. `npm install` downloads the libraries the app needs; it takes a minute. After it, `npm run dev` starts the app at http://localhost:3000.
+The project is now in `Documents\delftrate`. `npm install` downloads the libraries the app needs; it takes a minute. To run the site itself, see "Running the site on your computer" below; `npm test` works without it.
 
 Git keeps every file of the project with LF line endings (see `.gitattributes`), so there is nothing to configure: a file your editor saves with Windows line endings (CRLF) is stored with LF.
 
@@ -154,6 +154,37 @@ Then `/start-session`. To open a task of your own, type `/new-task` followed by 
 | `python3` opens the Store every time | Python is not installed yet. Press **Get** in the Store. |
 | `gh repo clone` says the repository was not found | Accept the invitation in step 7 first. |
 | `/start-session` is an unknown command | You started `claude` outside the project folder. Leave with `/exit`, run `cd %USERPROFILE%\Documents\delftrate`, start again. |
+
+## Running the site on your computer
+
+The site runs against a Supabase of its own on your computer, with example courses and votes. Nothing you do there reaches the real projects, and you need no keys from anyone.
+
+1. Install Docker Desktop from docker.com (it asks to set up WSL 2; say yes and restart if it asks). Start it and wait until it says it is running.
+2. In the project folder, start the local Supabase. The first time it downloads for a few minutes.
+
+   ```
+   npx supabase start
+   ```
+
+3. Copy `.env.example` to `.env.local`, then fill in three values from what this prints:
+
+   ```
+   npx supabase status -o env
+   ```
+
+   | In `.env.local` | From `supabase status -o env` |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | `API_URL` (`http://127.0.0.1:54321`) |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `PUBLISHABLE_KEY` |
+   | `SUPABASE_SECRET_KEY` | `SECRET_KEY` |
+
+   Leave the two Turnstile keys as they are in `.env.example` (Cloudflare's test keys; the bot check then always passes and says "for testing only") and `CLIENT_IP_HEADER` empty. These local keys are the same on every computer and open only your own local Supabase.
+
+4. Start the site with `npm run dev` and open http://localhost:3000.
+
+Register with any address ending in `@student.tudelft.nl`: no real email is sent. The codes arrive in the local mailbox at http://127.0.0.1:54324. To start again with a clean database, run `npx supabase db reset`. When you are done for the day, `npx supabase stop`.
+
+Never put the secret key of the development or production project in your `.env.local` unless a lead asks you to; it opens the whole project.
 
 ## The database
 
@@ -267,7 +298,7 @@ The site reads four variables. Locally they go into `.env.local` (copy `.env.exa
 
 | Variable | Where it comes from |
 |---|---|
-| `SUPABASE_SECRET_KEY` | Supabase, Project Settings > API Keys, the `sb_secret_...` key. For the local stack, `npx supabase status` prints it as SECRET_KEY. |
+| `SUPABASE_SECRET_KEY` | Supabase, Project Settings > API Keys, the `sb_secret_...` key. For the local stack, `npx supabase status -o env` prints it as SECRET_KEY (see "Running the site on your computer"). |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare dashboard, Turnstile: add a widget for the site's domain and for `localhost`, then copy the site key. Locally, `.env.example` has Cloudflare's test key. |
 | `TURNSTILE_SECRET_KEY` | The same Turnstile widget, the secret key. This is also the secret you enter under Attack Protection in Supabase. Locally, `.env.example` has Cloudflare's test secret. |
 | `CLIENT_IP_HEADER` | The header in which the hosting tells us the visitor's address: `x-real-ip` on Vercel. Empty locally. Use only a header the hosting sets itself, never one the visitor can set. Without it, Supabase sees one address for everyone. |
