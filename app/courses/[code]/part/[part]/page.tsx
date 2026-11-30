@@ -1,0 +1,107 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { amsterdamDayOf } from "@/lib/academic-year";
+import { requireProfile } from "@/lib/auth/session";
+import { withStartProfessor } from "@/lib/course-sheet";
+import { getCourseSheet, getOwnRating } from "@/lib/course-sheet-data";
+import { findPartBySlug, partSlug, partsHaveOwnPages } from "@/lib/part-pages";
+import { borrowsCourseNumbers, NO_PART_RANKS, ownRatingForPart, partDetails, partSheet } from "@/lib/part-sheet";
+import { ratingLock } from "@/lib/rating";
+import { isPartSlug } from "@/lib/resources";
+import { getCourseMaterial } from "@/lib/resources-data";
+import { CourseCard } from "../../CourseCard";
+import { partBookletSummary } from "../../booklet-summary";
+import { GlassPhoto } from "@/app/_components/GlassPhoto";
+import { SiteFooter } from "@/app/_components/SiteFooter";
+import styles from "../../CourseCard.module.css";
+
+export const metadata: Metadata = { title: "Course — DelftRate" };
+
+export default function PartPage({ params, searchParams }: PageProps<"/courses/[code]/part/[part]">) {
+  return (
+    <div className={styles.shell}>
+      {/* Needs no data, so it is drawn at once. */}
+      <GlassPhoto />
+      <header className={styles.top}>
+        <Link href="/" className={styles.brand}>
+          Delft<em>Rate</em>
+        </Link>
+      </header>
+      {/* Reads the address and the session, so it is rendered per request. */}
+      <Suspense fallback={<div className={styles.skeleton} aria-hidden="true" />}>
+        <Part params={params} searchParams={searchParams} />
+      </Suspense>
+      <SiteFooter />
+    </div>
+  );
+}
+
+async function Part({
+  params,
+  searchParams,
+}: {
+  params: PageProps<"/courses/[code]/part/[part]">["params"];
+  searchParams: PageProps<"/courses/[code]/part/[part]">["searchParams"];
+}) {
+  const { code: raw, part: slug } = await params;
+  // "?professor=<id>" opens the card on that lecturer, as on the course page.
+  const { professor } = await searchParams;
+  // Signed-out visitors go to the login page first, and an account without a profile is sent to
+  // finish it, as on the course page.
+  const { user, profile } = await requireProfile();
+  // A broken escape in the address is a course that does not exist.
+  let code: string;
+  try {
+    code = decodeURIComponent(raw);
+  } catch {
+    notFound();
+  }
+  if (!isPartSlug(slug)) notFound();
+  const found = await getCourseSheet(code);
+  // Parts of a course whose parts sit in different quarters (Calculus I) have no pages.
+  if (!found || !partsHaveOwnPages(found.parts)) notFound();
+  const part = findPartBySlug(found.parts, slug);
+  if (!part) notFound();
+  const [material, own] = await Promise.all([
+    getCourseMaterial(found.course.code),
+    getOwnRating(found.course.id, user.id),
+  ]);
+  // Today's date differs per request, so it is read after the request is known.
+  await connection();
+  const sheet = partSheet(found.sheet, part);
+  // As on the course page, but counting the part's lecturers: only they can be rated here.
+  const lock = ratingLock({
+    userProgramme: profile.programme_id,
+    courseProgramme: found.course.programme,
+    courseYear: found.course.year,
+    courseQuarters: found.course.quarters,
+    courseFirstCohort: found.course.firstCohort,
+    coursePrevious: found.course.previous,
+    studentYear: profile.year,
+    today: amsterdamDayOf(new Date()),
+    professorCount: sheet.professors.length,
+  });
+  return (
+    <CourseCard
+      course={found.course}
+      sheet={withStartProfessor(sheet, professor)}
+      ranks={NO_PART_RANKS}
+      details={partDetails(found.details, part)}
+      parts={[part]}
+      ownRating={ownRatingForPart(own, part)}
+      lock={lock}
+      // One shared list: each paper holds all the parts.
+      resources={material.resources}
+      booklets={partBookletSummary(material, partSlug(part.name))}
+      part={{
+        name: part.name,
+        quarter: part.quarter,
+        courseHref: `/courses/${encodeURIComponent(found.course.code)}`,
+        borrowsCourseNumbers: borrowsCourseNumbers(part, found.sheet),
+      }}
+    />
+  );
+}

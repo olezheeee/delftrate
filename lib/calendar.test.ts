@@ -13,6 +13,7 @@ import {
   softHyphens,
   SOFT_HYPHEN,
   tenth,
+  tileHref,
   type CalendarCourse,
 } from "./calendar";
 import { safeNextPath } from "./auth/routes";
@@ -539,6 +540,44 @@ describe("the link of a course", () => {
     expect(href).toBe("/login?next=%2Fcourses%2FAE1110-I");
     // The login form accepts that page as the place to return to.
     expect(safeNextPath(new URL(href, "http://localhost").searchParams.get("next"))).toBe("/courses/AE1110-I");
+  });
+});
+
+describe("the link of a calendar tile", () => {
+  const general = { name: "General", quarter: 1 };
+  const flight = { name: "Flight mechanics", quarter: 1 };
+  const ae1110i: CalendarCourse = {
+    ...course("AE1110-I", [1]),
+    parts: [general, { name: "Aerodynamics", quarter: 1 }, flight],
+  };
+  const calculus: CalendarCourse = {
+    ...course("WI1421LR", [1, 2]),
+    parts: [
+      { name: "Part A", quarter: 1 },
+      { name: "Part B", quarter: 2 },
+    ],
+  };
+
+  it("opens the page of a part when the parts are separate subjects", () => {
+    expect(tileHref(ae1110i, general, true)).toBe("/courses/AE1110-I/part/general");
+    expect(tileHref(ae1110i, flight, true)).toBe("/courses/AE1110-I/part/flight-mechanics");
+  });
+
+  it("sends a signed-out visitor through login and back to the part page", () => {
+    const href = tileHref(ae1110i, general, false);
+    expect(href).toBe("/login?next=%2Fcourses%2FAE1110-I%2Fpart%2Fgeneral");
+    const next = new URL(href, "http://localhost").searchParams.get("next");
+    expect(next).toBe("/courses/AE1110-I/part/general");
+    expect(safeNextPath(next)).toBe("/courses/AE1110-I/part/general");
+  });
+
+  it("opens the course for a part of a course with parts in different quarters", () => {
+    expect(tileHref(calculus, calculus.parts![0], true)).toBe("/courses/WI1421LR");
+  });
+
+  it("links a whole-course tile like courseHref", () => {
+    expect(tileHref(ae1110i, null, true)).toBe(courseHref("AE1110-I", true));
+    expect(tileHref(ae1110i, null, false)).toBe(courseHref("AE1110-I", false));
   });
 });
 

@@ -9,7 +9,6 @@ import { useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } f
 import { amsterdamDayOf, yearPosition } from "@/lib/academic-year";
 import { PROGRAMMES, YEARS, programmeName } from "@/lib/auth/programmes";
 import {
-  courseHref,
   difficultyColour,
   layoutCalendar,
   LOAD_SCALE,
@@ -18,6 +17,7 @@ import {
   partScoreKey,
   ratingText,
   softHyphens,
+  tileHref,
   type CalendarCourse,
   type CalendarPart,
   type Choice,
@@ -395,7 +395,7 @@ function CourseLink({
     // No prefetch: the course sheet needs an account, and for a signed-out visitor every
     // prefetch would only be answered with the login page.
     <Link
-      href={courseHref(course.code, signedIn)}
+      href={tileHref(course, part, signedIn)}
       prefetch={false}
       className={className}
       style={glow === null ? style : ({ ...style, "--glow": difficultyColour(glow) } as CSSProperties)}

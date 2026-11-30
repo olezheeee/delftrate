@@ -11,6 +11,12 @@
 // of each part, and its rating dialog asks which parts the student took (PartColumns.tsx) instead of rating
 // the subject once. A course without parts looks and rates as before.
 //
+// A part page (AE1110-I, whose parts are separate subjects) passes `part`: the card then shows that one
+// part as if it were a course of its own, with the part's name as the title, a link back to the course,
+// no "The parts" section and a dialog that rates the one part with the three subject sliders (no part
+// choice, because there is only one). The page passes the part's own sheet, one part in `parts` and an
+// own rating without a course-level subject. With `part` null nothing here changes.
+//
 // After the professor block comes "Resources" (Resources.tsx): the study material and the two
 // booklets of the course.
 import Link from "next/link";
@@ -58,6 +64,7 @@ import {
   scaleFor,
   type CourseVoteDetails,
 } from "@/lib/vote-details";
+import { quartersText } from "../course-card-text";
 import { submitRating } from "./actions";
 import { Fireworks } from "./Fireworks";
 import { LecturerColumns } from "./LecturerColumns";
@@ -68,6 +75,16 @@ import { CriterionChart } from "./CriterionChart";
 import { RatingDialog } from "./RatingDialog";
 import styles from "./CourseCard.module.css";
 import { Resources, type BookletSummary } from "./Resources";
+
+// The one part a part page shows (a course whose parts are separate subjects, such as AE1110-I).
+export type PartFocus = {
+  name: string;
+  quarter: number;
+  // The course's own page, which lists its parts.
+  courseHref: string;
+  // The part has no numbers of its own yet while the course has: its calendar tile shows the course's.
+  borrowsCourseNumbers: boolean;
+};
 
 const MIN_VOTES_NOTE = "Not enough votes yet";
 const COUNT_MS = 900;
@@ -82,18 +99,6 @@ const VERDICT_COLOURS: Record<Verdict, string> = {
 
 function one(value: number): string {
   return value.toFixed(1);
-}
-
-// "Q2", "Q1–Q3" for quarters in a row, "Q1, Q3" when one is skipped: a range would suggest
-// the course runs in Q2 as well.
-function quartersText(quarters: number[]): string {
-  if (quarters.length === 0) return "";
-  const sorted = [...quarters].sort((a, b) => a - b);
-  const first = sorted[0];
-  const last = sorted[sorted.length - 1];
-  if (first === last) return `Q${first}`;
-  const inARow = sorted.every((q, i) => i === 0 || q === sorted[i - 1] + 1);
-  return inARow ? `Q${first}–Q${last}` : sorted.map((q) => `Q${q}`).join(", ");
 }
 
 // cubic-bezier(0.22, 1, 0.36, 1), the curve of the whole card, solved for progress t.
@@ -399,6 +404,7 @@ export function CourseCard({
   parts,
   ownRating,
   lock,
+  part = null,
 }: {
   course: CourseDetails;
   sheet: CourseSheet;
@@ -409,6 +415,7 @@ export function CourseCard({
   parts: CoursePart[];
   ownRating: OwnRating;
   lock: RatingLock | null;
+  part?: PartFocus | null;
 }) {
   const [professorId, setProfessorId] = useState(sheet.startProfessorId);
   const [rateOpen, setRateOpen] = useState(false);
@@ -545,6 +552,28 @@ export function CourseCard({
     return "Ready to post.";
   };
 
+  // The three subject sliders, kept under `keyOf(criterion)`. A course without parts keeps them under the
+  // plain criterion; a part page keeps them under the part's key, so the rating goes to that part.
+  const subjectSliders = (keyOf: (criterion: string) => string, idOf: (criterion: string) => string) => (
+    <>
+      <h3 className={`${styles.group} ${styles.body2}`}>The subject</h3>
+      <TileRow>
+        {SUBJECT_CRITERIA.map((criterion) => (
+          <FaceSlider
+            key={criterion.key}
+            id={idOf(criterion.key)}
+            label={criterion.label}
+            hint={criterion.hint}
+            value={rating[keyOf(criterion.key)] ?? null}
+            onChange={set(keyOf(criterion.key))}
+            scale={criterion.key === "interest" ? "quality" : "hardness"}
+            ends={{ low: criterion.low, high: criterion.high }}
+          />
+        ))}
+      </TileRow>
+    </>
+  );
+
   const post = () => {
     if (!canPost) return;
     const input = {
@@ -644,9 +673,14 @@ export function CourseCard({
           </Link>
           <p className={`${styles.meta} ${styles.caption}`}>
             {course.code} · {programmeName(course.programme)} · Year {course.year}
-            {course.quarters.length > 0 && ` · ${quartersText(course.quarters)}`}
+            {part ? ` · Q${part.quarter}` : course.quarters.length > 0 && ` · ${quartersText(course.quarters)}`}
           </p>
-          <h1 className={`${styles.title} ${styles.heading1}`}>{course.name}</h1>
+          <h1 className={`${styles.title} ${styles.heading1}`}>{part ? part.name : course.name}</h1>
+          {part && (
+            <p className={`${styles.partOf} ${styles.caption}`}>
+              Part of <Link href={part.courseHref}>{course.name}</Link>
+            </p>
+          )}
         </header>
 
         <section className={styles.score} aria-label="Overall difficulty">
@@ -690,7 +724,7 @@ export function CourseCard({
           <button
             type="button"
             className={styles.rate}
-            aria-label="Rate this course"
+            aria-label={part ? "Rate this part" : "Rate this course"}
             aria-haspopup="dialog"
             onClick={() => setRateOpen(true)}
           >
@@ -747,9 +781,15 @@ export function CourseCard({
             openRow={openRow}
             onToggle={toggleRow}
           />
+          {part?.borrowsCourseNumbers && (
+            <p className={`${styles.borrowed} ${styles.caption}`}>
+              Until this part has enough votes of its own, its tile on the calendar shows the numbers of the whole
+              course.
+            </p>
+          )}
         </section>
 
-        {hasParts && (
+        {hasParts && !part && (
           <section className={styles.block} aria-labelledby="parts-title">
             <div className={styles.blockHead}>
               <h2 className={`${styles.mono} ${styles.caption} ${styles.label}`} id="parts-title">
@@ -822,7 +862,7 @@ export function CourseCard({
               onToggle={toggleRow}
             />
           ) : (
-            <p className={`${styles.waiting} ${styles.body2}`}>No professor is listed for this course yet.</p>
+            <p className={`${styles.waiting} ${styles.body2}`}>No professor is listed for this {part ? "part" : "course"} yet.</p>
           )}
         </section>
 
@@ -858,14 +898,14 @@ export function CourseCard({
         <RatingDialog
           open={rateOpen}
           onClose={() => setRateOpen(false)}
-          title={`Rate ${course.code}`}
-          subtitle={course.name}
+          title={part ? `Rate ${part.name}` : `Rate ${course.code}`}
+          subtitle={part ? `${course.code} ${course.name}` : course.name}
         >
           <p className={`${styles.legend} ${styles.caption}`}>0 to 10 in steps of 0.5</p>
           {lock !== null ? (
             // The face sliders have no disabled mode, so a locked course shows the reason instead.
             <p role="status" className={`${styles.status} ${styles.body2}`}>
-              {ratingLockMessage(lock, course.programme)}
+              {ratingLockMessage(lock, course.programme, part ? "part" : "course")}
             </p>
           ) : (
             <>
@@ -888,26 +928,15 @@ export function CourseCard({
                 }}
                 noValidate
               >
-                {hasParts ? (
+                {part ? (
+                  subjectSliders((key) => partKey(parts[0].id, key), (key) => `rate-part-${parts[0].id}-${key}`)
+                ) : hasParts ? (
                   <PartColumns parts={parts} chosen={chosenParts} onToggle={togglePart} rating={rating} onRate={set} />
                 ) : (
-                  <>
-                    <h3 className={`${styles.group} ${styles.body2}`}>The subject</h3>
-                    <TileRow>
-                      {SUBJECT_CRITERIA.map((criterion) => (
-                        <FaceSlider
-                          key={criterion.key}
-                          id={`rate-${criterion.key}`}
-                          label={criterion.label}
-                          hint={criterion.hint}
-                          value={rating[criterion.key] ?? null}
-                          onChange={set(criterion.key)}
-                          scale={criterion.key === "interest" ? "quality" : "hardness"}
-                          ends={{ low: criterion.low, high: criterion.high }}
-                        />
-                      ))}
-                    </TileRow>
-                  </>
+                  subjectSliders(
+                    (key) => key,
+                    (key) => `rate-${key}`,
+                  )
                 )}
                 <LecturerColumns
                   lecturers={sheet.professors}

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { partSlug } from "@/lib/part-pages";
+import { isPartSlug } from "@/lib/resources";
 import { loadCourseFiles } from "./schema";
 import { importSql } from "./sql";
 
@@ -33,6 +35,13 @@ describe("the real course files", () => {
     const parts = find("AE1241").parts;
     expect(parts.length).toBeGreaterThanOrEqual(2);
     for (const part of parts) expect(part.professors).toEqual(["A Bombelli"]);
+  });
+  it("gives every part of a course a valid slug of its own", () => {
+    for (const course of courses) {
+      const slugs = course.parts.map((part) => partSlug(part.name));
+      for (const slug of slugs) expect(isPartSlug(slug), `${course.code}: "${slug}"`).toBe(true);
+      expect(new Set(slugs).size, `${course.code}: two parts share a slug`).toBe(slugs.length);
+    }
   });
   it("reach the import SQL", () => {
     const sql = importSql(courses);

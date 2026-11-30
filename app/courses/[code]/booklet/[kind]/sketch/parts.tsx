@@ -23,6 +23,7 @@ export function Sheet({
   title,
   about,
   other,
+  back,
   children,
   intro,
 }: {
@@ -32,13 +33,15 @@ export function Sheet({
   about: string;
   // Absent for a course with no other booklet: then there is no link across.
   other?: { href: string; label: string };
+  // Where the way back leads when it is not the course (the page of a part); absent for the course.
+  back?: { href: string; label: string };
   intro: ReactNode;
   children: ReactNode;
 }) {
   return (
     <main className={`${hand.variable} ${styles.sheet}`}>
       <nav className={styles.nav} aria-label="Booklet">
-        <Link href={courseHref(code)}>← {code}</Link>
+        <Link href={back?.href ?? courseHref(code)}>← {back?.label ?? code}</Link>
         {other && <Link href={other.href}>{other.label} →</Link>}
       </nav>
       <header className={styles.head}>

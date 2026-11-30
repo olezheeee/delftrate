@@ -3,7 +3,8 @@
 // session, so the pages call it inside <Suspense>.
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
-import { courseExists } from "@/lib/course-sheet-data";
+import { getCoursePartList } from "@/lib/course-sheet-data";
+import { partBackLink } from "@/lib/part-pages";
 import { isPartSlug } from "@/lib/resources";
 import { getCourseMaterial } from "@/lib/resources-data";
 import { SketchExam } from "./sketch/SketchExam";
@@ -22,10 +23,10 @@ export async function BookletView({ code: rawCode, kind, part: slug }: { code: s
   } catch {
     notFound();
   }
-  const [exists, material] = await Promise.all([courseExists(code), getCourseMaterial(code)]);
+  const [partList, material] = await Promise.all([getCoursePartList(code), getCourseMaterial(code)]);
   // A booklet belongs to a course of the site: without the course, its link back leads
   // nowhere.
-  if (!exists) notFound();
+  if (partList === null) notFound();
 
   // A course with parts has no booklet of its own: the top-level address finds none and is a 404.
   const part = slug === null ? null : (material.parts.find((found) => found.slug === slug) ?? null);
@@ -35,8 +36,12 @@ export async function BookletView({ code: rawCode, kind, part: slug }: { code: s
   // colour); a course whose archive holds no past papers has only the knowledge booklet.
   if (!knowledge) notFound();
 
+  // A part that is a separate subject has a page of its own, and the booklet leads back to that
+  // page; every other booklet leads back to the course.
+  const back = part && slug !== null ? partBackLink(code, partList, slug) : undefined;
+
   // The knowledge booklet sets lecture time against exam points where there are exams.
-  if (kind === "knowledge") return <SketchKnowledge knowledge={knowledge} exams={exams} part={part} />;
+  if (kind === "knowledge") return <SketchKnowledge knowledge={knowledge} exams={exams} part={part} back={back} />;
   if (!exams) notFound();
-  return <SketchExam exams={exams} knowledge={knowledge} part={part} />;
+  return <SketchExam exams={exams} knowledge={knowledge} part={part} back={back} />;
 }
