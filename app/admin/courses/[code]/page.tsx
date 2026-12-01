@@ -55,7 +55,7 @@ async function AdminCourse({ params }: { params: PageProps<"/admin/courses/[code
   }
   const found = await getAdminCourse(decoded);
   if (!found) notFound();
-  const { course, subject, professors, manualVotes, minVotes } = found;
+  const { course, subject, professors, parts, manualVotes, minVotes } = found;
   const grouped = groupManualVotes(manualVotes);
 
   return (
@@ -77,11 +77,34 @@ async function AdminCourse({ params }: { params: PageProps<"/admin/courses/[code
         courseId={course.id}
         professorId={null}
         grouped={grouped}
-        title="Subject"
+        title={parts.length > 0 ? "Subject · whole course" : "Subject"}
         headingLevel={2}
         visibility={visibilityLabel(subject, minVotes)}
         criteria={subjectCriteria(subject)}
       />
+
+      {parts.length > 0 ? (
+        <>
+          <h2 className={styles.blockTitle}>Parts</h2>
+          <p className={styles.meta}>
+            Each part has its own subject rating. Manual votes entered for a part count for that part only; the
+            whole course above keeps its own manual votes, and the ranks and the site totals read those.
+          </p>
+          {parts.map((part) => (
+            <Block
+              key={part.id}
+              courseId={course.id}
+              professorId={null}
+              partId={part.id}
+              grouped={grouped}
+              title={part.name}
+              headingLevel={3}
+              visibility={visibilityLabel(part.stats, minVotes)}
+              criteria={subjectCriteria(part.stats)}
+            />
+          ))}
+        </>
+      ) : null}
 
       <h2 className={styles.blockTitle}>Professors</h2>
       {professors.length === 0 ? (
@@ -114,6 +137,7 @@ async function AdminCourse({ params }: { params: PageProps<"/admin/courses/[code
 function Block({
   courseId,
   professorId,
+  partId = null,
   hidden,
   grouped,
   title,
@@ -123,6 +147,8 @@ function Block({
 }: {
   courseId: string;
   professorId: string | null;
+  /** A part of the course: the block then holds that part's subject criteria. */
+  partId?: string | null;
   hidden?: boolean;
   grouped: Map<string, Map<number, number>>;
   title: string;
@@ -153,10 +179,11 @@ function Block({
             <ManualVotes
               courseId={courseId}
               professorId={professorId}
+              partId={partId}
               criterion={c.key}
               label={c.label}
               owner={title}
-              initial={[...(grouped.get(voteKey(professorId, c.key)) ?? [])]}
+              initial={[...(grouped.get(voteKey(professorId, c.key, partId)) ?? [])]}
             />
           </li>
         ))}

@@ -41,8 +41,8 @@ async function WholeLog() {
         Change <em>log.</em>
       </h1>
       <p className={styles.note}>
-        The newest {LIMIT} changes. Older ones are kept in the database (tables manual_vote_changes and
-        professor_visibility_changes).
+        The newest {LIMIT} changes. Older ones are kept in the database (tables manual_vote_changes,
+        professor_visibility_changes and in_person_voter_changes).
       </p>
       <section className={styles.section} aria-label="Change log">
         <ChangeLog limit={LIMIT} />

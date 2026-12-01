@@ -206,6 +206,53 @@ export type Database = {
           },
         ]
       }
+      in_person_voter_changes: {
+        Row: {
+          changed_at: string
+          changed_by: string | null
+          id: number
+          new_count: number
+          old_count: number
+        }
+        Insert: {
+          changed_at?: string
+          changed_by?: string | null
+          id?: never
+          new_count: number
+          old_count: number
+        }
+        Update: {
+          changed_at?: string
+          changed_by?: string | null
+          id?: never
+          new_count?: number
+          old_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "in_person_voter_changes_changed_by_fkey"
+            columns: ["changed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      in_person_voters: {
+        Row: {
+          count: number
+          id: boolean
+        }
+        Insert: {
+          count?: number
+          id?: boolean
+        }
+        Update: {
+          count?: number
+          id?: boolean
+        }
+        Relationships: []
+      }
       manual_vote_changes: {
         Row: {
           changed_at: string
@@ -215,6 +262,7 @@ export type Database = {
           id: number
           new_count: number
           old_count: number
+          part_id: string | null
           professor_id: string | null
           value: number
         }
@@ -226,6 +274,7 @@ export type Database = {
           id?: never
           new_count: number
           old_count: number
+          part_id?: string | null
           professor_id?: string | null
           value: number
         }
@@ -237,6 +286,7 @@ export type Database = {
           id?: never
           new_count?: number
           old_count?: number
+          part_id?: string | null
           professor_id?: string | null
           value?: number
         }
@@ -289,6 +339,41 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "course_professors"
             referencedColumns: ["course_id", "professor_id"]
+          },
+        ]
+      }
+      part_manual_votes: {
+        Row: {
+          count: number
+          course_id: string
+          criterion: Database["public"]["Enums"]["criterion"]
+          id: number
+          part_id: string
+          value: number
+        }
+        Insert: {
+          count: number
+          course_id: string
+          criterion: Database["public"]["Enums"]["criterion"]
+          id?: never
+          part_id: string
+          value: number
+        }
+        Update: {
+          count?: number
+          course_id?: string
+          criterion?: Database["public"]["Enums"]["criterion"]
+          id?: never
+          part_id?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "part_manual_votes_part_id_course_id_fkey"
+            columns: ["part_id", "course_id"]
+            isOneToOne: false
+            referencedRelation: "course_parts"
+            referencedColumns: ["id", "course_id"]
           },
         ]
       }
@@ -562,6 +647,8 @@ export type Database = {
           kind: string
           new_count: number | null
           old_count: number | null
+          part_id: string | null
+          part_name: string | null
           professor_id: string | null
           professor_name: string | null
           value: number | null
@@ -615,9 +702,12 @@ export type Database = {
         Args: { p_course_id: string }
         Returns: {
           difficulty: number | null
+          difficulty_votes: number
           enough_votes: boolean
           exam_level: number | null
+          exam_level_votes: number
           interest: number | null
+          interest_votes: number
           part_id: string
           votes: number
         }[]
@@ -679,6 +769,10 @@ export type Database = {
         Args: { p_course_id: string; p_professor_id: string }
         Returns: undefined
       }
+      set_in_person_voters: {
+        Args: { p_count: number; p_expected_count: number }
+        Returns: undefined
+      }
       set_manual_votes: {
         Args: {
           p_count: number
@@ -686,6 +780,16 @@ export type Database = {
           p_criterion: Database["public"]["Enums"]["criterion"]
           p_expected_count: number
           p_professor_id?: string
+          p_value: number
+        }
+        Returns: undefined
+      }
+      set_part_manual_votes: {
+        Args: {
+          p_count: number
+          p_criterion: Database["public"]["Enums"]["criterion"]
+          p_expected_count: number
+          p_part_id: string
           p_value: number
         }
         Returns: undefined
