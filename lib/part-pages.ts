@@ -14,11 +14,17 @@ export function partSlug(name: string): string {
     .replace(/-+$/g, "");
 }
 
-// Whether a course's parts are separate subjects with a page each: at least 2 parts, all in the
-// same quarter (AE1110-I). Parts in different quarters (Calculus I, Physics) can be taken apart
-// and are rated together on the course page.
-export function partsHaveOwnPages(parts: readonly { quarter: number }[]): boolean {
-  return parts.length >= 2 && parts.every((part) => part.quarter === parts[0].quarter);
+// Courses whose parts are separate subjects although they sit in different quarters. Keyed by the
+// course code as the database spells it. Like lib/course-notes.ts: one switch does not justify a column
+// (and the calendar, which reads courses as anon, could not read a new column without a new grant).
+export const PAGES_ACROSS_QUARTERS: ReadonlySet<string> = new Set(["WI1421LR"]);
+
+// Whether a course's parts are separate subjects with a page each: at least 2 parts, and either all in
+// the same quarter (AE1110-I) or the course is in PAGES_ACROSS_QUARTERS (Calculus I). Other parts in
+// different quarters (Physics) are rated together on the course page.
+export function partsHaveOwnPages(code: string, parts: readonly { quarter: number }[]): boolean {
+  if (parts.length < 2) return false;
+  return parts.every((part) => part.quarter === parts[0].quarter) || PAGES_ACROSS_QUARTERS.has(code);
 }
 
 // The part whose slug is `slug`. Null when none matches, and also when two parts share the slug,
@@ -41,7 +47,7 @@ export function partBackLink(
   parts: readonly { name: string; quarter: number }[],
   slug: string,
 ): { href: string; label: string } | undefined {
-  if (!partsHaveOwnPages(parts)) return undefined;
+  if (!partsHaveOwnPages(code, parts)) return undefined;
   const found = findPartBySlug(parts, slug);
   return found ? { href: partPagePath(code, found.name), label: `${code} · ${found.name}` } : undefined;
 }

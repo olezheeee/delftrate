@@ -100,3 +100,22 @@ it("saves nothing while the owner is viewing as another student", async () => {
   });
   expect(rpc).not.toHaveBeenCalled();
 });
+
+it.each([
+  ["a part that has not finished", "You can rate this part once it has finished."],
+  ["a lecturer who teaches no finished part", "You can rate this lecturer once a part they teach has finished."],
+])("reloads the page instead of counting as signed out when %s is refused", async (_name, message) => {
+  rpc.mockResolvedValueOnce({ error: { code: "42501", message } });
+  const result = await submitRating(input());
+  expect(result).toMatchObject({ ok: false, saved: [] });
+  expect(refresh).toHaveBeenCalledTimes(1);
+});
+
+it("reloads the page when the best lecturer vote is refused for a part that has not finished", async () => {
+  rpc
+    .mockResolvedValueOnce({ error: null })
+    .mockResolvedValueOnce({ error: { code: "42501", message: "You can rate this course once it has finished." } });
+  const result = await submitRating(input({ bestProfessorId: B }));
+  expect(result).toMatchObject({ ok: false, bestNotSaved: true });
+  expect(refresh).toHaveBeenCalledTimes(1);
+});

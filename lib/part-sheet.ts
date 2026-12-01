@@ -58,9 +58,29 @@ export function ownRatingForPart(own: OwnRating, part: CoursePart): OwnRating {
     subject: null,
     parts: part.id in own.parts ? { [part.id]: own.parts[part.id] } : {},
     professors: Object.fromEntries(Object.entries(own.professors).filter(([id]) => ids.has(id))),
-    // A part page never uses the parallel mode.
-    best: null,
+    // The best lecturer vote is for the whole course, so it stays even when this part does not list
+    // that lecturer: the chart still marks it and the dialog still says when posting moves it. The
+    // dialog offers only the part's lecturers (initialBest and currentBest in lib/rating-choice.ts).
+    best: own.best,
   };
+}
+
+// Whether another part of the course lists a lecturer this part lists: their lecturer ratings are one,
+// whichever part's page they are given on.
+export function sharesLecturers(parts: readonly CoursePart[], part: CoursePart): boolean {
+  const mine = new Set(part.lecturers.map((lecturer) => lecturer.id));
+  return parts.some((other) => other.id !== part.id && other.lecturers.some((lecturer) => mine.has(lecturer.id)));
+}
+
+// Whether every part lists the same lecturers (at least one, and at least 2 parts), as Calculus I does: the
+// course's index then says the lecturers are rated once, from any part's page. Not for parts that only share
+// some lecturers, where that sentence would be wrong for the others.
+export function sameLecturers(parts: readonly CoursePart[]): boolean {
+  if (parts.length < 2 || parts[0].lecturers.length === 0) return false;
+  const first = new Set(parts[0].lecturers.map((lecturer) => lecturer.id));
+  return parts.every(
+    (part) => part.lecturers.length === first.size && part.lecturers.every((lecturer) => first.has(lecturer.id)),
+  );
 }
 
 // Whether the part's calendar tile shows the whole course's numbers (partNumbers in

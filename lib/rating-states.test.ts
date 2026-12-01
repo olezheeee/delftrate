@@ -32,8 +32,8 @@ const twoParts = (extra: Partial<RateStateCourse> = {}) =>
   course({
     quarters: [1, 2],
     parts: [
-      { id: "p1", name: "Part A", quarter: 1, lecturerCount: 1 },
-      { id: "p2", name: "Part B", quarter: 2, lecturerCount: 1 },
+      { id: "p1", name: "Part A", quarter: 1, lecturerIds: ["l1"] },
+      { id: "p2", name: "Part B", quarter: 2, lecturerIds: ["l2"] },
     ],
     ...extra,
   });
@@ -59,8 +59,9 @@ describe("rateStates", () => {
     expect(run([course({ programme: "CSE" })])).toEqual({});
   });
 
-  it("gives no states for electives", () => {
-    expect(run([course({ elective: true })], { ratedCourses: ["c1"] })).toEqual({});
+  it("gives states for electives too", () => {
+    expect(run([course({ elective: true })], { ratedCourses: ["c1"] })).toEqual({ AE1111: "done" });
+    expect(run([course({ elective: true })])).toEqual({ AE1111: "open" });
   });
 
   it("does not show a course without professors as open", () => {
@@ -68,12 +69,63 @@ describe("rateStates", () => {
   });
 
   it("keys a course with a single part by its code", () => {
-    const one = course({ parts: [{ id: "p1", name: "Only", quarter: 1, lecturerCount: 1 }] });
+    const one = course({ parts: [{ id: "p1", name: "Only", quarter: 1, lecturerIds: ["l1"] }] });
     expect(run([one])).toEqual({ AE1111: "open" });
   });
 
-  it("does not show the parts of a Q1 and Q2 course as open before the whole course has finished", () => {
-    expect(run([twoParts()], { year: 1 })).toEqual({});
+  it("shows only the part whose own quarter has finished for a year-1 student", () => {
+    const key = partScoreKey("AE1111", "Part A");
+    expect(run([twoParts()], { year: 1 })).toEqual({ [key]: "open" });
+  });
+
+  it("shows no part as open before the first exam week is over", () => {
+    expect(run([twoParts()], { year: 1, today: "2026-11-06" })).toEqual({});
+  });
+
+  it("shows a rated part as done while the later part has no state yet", () => {
+    const a = partScoreKey("AE1111", "Part A");
+    const b = partScoreKey("AE1111", "Part B");
+    expect(run([twoParts()], { year: 1, ratedParts: ["p2"] })).toEqual({ [a]: "open", [b]: "done" });
+    expect(run([twoParts()], { year: 1 })[b]).toBeUndefined();
+  });
+
+  it("counts only the lecturers of the part while the course has not finished", () => {
+    const part = (lecturerIds: string[]) =>
+      twoParts({
+        professorCount: 2,
+        parts: [
+          { id: "p1", name: "Part A", quarter: 1, lecturerIds },
+          { id: "p2", name: "Part B", quarter: 2, lecturerIds: ["l2"] },
+        ],
+      });
+    expect(run([part([])], { year: 1 })).toEqual({});
+  });
+
+  it("counts a lecturer of any open part for each open part while the course has not finished", () => {
+    // A course over Q1 to Q3 with parts in Q1 and Q2: after Q2 both parts are open but the course is not.
+    const three = course({
+      quarters: [1, 2, 3],
+      professorCount: 3,
+      parts: [
+        { id: "p1", name: "Part A", quarter: 1, lecturerIds: [] },
+        { id: "p2", name: "Part B", quarter: 2, lecturerIds: ["l2"] },
+      ],
+    });
+    // Part A has no lecturer of its own, but the dialog offers the lecturer of Part B for it.
+    expect(run([three], { year: 1, today: "2027-02-01" })).toEqual({
+      [partScoreKey("AE1111", "Part A")]: "open",
+      [partScoreKey("AE1111", "Part B")]: "open",
+    });
+    // A lecturer of the course without a link to an open part is not counted.
+    const unlinked = { ...three, parts: three.parts.map((part) => ({ ...part, lecturerIds: [] })) };
+    expect(run([unlinked], { year: 1, today: "2027-02-01" })).toEqual({});
+  });
+
+  it("judges a course with one part by the part's own quarter", () => {
+    const one = course({ quarters: [1, 2], parts: [{ id: "p1", name: "Only", quarter: 1, lecturerIds: ["l1"] }] });
+    expect(run([one], { year: 1 })).toEqual({ AE1111: "open" });
+    expect(run([{ ...one, parts: [{ ...one.parts[0], lecturerIds: [] }] }], { year: 1 })).toEqual({});
+    expect(run([{ ...one, parts: [{ ...one.parts[0], quarter: 2 }] }], { year: 1 })).toEqual({});
   });
 
   it("shows a rated part as done while its sibling is open", () => {
@@ -93,8 +145,8 @@ describe("rateStates", () => {
 
   it("counts the lecturers of the part when the parts have their own pages", () => {
     const parts = [
-      { id: "p1", name: "Part A", quarter: 1, lecturerCount: 0 },
-      { id: "p2", name: "Part B", quarter: 1, lecturerCount: 2 },
+      { id: "p1", name: "Part A", quarter: 1, lecturerIds: [] },
+      { id: "p2", name: "Part B", quarter: 1, lecturerIds: ["l1", "l2"] },
     ];
     expect(run([course({ parts, professorCount: 2 })])).toEqual({
       [partScoreKey("AE1111", "Part B")]: "open",
@@ -103,10 +155,27 @@ describe("rateStates", () => {
 
   it("counts the professors of the course when the parts have no pages of their own", () => {
     const parts = [
-      { id: "p1", name: "Part A", quarter: 1, lecturerCount: 0 },
-      { id: "p2", name: "Part B", quarter: 2, lecturerCount: 0 },
+      { id: "p1", name: "Part A", quarter: 1, lecturerIds: [] },
+      { id: "p2", name: "Part B", quarter: 2, lecturerIds: [] },
     ];
     expect(Object.values(run([course({ parts, quarters: [1, 2], professorCount: 2 })]))).toEqual(["open", "open"]);
+  });
+
+  it("counts the lecturers of each Calculus I part, because those parts have pages of their own", () => {
+    const parts = [
+      { id: "p1", name: "Calculus 1A", quarter: 1, lecturerIds: ["l1"] },
+      { id: "p2", name: "Calculus 1B", quarter: 2, lecturerIds: ["l1", "l2"] },
+    ];
+    // The count the dialog offers is the part's own lecturers, so a part with none open stays closed.
+    const states = run([course({ code: "WI1421LR", quarters: [1, 2], parts, professorCount: 2 })], { today: "2027-02-01" });
+    expect(states).toEqual({
+      [partScoreKey("WI1421LR", "Calculus 1A")]: "open",
+      [partScoreKey("WI1421LR", "Calculus 1B")]: "open",
+    });
+    const noLecturer = parts.map((part) => (part.id === "p2" ? { ...part, lecturerIds: [] } : part));
+    expect(run([course({ code: "WI1421LR", quarters: [1, 2], parts: noLecturer, professorCount: 2 })], { today: "2027-02-01" })).toEqual({
+      [partScoreKey("WI1421LR", "Calculus 1A")]: "open",
+    });
   });
 
   it("judges a student of an older cohort by the previous course", () => {

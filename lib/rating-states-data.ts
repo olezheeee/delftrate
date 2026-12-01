@@ -101,7 +101,9 @@ export async function getRateStates(
           id: part.id,
           name: part.name,
           quarter: part.quarter,
-          lecturerCount: part.course_part_professors.filter((link) => professors.has(link.professor_id)).length,
+          lecturerIds: part.course_part_professors
+            .map((link) => link.professor_id)
+            .filter((id) => professors.has(id)),
         })),
     };
   });

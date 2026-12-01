@@ -7,12 +7,15 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { amsterdamDayOf, yearPosition } from "@/lib/academic-year";
+import { calendarFrom } from "@/lib/calendar-return";
 import { PROGRAMMES, YEARS, programmeName } from "@/lib/auth/programmes";
 import {
+  blockRows,
   difficultyColour,
   layoutCalendar,
   LOAD_SCALE,
   parseChoice,
+  partLines,
   partNumbers,
   partScoreKey,
   ratingText,
@@ -26,9 +29,18 @@ import {
   type Placed,
 } from "@/lib/calendar";
 import type { RateState, RateStates } from "@/lib/rating-states";
+import {
+  anyOldRateState,
+  oldYearView,
+  parseCurriculum,
+  shownCurriculum,
+  type Curriculum,
+  type OldCurricula,
+} from "@/lib/old-curriculum";
 import styles from "./CourseCalendar.module.css";
 import { ElectivesDialog } from "./ElectivesDialog";
 import { CIRCLES, Ratings } from "./CourseRatings";
+import { CurriculumSwitch, OldCurriculumGrid, OldCurriculumLegend } from "./OldCurriculum";
 
 const QUARTERS = [1, 2, 3, 4];
 
@@ -61,6 +73,11 @@ function quarterLabel(quarters: number[]): string {
 
 const NOT_RATED: CourseNumbers = { score: null, load: null, teach: null };
 
+// The curriculum an address asks for, or null when it names none.
+function curriculumOf(address: string): Curriculum | null {
+  return parseCurriculum(new URLSearchParams(address).get("curriculum"));
+}
+
 // The choice an address names. An address that names no programme leaves it to what the
 // server sent: nothing, or the programme and year of the user's own profile.
 function choiceOf(address: string, sent: Choice): Choice {
@@ -73,6 +90,7 @@ export function CourseCalendar({
   courses,
   scores,
   rateStates,
+  oldCurricula,
   initial,
   signedIn,
 }: {
@@ -84,6 +102,8 @@ export function CourseCalendar({
   // Which tiles the signed-in student may rate now ("open") or has rated ("done"), by course
   // code or partScoreKey. null for a visitor who is not signed in, or when they could not be read.
   rateStates: RateStates | null;
+  // The old curriculum of each programme that has one, by programme id.
+  oldCurricula: OldCurricula;
   initial: Choice;
   signedIn: boolean;
 }) {
@@ -93,41 +113,68 @@ export function CourseCalendar({
   // which leads to "/", and for a page that comes back with an older answer of the server.
   const address = useSearchParams().toString();
   const [choice, setChoice] = useState<Choice>(() => choiceOf(address, initial));
+  // The curriculum the address asks for; null leaves it to the default of the year.
+  const [requested, setRequested] = useState<Curriculum | null>(() => curriculumOf(address));
   const [seen, setSeen] = useState({ address, initial });
   if (seen.address !== address || seen.initial !== initial) {
     setSeen({ address, initial });
     setChoice(choiceOf(address, initial));
+    setRequested(curriculumOf(address));
   }
 
+  // A new programme or year drops the curriculum, so that choice opens with its default.
   function choose(next: Choice) {
     setChoice(next);
+    setRequested(null);
+    writeAddress(next, null);
+  }
+
+  function chooseCurriculum(next: Curriculum) {
+    setRequested(next);
+    writeAddress(choice, next);
+  }
+
+  function writeAddress(next: Choice, curriculum: Curriculum | null) {
     // Keep the choice in the address, so the page can be reloaded or shared. This does not
     // load anything: every course is already here.
     const params = new URLSearchParams();
     if (next.programme) params.set("programme", next.programme);
     if (next.programme && next.year) params.set("year", String(next.year));
+    if (next.programme && next.year && curriculum) params.set("curriculum", curriculum);
     const query = params.toString();
     window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
   }
 
+  const old = choice.programme ? oldCurricula[choice.programme] : undefined;
+  const curriculum = shownCurriculum(old, choice.year, requested);
+  // Carried by every course link, so the course page's "← Calendar" leads back to this year and curriculum.
+  const from = calendarFrom(choice.year, curriculum);
+  const oldView = useMemo(() => {
+    if (curriculum !== "old" || !old || !courses || !choice.programme || !choice.year) return null;
+    return oldYearView(old, courses, choice.programme, choice.year);
+  }, [curriculum, old, courses, choice]);
+
   const layout = useMemo(() => {
-    if (!courses || !choice.programme || !choice.year) return null;
+    if (oldView || !courses || !choice.programme || !choice.year) return null;
     return layoutCalendar(
       courses.filter((c) => c.programme === choice.programme && c.year === choice.year),
     );
-  }, [courses, choice]);
+  }, [oldView, courses, choice]);
 
   const today = useSyncExternalStore(subscribeToday, todayNow, todayOnServer);
   const now = today ? yearPosition(today) : null;
 
   const electives = layout?.electives ?? [];
   // Distinct courses: a course with parts is several tiles but one course.
-  const listed =
-    (layout
+  const listed = oldView
+    ? oldView.courseCount
+    : (layout
       ? new Set(layout.blocks.flatMap((block) => block.item.tiles.map((t) => t.item.course.code))).size
       : 0) + electives.length;
   // Something to draw: quarter blocks, or only an Electives tile.
-  const filled = layout !== null && (layout.rows > 0 || electives.length > 0);
+  const filled = oldView
+    ? oldView.layout.rows > 0 || oldView.layout.electives.length > 0
+    : layout !== null && (layout.rows > 0 || electives.length > 0);
 
   // The pop-up of the electives. It closes when the choice changes: the list is another one.
   const [electivesOpen, setElectivesOpen] = useState(false);
@@ -147,10 +194,11 @@ export function CourseCalendar({
 
   const rateOf = (code: string, part: CalendarPart | null = null): RateState | undefined =>
     rateStates?.[part ? partScoreKey(code, part.name) : code];
-  const anyRate =
-    layout?.blocks.some((block) =>
-      block.item.tiles.some((t) => rateOf(t.item.course.code, t.item.part) !== undefined),
-    ) ?? false;
+  const anyRate = oldView
+    ? anyOldRateState(oldView, rateStates)
+    : (layout?.blocks.some((block) =>
+        block.item.tiles.some((t) => rateOf(t.item.course.code, t.item.part) !== undefined),
+      ) ?? false);
 
   return (
     <section className={styles.calendar} aria-label="Course schedule">
@@ -192,6 +240,7 @@ export function CourseCalendar({
             ))}
           </div>
         </div>
+        {curriculum !== null && <CurriculumSwitch value={curriculum} onChange={chooseCurriculum} />}
       </div>
 
       {/* Only this short line is read out when the choice changes. With the grid inside it, a
@@ -210,7 +259,8 @@ export function CourseCalendar({
         ) : filled ? (
           <p className={styles.announce}>
             {listed} {listed === 1 ? "course" : "courses"} in year {choice.year} of{" "}
-            {programmeName(choice.programme)}.
+            {programmeName(choice.programme)}
+            {curriculum ? `, ${curriculum} curriculum` : ""}.
           </p>
         ) : (
           <p className={styles.message}>
@@ -262,6 +312,22 @@ export function CourseCalendar({
             Blue ring: rated by you.
           </span>
         </p>
+      )}
+
+      {filled && oldView && old && (
+        <OldCurriculumLegend firstCohort={old.firstCohort} removed={oldView.removedCount > 0} />
+      )}
+
+      {filled && oldView && choice.programme && choice.year && (
+        <OldCurriculumGrid
+          key={`${choice.programme}-${choice.year}-old`}
+          view={oldView}
+          year={choice.year}
+          now={now}
+          numbersOf={(code) => numbersOf(code)}
+          rateStates={rateStates}
+          signedIn={signedIn}
+        />
       )}
 
       {layout && filled && (
@@ -323,11 +389,14 @@ export function CourseCalendar({
                     numbers={numbersOf(course.code)}
                     rateState={rateOf(course.code)}
                     signedIn={signedIn}
+                    from={from}
                     className={`${styles.block} ${styles.course}`}
                     style={style}
                   />
                 );
               }
+              const lines = partLines(item);
+              const rows = blockRows(item, lines);
               return (
                 <div key={item.code} className={`${styles.block} ${styles.module}`} style={style}>
                   <span className={styles.moduleCode}>{item.code}</span>
@@ -335,9 +404,10 @@ export function CourseCalendar({
                     className={styles.parts}
                     style={{
                       gridTemplateColumns: `repeat(${block.span * item.columnsPerQuarter}, minmax(0, 1fr))`,
+                      gridTemplateRows: rows.template,
                     }}
                   >
-                    {item.tiles.map((tile) => (
+                    {item.tiles.map((tile, i) => (
                       <CourseLink
                         key={tile.item.part ? partScoreKey(tile.item.course.code, tile.item.part.name) : tile.item.course.code}
                         course={tile.item.course}
@@ -345,10 +415,24 @@ export function CourseCalendar({
                         numbers={numbersOf(tile.item.course.code, tile.item.part)}
                         rateState={rateOf(tile.item.course.code, tile.item.part)}
                         signedIn={signedIn}
+                        from={from}
                         className={`${styles.course} ${styles.part}`}
                         narrow={tile.span < item.columnsPerQuarter}
-                        style={cell(tile)}
+                        style={{
+                          gridColumn: `${tile.column + 1} / span ${tile.span}`,
+                          gridRow: rows.tiles[i],
+                        }}
                       />
+                    ))}
+                    {lines.map((line, i) => (
+                      <span
+                        key={`line:${line.code}`}
+                        className={styles.courseLine}
+                        aria-hidden="true"
+                        style={{ gridColumn: `${line.column + 1} / span ${line.span}`, gridRow: rows.lines[i] }}
+                      >
+                        <span className={styles.courseLineName}>{line.name}</span>
+                      </span>
                     ))}
                   </div>
                 </div>
@@ -385,6 +469,7 @@ export function CourseCalendar({
           courses={electives}
           numbersOf={numbersOf}
           signedIn={signedIn}
+          from={from}
         />
       )}
 
@@ -401,6 +486,7 @@ function CourseLink({
   numbers,
   rateState,
   signedIn,
+  from,
   className,
   style,
   narrow = false,
@@ -413,6 +499,8 @@ function CourseLink({
   // Green ring: the student may rate it now. Blue ring: they have rated it.
   rateState?: RateState;
   signedIn: boolean;
+  // Where on the calendar the student is, so the course page can lead back there (lib/calendar-return.ts).
+  from: string | null;
   className: string;
   style: CSSProperties;
   // A part that shares its quarter with others: a tile narrower than a quarter.
@@ -426,7 +514,7 @@ function CourseLink({
     // No prefetch: the course sheet needs an account, and for a signed-out visitor every
     // prefetch would only be answered with the login page.
     <Link
-      href={tileHref(course, part, signedIn)}
+      href={tileHref(course, part, signedIn, from)}
       prefetch={false}
       className={className}
       style={glow === null ? style : ({ ...style, "--glow": difficultyColour(glow) } as CSSProperties)}

@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { getAdminActivity, getAdminCourses, getHiddenProfessors } from "@/lib/admin/activity";
 import { requireAdmin } from "@/lib/admin/access";
 import { PROGRAMMES, programmeName, YEARS } from "@/lib/auth/programmes";
-import { getViewAs, mayViewAs } from "@/lib/auth/view-as";
+import { formatViewAs, getViewAs, mayViewAs } from "@/lib/auth/view-as";
+import { ViewAsSync } from "@/app/_components/ViewAsSync";
 import { ChangeLog } from "./ChangeLog";
 import { CourseSearch } from "./CourseSearch";
 import { startViewAs, stopViewAs } from "./view-as-actions";
@@ -58,6 +59,9 @@ async function AdminHome() {
 
   return (
     <>
+      {/* Tells the "View as" bar in the layout which view this panel was rendered with; only
+          for the account that has the feature. */}
+      {canViewAs && <ViewAsSync view={view ? formatViewAs(view) : ""} />}
       <span className="mono">Admin</span>
       <h1 className={styles.title}>
         Admin <em>panel.</em>
@@ -69,7 +73,8 @@ async function AdminHome() {
           </h2>
           <p className={styles.note}>
             See the calendar and the course pages as a student of another programme and year. Ratings
-            are not saved while this is on; everything else in this panel still works as usual.
+            are not saved while this is on; everything else in this panel still works as usual. Scores
+            with too few votes stay visible to you, because you are an admin.
           </p>
           <form action={startViewAs} className={styles.viewAs}>
             <label className={styles.label}>

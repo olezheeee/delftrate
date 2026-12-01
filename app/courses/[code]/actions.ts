@@ -76,10 +76,11 @@ export async function submitRating(input: unknown): Promise<PostResult> {
       // has not finished for them: the open page is out of date, and rendering it again shows the
       // lock. Not for "sign in" (also 42501): the page would send the user to the login page and
       // lose the sliders.
+      // "has finished" also covers a part or lecturer that has not opened yet.
       outOfDate =
         error.code === "23503" ||
         (error.code === "22023" && /per part/i.test(error.message)) ||
-        (error.code === "42501" && /own programme|own curriculum|once it has finished/i.test(error.message));
+        (error.code === "42501" && /own programme|own curriculum|has finished/i.test(error.message));
       signedOut = error.code === "42501" && !outOfDate;
       result = {
         ok: false,
@@ -104,7 +105,7 @@ export async function submitRating(input: unknown): Promise<PostResult> {
         outOfDate =
           voteError.code === "23503" ||
           (voteError.code === "22023" && /best lecturer vote/i.test(voteError.message)) ||
-          (voteError.code === "42501" && /own programme|own curriculum|once it has finished/i.test(voteError.message));
+          (voteError.code === "42501" && /own programme|own curriculum|has finished/i.test(voteError.message));
         signedOut = voteError.code === "42501" && !outOfDate;
         result = {
           ok: false,

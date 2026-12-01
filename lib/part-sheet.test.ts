@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CoursePart } from "./course-parts";
 import type { CourseSheet, SheetProfessor } from "./course-sheet";
-import { borrowsCourseNumbers, NO_PART_RANKS, ownRatingForPart, partDetails, partSheet } from "./part-sheet";
+import { borrowsCourseNumbers, NO_PART_RANKS, ownRatingForPart, partDetails, partSheet, sameLecturers, sharesLecturers } from "./part-sheet";
 import type { OwnRating } from "./rating";
 import { load } from "./score";
 import type { CourseVoteDetails } from "./vote-details";
@@ -90,8 +90,32 @@ describe("ownRatingForPart", () => {
       best: null,
     });
   });
+  it("keeps the best lecturer when that lecturer teaches the part", () => {
+    expect(ownRatingForPart({ ...own, best: "a" }, part()).best).toBe("a");
+  });
+  it("keeps the best lecturer when that lecturer does not teach the part, since the vote is for the whole course", () => {
+    expect(ownRatingForPart({ ...own, best: "b" }, part()).best).toBe("b");
+  });
   it("has no parts when this part was not rated", () => {
     expect(ownRatingForPart({ ...own, parts: {} }, part()).parts).toEqual({});
+  });
+});
+
+describe("sharesLecturers", () => {
+  const everyone = [{ id: "a", name: "a" }, { id: "b", name: "b" }];
+  it("is true when another part lists the same lecturers, as Calculus does", () => {
+    const first = part({ id: "p1", lecturers: everyone });
+    const second = part({ id: "p2", lecturers: everyone });
+    expect(sharesLecturers([first, second], first)).toBe(true);
+  });
+  it("is false when each part has its own lecturers, as the Intro course does", () => {
+    const first = part({ id: "p1", lecturers: [{ id: "a", name: "a" }] });
+    const second = part({ id: "p2", lecturers: [{ id: "b", name: "b" }] });
+    expect(sharesLecturers([first, second], first)).toBe(false);
+  });
+  it("is false for a course with only this part", () => {
+    const only = part({ id: "p1" });
+    expect(sharesLecturers([only], only)).toBe(false);
   });
 });
 
@@ -108,4 +132,25 @@ describe("borrowsCourseNumbers", () => {
 
 it("has no ranks for a part", () => {
   expect(NO_PART_RANKS.available).toBe(false);
+});
+
+describe("sameLecturers", () => {
+  const a = { id: "a", name: "a" };
+  const c = { id: "c", name: "c" };
+  it("is true when every part lists the same lecturers, in any order", () => {
+    expect(sameLecturers([part({ lecturers: [a, c] }), part({ id: "part-2", lecturers: [c, a] })])).toBe(true);
+    expect(
+      sameLecturers([part({ lecturers: [a] }), part({ id: "part-2", lecturers: [a] }), part({ id: "part-3", lecturers: [a] })]),
+    ).toBe(true);
+  });
+  it("is false when the parts only share some lecturers", () => {
+    expect(sameLecturers([part({ lecturers: [a, c] }), part({ id: "part-2", lecturers: [a] })])).toBe(false);
+  });
+  it("is false when each part has a lecturer of its own, as in Introduction to Aerospace Engineering I", () => {
+    expect(sameLecturers([part({ lecturers: [a] }), part({ id: "part-2", lecturers: [c] })])).toBe(false);
+  });
+  it("is false with fewer than 2 parts or without lecturers", () => {
+    expect(sameLecturers([part()])).toBe(false);
+    expect(sameLecturers([part({ lecturers: [] }), part({ id: "part-2", lecturers: [] })])).toBe(false);
+  });
 });

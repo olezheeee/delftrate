@@ -5,18 +5,21 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { amsterdamDayOf } from "@/lib/academic-year";
 import { requireProfile } from "@/lib/auth/session";
-import { getViewAs } from "@/lib/auth/view-as";
+import { formatViewAs, getViewAs } from "@/lib/auth/view-as";
 import { withStartProfessor } from "@/lib/course-sheet";
 import { getCourseSheet, getOwnRating } from "@/lib/course-sheet-data";
 import { findPartBySlug, partSlug, partsHaveOwnPages } from "@/lib/part-pages";
-import { borrowsCourseNumbers, NO_PART_RANKS, ownRatingForPart, partDetails, partSheet } from "@/lib/part-sheet";
+import { borrowsCourseNumbers, NO_PART_RANKS, ownRatingForPart, partDetails, partSheet, sharesLecturers } from "@/lib/part-sheet";
 import { ratingLock, type OwnRating } from "@/lib/rating";
 import { isPartSlug } from "@/lib/resources";
 import { getCourseMaterial } from "@/lib/resources-data";
+import { withCalendarFrom } from "@/lib/calendar";
+import { calendarBackHref, calendarFrom, parseCalendarFrom } from "@/lib/calendar-return";
 import { CourseCard } from "../../CourseCard";
 import { partBookletSummary } from "../../booklet-summary";
 import { GlassPhoto } from "@/app/_components/GlassPhoto";
 import { SiteFooter } from "@/app/_components/SiteFooter";
+import { ViewAsSync } from "@/app/_components/ViewAsSync";
 import styles from "../../CourseCard.module.css";
 
 // What a student who has rated nothing starts from.
@@ -52,7 +55,9 @@ async function Part({
 }) {
   const { code: raw, part: slug } = await params;
   // "?professor=<id>" opens the card on that lecturer, as on the course page.
-  const { professor } = await searchParams;
+  // "?from=<year>-<curriculum>": where on the calendar the student came from, for "← Calendar".
+  const { professor, from } = await searchParams;
+  const place = parseCalendarFrom(from);
   // Signed-out visitors go to the login page first, and an account without a profile is sent to
   // finish it, as on the course page.
   const { user, profile } = await requireProfile();
@@ -67,8 +72,8 @@ async function Part({
   }
   if (!isPartSlug(slug)) notFound();
   const found = await getCourseSheet(code);
-  // Parts of a course whose parts sit in different quarters (Calculus I) have no pages.
-  if (!found || !partsHaveOwnPages(found.parts)) notFound();
+  // Only a course whose parts are separate subjects has part pages (see partsHaveOwnPages).
+  if (!found || !partsHaveOwnPages(found.course.code, found.parts)) notFound();
   const part = findPartBySlug(found.parts, slug);
   if (!part) notFound();
   const [material, own] = await Promise.all([
@@ -89,32 +94,47 @@ async function Part({
     coursePrevious: found.course.previous,
     studentYear: view?.year ?? profile.year,
     today: amsterdamDayOf(new Date()),
+    // The part has its own quarter, which decides when it opens.
+    parts: [part],
     professorCount: sheet.professors.length,
   });
   return (
-    <CourseCard
-      // Keyed by the user: the card keeps the ratings in state, and another person signing in
-      // on this browser must not see the previous person's values.
-      // While viewing as another student, the view is part of the key too, so the sliders
-      // never carry over from one view to the next.
-      key={view ? `${user.id}:${view.programme}:${view.year}` : user.id}
-      course={found.course}
-      sheet={withStartProfessor(sheet, professor)}
-      ranks={NO_PART_RANKS}
-      details={partDetails(found.details, part)}
-      parts={[part]}
-      ownRating={ownRatingForPart(own, part)}
-      lock={lock}
-      viewOnly={view !== null}
-      // One shared list: each paper holds all the parts.
-      resources={material.resources}
-      booklets={partBookletSummary(material, partSlug(part.name))}
-      part={{
-        name: part.name,
-        quarter: part.quarter,
-        courseHref: `/courses/${encodeURIComponent(found.course.code)}`,
-        borrowsCourseNumbers: borrowsCourseNumbers(part, found.sheet),
-      }}
-    />
+    <>
+      <ViewAsSync view={view ? formatViewAs(view) : ""} />
+      <CourseCard
+        // Keyed by the user: the card keeps the ratings in state, and another person signing in
+        // on this browser must not see the previous person's values.
+        // While viewing as another student, the view is part of the key too, so the sliders
+        // never carry over from one view to the next.
+        key={view ? `${user.id}:${view.programme}:${view.year}` : user.id}
+        course={found.course}
+        sheet={withStartProfessor(sheet, professor)}
+        ranks={NO_PART_RANKS}
+        details={partDetails(found.details, part)}
+        parts={[part]}
+        ownRating={ownRatingForPart(own, part)}
+        // Only a course taught in parallel has votes; the card shows the chart and the vote on a part page too.
+        bestTally={found.best}
+        // The best lecturer vote is for the whole course, so its name may be one this part does not list.
+        courseLecturers={found.sheet.professors}
+        lock={lock}
+        viewOnly={view !== null}
+        calendarHref={calendarBackHref(found.course.programme, found.course.year, place)}
+        // One shared list: each paper holds all the parts.
+        resources={material.resources}
+        booklets={partBookletSummary(material, partSlug(part.name))}
+        part={{
+          name: part.name,
+          quarter: part.quarter,
+          // The course's page keeps where on the calendar the student came from.
+          courseHref: withCalendarFrom(
+            `/courses/${encodeURIComponent(found.course.code)}`,
+            place ? calendarFrom(place.year, place.curriculum) : null,
+          ),
+          borrowsCourseNumbers: borrowsCourseNumbers(part, found.sheet),
+          sharesLecturers: sharesLecturers(found.parts, part),
+        }}
+      />
+    </>
   );
 }

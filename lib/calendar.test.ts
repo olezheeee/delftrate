@@ -553,8 +553,15 @@ describe("the link of a calendar tile", () => {
   const calculus: CalendarCourse = {
     ...course("WI1421LR", [1, 2]),
     parts: [
-      { name: "Part A", quarter: 1 },
-      { name: "Part B", quarter: 2 },
+      { name: "Calculus 1A", quarter: 1 },
+      { name: "Calculus 1B", quarter: 2 },
+    ],
+  };
+  const physics: CalendarCourse = {
+    ...course("AE1241", [3, 4]),
+    parts: [
+      { name: "Physics exam Q3", quarter: 3 },
+      { name: "Physics exam Q4", quarter: 4 },
     ],
   };
 
@@ -571,13 +578,26 @@ describe("the link of a calendar tile", () => {
     expect(safeNextPath(next)).toBe("/courses/AE1110-I/part/general");
   });
 
-  it("opens the course for a part of a course with parts in different quarters", () => {
-    expect(tileHref(calculus, calculus.parts![0], true)).toBe("/courses/WI1421LR");
+  it("opens the page of a Calculus part, although its parts are in different quarters", () => {
+    expect(tileHref(calculus, calculus.parts![0], true)).toBe("/courses/WI1421LR/part/calculus-1a");
+    expect(tileHref(calculus, calculus.parts![1], true)).toBe("/courses/WI1421LR/part/calculus-1b");
+  });
+
+  it("opens the course for a part of another course with parts in different quarters", () => {
+    expect(tileHref(physics, physics.parts![0], true)).toBe("/courses/AE1241");
   });
 
   it("links a whole-course tile like courseHref", () => {
     expect(tileHref(ae1110i, null, true)).toBe(courseHref("AE1110-I", true));
     expect(tileHref(ae1110i, null, false)).toBe(courseHref("AE1110-I", false));
+  });
+
+  it("carries where on the calendar the student is, also through the login page", () => {
+    expect(tileHref(ae1110i, general, true, "1-new")).toBe("/courses/AE1110-I/part/general?from=1-new");
+    expect(courseHref("CSE13B", true, "2-old")).toBe("/courses/CSE13B?from=2-old");
+    const next = new URL(courseHref("CSE13B", false, "2-old"), "http://localhost").searchParams.get("next");
+    expect(safeNextPath(next)).toBe("/courses/CSE13B?from=2-old");
+    expect(tileHref(ae1110i, null, true, null)).toBe("/courses/AE1110-I");
   });
 });
 

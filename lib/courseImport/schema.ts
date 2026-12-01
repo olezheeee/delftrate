@@ -15,11 +15,23 @@ export interface Course {
   year: number;
   quarters: number[]; // sorted, unique, 1-4
   firstCohort?: number; // first academic year whose new students take it; absent = every cohort
-  previously?: { code: string; year: number; quarters: number[] }; // the old course this one replaced; only with firstCohort
+  // The old course this one replaced; only with firstCohort. name is only set when it differs from
+  // this course's name, elective only when the old course was an elective.
+  previously?: { code: string; year: number; quarters: number[]; name?: string; elective?: true };
   elective?: boolean; // absent = not an elective; an elective may have no quarters yet
   taughtInParallel?: boolean; // absent = not taught in parallel
   professors: string[]; // normalised, unique, in file order
   parts: CoursePart[]; // [] when the file has no parts; otherwise in file order
+}
+
+// A copy of PAGES_ACROSS_QUARTERS and partsHaveOwnPages in lib/part-pages.ts, because this file may only import
+// node: built-ins. Keep the two the same: lib/courseImport/schema.test.ts checks that they agree.
+export const PAGES_ACROSS_QUARTERS: ReadonlySet<string> = new Set(["WI1421LR"]);
+
+// Whether a course's parts have a page each: at least 2 parts, all in one quarter or the code in the list above.
+export function partsHaveOwnPages(code: string, parts: readonly { quarter: number }[]): boolean {
+  if (parts.length < 2) return false;
+  return parts.every((part) => part.quarter === parts[0].quarter) || PAGES_ACROSS_QUARTERS.has(code);
 }
 
 export interface CoursePart {
@@ -28,14 +40,29 @@ export interface CoursePart {
   professors: string[]; // normalised, unique, in file order, each also in the course's professors
 }
 
+// A course of the old curriculum that is not a course of this file. Without now it is gone (shown
+// on the old calendar but never rated); with now it was merged into that course and is rated
+// through it. Never imported into the database.
+export interface OldCourse {
+  code: string;
+  name: string; // normalised
+  programme: ProgrammeId;
+  year: number;
+  quarters: number[]; // sorted, unique, 1-4; empty only for an elective
+  elective?: true;
+  now?: string; // code of a course in the same file that has firstCohort
+}
+
 export interface ValidationResult {
   courses: Course[];
+  oldCourses: OldCourse[];
   errors: string[];
 }
 
-const FILE_KEYS = ["programme", "academicYear", "courses"];
+const FILE_KEYS = ["programme", "academicYear", "courses", "oldCourses"];
 const COURSE_KEYS = ["code", "name", "year", "quarters", "professors", "firstCohort", "previously", "elective", "taughtInParallel", "parts"];
-const PREVIOUS_KEYS = ["code", "year", "quarters"];
+const PREVIOUS_KEYS = ["code", "year", "quarters", "name", "elective"];
+const OLD_COURSE_KEYS = ["code", "name", "year", "quarters", "elective", "now"];
 const PART_KEYS = ["name", "quarter", "professors"];
 const CODE_PATTERN = /^[A-Z0-9][A-Z0-9-]*$/;
 
@@ -166,7 +193,7 @@ function validateCourse(
     if (firstCohort === undefined) {
       fail("previously can only be used together with firstCohort");
     } else if (!isRecord(p)) {
-      fail("previously must be an object with code, year and quarters");
+      fail("previously must be an object with code, year and quarters (and optionally name and elective)");
     } else {
       for (const key of Object.keys(p)) {
         if (!PREVIOUS_KEYS.includes(key)) {
@@ -180,8 +207,27 @@ function validateCourse(
       const pYearOk = typeof p.year === "number" && (YEARS as readonly number[]).includes(p.year);
       if (!pYearOk) fail(`previously.year must be ${describeList(YEARS)}`);
       const pQuarters = checkQuarters(p.quarters, "previously.quarters", false, fail);
-      if (CODE_PATTERN.test(pCode) && pYearOk && pQuarters.length > 0) {
+      let pName: string | undefined;
+      if (p.name !== undefined) {
+        if (typeof p.name !== "string" || p.name.trim() === "") {
+          fail("previously.name must be a non-empty string");
+        } else if (name !== "" && normalise(p.name) === name) {
+          fail("previously.name must differ from the course's name (leave it out when the name did not change)");
+        } else {
+          pName = normalise(p.name);
+        }
+      }
+      let pElective = false;
+      if (p.elective !== undefined) {
+        if (typeof p.elective !== "boolean") fail("previously.elective must be true or false");
+        else pElective = p.elective;
+      }
+      const pNameOk = p.name === undefined || pName !== undefined;
+      const pElectiveOk = p.elective === undefined || typeof p.elective === "boolean";
+      if (CODE_PATTERN.test(pCode) && pYearOk && pQuarters.length > 0 && pNameOk && pElectiveOk) {
         previously = { code: pCode, year: p.year as number, quarters: pQuarters };
+        if (pName !== undefined) previously.name = pName;
+        if (pElective) previously.elective = true;
       }
     }
   }
@@ -315,12 +361,15 @@ function validateCourse(
     if (professors.length < 2) {
       fail("taughtInParallel needs at least 2 professors");
     }
-    // Mirrors partsHaveOwnPages in lib/part-pages.ts (not imported: this file may only import
-    // node: built-ins). Parts that all sit in one quarter are separate subjects with pages of
-    // their own, so a "best lecturer" vote for the whole course would have no clear meaning.
-    if (parts.length >= 2 && parts.every((part) => part.quarter === parts[0].quarter)) {
+    // The best lecturer vote is for the whole course and is shown on every part's page, so where the parts
+    // have pages of their own each part must list every lecturer of the course (compared as sets). Parts
+    // rated together on the course page (in different quarters, Physics-like) need no such rule.
+    if (
+      partsHaveOwnPages(code, parts) &&
+      parts.some((part) => !professors.every((name) => part.professors.includes(name)))
+    ) {
       fail(
-        "taughtInParallel cannot be used on a course whose parts are all in one quarter (those parts have pages of their own)",
+        "taughtInParallel on a course whose parts have pages of their own (all in one quarter, or listed in PAGES_ACROSS_QUARTERS) needs every part to list every professor of the course (the best lecturer vote is for the whole course)",
       );
     }
   }
@@ -334,12 +383,90 @@ function validateCourse(
   return out;
 }
 
+// Validate one old course. Returns it, or null when errors were pushed. The cross-checks that
+// need the other files (codes, now) are done by the caller.
+function validateOldCourse(
+  raw: unknown,
+  where: string,
+  programme: ProgrammeId | null,
+  errors: string[],
+): OldCourse | null {
+  if (!isRecord(raw)) {
+    errors.push(`${where}: must be an object`);
+    return null;
+  }
+  const before = errors.length;
+  const codeText = trimmedCode(raw);
+  const label = `${where}${codeText ? ` (${codeText})` : ""}`;
+  const fail = (message: string) => errors.push(`${label}: ${message}`);
+
+  for (const key of Object.keys(raw)) {
+    if (!OLD_COURSE_KEYS.includes(key)) {
+      fail(`unknown key "${key}" (allowed: ${OLD_COURSE_KEYS.join(", ")})`);
+    }
+  }
+
+  let code = "";
+  if (typeof raw.code !== "string") {
+    fail("code must be a string");
+  } else if (codeText === "") {
+    fail("code must not be empty");
+  } else if (!CODE_PATTERN.test(codeText)) {
+    fail("code must use only uppercase letters, digits and hyphens");
+  } else {
+    code = codeText;
+  }
+
+  let name = "";
+  if (typeof raw.name !== "string" || raw.name.trim() === "") {
+    fail("name must be a non-empty string");
+  } else {
+    name = normalise(raw.name);
+  }
+
+  let year = 0;
+  if (typeof raw.year !== "number" || !(YEARS as readonly number[]).includes(raw.year)) {
+    fail(`year must be ${describeList(YEARS)}`);
+  } else {
+    year = raw.year;
+  }
+
+  const elective = raw.elective === true;
+  if (raw.elective !== undefined && typeof raw.elective !== "boolean") {
+    fail("elective must be true or false");
+  }
+
+  const quarters = checkQuarters(raw.quarters, "quarters", elective, fail);
+
+  let now: string | undefined;
+  if (raw.now !== undefined) {
+    const n = typeof raw.now === "string" ? raw.now.trim() : "";
+    if (!CODE_PATTERN.test(n)) {
+      fail("now must be a course code (uppercase letters, digits and hyphens)");
+    } else {
+      now = n;
+    }
+  }
+
+  if (errors.length > before || programme === null) return null;
+  const out: OldCourse = { code, name, programme, year, quarters };
+  if (elective) out.elective = true;
+  if (now !== undefined) out.now = now;
+  return out;
+}
+
 // Validate several already-parsed files together.
 export function validateCourseFiles(
   files: { label: string; data: unknown }[],
 ): ValidationResult {
   const errors: string[] = [];
   const courses: Course[] = [];
+  const oldCourses: OldCourse[] = [];
+  // Where each old code (an old course's, or a course's previously.code) was first written, across
+  // all files: the old calendar looks old courses up by code.
+  const oldCodeSeen = new Map<string, string>();
+  const oldCourseWhere: { course: OldCourse; where: string }[] = [];
+  const previousWhere: { code: string; own: string; where: string }[] = [];
   const firstSeen = new Map<string, string>();
   const duplicated = new Set<string>();
   // Professors by lower-case name: the first spelling seen and where. A second spelling
@@ -394,6 +521,12 @@ export function validateCourseFiles(
       continue;
     }
 
+    // The courses of this file that have firstCohort: the ones an old course may be merged into.
+    const withFirstCohort = new Set<string>();
+    for (const raw of data.courses) {
+      if (isRecord(raw) && raw.firstCohort !== undefined) withFirstCohort.add(trimmedCode(raw));
+    }
+
     data.courses.forEach((raw: unknown, i: number) => {
       const where = `${label}, course #${i + 1}`;
       const course = validateCourse(raw, where, programme, errors);
@@ -413,6 +546,18 @@ export function validateCourseFiles(
       }
       if (course) {
         const here = `${where} (${course.code})`;
+        if (course.previously) {
+          const old = course.previously.code;
+          previousWhere.push({ code: old, own: course.code, where: here });
+          const first = oldCodeSeen.get(old);
+          if (first === undefined) {
+            oldCodeSeen.set(old, here);
+          } else {
+            errors.push(
+              `${here}: previously.code ${old} is already used by ${first}; an old course code may appear only once`,
+            );
+          }
+        }
         for (const name of course.professors) {
           const key = name.toLowerCase();
           const first = professorSpelling.get(key);
@@ -427,10 +572,63 @@ export function validateCourseFiles(
         courses.push(course);
       }
     });
+
+    if (data.oldCourses !== undefined) {
+      if (!Array.isArray(data.oldCourses)) {
+        errors.push(`${label}: oldCourses must be an array`);
+      } else {
+        // The old calendar is for students who started before the new curriculum, which
+        // firstCohort dates: without one the file has no old calendar to show these on.
+        if (data.oldCourses.length > 0 && withFirstCohort.size === 0) {
+          errors.push(`${label}: oldCourses needs a course with firstCohort in the same file`);
+        }
+        data.oldCourses.forEach((raw: unknown, i: number) => {
+          const where = `${label}, old course #${i + 1}`;
+          const old = validateOldCourse(raw, where, programme, errors);
+          if (!old) return;
+          const here = `${where} (${old.code})`;
+          const first = oldCodeSeen.get(old.code);
+          if (first !== undefined) {
+            errors.push(
+              `${here}: code already used by ${first}; an old course code may appear only once`,
+            );
+            return;
+          }
+          oldCodeSeen.set(old.code, here);
+          if (old.now !== undefined && !withFirstCohort.has(old.now)) {
+            errors.push(
+              `${here}: now must be the code of a course in ${label} that has firstCohort`,
+            );
+            return;
+          }
+          oldCourseWhere.push({ course: old, where: here });
+        });
+      }
+    }
+  }
+
+  // An old course must not share its code with a course: the old calendar would not know which is meant.
+  for (const { course, where } of oldCourseWhere) {
+    const taken = firstSeen.get(course.code);
+    if (taken !== undefined) {
+      errors.push(`${where}: code is also the code of a course (${taken}); an old course needs a code of its own`);
+    } else {
+      oldCourses.push(course);
+    }
+  }
+
+  // Nor may an old code be another course's code (it may be the course's own, when only the
+  // year or quarters changed): the old calendar would draw that course twice.
+  for (const { code, own, where } of previousWhere) {
+    const taken = firstSeen.get(code);
+    if (taken !== undefined && code !== own) {
+      errors.push(`${where}: previously.code ${code} is also the code of a course (${taken}); an old course needs a code of its own`);
+    }
   }
 
   return {
     courses: courses.filter((c) => !duplicated.has(c.code)),
+    oldCourses,
     errors,
   };
 }
@@ -466,5 +664,5 @@ export function loadCourseFiles(dir?: string): ValidationResult {
   }
 
   const result = validateCourseFiles(files);
-  return { courses: result.courses, errors: [...errors, ...result.errors] };
+  return { courses: result.courses, oldCourses: result.oldCourses, errors: [...errors, ...result.errors] };
 }

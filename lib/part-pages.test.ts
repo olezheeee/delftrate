@@ -24,13 +24,20 @@ describe("partSlug", () => {
 
 describe("partsHaveOwnPages", () => {
   it("is true for several parts in one quarter", () => {
-    expect(partsHaveOwnPages([{ quarter: 1 }, { quarter: 1 }, { quarter: 1 }])).toBe(true);
+    expect(partsHaveOwnPages("AE1110-I", [{ quarter: 1 }, { quarter: 1 }, { quarter: 1 }])).toBe(true);
   });
-  it("is false for parts in different quarters, for one part and for none", () => {
-    expect(partsHaveOwnPages([{ quarter: 1 }, { quarter: 2 }])).toBe(false);
-    expect(partsHaveOwnPages([{ quarter: 3 }, { quarter: 4 }])).toBe(false);
-    expect(partsHaveOwnPages([{ quarter: 1 }])).toBe(false);
-    expect(partsHaveOwnPages([])).toBe(false);
+  it("is true for the parts of Calculus I although they are in different quarters", () => {
+    expect(partsHaveOwnPages("WI1421LR", [{ quarter: 1 }, { quarter: 2 }])).toBe(true);
+  });
+  it("is false for other courses with parts in different quarters", () => {
+    expect(partsHaveOwnPages("AE1111-II", [{ quarter: 1 }, { quarter: 2 }])).toBe(false);
+    expect(partsHaveOwnPages("AE1241", [{ quarter: 3 }, { quarter: 4 }])).toBe(false);
+  });
+  it("is false for one part and for none, even for a listed course", () => {
+    expect(partsHaveOwnPages("AE1110-I", [{ quarter: 1 }])).toBe(false);
+    expect(partsHaveOwnPages("AE1110-I", [])).toBe(false);
+    expect(partsHaveOwnPages("WI1421LR", [{ quarter: 1 }])).toBe(false);
+    expect(partsHaveOwnPages("WI1421LR", [])).toBe(false);
   });
 });
 
@@ -86,12 +93,22 @@ describe("partBackLink", () => {
       label: "AE1110-I · Flight mechanics",
     });
   });
-  it("leads back to the course for parts in different quarters, an unknown slug or no parts", () => {
+  it("leads a booklet of Calculus 1A back to its own page, although the parts are in different quarters", () => {
     const calculus = [
+      { name: "Calculus 1A", quarter: 1 },
+      { name: "Calculus 1B", quarter: 2 },
+    ];
+    expect(partBackLink("WI1421LR", calculus, "calculus-1a")).toEqual({
+      href: "/courses/WI1421LR/part/calculus-1a",
+      label: "WI1421LR · Calculus 1A",
+    });
+  });
+  it("leads back to the course for parts in different quarters of another course, an unknown slug or no parts", () => {
+    const physics = [
       { name: "Part A", quarter: 1 },
       { name: "Part B", quarter: 2 },
     ];
-    expect(partBackLink("WI1421LR", calculus, "part-a")).toBeUndefined();
+    expect(partBackLink("AE1111-II", physics, "part-a")).toBeUndefined();
     expect(partBackLink("AE1110-I", intro, "nope")).toBeUndefined();
     expect(partBackLink("AE1110-I", [], "general")).toBeUndefined();
   });

@@ -49,8 +49,8 @@
       "quarters": [1, 2],
       "professors": ["D M J Peeters", "E J van den Bos"],
       "parts": [
-        { "name": "Common conventions", "quarter": 1, "professors": ["D M J Peeters", "E J van den Bos"] },
-        { "name": "3D", "quarter": 2, "professors": ["D M J Peeters", "E J van den Bos"] }
+        { "name": "Engineering drawing common conventions", "quarter": 1, "professors": ["D M J Peeters", "E J van den Bos"] },
+        { "name": "Engineering drawing 3D", "quarter": 2, "professors": ["D M J Peeters", "E J van den Bos"] }
       ]
     },
     {
@@ -79,8 +79,8 @@
         "C O Smet"
       ],
       "parts": [
-        { "name": "Part A", "quarter": 1, "professors": ["M B van Hoven", "V Vaniushkina", "Balagué Guardia", "T Akkaya", "V Lenz", "S Jain", "H Yoldas", "M V Gnann", "A Geyer", "C O Smet"] },
-        { "name": "Part B", "quarter": 2, "professors": ["M B van Hoven", "V Vaniushkina", "Balagué Guardia", "T Akkaya", "V Lenz", "S Jain", "H Yoldas", "M V Gnann", "A Geyer", "C O Smet"] }
+        { "name": "Calculus 1A", "quarter": 1, "professors": ["M B van Hoven", "V Vaniushkina", "Balagué Guardia", "T Akkaya", "V Lenz", "S Jain", "H Yoldas", "M V Gnann", "A Geyer", "C O Smet"] },
+        { "name": "Calculus 1B", "quarter": 2, "professors": ["M B van Hoven", "V Vaniushkina", "Balagué Guardia", "T Akkaya", "V Lenz", "S Jain", "H Yoldas", "M V Gnann", "A Geyer", "C O Smet"] }
       ]
     },
     {

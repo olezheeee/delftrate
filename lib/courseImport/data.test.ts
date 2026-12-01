@@ -4,7 +4,7 @@ import { isPartSlug } from "@/lib/resources";
 import { loadCourseFiles } from "./schema";
 import { importSql } from "./sql";
 
-const { courses, errors } = loadCourseFiles();
+const { courses, oldCourses, errors } = loadCourseFiles();
 const find = (code: string) => {
   const course = courses.find((c) => c.code === code);
   if (!course) throw new Error(`${code} is missing`);
@@ -15,20 +15,40 @@ describe("the real course files", () => {
   it("have no errors", () => {
     expect(errors).toEqual([]);
   });
+  it("give CSE300 the old project quarter 4, and CSE12C and CSE13B their predecessors", () => {
+    expect(find("CSE300").previously).toEqual({ code: "CSE3000", year: 3, quarters: [4] });
+    expect(find("CSE12C").previously).toEqual({
+      code: "CSE1505",
+      year: 1,
+      quarters: [3],
+      name: "Information and Data Management",
+    });
+    expect(find("CSE13B").previously).toEqual({
+      code: "CSE1110",
+      year: 1,
+      quarters: [4],
+      name: "Software Quality and Testing",
+    });
+  });
+  it("list 10 old courses, only CSE2115 merged into a new course", () => {
+    expect(oldCourses).toHaveLength(10);
+    expect(oldCourses.filter((c) => c.now).map((c) => [c.code, c.now])).toEqual([["CSE2115", "CSE13B"]]);
+    expect(oldCourses.filter((c) => c.elective).map((c) => c.code)).toEqual(["CSE3500", "CSE3210"]);
+  });
   it("give Calculus I two parts that list all 10 lecturers", () => {
     const course = find("WI1421LR");
     expect(course.professors).toHaveLength(10);
     expect(course.parts.map((p) => [p.name, p.quarter])).toEqual([
-      ["Part A", 1],
-      ["Part B", 2],
+      ["Calculus 1A", 1],
+      ["Calculus 1B", 2],
     ]);
     for (const part of course.parts) expect(part.professors).toEqual(course.professors);
   });
-  it("split Engineering Drawing into Common conventions in quarter 1 and 3D in quarter 2, each with both lecturers", () => {
+  it("split Engineering Drawing into Engineering drawing common conventions in quarter 1 and Engineering drawing 3D in quarter 2, each with both lecturers", () => {
     const course = find("AE1111-II");
     expect(course.parts.map((p) => [p.name, p.quarter])).toEqual([
-      ["Common conventions", 1],
-      ["3D", 2],
+      ["Engineering drawing common conventions", 1],
+      ["Engineering drawing 3D", 2],
     ]);
     for (const part of course.parts) expect(part.professors).toEqual(course.professors);
     expect(course.taughtInParallel).toBeFalsy();
@@ -75,6 +95,6 @@ describe("the real course files", () => {
   it("reach the import SQL", () => {
     const sql = importSql(courses);
     expect(sql).toContain("WI1421LR");
-    expect(sql).toContain("Part A");
+    expect(sql).toContain("Calculus 1A");
   });
 });
