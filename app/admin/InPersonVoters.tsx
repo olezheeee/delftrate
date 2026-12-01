@@ -13,6 +13,9 @@ export function InPersonVoters({ initial, registered }: { initial: number; regis
   const id = useId();
   const [stored, setStored] = useState(initial);
   const [count, setCount] = useState(initial);
+  // What the number field shows while it is being typed in: it may be empty, and it is not
+  // rewritten on every key. Null: the field shows the count.
+  const [typed, setTyped] = useState<string | null>(null);
   // The page is refreshed after a save, also one made by another admin: the number from the
   // server then replaces what this slider remembered, unless the admin is moving it.
   const [seen, setSeen] = useState(initial);
@@ -58,7 +61,10 @@ export function InPersonVoters({ initial, registered }: { initial: number; regis
           step={1}
           value={count}
           disabled={pending}
-          onChange={(e) => setCount(clampInPerson(Number(e.target.value)))}
+          onChange={(e) => {
+            setTyped(null);
+            setCount(clampInPerson(Number(e.target.value)));
+          }}
         />
         <input
           className={styles.number}
@@ -67,16 +73,22 @@ export function InPersonVoters({ initial, registered }: { initial: number; regis
           min={0}
           max={MAX_IN_PERSON}
           step={1}
-          value={count}
+          value={typed ?? count}
           disabled={pending}
           aria-label="Students who voted in person, as a number"
-          onChange={(e) => setCount(clampInPerson(Number(e.target.value)))}
+          onChange={(e) => {
+            setTyped(e.target.value);
+            setCount(clampInPerson(Number(e.target.value)));
+          }}
+          onBlur={() => setTyped(null)}
         />
       </div>
       <p className={styles.sum}>
         {fmt.format(registered)} registered + {fmt.format(count)} in person ={" "}
         <strong>{fmt.format(registered + count)}</strong> students on the home page
-        {changed ? <span className={styles.unsaved}> · not saved yet</span> : null}
+        {changed ? (
+          <span className={styles.unsaved}> · not saved yet (stored now: {fmt.format(stored)})</span>
+        ) : null}
       </p>
       <button type="button" className={styles.save} disabled={!changed || pending} onClick={save}>
         {pending ? "Saving…" : "Save"}
