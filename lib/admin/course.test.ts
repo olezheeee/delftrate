@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ProfessorStatsRow, SubjectStatsRow } from "@/lib/score";
-import { formatAverage, professorCriteria, subjectCriteria, visibilityLabel } from "./course";
+import { formatAverage, professorCriteria, subjectCriteria, toAdminParts, visibilityLabel, type PartStatsRow } from "./course";
 
 const subject: SubjectStatsRow = {
   course_id: "c",
@@ -80,5 +80,34 @@ describe("visibilityLabel", () => {
   });
   it("handles no row", () => {
     expect(visibilityLabel(null, 5).text).toBe("Not visible to students yet — 0 of 5 votes");
+  });
+});
+
+describe("toAdminParts", () => {
+  const stats: PartStatsRow = {
+    part_id: "b",
+    difficulty: 4,
+    exam_level: 4.5,
+    interest: 8,
+    difficulty_votes: 5,
+    exam_level_votes: 6,
+    interest_votes: 7,
+    votes: 5,
+    enough_votes: true,
+  };
+  it("keeps the order of the parts and gives each its own averages", () => {
+    const parts = toAdminParts([{ id: "a", name: "General" }, { id: "b", name: "Aerodynamics" }], [stats]);
+    expect(parts).toEqual([
+      { id: "a", name: "General", stats: null },
+      { id: "b", name: "Aerodynamics", stats },
+    ]);
+    expect(subjectCriteria(parts[1].stats).map((r) => [r.label, r.average, r.votes])).toEqual([
+      ["Difficulty", 4, 5],
+      ["Exam level", 4.5, 6],
+      ["Interest", 8, 7],
+    ]);
+  });
+  it("is empty for a course without parts", () => {
+    expect(toAdminParts([], [])).toEqual([]);
   });
 });

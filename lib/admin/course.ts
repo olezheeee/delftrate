@@ -15,9 +15,25 @@ export type AdminCourse = {
     hidden: boolean;
     stats: ProfessorStatsRow | null;
   }>;
+  /** The parts of the course in page order, each with its own subject averages. Empty: no parts. */
+  parts: Array<{ id: string; name: string; stats: PartStatsRow | null }>;
+  /** The manual votes of the course, its professors and its parts (those carry part_id). */
   manualVotes: ManualVoteRow[];
   /** The votes needed before students see an average: the database's min_votes(). */
   minVotes: number;
+};
+
+/** One row of course_part_stats(): the averages of a part, with the count per criterion. */
+export type PartStatsRow = {
+  part_id: string;
+  difficulty: number | null;
+  exam_level: number | null;
+  interest: number | null;
+  difficulty_votes: number;
+  exam_level_votes: number;
+  interest_votes: number;
+  votes: number;
+  enough_votes: boolean;
 };
 
 export type CriterionRow = {
@@ -33,7 +49,7 @@ export function formatAverage(n: number | null): string {
 }
 
 /** The three criteria of the subject block. A missing row counts as zero votes. */
-export function subjectCriteria(row: SubjectStatsRow | null): CriterionRow[] {
+export function subjectCriteria(row: SubjectStatsRow | PartStatsRow | null): CriterionRow[] {
   return [
     { key: "difficulty", label: "Difficulty", average: row?.difficulty ?? null, votes: row?.difficulty_votes ?? 0 },
     { key: "exam_level", label: "Exam level", average: row?.exam_level ?? null, votes: row?.exam_level_votes ?? 0 },
@@ -77,6 +93,15 @@ export function visibilityLabel(
   };
 }
 
+/** The parts in page order, each with its row of course_part_stats() (null when it has none). */
+export function toAdminParts(
+  parts: ReadonlyArray<{ id: string; name: string }>,
+  stats: readonly PartStatsRow[],
+): AdminCourse["parts"] {
+  const byId = new Map(stats.map((row) => [row.part_id, row]));
+  return parts.map((p) => ({ id: p.id, name: p.name, stats: byId.get(p.id) ?? null }));
+}
+
 // Null when no course has this code.
 export async function getAdminCourse(code: string): Promise<AdminCourse | null> {
   const supabase = await createClient();
@@ -88,12 +113,15 @@ export async function getAdminCourse(code: string): Promise<AdminCourse | null> 
   if (error) throw new Error(`The course could not be read: ${error.message}`);
   if (!course) return null;
 
-  const [links, subject, professorStats, manual, minVotes] = await Promise.all([
+  const [links, subject, professorStats, manual, minVotes, parts, partStats, partManual] = await Promise.all([
     supabase.from("course_professors").select("professors (id, name, hidden)").eq("course_id", course.id),
     supabase.rpc("course_subject_stats", { p_course_id: course.id }),
     supabase.rpc("course_professor_stats", { p_course_id: course.id }),
     supabase.from("manual_votes").select("professor_id, criterion, value, count").eq("course_id", course.id),
     supabase.rpc("min_votes"),
+    supabase.from("course_parts").select("id, name, position").eq("course_id", course.id).order("position"),
+    supabase.rpc("course_part_stats", { p_course_id: course.id }),
+    supabase.from("part_manual_votes").select("part_id, criterion, value, count").eq("course_id", course.id),
   ]);
   if (links.error) throw new Error(`The professors could not be read: ${links.error.message}`);
   if (subject.error) throw new Error(`The subject averages could not be read: ${subject.error.message}`);
@@ -102,6 +130,9 @@ export async function getAdminCourse(code: string): Promise<AdminCourse | null> 
   }
   if (manual.error) throw new Error(`The manual votes could not be read: ${manual.error.message}`);
   if (minVotes.error) throw new Error(`The minimum votes could not be read: ${minVotes.error.message}`);
+  if (parts.error) throw new Error(`The parts could not be read: ${parts.error.message}`);
+  if (partStats.error) throw new Error(`The part averages could not be read: ${partStats.error.message}`);
+  if (partManual.error) throw new Error(`The manual votes of the parts could not be read: ${partManual.error.message}`);
 
   const statsById = new Map((professorStats.data as ProfessorStatsRow[]).map((row) => [row.professor_id, row]));
   const professors = links.data
@@ -119,7 +150,8 @@ export async function getAdminCourse(code: string): Promise<AdminCourse | null> 
     },
     subject: (subject.data[0] as SubjectStatsRow | undefined) ?? null,
     professors,
-    manualVotes: manual.data,
+    parts: toAdminParts(parts.data, partStats.data as PartStatsRow[]),
+    manualVotes: [...manual.data, ...partManual.data.map((row) => ({ ...row, professor_id: null }))],
     minVotes: minVotes.data,
   };
 }

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { getAdminActivity, getAdminCourses, getHiddenProfessors } from "@/lib/admin/activity";
+import { getAdminActivity, getAdminCourses, getHiddenProfessors, getInPersonVoters } from "@/lib/admin/activity";
 import { requireAdmin } from "@/lib/admin/access";
 import { PROGRAMMES, programmeName, YEARS } from "@/lib/auth/programmes";
 import { formatViewAs, getViewAs, mayViewAs } from "@/lib/auth/view-as";
 import { ViewAsSync } from "@/app/_components/ViewAsSync";
 import { ChangeLog } from "./ChangeLog";
 import { CourseSearch } from "./CourseSearch";
+import { InPersonVoters } from "./InPersonVoters";
 import { startViewAs, stopViewAs } from "./view-as-actions";
 import styles from "./admin.module.css";
 
@@ -41,10 +42,11 @@ async function AdminHome() {
   // Only the one account named in VIEW_AS_USER_ID gets the "View as" section.
   const canViewAs = await mayViewAs();
   const view = canViewAs ? await getViewAs() : null;
-  const [activity, courses, hidden] = await Promise.all([
+  const [activity, courses, hidden, inPerson] = await Promise.all([
     getAdminActivity(),
     getAdminCourses(),
     getHiddenProfessors(),
+    getInPersonVoters(),
   ]);
   const { rows, total } = activity;
   const programmes = rows.map((r) => ({ id: r.programme_id, name: r.programme_name }));
@@ -150,6 +152,17 @@ async function AdminHome() {
             </tbody>
           </table>
         </div>
+      </section>
+      <section className={styles.section} aria-labelledby="inperson-h">
+        <h2 id="inperson-h" className={styles.h2}>
+          In-person voters
+        </h2>
+        <p className={styles.note}>
+          Students who gave their ratings in person have no account. Set how many there are, and the
+          “students” total on the home page counts them next to the registered accounts. Their ratings
+          themselves are entered as manual votes on each course.
+        </p>
+        <InPersonVoters initial={inPerson} registered={total.registrations} />
       </section>
       <section className={styles.section} aria-labelledby="hidden-h">
         <h2 id="hidden-h" className={styles.h2}>

@@ -24,6 +24,8 @@ export const MAX_VALUE = 10;
 export type ManualVoteInput = {
   courseId: string;
   professorId: string | null;
+  /** A part of the course, for the subject criteria of that part only. Null: the course as a whole. */
+  partId: string | null;
   criterion: Criterion;
   value: number;
   /** The stored count the editor showed. The database refuses the write when it changed since. */
@@ -33,6 +35,8 @@ export type ManualVoteInput = {
 
 export type ManualVoteRow = {
   professor_id: string | null;
+  /** Set on the rows of part_manual_votes; missing or null on the rows of manual_votes. */
+  part_id?: string | null;
   criterion: string;
   value: number;
   count: number;
@@ -65,6 +69,12 @@ export function parseManualVoteInput(input: unknown): Parsed<ManualVoteInput> {
   } else if (hasProfessor) {
     return { ok: false, error: "This criterion has no professor." };
   }
+  // Only the subject criteria exist per part; a lecturer is rated per course.
+  const hasPart = input.partId !== undefined && input.partId !== null;
+  if (hasPart) {
+    if (criterion.professor) return { ok: false, error: "This criterion has no part." };
+    if (!isUuid(input.partId)) return { ok: false, error: "The part is not valid." };
+  }
   if (!isIntIn(input.value, 0, MAX_VALUE)) {
     return { ok: false, error: `The value must be a whole number from 0 to ${MAX_VALUE}.` };
   }
@@ -79,6 +89,7 @@ export function parseManualVoteInput(input: unknown): Parsed<ManualVoteInput> {
     data: {
       courseId: input.courseId,
       professorId: criterion.professor ? (input.professorId as string) : null,
+      partId: hasPart ? (input.partId as string) : null,
       criterion: criterion.key,
       value: input.value,
       expectedCount: input.expectedCount,
@@ -94,17 +105,17 @@ export function parseHiddenInput(input: unknown): Parsed<{ professorId: string; 
   return { ok: true, data: { professorId: input.professorId, hidden: input.hidden } };
 }
 
-/** Key of one editor: the professor (or "subject") and the criterion. */
-export function voteKey(professorId: string | null, criterion: string): string {
-  return `${professorId ?? "subject"}:${criterion}`;
+/** Key of one editor: the professor, the part or "subject" (the course as a whole), and the criterion. */
+export function voteKey(professorId: string | null, criterion: string, partId: string | null = null): string {
+  return `${professorId ?? (partId ? `part-${partId}` : "subject")}:${criterion}`;
 }
 
-/** Per (professor or null, criterion): a map from value to count. Zero counts are left out. */
+/** Per (professor, part or neither, criterion): a map from value to count. Zero counts are left out. */
 export function groupManualVotes(rows: ManualVoteRow[]): Map<string, Map<number, number>> {
   const grouped = new Map<string, Map<number, number>>();
   for (const row of rows) {
     if (row.count <= 0) continue;
-    const key = voteKey(row.professor_id, row.criterion);
+    const key = voteKey(row.professor_id, row.criterion, row.part_id ?? null);
     let counts = grouped.get(key);
     if (!counts) {
       counts = new Map();

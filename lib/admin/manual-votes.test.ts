@@ -9,7 +9,7 @@ describe("parseManualVoteInput", () => {
     const r = parseManualVoteInput({ courseId: C, criterion: "difficulty", value: 5, expectedCount: 12, count: 30 });
     expect(r).toEqual({
       ok: true,
-      data: { courseId: C, professorId: null, criterion: "difficulty", value: 5, expectedCount: 12, count: 30 },
+      data: { courseId: C, professorId: null, partId: null, criterion: "difficulty", value: 5, expectedCount: 12, count: 30 },
     });
   });
   it("accepts a professor criterion with professor, and the limits", () => {
@@ -22,6 +22,13 @@ describe("parseManualVoteInput", () => {
   });
   it("rejects a professor on subject criteria", () => {
     expect(parseManualVoteInput({ courseId: C, professorId: P, criterion: "interest", value: 5, expectedCount: 0, count: 1 }).ok).toBe(false);
+  });
+  it("accepts a part on subject criteria only", () => {
+    const r = parseManualVoteInput({ courseId: C, partId: P, criterion: "interest", value: 5, expectedCount: 0, count: 1 });
+    expect(r).toMatchObject({ ok: true, data: { partId: P, professorId: null } });
+    expect(parseManualVoteInput({ courseId: C, partId: null, criterion: "interest", value: 5, expectedCount: 0, count: 1 })).toMatchObject({ ok: true, data: { partId: null } });
+    expect(parseManualVoteInput({ courseId: C, partId: "x", criterion: "interest", value: 5, expectedCount: 0, count: 1 }).ok).toBe(false);
+    expect(parseManualVoteInput({ courseId: C, professorId: P, partId: P, criterion: "engagement", value: 5, expectedCount: 0, count: 1 }).ok).toBe(false);
   });
   it("rejects bad values, counts, criteria and ids", () => {
     const ok = { courseId: C, criterion: "difficulty", value: 5, expectedCount: 0, count: 1 };
@@ -59,6 +66,21 @@ describe("parseHiddenInput", () => {
     expect(parseHiddenInput({ professorId: P, hidden: "true" }).ok).toBe(false);
     expect(parseHiddenInput({ professorId: "1", hidden: true }).ok).toBe(false);
     expect(parseHiddenInput(undefined).ok).toBe(false);
+  });
+});
+
+describe("the votes of a part", () => {
+  it("have their own key and group apart from the course's own votes", () => {
+    expect(voteKey(null, "difficulty", P)).not.toBe(voteKey(null, "difficulty"));
+    expect(voteKey(null, "difficulty", null)).toBe(voteKey(null, "difficulty"));
+    const grouped = groupManualVotes([
+      { professor_id: null, criterion: "difficulty", value: 5, count: 3 },
+      { professor_id: null, part_id: P, criterion: "difficulty", value: 4, count: 2 },
+      { professor_id: null, part_id: C, criterion: "difficulty", value: 7, count: 1 },
+    ]);
+    expect(grouped.get(voteKey(null, "difficulty"))).toEqual(new Map([[5, 3]]));
+    expect(grouped.get(voteKey(null, "difficulty", P))).toEqual(new Map([[4, 2]]));
+    expect(grouped.get(voteKey(null, "difficulty", C))).toEqual(new Map([[7, 1]]));
   });
 });
 

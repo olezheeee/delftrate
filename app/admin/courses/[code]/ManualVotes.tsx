@@ -17,9 +17,11 @@ import styles from "./ManualVotes.module.css";
 type Props = {
   courseId: string;
   professorId: string | null;
+  /** A part of the course, for the subject criteria of that part. Left out: the course as a whole. */
+  partId?: string | null;
   criterion: string;
   label: string;
-  /** "Subject" or the professor's name, to name this editor in the unsaved-votes notice. */
+  /** "Subject", the part's name or the professor's name, to name this editor in the unsaved-votes notice. */
   owner: string;
   /** [value, count] pairs stored in the database. */
   initial: Array<[number, number]>;
@@ -27,7 +29,7 @@ type Props = {
 
 const VALUES = Array.from({ length: MAX_VALUE + 1 }, (_, i) => i);
 
-export function ManualVotes({ courseId, professorId, criterion, label, owner, initial }: Props) {
+export function ManualVotes({ courseId, professorId, partId = null, criterion, label, owner, initial }: Props) {
   const id = useId();
   const [stored, setStored] = useState<Map<number, number>>(() => new Map(initial));
   // One unsaved count per value. Switching to another value keeps all of them, and Save writes
@@ -52,7 +54,7 @@ export function ManualVotes({ courseId, professorId, criterion, label, owner, in
   const storedCount = stored.get(value) ?? 0;
   const count = drafts.get(value) ?? storedCount;
   const unsaved = changedDrafts(stored, drafts);
-  useReportUnsaved(voteKey(professorId, criterion), `${owner}: ${label}`, unsaved.length > 0);
+  useReportUnsaved(voteKey(professorId, criterion, partId), `${owner}: ${label}`, unsaved.length > 0);
 
   function setDraft(v: number, n: number) {
     setDrafts((prev) => {
@@ -78,6 +80,7 @@ export function ManualVotes({ courseId, professorId, criterion, label, owner, in
           const result = await setManualVotes({
             courseId,
             professorId,
+            partId,
             criterion,
             value: v,
             expectedCount: shown.get(v) ?? 0,
