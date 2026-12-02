@@ -39,7 +39,8 @@ export function InPersonVoters({ initial, registered }: { initial: number; regis
           return;
         }
         if (typeof result.current === "number") setStored(result.current);
-        setError(result.error);
+        // Another admin stored the very number this one wanted: nothing is left to save.
+        if (result.current !== saving) setError(result.error);
       } catch {
         setError("The number could not be saved. Reload the page and try again.");
       }
@@ -77,8 +78,13 @@ export function InPersonVoters({ initial, registered }: { initial: number; regis
           disabled={pending}
           aria-label="Students who voted in person, as a number"
           onChange={(e) => {
-            setTyped(e.target.value);
-            setCount(clampInPerson(Number(e.target.value)));
+            const text = e.target.value;
+            setTyped(text);
+            // An emptied field, or text that is not a number, keeps the count: it must not
+            // become 0 and be saved as that.
+            if (text.trim() !== "" && Number.isFinite(Number(text))) {
+              setCount(clampInPerson(Number(text)));
+            }
           }}
           onBlur={() => setTyped(null)}
         />
