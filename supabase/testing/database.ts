@@ -4,7 +4,7 @@
 // Supabase project. The prelude below recreates the parts of a Supabase project the
 // migrations rely on: the API roles, auth.users and auth.uid().
 import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { PGlite, type Transaction } from "@electric-sql/pglite";
 
 const SUPABASE_DIR = join(import.meta.dirname, "..");
@@ -29,6 +29,39 @@ const PRELUDE = `
     select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid;
   $$;
 
+  -- Stand-ins for what hosted Supabase provides in its storage schema (the real tables are
+  -- richer). Row level security on buckets and objects is already enabled there, so it is
+  -- enabled here.
+  create schema storage;
+  create table storage.buckets (
+    id text primary key,
+    name text not null,
+    public boolean default false,
+    file_size_limit bigint,
+    allowed_mime_types text[],
+    created_at timestamptz default now()
+  );
+  create table storage.objects (
+    id uuid primary key default gen_random_uuid(),
+    bucket_id text references storage.buckets (id),
+    name text not null,
+    owner uuid,
+    created_at timestamptz default now(),
+    unique (bucket_id, name)
+  );
+  alter table storage.buckets enable row level security;
+  alter table storage.objects enable row level security;
+  -- Like Supabase's: the path segments without the last one ('a/b/c.pdf' gives {a,b}).
+  create function storage.foldername(name text) returns text[] language sql immutable as $$
+    select (string_to_array(name, '/'))[1:greatest(cardinality(string_to_array(name, '/')) - 1, 0)];
+  $$;
+  -- Hosted Supabase grants everything on both tables to all three API roles, anon included,
+  -- and leaves the rest to row level security. The same here, so a test of what a signed-out
+  -- visitor may do tests the policies, not a missing grant. (The default privileges below
+  -- do not cover this schema.)
+  grant usage on schema storage to anon, authenticated, service_role;
+  grant all on storage.buckets, storage.objects to anon, authenticated, service_role;
+
   grant usage on schema auth, public to anon, authenticated, service_role;
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
   alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
@@ -43,10 +76,15 @@ export function migrationFiles(): string[] {
     .map((name) => join(dir, name));
 }
 
-export async function createTestDatabase(options: { seed?: boolean } = {}): Promise<PGlite> {
+// `before`: apply only the migrations whose file name sorts before this one (for tests that
+// compare the database before and after a migration).
+export async function createTestDatabase(
+  options: { seed?: boolean; before?: string } = {},
+): Promise<PGlite> {
   const db = new PGlite();
   await db.exec(PRELUDE);
   for (const file of migrationFiles()) {
+    if (options.before && basename(file) >= options.before) break;
     await db.exec(readFileSync(file, "utf8"));
   }
   if (options.seed) {

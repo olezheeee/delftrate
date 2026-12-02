@@ -202,7 +202,7 @@ Everything a migration adds starts closed. A new table needs its own `grant` and
 
 `supabase/config.jsonc` only describes a database running on your own computer. It is not our project's settings: sign-in, email and the rest are set in the Supabase dashboard (see "Sign-in and email settings" below). Never run `npx supabase config push`.
 
-We have two Supabase projects, **development** and **production**. Both get the schema from the same files, and a brand-new project reaches the full schema with the four steps below. The project folder is always linked to the **development** project; production is never linked, it is named in the command each time.
+We have two Supabase projects, **development** and **production**. Both get the schema from the same files, and a brand-new project reaches the full schema with the steps below. The project folder is always linked to the **development** project; production is never linked, it is named in the command each time.
 
 1. Sign in to Supabase once per computer. A browser opens.
 
@@ -223,6 +223,8 @@ We have two Supabase projects, **development** and **production**. Both get the 
    ```
 
 4. Check the result: in the Supabase dashboard, Table Editor shows the tables (`courses`, `professors`, `profiles` and the others), each marked as protected by row level security.
+
+5. Nudge, the sister app on the same project, calls its tables and functions through the API in schema `nudge` (migrations `20261202000001` to `20261202000003`). In the dashboard, under Project Settings > Data API, add `nudge` to the exposed schemas. Never add `nudge_private`.
 
 **Development project only: example data.** This loads a few fictional courses, professors and votes, so the pages have something to show before the real course import. Never run it on production.
 
@@ -296,7 +298,7 @@ The length of the code and of the password are also written in `lib/auth/validat
 
 ### Keys for the site
 
-The site reads six variables and one optional one. Locally they go into `.env.local` (copy `.env.example`); on the hosting they go into its environment settings.
+The site reads six variables and two optional ones. Locally they go into `.env.local` (copy `.env.example`); on the hosting they go into its environment settings.
 
 | Variable | Where it comes from |
 |---|---|
@@ -307,6 +309,7 @@ The site reads six variables and one optional one. Locally they go into `.env.lo
 | `TURNSTILE_SECRET_KEY` | The same Turnstile widget, the secret key. This is also the secret you enter under Attack Protection in Supabase. Locally, `.env.example` has Cloudflare's test secret. |
 | `CLIENT_IP_HEADER` | The header in which the hosting tells us the visitor's address: `x-real-ip` on Vercel. Empty locally. It must be a header the hosting sets itself to exactly one address, such as `x-real-ip`; never one the visitor can set, and never `x-forwarded-for` (a visitor can write the start of that list). A header holding a list, or anything that is not an IPv4 or IPv6 address, is ignored. Without it, Supabase sees one address for everyone. |
 | `VIEW_AS_USER_ID` | Optional. The id of the one account that may use "View as" in the admin panel, which shows the calendar and course pages as a student of another programme and year (display only: ratings are not saved while it is on). Find the id in the Supabase dashboard under Authentication > Users. It is an id, not a secret. Empty switches the feature off for everyone; the account must also be an admin. On Vercel, set it in the Production variables (a development account has a different id). |
+| `NUDGE_HANDOFF_RETURN_URL` | Optional. Where "Continue with DelftRate" sends a student back to in the sister app Nudge: Nudge's full `/auth/delftrate/callback` address, for example `http://127.0.0.1:3001/auth/delftrate/callback` locally. It is not a secret. Empty switches `/connect/nudge` off (it answers "Nudge is not set up"). On the live site it must start with `https://`, or the route refuses it. |
 
 `SUPABASE_SECRET_KEY` and `TURNSTILE_SECRET_KEY` go only into `.env.local` and the hosting's settings. Never put them in the repository, a pull request or a chat. Only `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is public.
 
