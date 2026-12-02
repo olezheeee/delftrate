@@ -385,7 +385,7 @@ Oleg decides between the free plans and the paid ones. These are the facts this 
 |---|---|---|
 | Supabase, price | Free plan, $0 | Pro, from $25 a month ([pricing](https://supabase.com/pricing)). The plan belongs to the organization, not to one project: every project in a Pro organization is on Pro ([billing](https://supabase.com/docs/guides/platform/billing-on-supabase)). Each project also pays for its compute, about $10 a month for the smallest size, and the plan includes $10 of compute credit ([compute](https://supabase.com/docs/guides/platform/manage-your-usage/compute)). So production and development together in one Pro organization come to about $35 a month; production alone in its own Pro organization to about $25 |
 | Supabase, pausing | A project with too little database activity over 7 days is paused; the owner gets an email about a week before. Visits to the site count as activity. A paused project is offline until someone presses **Resume project** in the dashboard ([project pausing](https://supabase.com/docs/guides/platform/project-pausing)). In a quiet holiday week, the site could go down | never paused for inactivity |
-| Supabase, backups | no automatic backups; Supabase recommends exporting the data yourself ([backups](https://supabase.com/docs/guides/platform/backups)) | daily backups, the last 7 days can be restored. Restoring to any moment (point-in-time recovery) is an add-on, $100 a month per 7 days kept ([pricing](https://supabase.com/pricing)) |
+| Supabase, backups | no automatic backups; Supabase recommends exporting the data yourself ([backups](https://supabase.com/docs/guides/platform/backups)). We do: see "Nightly dump of the production database" below | daily backups, the last 7 days can be restored. Restoring to any moment (point-in-time recovery) is an add-on, $100 a month per 7 days kept ([pricing](https://supabase.com/pricing)) |
 | Supabase, size | 500 MB database, 50,000 monthly active users, 5 GB egress; at most 2 active free projects, so development and production would use both ([pricing](https://supabase.com/pricing)) | 8 GB disk, 100,000 monthly active users, 250 GB egress included, more is paid per use ([pricing](https://supabase.com/pricing)) |
 | Vercel, price | Hobby, $0 | Pro, $20 a month per developer seat ([Hobby plan](https://vercel.com/docs/plans/hobby)) |
 | Vercel, who may use it | only "for your personal or non-commercial use" ([terms, section 4](https://vercel.com/legal/terms)). Whether DelftRate counts as non-commercial is Oleg's call | commercial use allowed |
@@ -394,6 +394,31 @@ Oleg decides between the free plans and the paid ones. These are the facts this 
 | Vercel, rollback | only to the deployment directly before ([Instant Rollback](https://vercel.com/docs/instant-rollback)) | to any earlier production deployment |
 
 Not verified: how long a paused free Supabase project can still be resumed (Supabase's own pages disagree), and whether hosted Supabase lets you download any backup on the free plan. Check both on Supabase's pages before relying on them.
+
+### Nightly dump of the production database
+
+Production is on the free plan, and the free plan makes no backups. So GitHub makes a copy of the production database every night, at about 03:17 UTC, and keeps each copy for 30 days.
+
+The copies live in a separate private repository, `olezheeee/delftrate-backups`, not in this one. This repository is public, and a copy holds every student's account. Even there, a copy is only kept encrypted: only Oleg's private key opens it, and GitHub never has that key.
+
+**What a copy has:** everything in the database. The accounts (email addresses and password hashes), profiles, courses, professors, every rating and vote, and the access rules and functions. It is made with Supabase's own backup commands.
+
+**What a copy does not have:**
+
+- files in Storage buckets (for example `student-files`); only the list of them
+- the dashboard settings: sign-in and email settings, SMTP, CAPTCHA protection, redirect URLs, API keys, the Management API setting
+- the three triggers on `auth.users`; the backups repository's README says how to make them again after a restore
+- Vercel's variables
+
+**One-time setup (Oleg).** The backups repository's README has every command and the full restore.
+
+1. Install age (`brew install age`) and make a key pair with `age-keygen`. Keep a second copy of the private key away from the Mac. If the key is lost, no copy can ever be opened.
+2. Set the public key as the repository variable `BACKUP_AGE_RECIPIENT` of `olezheeee/delftrate-backups`.
+3. Set the production **Session pooler** connection string, with the database password in it, as the secret `PROD_DB_URL` of the same repository. Not the direct string: GitHub's computers cannot reach it.
+4. Start a first run by hand (`gh workflow run nightly-dump.yml -R olezheeee/delftrate-backups`), then download that copy and open it once, to be sure the key works.
+5. In GitHub, Settings, Notifications, switch on emails for failed Actions runs.
+
+**How to tell that it ran.** The **Actions** tab of `olezheeee/delftrate-backups` lists every night's run; a green tick means the copy was made, checked and kept. The file `status/last-run.json` there shows the date of the last good run. When a run fails, GitHub emails Oleg. If the production database password is ever changed, set `PROD_DB_URL` again, or the next run fails.
 
 ### 1. The production Supabase project
 
@@ -603,7 +628,7 @@ The same domain sends the email through Resend. Do not remove or change DNS reco
 - After the deploy, open the site, log in and open a course page.
 - Rolling back a bad deploy: in Vercel, open the project overview, Production Deployment, and press **Instant Rollback**. It switches the domain back to the previous production deployment in seconds. On the free Hobby plan only the deployment directly before can be restored; Pro can pick any earlier production deployment. After a rollback Vercel stops putting new `main` deployments live by itself. When the fix is merged, press **Manage** on the production deployment tile and promote the new deployment, which turns automatic deploys back on. The fix itself goes the normal way: a `task/...` pull request into `develop`, then a release. Never commit to `main`.
 - A rollback does not undo migrations: the database keeps the new schema. If a migration was wrong, the fix is a new migration (never edit one that is merged), with the `fable-review` label. That is why migrations must keep the previous code working.
-- Restoring data depends on the plan (see "Plan and backups"). On Pro, Database, Backups lists the daily backups of the last 7 days to restore from. The free plan makes no backups: there is only what the team saved itself, for example with `npx supabase db dump --remote=<production-ref> --data-only -f <file>`. Ask Oleg before restoring: it replaces everything written since.
+- Restoring data depends on the plan (see "Plan and backups"). On Pro, Database, Backups lists the daily backups of the last 7 days to restore from. The free plan makes no backups of its own: there are the nightly copies of the last 30 days (see "Nightly dump of the production database"), restored into a new project as the backups repository's README says. Ask Oleg before restoring: it replaces everything written since.
 
 ### 6. Once a year, before 30 August 2027
 
