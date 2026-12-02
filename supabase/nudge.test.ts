@@ -243,13 +243,22 @@ describe("DelftRate", () => {
 
   // Built with every migration and with every migration except the Nudge ones, so it keeps
   // working when ordinary migrations come after the Nudge files.
-  it("is untouched by the Nudge migrations: no grant, default, policy, trigger or role changes", async () => {
+  it("is untouched by the Nudge migrations: no grant, default, policy, trigger or role changes beyond the planned ones", async () => {
     const isNudge = (f: string) => /_nudge_/.test(f);
     expect(migrationFiles().some((f) => isNudge(basename(f)))).toBe(true);
     const without = await createTestDatabase({ only: (f) => !isNudge(f) });
     try {
       const snapshot = async (d: PGlite) => (await d.query<{ line: string }>(OUTSIDE_NUDGE)).rows.map((r) => r.line);
-      expect(await snapshot(db)).toEqual(await snapshot(without));
+      // The one planned exception: 20261202000005 adds the read-only check that the account
+      // page asks before it removes a student's Nudge files (see account-deletion.test.ts for
+      // its rights). delete_own_account itself keeps its rights.
+      const planned = [
+        "function own_account_deletion_refusal() {postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
+        "function private.account_deletion_refusal(uuid) {postgres=X/postgres}",
+      ];
+      const withNudge = await snapshot(db);
+      expect(withNudge).toEqual(expect.arrayContaining(planned));
+      expect(withNudge.filter((line) => !planned.includes(line))).toEqual(await snapshot(without));
     } finally {
       await without.close();
     }

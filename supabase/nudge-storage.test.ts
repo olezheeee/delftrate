@@ -14,8 +14,12 @@ let db: PGlite;
 let a: string;
 let b: string;
 
-async function newUser(): Promise<string> {
+// A finished DelftRate account, with a profile (unless asked otherwise).
+async function newUser(profile = true): Promise<string> {
   const { rows } = await db.query<{ id: string }>("insert into auth.users default values returning id");
+  if (profile) {
+    await db.query("insert into public.profiles (id, programme_id, year) values ($1, 'AE', 1)", [rows[0].id]);
+  }
   return rows[0].id;
 }
 
@@ -147,6 +151,49 @@ describe("storage.objects", () => {
     expect(await rows(null, "update storage.objects set owner = $1 returning 1", [a])).toHaveLength(0);
     expect(await rows(null, "delete from storage.objects returning 1")).toHaveLength(0);
     expect(await count()).toBe(1);
+  });
+
+  it("refuses a file from a deleted account whose access token is still valid", async () => {
+    await put(a, `${a}/cv/x.pdf`);
+    await db.query("delete from auth.users where id = $1", [a]);
+    // The token still carries the id: the folder matches, but there is no profile any more.
+    await expect(put(a, `${a}/cv/y.pdf`)).rejects.toThrow(/row-level security/);
+    await db.query("insert into storage.objects (bucket_id, name) values ('student-files', $1)", [
+      `${a}/cv/z.pdf`,
+    ]);
+    expect(
+      await rows(a, "update storage.objects set name = $1 where name = $2 returning 1", [
+        `${a}/cv/w.pdf`,
+        `${a}/cv/z.pdf`,
+      ]),
+    ).toHaveLength(0);
+  });
+
+  it("refuses a file from an account without a profile (registration not finished)", async () => {
+    const unfinished = await newUser(false);
+    await expect(put(unfinished, `${unfinished}/cv/x.pdf`)).rejects.toThrow(/row-level security/);
+    expect(await count()).toBe(0);
+  });
+
+  it("still lets an account without a profile read and delete its own files", async () => {
+    const unfinished = await newUser(false);
+    await db.query("insert into storage.objects (bucket_id, name) values ('student-files', $1)", [
+      `${unfinished}/cv/x.pdf`,
+    ]);
+    expect(await rows(unfinished, "select 1 from storage.objects")).toHaveLength(1);
+    expect(await rows(unfinished, "delete from storage.objects returning 1")).toHaveLength(1);
+  });
+
+  it("asks for the profile through a helper only a signed-in student can run", async () => {
+    const can = (role: string) =>
+      owner<boolean>(
+        "select has_function_privilege($1, 'nudge_private.caller_has_profile()', 'execute')",
+        [role],
+      );
+    expect(await can("authenticated")).toBe(true);
+    expect(await can("anon")).toBe(false);
+    // The schema's table stays closed to the student.
+    await expect(rows(a, "select 1 from nudge_private.handoff_tokens")).rejects.toThrow(/permission denied/);
   });
 
   it("adds no policy that opens the buckets to a student", async () => {
