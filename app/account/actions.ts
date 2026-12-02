@@ -8,6 +8,7 @@ import { TOTALS_TAG } from "@/lib/site-totals";
 import { requireUser } from "@/lib/auth/session";
 import { validateProfile } from "@/lib/auth/validation";
 import { createClient } from "@/lib/supabase/server";
+import { removeStudentFiles } from "@/lib/supabase/student-files";
 import { RELOAD_FIELD } from "./reload-field";
 
 // Set when the account is gone and the browser must load "/" itself (see reload.tsx).
@@ -54,13 +55,27 @@ export async function completeProfile(_previous: FormState, formData: FormData):
 
 // Deletes the signed-in user's account and every rating they gave (the database does this in
 // delete_own_account()). The typed confirmation is checked here again, not only in the form.
+//
+// The student's files in Nudge's Storage bucket go first: the database cannot remove stored
+// files, and once the account is gone nothing points at them any more. When they cannot be
+// removed, the account is kept, so the student can try again and nothing is left behind.
+// (public.cancel_unfinished_registration needs no such step: it only runs in the same
+// request that first confirms the address, and an account cannot sign in, so cannot upload,
+// before its address is confirmed.)
 export async function deleteAccount(
   _previous: FormState,
   formData: FormData,
 ): Promise<AccountFormState> {
-  await requireUser();
+  const user = await requireUser();
   if (formData.get("confirmation") !== "delete") {
     return { error: "Type delete to confirm." };
+  }
+
+  try {
+    await removeStudentFiles(user.id);
+  } catch (error) {
+    console.error("deleteAccount: the student's files could not be removed", error);
+    return { error: "Your account could not be deleted. Please try again in a moment." };
   }
 
   const supabase = await createClient();
@@ -75,6 +90,12 @@ export async function deleteAccount(
       error: known ? error.message : "Your account could not be deleted. Please try again in a moment.",
     };
   }
+
+  // A file uploaded from another tab in the moment between the two steps above: removed too.
+  // The account is gone already, so a failure here is only logged.
+  await removeStudentFiles(user.id).catch((error) => {
+    console.error("deleteAccount: files added during the deletion could not be removed", error);
+  });
 
   // The calendar and the top bar read cached public numbers: expire them so they drop the votes.
   updateTag(SCORES_TAG);
