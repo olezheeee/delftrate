@@ -330,10 +330,13 @@ export async function login(_previous: FormState, formData: FormData): Promise<F
   const started = await startSession(data.session);
   if (started.error) return { error: GENERIC_PROBLEM, values };
   await forgetEmail();
-  (await cookies()).delete(PENDING_NEXT_COOKIE);
   // A page that was asked for wins, as it always did; a page that needs the profile sends an
-  // account without one to finish it anyway (requireProfile).
-  const next = safeNextPath(field(formData, "next"));
+  // account without one to finish it anyway (requireProfile). Without one in the form, the
+  // page remembered when the student went from the login page to register (the "Log in"
+  // links on /register and /verify carry no next). The cookie is forgotten either way.
+  const remembered = await takeNext();
+  const asked = safeNextPath(field(formData, "next"));
+  const next = asked === SIGNED_IN_HOME ? remembered : asked;
   redirect(next === SIGNED_IN_HOME ? await homeFor(started.supabase, data.user?.id) : next);
 }
 
