@@ -2,8 +2,7 @@
 // tried as a signed-out visitor and as two students.
 import type { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename } from "node:path";
 import { as, createTestDatabase, migrationFiles } from "./testing/database";
 
 vi.setConfig({ hookTimeout: 60_000, testTimeout: 60_000 });
@@ -155,6 +154,37 @@ describe("activity_log", () => {
       rows(a, "insert into nudge.activity_log (action, actor) values ('x', 'system')"),
     ).rejects.toThrow(/row-level security/);
   });
+
+  it("stamps a student's line with the time it was written, whatever time was sent", async () => {
+    for (const at of ["2000-01-01T00:00:00Z", "2999-01-01T00:00:00Z"]) {
+      const [row] = await rows(
+        a,
+        "insert into nudge.activity_log (action, at) values ('x', $1) returning at = now() as now",
+        [at],
+      );
+      expect(row.now).toBe(true);
+    }
+    expect(
+      await owner("select count(*)::int from nudge.activity_log where at < now() - interval '1 hour' or at > now() + interval '1 hour'"),
+    ).toBe(0);
+  });
+
+  it("cannot be switched off by a student", async () => {
+    await expect(rows(a, "alter table nudge.activity_log disable trigger activity_log_at_now")).rejects.toThrow(
+      /must be owner|permission denied/,
+    );
+    await expect(rows(a, "drop trigger activity_log_at_now on nudge.activity_log")).rejects.toThrow(
+      /must be owner|permission denied/,
+    );
+  });
+
+  it("lets the server write an earlier time", async () => {
+    await db.transaction(async (tx) => {
+      await tx.exec("set local role service_role");
+      await tx.query("insert into nudge.activity_log (user_id, action, actor, at) values ($1, 'import', 'system', '2000-01-01T00:00:00Z')", [a]);
+    });
+    expect(await owner("select extract(year from at)::int from nudge.activity_log")).toBe(2000);
+  });
 });
 
 describe("documents", () => {
@@ -207,24 +237,21 @@ const OUTSIDE_NUDGE = `
 describe("DelftRate", () => {
   it("keeps its tables closed to anon", async () => {
     await expect(rows(null, "select 1 from public.profiles")).rejects.toThrow(/permission denied/);
-    expect(await rows(null, "select id from public.programmes order by id")).toEqual([{ id: "AE" }, { id: "CSE" }]);
+    // The programme list is public; which programmes there are is not this test's business.
+    expect((await rows(null, "select id from public.programmes")).length).toBeGreaterThan(0);
   });
 
+  // Built with every migration and with every migration except the Nudge ones, so it keeps
+  // working when ordinary migrations come after the Nudge files.
   it("is untouched by the Nudge migrations: no grant, default, policy, trigger or role changes", async () => {
-    const files = migrationFiles().map((f) => basename(f));
-    const nudgeFiles = files.filter((f) => /_nudge_/.test(f));
-    const before = await createTestDatabase({ before: nudgeFiles[0] });
+    const isNudge = (f: string) => /_nudge_/.test(f);
+    expect(migrationFiles().some((f) => isNudge(basename(f)))).toBe(true);
+    const without = await createTestDatabase({ only: (f) => !isNudge(f) });
     try {
       const snapshot = async (d: PGlite) => (await d.query<{ line: string }>(OUTSIDE_NUDGE)).rows.map((r) => r.line);
-      const expected = await snapshot(before);
-      // The Nudge migrations are the last ones; apply them to the earlier state.
-      expect(files.slice(files.indexOf(nudgeFiles[0]))).toEqual(nudgeFiles);
-      for (const f of nudgeFiles) {
-        await before.exec(readFileSync(join(import.meta.dirname, "migrations", f), "utf8"));
-      }
-      expect(await snapshot(before)).toEqual(expected);
+      expect(await snapshot(db)).toEqual(await snapshot(without));
     } finally {
-      await before.close();
+      await without.close();
     }
   });
 });

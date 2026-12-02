@@ -2,7 +2,9 @@
 // keep every student inside their own folder.
 import type { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { as, createTestDatabase } from "./testing/database";
+import { readFileSync } from "node:fs";
+import { basename } from "node:path";
+import { as, createTestDatabase, migrationFiles } from "./testing/database";
 
 vi.setConfig({ hookTimeout: 60_000, testTimeout: 60_000 });
 
@@ -57,6 +59,28 @@ describe("the student-files bucket", () => {
         "application/msword",
       ].sort(),
     );
+  });
+});
+
+describe("a student-files bucket that existed before the Nudge migrations", () => {
+  it("is made private, with the size limit and the document types", async () => {
+    const first = "20261202000003_nudge_file_storage.sql";
+    const old = await createTestDatabase({ before: first });
+    try {
+      await old.query(
+        "insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('student-files', 'student-files', true, null, null)",
+      );
+      for (const file of migrationFiles().filter((f) => basename(f) >= first)) {
+        await old.exec(readFileSync(file, "utf8"));
+      }
+      const [bucket] = (await old.query<Row>("select * from storage.buckets where id = 'student-files'")).rows;
+      expect(bucket.public).toBe(false);
+      expect(Number(bucket.file_size_limit)).toBe(10485760);
+      expect(bucket.allowed_mime_types as string[]).toContain("application/pdf");
+      expect(bucket.allowed_mime_types as string[]).toHaveLength(7);
+    } finally {
+      await old.close();
+    }
   });
 });
 

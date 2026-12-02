@@ -170,6 +170,68 @@ describe("refusals", () => {
   });
 });
 
+describe("blocked accounts", () => {
+  const block = (id: string, until: string) =>
+    db.query(`update auth.users set banned_until = now() + interval '${until}' where id = $1`, [id]);
+
+  it("does not issue to a blocked account, with its own error code", async () => {
+    await block(a, "1 day");
+    await expect(issue(a)).rejects.toMatchObject({ code: "NUD03" });
+    expect(await owner("select count(*)::int from nudge_private.handoff_tokens")).toBe(0);
+  });
+
+  it("issues again once the block has run out", async () => {
+    await block(a, "-1 second");
+    await issue(a);
+    expect(await consume()).toBe(a);
+  });
+
+  it("returns null when the account was blocked after the token was issued", async () => {
+    await issue(a);
+    await block(a, "1 day");
+    expect(await consume()).toBeNull();
+    // The token stays unused: lifting the block in time lets it through.
+    await db.query("update auth.users set banned_until = null where id = $1", [a]);
+    expect(await consume()).toBe(a);
+  });
+});
+
+describe("error codes", () => {
+  it("are distinct for each refusal of the function itself", async () => {
+    await expect(issue(await newUser(false))).rejects.toMatchObject({ code: "NUD01" });
+    await expect(issue(await newUser(true, false))).rejects.toMatchObject({ code: "NUD02" });
+    await expect(issue(null)).rejects.toMatchObject({ code: "42501" });
+    await expect(issue(a, "abc")).rejects.toMatchObject({ code: "22023" });
+  });
+});
+
+describe("clean-up", () => {
+  it("removes every student's used and expired tokens on the next issue", async () => {
+    await issue(a, hex("1"), S1);
+    await issue(a, hex("2"), S1);
+    await issue(a, hex("3"), S1);
+    expect(await consume(hex("1"), S1)).toBe(a);
+    await db.query(
+      "update nudge_private.handoff_tokens set expires_at = now() - interval '1 second' where token_hash = $1",
+      [hex("2")],
+    );
+    await issue(b, hex("4"), S1);
+    expect(
+      (await db.query<{ token_hash: string }>("select token_hash from nudge_private.handoff_tokens order by 1")).rows.map(
+        (r) => r.token_hash,
+      ),
+    ).toEqual([hex("3"), hex("4")]);
+  });
+
+  it("has an index on expires_at", async () => {
+    expect(
+      await owner(
+        "select count(*)::int from pg_indexes where schemaname = 'nudge_private' and tablename = 'handoff_tokens' and indexdef like '%(expires_at)%'",
+      ),
+    ).toBe(1);
+  });
+});
+
 describe("the token table", () => {
   it("cannot be read or written through the API", async () => {
     await issue(a);

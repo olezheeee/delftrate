@@ -23,7 +23,9 @@ const PRELUDE = `
     -- A requested new address waits here until it is confirmed ('' when there is none).
     email_change text default '',
     encrypted_password text,
-    email_confirmed_at timestamptz
+    email_confirmed_at timestamptz,
+    -- A blocked account: blocked until this moment (null when not blocked).
+    banned_until timestamptz
   );
   create function auth.uid() returns uuid language sql stable as $$
     select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid;
@@ -77,14 +79,16 @@ export function migrationFiles(): string[] {
 }
 
 // `before`: apply only the migrations whose file name sorts before this one (for tests that
-// compare the database before and after a migration).
+// set something up before a migration runs). `only`: apply only the migrations whose file
+// name it accepts (for tests that compare the database with and without some migrations).
 export async function createTestDatabase(
-  options: { seed?: boolean; before?: string } = {},
+  options: { seed?: boolean; before?: string; only?: (fileName: string) => boolean } = {},
 ): Promise<PGlite> {
   const db = new PGlite();
   await db.exec(PRELUDE);
   for (const file of migrationFiles()) {
     if (options.before && basename(file) >= options.before) break;
+    if (options.only && !options.only(basename(file))) continue;
     await db.exec(readFileSync(file, "utf8"));
   }
   if (options.seed) {
