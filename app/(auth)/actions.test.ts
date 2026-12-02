@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CODE_LENGTH, MIN_PASSWORD_LENGTH } from "@/lib/auth/validation";
 import { SIGNED_IN_HOME } from "@/lib/auth/routes";
-import { PENDING_EMAIL_COOKIE } from "@/lib/auth/pending-email";
+import { PENDING_EMAIL_COOKIE, PENDING_NEXT_COOKIE } from "@/lib/auth/pending-email";
 
 // Fakes, created fresh before every test (see beforeEach). Loosely typed on purpose.
 type Fn = ReturnType<typeof vi.fn>;
@@ -776,6 +776,96 @@ describe("completeRegistration change email", () => {
     expect(state.authAuth.verifyOtp).not.toHaveBeenCalledWith(
       expect.objectContaining({ email: EMAIL }),
     );
+  });
+});
+
+describe("the page asked for at login, carried through registration", () => {
+  const NUDGE = `/connect/nudge?state=${"A".repeat(43)}`;
+  // A cookie jar that keeps what is set, like the browser between the two steps.
+  function realJar() {
+    const values = new Map<string, string>();
+    state.cookieJar = {
+      set: vi.fn((name: string, value: string) => values.set(name, value)),
+      get: vi.fn((name: string) => (values.has(name) ? { value: values.get(name) } : undefined)),
+      delete: vi.fn((name: string) => values.delete(name)),
+    };
+    return values;
+  }
+
+  it("goes from register to the end of registering and is used once", async () => {
+    const jar = realJar();
+    await expect(call(register, { ...registerFields, next: NUDGE })).rejects.toThrow("REDIRECT:/verify");
+    expect(jar.get(PENDING_NEXT_COOKIE)).toBe(NUDGE);
+
+    await expect(call(completeRegistration, completeFields)).rejects.toThrow("REDIRECT:" + NUDGE);
+    expect(jar.has(PENDING_NEXT_COOKIE)).toBe(false);
+  });
+
+  it("keeps it with the same cookie options as the pending address", async () => {
+    realJar();
+    state.requestHeaders = new Headers({ "x-test-ip": IP, "x-forwarded-proto": "https" });
+    await expect(call(register, { ...registerFields, next: NUDGE })).rejects.toThrow("REDIRECT:/verify");
+    expect(state.cookieJar.set).toHaveBeenCalledWith(
+      PENDING_NEXT_COOKIE,
+      NUDGE,
+      expect.objectContaining({ httpOnly: true, secure: true, sameSite: "lax" }),
+    );
+  });
+
+  it.each(["//evil.example", "https://evil.example/x", "/\\evil.example", "/login?next=/x", "", "javascript:alert(1)"])(
+    "never keeps a page safeNextPath refuses (%s), and lands home",
+    async (next) => {
+      const jar = realJar();
+      await expect(call(register, { ...registerFields, next })).rejects.toThrow("REDIRECT:/verify");
+      expect(jar.has(PENDING_NEXT_COOKIE)).toBe(false);
+      await expect(call(completeRegistration, completeFields)).rejects.toThrow("REDIRECT:" + SIGNED_IN_HOME);
+    },
+  );
+
+  it("checks an edited cookie again before using it", async () => {
+    const jar = realJar();
+    jar.set(PENDING_NEXT_COOKIE, "//evil.example");
+    await expect(call(completeRegistration, completeFields)).rejects.toThrow("REDIRECT:" + SIGNED_IN_HOME);
+  });
+
+  it("clears what an earlier registration left when none is asked for now", async () => {
+    const jar = realJar();
+    jar.set(PENDING_NEXT_COOKIE, "/courses/AE1110");
+    await expect(call(register, registerFields)).rejects.toThrow("REDIRECT:/verify");
+    expect(jar.has(PENDING_NEXT_COOKIE)).toBe(false);
+  });
+
+  it("is kept when the login finds an unconfirmed address and goes to /verify", async () => {
+    const jar = realJar();
+    state.authAuth.signInWithPassword.mockResolvedValue({
+      data: { session: null },
+      error: { code: "email_not_confirmed", status: 400 },
+    });
+    await expect(
+      call(login, { email: EMAIL, password: PASSWORD, [TURNSTILE_FIELD]: TOKEN, next: NUDGE }),
+    ).rejects.toThrow("REDIRECT:/verify");
+    expect(jar.get(PENDING_NEXT_COOKIE)).toBe(NUDGE);
+  });
+
+  it("is kept for the next try when the registration cannot be finished", async () => {
+    const jar = realJar();
+    jar.set(PENDING_NEXT_COOKIE, NUDGE);
+    state.cookieClient.insert.mockResolvedValue({ error: { code: "XX000" } });
+    await call(completeRegistration, completeFields);
+    expect(jar.get(PENDING_NEXT_COOKIE)).toBe(NUDGE);
+  });
+
+  it("is forgotten on logout and on a normal login", async () => {
+    const jar = realJar();
+    jar.set(PENDING_NEXT_COOKIE, NUDGE);
+    await logoutWithoutRedirect();
+    expect(jar.has(PENDING_NEXT_COOKIE)).toBe(false);
+
+    jar.set(PENDING_NEXT_COOKIE, NUDGE);
+    await expect(call(login, { email: EMAIL, password: PASSWORD, [TURNSTILE_FIELD]: TOKEN })).rejects.toThrow(
+      "REDIRECT:" + SIGNED_IN_HOME,
+    );
+    expect(jar.has(PENDING_NEXT_COOKIE)).toBe(false);
   });
 });
 

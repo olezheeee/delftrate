@@ -16,6 +16,7 @@ import { clientIp } from "@/lib/auth/client-ip";
 import { authErrorMessage, emailRateLimited } from "@/lib/auth/errors";
 import {
   PENDING_EMAIL_COOKIE,
+  PENDING_NEXT_COOKIE,
   isSecureRequest,
   pendingEmailCookieOptions,
   readPendingEmail,
@@ -73,6 +74,27 @@ async function forgetEmail(): Promise<void> {
   (await cookies()).delete(PENDING_EMAIL_COOKIE);
 }
 
+// The page a registering student asked for at the login page goes along with the address
+// (see PENDING_NEXT_COOKIE). Only a page safeNextPath accepts is kept; anything else, or none,
+// clears what an earlier registration may have left.
+async function rememberNext(next: string): Promise<void> {
+  const safe = safeNextPath(next);
+  const jar = await cookies();
+  if (safe === SIGNED_IN_HOME) {
+    jar.delete(PENDING_NEXT_COOKIE);
+    return;
+  }
+  jar.set(PENDING_NEXT_COOKIE, safe, pendingEmailCookieOptions(isSecureRequest(await headers())));
+}
+
+// The remembered page, checked again (a cookie can be edited by its owner), and forgotten.
+async function takeNext(): Promise<string> {
+  const jar = await cookies();
+  const next = safeNextPath(jar.get(PENDING_NEXT_COOKIE)?.value);
+  jar.delete(PENDING_NEXT_COOKIE);
+  return next;
+}
+
 // The password of the empty shell that step 1 makes (see register): random, and never
 // shown or stored anywhere. It is 72 characters, the most Supabase accepts, and ends in a
 // lowercase letter, an uppercase letter, a digit and a symbol, so it also passes any
@@ -108,6 +130,7 @@ export async function register(_previous: FormState, formData: FormData): Promis
   // then, and the next page says so. That is also why a send limit is not
   // shown above: Supabase says it only for an address without an account.
   await rememberEmail(result.data.email);
+  await rememberNext(field(formData, "next"));
   redirect("/verify");
 }
 
@@ -242,7 +265,9 @@ export async function completeRegistration(
   }
   if (problem === null) {
     await forgetEmail();
-    redirect(SIGNED_IN_HOME);
+    // The page asked for at the login page before registering, if any (only one that
+    // safeNextPath accepts), else the usual home.
+    redirect(await takeNext());
   }
 
   const cancelled = await supabase.rpc("cancel_unfinished_registration");
@@ -296,6 +321,7 @@ export async function login(_previous: FormState, formData: FormData): Promise<F
     // made outside the site. Everyone else gets the same "not correct" as for a wrong password.
     if (error.code === "email_not_confirmed") {
       await rememberEmail(result.data.email);
+      await rememberNext(field(formData, "next"));
       redirect("/verify");
     }
     return { error: authErrorMessage(error, "login"), values };
@@ -304,6 +330,7 @@ export async function login(_previous: FormState, formData: FormData): Promise<F
   const started = await startSession(data.session);
   if (started.error) return { error: GENERIC_PROBLEM, values };
   await forgetEmail();
+  (await cookies()).delete(PENDING_NEXT_COOKIE);
   // A page that was asked for wins, as it always did; a page that needs the profile sends an
   // account without one to finish it anyway (requireProfile).
   const next = safeNextPath(field(formData, "next"));
@@ -328,6 +355,7 @@ async function endSession(): Promise<void> {
   // "local" ends this browser's session only; the user stays signed in on other devices.
   await supabase.auth.signOut({ scope: "local" });
   await forgetEmail();
+  (await cookies()).delete(PENDING_NEXT_COOKIE);
 }
 
 // Without JavaScript the form posts here and the redirect is a full page load.

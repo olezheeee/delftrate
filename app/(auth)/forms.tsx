@@ -25,12 +25,16 @@ import { BotCheck, Turnstile } from "./Turnstile";
 
 const EMPTY: FormState = {};
 
+// The page that was asked for at the login page (?next=) travels on to the end of
+// registering; the server checks it (safeNextPath) before it is kept or used.
 export function RegisterForm() {
   const [state, action] = useActionState(register, EMPTY);
+  const next = useSearchParams().get("next") ?? "";
   return (
     <form action={action} className={styles.form}>
       <BotCheck>
         <Messages state={state} />
+        <input type="hidden" name="next" value={next} />
         <Field
           label="Email address"
           name="email"
@@ -185,6 +189,12 @@ export function CompleteRegistrationForm({ initialEmail = "" }: { initialEmail?:
       </BotCheck>
     </form>
   );
+}
+
+// "Create one" on the login page, keeping the page that was asked for (?next=).
+export function RegisterLink() {
+  const next = useSearchParams().get("next");
+  return <Link href={next ? `/register?${new URLSearchParams({ next })}` : "/register"}>Create one</Link>;
 }
 
 export function LoginForm() {
