@@ -14,6 +14,8 @@ const base: ChangeLogRow = {
   old_count: 30,
   new_count: 20,
   hidden: null,
+  part_id: null,
+  part_name: null,
 };
 
 describe("describeChange", () => {
@@ -71,5 +73,25 @@ describe("describeChange", () => {
     expect(describeChange({ ...vis, hidden: false, professor_name: null }).what).toBe(
       "Showed a removed professor again",
     );
+  });
+  it("adds the part for a subject criterion of a part", () => {
+    const d = describeChange({ ...base, part_id: "part-1", part_name: "Aerodynamics" });
+    expect(d.where).toBe("CS4000 · Aerodynamics");
+    expect(describeChange({ ...base, part_id: "part-1", part_name: null }).where).toBe("CS4000 · a removed part");
+  });
+  it("describes a change of the students who voted in person", () => {
+    const d = describeChange({
+      ...base,
+      kind: "in_person",
+      course_id: null,
+      course_code: null,
+      professor_id: null,
+      professor_name: null,
+      criterion: null,
+      value: null,
+      old_count: 0,
+      new_count: 40,
+    });
+    expect(d).toMatchObject({ what: "Students who voted in person: 0 → 40", where: null, who: "admin@tudelft.nl" });
   });
 });

@@ -54,27 +54,46 @@ export async function setManualVotes(input: unknown): Promise<VoteResult> {
   await requireAdmin();
   const parsed = parseManualVoteInput(input);
   if (!parsed.ok) return { ok: false, error: parsed.error };
-  const { courseId, professorId, criterion, value, expectedCount, count } = parsed.data;
+  const { courseId, professorId, partId, criterion, value, expectedCount, count } = parsed.data;
 
   const supabase = await createClient();
-  const { error } = await supabase.rpc("set_manual_votes", {
-    p_course_id: courseId,
-    p_criterion: criterion,
-    p_value: value,
-    p_expected_count: expectedCount,
-    p_count: count,
-    ...(professorId ? { p_professor_id: professorId } : {}),
-  });
+  // The votes of a part have their own table and function; the part names its course itself.
+  const { error } = partId
+    ? await supabase.rpc("set_part_manual_votes", {
+        p_part_id: partId,
+        p_criterion: criterion,
+        p_value: value,
+        p_expected_count: expectedCount,
+        p_count: count,
+      })
+    : await supabase.rpc("set_manual_votes", {
+        p_course_id: courseId,
+        p_criterion: criterion,
+        p_value: value,
+        p_expected_count: expectedCount,
+        p_count: count,
+        ...(professorId ? { p_professor_id: professorId } : {}),
+      });
   if (error?.code === CHANGED_ELSEWHERE) {
     // Nothing was written. The editor gets the stored count to show next to the admin's own
     // value, and the page is refreshed so the other values show what is stored too.
-    let read = supabase
-      .from("manual_votes")
-      .select("count")
-      .eq("course_id", courseId)
-      .eq("criterion", criterion)
-      .eq("value", value);
-    read = professorId ? read.eq("professor_id", professorId) : read.is("professor_id", null);
+    let read;
+    if (partId) {
+      read = supabase
+        .from("part_manual_votes")
+        .select("count")
+        .eq("part_id", partId)
+        .eq("criterion", criterion)
+        .eq("value", value);
+    } else {
+      read = supabase
+        .from("manual_votes")
+        .select("count")
+        .eq("course_id", courseId)
+        .eq("criterion", criterion)
+        .eq("value", value);
+      read = professorId ? read.eq("professor_id", professorId) : read.is("professor_id", null);
+    }
     const { data, error: readError } = await read.maybeSingle();
     if (readError) console.error("Admin panel: reading the votes failed:", readError.code, readError.message);
     revalidatePath("/admin/courses/[code]", "page");
@@ -89,9 +108,11 @@ export async function setManualVotes(input: unknown): Promise<VoteResult> {
     return failure(
       "votes",
       error,
-      professorId
-        ? "This course or this professor no longer exists, or the professor no longer teaches it. Reload the page."
-        : "This course no longer exists. Reload the page.",
+      partId
+        ? "This part no longer exists. Reload the page."
+        : professorId
+          ? "This course or this professor no longer exists, or the professor no longer teaches it. Reload the page."
+          : "This course no longer exists. Reload the page.",
     );
   }
 

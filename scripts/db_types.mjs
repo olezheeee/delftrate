@@ -44,6 +44,8 @@ const NULLABLE = {
     "old_count",
     "new_count",
     "hidden",
+    "part_id",
+    "part_name",
   ],
 };
 

@@ -108,3 +108,11 @@ export async function getAdminCourses(): Promise<AdminCourse[]> {
       .range(from, to),
   );
 }
+
+/** The number of students who voted in person (lib/admin/in-person.ts). Call it after requireAdmin(). */
+export async function getInPersonVoters(): Promise<number> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("in_person_voters").select("count").maybeSingle();
+  if (error) throw new Error(`The in-person voters could not be read: ${error.message}`);
+  return data?.count ?? 0;
+}

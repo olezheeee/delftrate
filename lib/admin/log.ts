@@ -4,7 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
 
 // One row of admin_change_log(). Columns that do not apply to a kind are null, and the e-mail,
-// course code and professor name are null when that account, course or professor is gone.
+// course code, professor name and part name are null when that account, course, professor or
+// part is gone.
 export type ChangeLogRow = Database["public"]["Functions"]["admin_change_log"]["Returns"][number];
 
 export type ChangeDescription = { when: string; who: string; what: string; where: string | null };
@@ -40,12 +41,17 @@ export function describeChange(row: ChangeLogRow): ChangeDescription {
     const name = row.professor_name ?? "a removed professor";
     return { when, who, what: row.hidden ? `Hid ${name}` : `Showed ${name} again`, where: null };
   }
+  if (row.kind === "in_person") {
+    const what = `Students who voted in person: ${row.old_count ?? "?"} → ${row.new_count ?? "?"}`;
+    return { when, who, what, where: null };
+  }
   const criterion = row.criterion ? (CRITERIA[row.criterion] ?? null) : null;
   const label = criterion?.label ?? row.criterion ?? "A rating";
   const counts = `${row.old_count ?? "?"} → ${row.new_count ?? "?"}`;
   const what = `${label}, value ${row.value ?? "?"}: ${counts} votes`;
   let where = row.course_code ?? "A removed course";
   if (criterion?.professor) where += ` · ${row.professor_name ?? "a removed professor"}`;
+  else if (row.part_id) where += ` · ${row.part_name ?? "a removed part"}`;
   return { when, who, what, where };
 }
 
