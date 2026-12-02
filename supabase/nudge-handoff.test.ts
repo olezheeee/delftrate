@@ -123,6 +123,11 @@ describe("refusals", () => {
     expect(await owner("select count(*)::int from nudge_private.handoff_tokens")).toBe(0);
   });
 
+  it("treats an account deleted elsewhere, with a still-valid token, as signed out", async () => {
+    await db.query("delete from auth.users where id = $1", [a]);
+    await expect(issue(a)).rejects.toMatchObject({ code: "28000" });
+  });
+
   it("does not issue to a signed-out visitor", async () => {
     await expect(issue(null)).rejects.toThrow(/permission denied/);
   });

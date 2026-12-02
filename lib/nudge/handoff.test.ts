@@ -111,8 +111,14 @@ describe("handoffRefusal", () => {
     expect(handoffRefusal("54000")).toBe("too-many");
     expect(handoffRefusal("28000")).toBe("signed-out");
   });
+  it("treats PostgREST's refusals of the access token as signed out", () => {
+    for (const code of ["PGRST301", "PGRST302", "PGRST303"]) {
+      expect(handoffRefusal(code)).toBe("signed-out");
+    }
+  });
   it("treats every other code, a permission error included, as ours", () => {
-    for (const code of ["42501", "22023", "PGRST301", "", undefined]) {
+    // PGRST300: the server has no JWT secret, a fault of the setup.
+    for (const code of ["42501", "22023", "PGRST300", "", undefined]) {
       expect(handoffRefusal(code)).toBe("server");
     }
   });

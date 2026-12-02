@@ -2,6 +2,12 @@
 // Nudge sends the browser here with a `state`; a signed-in student gets a one-time code
 // issued in the database (stored only as a hash) and is sent back to Nudge with the code.
 // Never log the code, the state or their hashes.
+import { cookies } from "next/headers";
+import {
+  PENDING_NEXT_COOKIE,
+  isSecureRequest,
+  pendingEmailCookieOptions,
+} from "@/lib/auth/pending-email";
 import { getCurrentUser } from "@/lib/auth/session";
 import { safeNextPath } from "@/lib/auth/routes";
 import {
@@ -77,9 +83,18 @@ export async function GET(request: Request) {
       case "signed-out":
         // Not back to the login page: it would send a signed-in browser straight back here.
         return text("Your session has ended. Log in on DelftRate again and try once more.", 401);
-      case "unfinished":
-        // Like requireProfile: the account page asks for the programme and year.
+      case "unfinished": {
+        // Like requireProfile: the account page asks for the programme and year. This
+        // address (with Nudge's state) waits in the pending-next cookie, so completeProfile
+        // comes back here once the profile is saved.
+        const next = safeNextPath(pathname + search);
+        (await cookies()).set(
+          PENDING_NEXT_COOKIE,
+          next,
+          pendingEmailCookieOptions(isSecureRequest(request.headers)),
+        );
         return redirectTo(`${origin}/account`);
+      }
       case "unconfirmed":
         return text("Confirm your email address on DelftRate first.", 403);
       case "blocked":

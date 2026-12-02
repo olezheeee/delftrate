@@ -224,7 +224,7 @@ We have two Supabase projects, **development** and **production**. Both get the 
 
 4. Check the result: in the Supabase dashboard, Table Editor shows the tables (`courses`, `professors`, `profiles` and the others), each marked as protected by row level security.
 
-5. Nudge, the sister app on the same project, calls its tables and functions through the API in schema `nudge` (migrations `20261202000001` to `20261202000003`). In the dashboard, under Project Settings > Data API, add `nudge` to the exposed schemas. Never add `nudge_private`.
+5. Nudge, the sister app on the same project, calls its tables and functions through the API in schema `nudge` (the migrations with `_nudge_` in their name, `20261202000001` to `20261202000005`). In the dashboard, under Project Settings > Data API, add `nudge` to the exposed schemas. Never add `nudge_private`. This is a dashboard setting of each project: `supabase/config.jsonc` has `nudge` for a database on your own computer only, and development and production each need it set by hand.
 
 **Development project only: example data.** This loads a few fictional courses, professors and votes, so the pages have something to show before the real course import. Never run it on production.
 
@@ -561,6 +561,7 @@ If step 3 logs in, stop: the migration is not working on production, and the sit
    | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | public | the site key of the production Turnstile widget, whose hostname list holds `<your-domain>` | Cloudflare's test site key from `.env.example` |
    | `TURNSTILE_SECRET_KEY` | **secret**, server only | the secret key of the same production widget | Cloudflare's test secret from `.env.example` |
    | `CLIENT_IP_HEADER` | not secret | `x-real-ip` | `x-real-ip` |
+   | `NUDGE_HANDOFF_RETURN_URL` (optional; needed once the site offers the Nudge hand-off) | not secret | Nudge's live `/auth/delftrate/callback` address, starting with `https://` | Nudge's development callback address, or empty to switch `/connect/nudge` off |
 
    Previews get Cloudflare's test keys because a Turnstile widget only loads on the hostnames listed for it, and preview addresses change with every branch; Cloudflare's test keys work on any address ([Turnstile testing](https://developers.cloudflare.com/turnstile/troubleshooting/testing/), [hostname management](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/), checked 30 November 2026). The bot check on previews then always passes, which is acceptable only because previews use development and are behind Vercel Authentication (step 4). Production must never get the test keys.
 
@@ -627,6 +628,10 @@ The same domain sends the email through Resend. Do not remove or change DNS reco
   ```
 
   The dry run must list exactly the new files of the release: the same files as the `git diff` line, no more and no fewer. Anything else, stop and ask Oleg. Then run it without `--dry-run`. Only then merge. The new code expects the new schema ("Importing the courses" says the same: migrations before the code that uses them). A migration must therefore also keep the old code working until the merge; ask Oleg if one cannot.
+- A release with the Nudge hand-off (`app/connect/nudge`) or Nudge's file storage needs three things on production before the merge, besides the code:
+  1. All the Nudge migrations, `20261202000001` to `20261202000005` (the files with `_nudge_` in their name). The dry run above shows the ones production does not have yet. The hand-off and the account deletion call functions from these files, so without them both fail.
+  2. `nudge` in the exposed schemas of the production project: Project Settings > Data API, as in "The database", step 5. `supabase/config.jsonc` does not reach a hosted project; without this setting "Continue with DelftRate" answers "Could not continue to Nudge".
+  3. `NUDGE_HANDOFF_RETURN_URL` in the Vercel Production environment, with Nudge's live `https://` callback address (see "Keys for the site"). Without it the route answers "Nudge is not set up". After adding it, redeploy.
 - If the release changes `data/courses`, run the production import after the migrations. The site can show the old course list for a few minutes.
 - After the deploy, open the site, log in and open a course page.
 - Rolling back a bad deploy: in Vercel, open the project overview, Production Deployment, and press **Instant Rollback**. It switches the domain back to the previous production deployment in seconds. On the free Hobby plan only the deployment directly before can be restored; Pro can pick any earlier production deployment. After a rollback Vercel stops putting new `main` deployments live by itself. When the fix is merged, press **Manage** on the production deployment tile and promote the new deployment, which turns automatic deploys back on. The fix itself goes the normal way: a `task/...` pull request into `develop`, then a release. Never commit to `main`.

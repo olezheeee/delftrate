@@ -50,8 +50,21 @@ export function isRouterRequest(headers: { has(name: string): boolean }): boolea
   return headers.has("rsc") || headers.has("next-router-prefetch");
 }
 
-// What a refusal of nudge.issue_handoff_token means for the student (see the migration
-// 20261202000004_nudge_review_fixes.sql for the codes). Anything else is our problem.
+// What a refusal of nudge.issue_handoff_token means for the student (see the migrations
+// 20261202000004_nudge_review_fixes.sql and 20261202000005_nudge_release_review_fixes.sql for
+// the codes). Anything else is our problem.
+//
+// Signed out:
+//   28000     the function found no user, or a user whose account no longer exists (a token
+//             outlives an account deleted on another device).
+//   PGRST301  PostgREST could not decode or verify the access token,
+//   PGRST302  it got no token where one is needed,
+//   PGRST303  the token's claims were refused (for example, it has expired).
+//             These three come from PostgREST before the function runs.
+// A bare 42501 (permission denied) is NOT treated as signed out: a signed-out caller never
+// reaches the function (the route checks the session first), and for a signed-in student it
+// means a grant is missing, such as usage on schema nudge, which is a fault on our side that
+// must be logged, not a reason to send the student to log in again.
 export type HandoffRefusal =
   | "signed-out"
   | "unconfirmed"
@@ -63,6 +76,9 @@ export type HandoffRefusal =
 export function handoffRefusal(code: string | undefined): HandoffRefusal {
   switch (code) {
     case "28000":
+    case "PGRST301":
+    case "PGRST302":
+    case "PGRST303":
       return "signed-out";
     case "NUD01":
       return "unconfirmed";

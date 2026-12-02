@@ -855,18 +855,44 @@ describe("the page asked for at login, carried through registration", () => {
     expect(jar.get(PENDING_NEXT_COOKIE)).toBe(NUDGE);
   });
 
-  it("is forgotten on logout and on a normal login", async () => {
+  it("is forgotten on logout", async () => {
     const jar = realJar();
     jar.set(PENDING_NEXT_COOKIE, NUDGE);
     await logoutWithoutRedirect();
     expect(jar.has(PENDING_NEXT_COOKIE)).toBe(false);
+  });
 
+  // The "Log in" links on /register and /verify carry no next.
+  it("is used, once, by a login whose form carries no next", async () => {
+    const jar = realJar();
     jar.set(PENDING_NEXT_COOKIE, NUDGE);
-    await expect(call(login, { email: EMAIL, password: PASSWORD, [TURNSTILE_FIELD]: TOKEN })).rejects.toThrow(
-      "REDIRECT:" + SIGNED_IN_HOME,
-    );
+    const plain = { email: EMAIL, password: PASSWORD, [TURNSTILE_FIELD]: TOKEN };
+    await expect(call(login, plain)).rejects.toThrow("REDIRECT:" + NUDGE);
+    expect(jar.has(PENDING_NEXT_COOKIE)).toBe(false);
+
+    await expect(call(login, plain)).rejects.toThrow("REDIRECT:" + SIGNED_IN_HOME);
+  });
+
+  it("gives way to the form's own next, and is forgotten", async () => {
+    const jar = realJar();
+    jar.set(PENDING_NEXT_COOKIE, NUDGE);
+    await expect(
+      call(login, { email: EMAIL, password: PASSWORD, [TURNSTILE_FIELD]: TOKEN, next: "/courses/AE1110" }),
+    ).rejects.toThrow("REDIRECT:/courses/AE1110");
     expect(jar.has(PENDING_NEXT_COOKIE)).toBe(false);
   });
+
+  it.each(["//evil.example", "https://evil.example/x", "/login?next=/x"])(
+    "is checked again at login (%s) and lands home",
+    async (value) => {
+      const jar = realJar();
+      jar.set(PENDING_NEXT_COOKIE, value);
+      await expect(
+        call(login, { email: EMAIL, password: PASSWORD, [TURNSTILE_FIELD]: TOKEN, next: "//evil.example" }),
+      ).rejects.toThrow("REDIRECT:" + SIGNED_IN_HOME);
+      expect(jar.has(PENDING_NEXT_COOKIE)).toBe(false);
+    },
+  );
 });
 
 describe("logout", () => {

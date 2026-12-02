@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
   rpc: vi.fn(),
+  setCookie: vi.fn(),
 }));
+
+vi.mock("next/headers", () => ({ cookies: async () => ({ set: mocks.setCookie }) }));
 
 vi.mock("@/lib/auth/session", () => ({ getCurrentUser: mocks.getCurrentUser }));
 vi.mock("@/lib/supabase/server", () => ({
@@ -92,11 +95,29 @@ describe("refusals of the database", () => {
     expect(response.headers.get("location")).toBe("https://delftrate.example/account");
   });
 
+  it("remembers this address, with the state, for after the profile is finished", async () => {
+    refused("NUD02");
+    await get({ "x-forwarded-proto": "https" });
+    expect(mocks.setCookie).toHaveBeenCalledWith(
+      "delftrate_pending_next",
+      `/connect/nudge?state=${STATE}`,
+      expect.objectContaining({ httpOnly: true, secure: true, path: "/" }),
+    );
+  });
+
+  it("remembers nothing for any other refusal", async () => {
+    refused("NUD01");
+    await get();
+    expect(mocks.setCookie).not.toHaveBeenCalled();
+  });
+
   it.each([
     ["NUD01", 403, /Confirm your email/],
     ["NUD03", 403, /cannot be used/],
     ["54000", 429, /Too many/],
     ["28000", 401, /session has ended/],
+    ["PGRST301", 401, /session has ended/],
+    ["PGRST303", 401, /session has ended/],
   ])("answers %s with %i", async (code, status, message) => {
     refused(code);
     const response = await get();
@@ -105,7 +126,7 @@ describe("refusals of the database", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
-  it.each(["42501", "PGRST301", undefined])(
+  it.each(["42501", "PGRST300", undefined])(
     "treats any other error (%s) as ours: logged, generic, 500",
     async (code) => {
       refused(code as string);
