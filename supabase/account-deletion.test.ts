@@ -196,3 +196,42 @@ describe("delete_own_account()", () => {
     expect(await count("auth.users", otherAdmin)).toBe(1);
   });
 });
+
+describe("own_account_deletion_refusal()", () => {
+  const refusal = (userId: string | null) =>
+    rows(userId, "select public.own_account_deletion_refusal() as r").then((r) => r[0].r);
+
+  it("is null for an account that delete_own_account would delete", async () => {
+    expect(await refusal(leaver)).toBeNull();
+    expect(await refusal(admin)).toBeNull();
+  });
+
+  it("gives the last admin the same message as delete_own_account, and changes nothing", async () => {
+    await db.query("update public.profiles set is_admin = false where id = $1", [otherAdmin]);
+    const message = await refusal(admin);
+    expect(message).toBe(
+      "You are the last admin, so your account cannot be deleted. Make another account an admin first.",
+    );
+    await expect(deleteAccount(admin)).rejects.toThrow(message as string);
+    expect(await count("auth.users", admin)).toBe(1);
+  });
+
+  it("gives the sign-in message when there is no user id", async () => {
+    expect(await one("select public.own_account_deletion_refusal()")).toBe("Sign in to delete your account.");
+  });
+
+  it("can be executed by authenticated only, and the shared rule not at all through the API", async () => {
+    const can = (role: string, fn: string) =>
+      one<boolean>("select has_function_privilege($1, $2, 'execute')", [role, fn]);
+    expect(await can("anon", "public.own_account_deletion_refusal()")).toBe(false);
+    expect(await can("authenticated", "public.own_account_deletion_refusal()")).toBe(true);
+    expect(await can("anon", "private.account_deletion_refusal(uuid)")).toBe(false);
+    expect(await can("authenticated", "private.account_deletion_refusal(uuid)")).toBe(false);
+  });
+
+  it("keeps the error codes of delete_own_account", async () => {
+    await db.query("update public.profiles set is_admin = false where id = $1", [otherAdmin]);
+    await expect(deleteAccount(admin)).rejects.toMatchObject({ code: "P0001" });
+    await expect(db.query("select public.delete_own_account()")).rejects.toMatchObject({ code: "42501" });
+  });
+});

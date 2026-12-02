@@ -202,7 +202,7 @@ Everything a migration adds starts closed. A new table needs its own `grant` and
 
 `supabase/config.jsonc` only describes a database running on your own computer. It is not our project's settings: sign-in, email and the rest are set in the Supabase dashboard (see "Sign-in and email settings" below). Never run `npx supabase config push`.
 
-We have two Supabase projects, **development** and **production**. Both get the schema from the same files, and a brand-new project reaches the full schema with the four steps below. The project folder is always linked to the **development** project; production is never linked, it is named in the command each time.
+We have two Supabase projects, **development** and **production**. Both get the schema from the same files, and a brand-new project reaches the full schema with the steps below. The project folder is always linked to the **development** project; production is never linked, it is named in the command each time.
 
 1. Sign in to Supabase once per computer. A browser opens.
 
@@ -223,6 +223,8 @@ We have two Supabase projects, **development** and **production**. Both get the 
    ```
 
 4. Check the result: in the Supabase dashboard, Table Editor shows the tables (`courses`, `professors`, `profiles` and the others), each marked as protected by row level security.
+
+5. Nudge, the sister app on the same project, calls its tables and functions through the API in schema `nudge` (the migrations with `_nudge_` in their name, `20261202000001` to `20261202000005`). In the dashboard, under Project Settings > Data API, add `nudge` to the exposed schemas. Never add `nudge_private`. This is a dashboard setting of each project: `supabase/config.jsonc` has `nudge` for a database on your own computer only, and development and production each need it set by hand.
 
 **Development project only: example data.** This loads a few fictional courses, professors and votes, so the pages have something to show before the real course import. Never run it on production.
 
@@ -296,7 +298,7 @@ The length of the code and of the password are also written in `lib/auth/validat
 
 ### Keys for the site
 
-The site reads six variables and one optional one. Locally they go into `.env.local` (copy `.env.example`); on the hosting they go into its environment settings.
+The site reads six variables and two optional ones. Locally they go into `.env.local` (copy `.env.example`); on the hosting they go into its environment settings.
 
 | Variable | Where it comes from |
 |---|---|
@@ -307,6 +309,7 @@ The site reads six variables and one optional one. Locally they go into `.env.lo
 | `TURNSTILE_SECRET_KEY` | The same Turnstile widget, the secret key. This is also the secret you enter under Attack Protection in Supabase. Locally, `.env.example` has Cloudflare's test secret. |
 | `CLIENT_IP_HEADER` | The header in which the hosting tells us the visitor's address: `x-real-ip` on Vercel. Empty locally. It must be a header the hosting sets itself to exactly one address, such as `x-real-ip`; never one the visitor can set, and never `x-forwarded-for` (a visitor can write the start of that list). A header holding a list, or anything that is not an IPv4 or IPv6 address, is ignored. Without it, Supabase sees one address for everyone. |
 | `VIEW_AS_USER_ID` | Optional. The id of the one account that may use "View as" in the admin panel, which shows the calendar and course pages as a student of another programme and year (display only: ratings are not saved while it is on). Find the id in the Supabase dashboard under Authentication > Users. It is an id, not a secret. Empty switches the feature off for everyone; the account must also be an admin. On Vercel, set it in the Production variables (a development account has a different id). |
+| `NUDGE_HANDOFF_RETURN_URL` | Optional. Where "Continue with DelftRate" sends a student back to in the sister app Nudge: Nudge's full `/auth/delftrate/callback` address, for example `http://127.0.0.1:3001/auth/delftrate/callback` locally. It is not a secret. Empty switches `/connect/nudge` off (it answers "Nudge is not set up"). On the live site it must start with `https://`, or the route refuses it. |
 
 `SUPABASE_SECRET_KEY` and `TURNSTILE_SECRET_KEY` go only into `.env.local` and the hosting's settings. Never put them in the repository, a pull request or a chat. Only `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is public.
 
@@ -385,7 +388,7 @@ Oleg decides between the free plans and the paid ones. These are the facts this 
 |---|---|---|
 | Supabase, price | Free plan, $0 | Pro, from $25 a month ([pricing](https://supabase.com/pricing)). The plan belongs to the organization, not to one project: every project in a Pro organization is on Pro ([billing](https://supabase.com/docs/guides/platform/billing-on-supabase)). Each project also pays for its compute, about $10 a month for the smallest size, and the plan includes $10 of compute credit ([compute](https://supabase.com/docs/guides/platform/manage-your-usage/compute)). So production and development together in one Pro organization come to about $35 a month; production alone in its own Pro organization to about $25 |
 | Supabase, pausing | A project with too little database activity over 7 days is paused; the owner gets an email about a week before. Visits to the site count as activity. A paused project is offline until someone presses **Resume project** in the dashboard ([project pausing](https://supabase.com/docs/guides/platform/project-pausing)). In a quiet holiday week, the site could go down | never paused for inactivity |
-| Supabase, backups | no automatic backups; Supabase recommends exporting the data yourself ([backups](https://supabase.com/docs/guides/platform/backups)) | daily backups, the last 7 days can be restored. Restoring to any moment (point-in-time recovery) is an add-on, $100 a month per 7 days kept ([pricing](https://supabase.com/pricing)) |
+| Supabase, backups | no automatic backups; Supabase recommends exporting the data yourself ([backups](https://supabase.com/docs/guides/platform/backups)). We do: see "Nightly dump of the production database" below | daily backups, the last 7 days can be restored. Restoring to any moment (point-in-time recovery) is an add-on, $100 a month per 7 days kept ([pricing](https://supabase.com/pricing)) |
 | Supabase, size | 500 MB database, 50,000 monthly active users, 5 GB egress; at most 2 active free projects, so development and production would use both ([pricing](https://supabase.com/pricing)) | 8 GB disk, 100,000 monthly active users, 250 GB egress included, more is paid per use ([pricing](https://supabase.com/pricing)) |
 | Vercel, price | Hobby, $0 | Pro, $20 a month per developer seat ([Hobby plan](https://vercel.com/docs/plans/hobby)) |
 | Vercel, who may use it | only "for your personal or non-commercial use" ([terms, section 4](https://vercel.com/legal/terms)). Whether DelftRate counts as non-commercial is Oleg's call | commercial use allowed |
@@ -394,6 +397,31 @@ Oleg decides between the free plans and the paid ones. These are the facts this 
 | Vercel, rollback | only to the deployment directly before ([Instant Rollback](https://vercel.com/docs/instant-rollback)) | to any earlier production deployment |
 
 Not verified: how long a paused free Supabase project can still be resumed (Supabase's own pages disagree), and whether hosted Supabase lets you download any backup on the free plan. Check both on Supabase's pages before relying on them.
+
+### Nightly dump of the production database
+
+Production is on the free plan, and the free plan makes no backups. So GitHub makes a copy of the production database every night, at about 03:17 UTC, and keeps each copy for 30 days.
+
+The copies live in a separate private repository, `olezheeee/delftrate-backups`, not in this one. This repository is public, and a copy holds every student's account. Even there, a copy is only kept encrypted: only Oleg's private key opens it, and GitHub never has that key.
+
+**What a copy has:** everything in the database. The accounts (email addresses and password hashes), profiles, courses, professors, every rating and vote, and the access rules and functions. It is made with Supabase's own backup commands.
+
+**What a copy does not have:**
+
+- files in Storage buckets (for example `student-files`); only the list of them
+- the dashboard settings: sign-in and email settings, SMTP, CAPTCHA protection, redirect URLs, API keys, the Management API setting
+- the three triggers on `auth.users`; the backups repository's README says how to make them again after a restore
+- Vercel's variables
+
+**One-time setup (Oleg).** The backups repository's README has every command and the full restore.
+
+1. Install age (`brew install age`) and make a key pair with `age-keygen`. Keep a second copy of the private key away from the Mac. If the key is lost, no copy can ever be opened.
+2. Set the public key as the repository variable `BACKUP_AGE_RECIPIENT` of `olezheeee/delftrate-backups`.
+3. Set the production **Session pooler** connection string, with the database password in it, as the secret `PROD_DB_URL` of the same repository. Not the direct string: GitHub's computers cannot reach it.
+4. Start a first run by hand (`gh workflow run nightly-dump.yml -R olezheeee/delftrate-backups`), then download that copy and open it once, to be sure the key works.
+5. In GitHub, Settings, Notifications, switch on emails for failed Actions runs.
+
+**How to tell that it ran.** The **Actions** tab of `olezheeee/delftrate-backups` lists every night's run; a green tick means the copy was made, checked and kept. The file `status/last-run.json` there shows the date of the last good run. When a run fails, GitHub emails Oleg. If the production database password is ever changed, set `PROD_DB_URL` again, or the next run fails.
 
 ### 1. The production Supabase project
 
@@ -533,6 +561,7 @@ If step 3 logs in, stop: the migration is not working on production, and the sit
    | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | public | the site key of the production Turnstile widget, whose hostname list holds `<your-domain>` | Cloudflare's test site key from `.env.example` |
    | `TURNSTILE_SECRET_KEY` | **secret**, server only | the secret key of the same production widget | Cloudflare's test secret from `.env.example` |
    | `CLIENT_IP_HEADER` | not secret | `x-real-ip` | `x-real-ip` |
+   | `NUDGE_HANDOFF_RETURN_URL` (optional; needed once the site offers the Nudge hand-off) | not secret | Nudge's live `/auth/delftrate/callback` address, starting with `https://` | Nudge's development callback address, or empty to switch `/connect/nudge` off |
 
    Previews get Cloudflare's test keys because a Turnstile widget only loads on the hostnames listed for it, and preview addresses change with every branch; Cloudflare's test keys work on any address ([Turnstile testing](https://developers.cloudflare.com/turnstile/troubleshooting/testing/), [hostname management](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/), checked 30 November 2026). The bot check on previews then always passes, which is acceptable only because previews use development and are behind Vercel Authentication (step 4). Production must never get the test keys.
 
@@ -599,11 +628,15 @@ The same domain sends the email through Resend. Do not remove or change DNS reco
   ```
 
   The dry run must list exactly the new files of the release: the same files as the `git diff` line, no more and no fewer. Anything else, stop and ask Oleg. Then run it without `--dry-run`. Only then merge. The new code expects the new schema ("Importing the courses" says the same: migrations before the code that uses them). A migration must therefore also keep the old code working until the merge; ask Oleg if one cannot.
+- A release with the Nudge hand-off (`app/connect/nudge`) or Nudge's file storage needs three things on production before the merge, besides the code:
+  1. All the Nudge migrations, `20261202000001` to `20261202000005` (the files with `_nudge_` in their name). The dry run above shows the ones production does not have yet. The hand-off and the account deletion call functions from these files, so without them both fail.
+  2. `nudge` in the exposed schemas of the production project: Project Settings > Data API, as in "The database", step 5. `supabase/config.jsonc` does not reach a hosted project; without this setting "Continue with DelftRate" answers "Could not continue to Nudge".
+  3. `NUDGE_HANDOFF_RETURN_URL` in the Vercel Production environment, with Nudge's live `https://` callback address (see "Keys for the site"). Without it the route answers "Nudge is not set up". After adding it, redeploy.
 - If the release changes `data/courses`, run the production import after the migrations. The site can show the old course list for a few minutes.
 - After the deploy, open the site, log in and open a course page.
 - Rolling back a bad deploy: in Vercel, open the project overview, Production Deployment, and press **Instant Rollback**. It switches the domain back to the previous production deployment in seconds. On the free Hobby plan only the deployment directly before can be restored; Pro can pick any earlier production deployment. After a rollback Vercel stops putting new `main` deployments live by itself. When the fix is merged, press **Manage** on the production deployment tile and promote the new deployment, which turns automatic deploys back on. The fix itself goes the normal way: a `task/...` pull request into `develop`, then a release. Never commit to `main`.
 - A rollback does not undo migrations: the database keeps the new schema. If a migration was wrong, the fix is a new migration (never edit one that is merged), with the `fable-review` label. That is why migrations must keep the previous code working.
-- Restoring data depends on the plan (see "Plan and backups"). On Pro, Database, Backups lists the daily backups of the last 7 days to restore from. The free plan makes no backups: there is only what the team saved itself, for example with `npx supabase db dump --remote=<production-ref> --data-only -f <file>`. Ask Oleg before restoring: it replaces everything written since.
+- Restoring data depends on the plan (see "Plan and backups"). On Pro, Database, Backups lists the daily backups of the last 7 days to restore from. The free plan makes no backups of its own: there are the nightly copies of the last 30 days (see "Nightly dump of the production database"), restored into a new project as the backups repository's README says. Ask Oleg before restoring: it replaces everything written since.
 
 ### 6. Once a year, before 30 August 2027
 

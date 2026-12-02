@@ -765,6 +765,7 @@ export type Database = {
       delete_own_account: { Args: never; Returns: undefined }
       is_admin: { Args: never; Returns: boolean }
       min_votes: { Args: never; Returns: number }
+      own_account_deletion_refusal: { Args: never; Returns: string }
       set_best_professor: {
         Args: { p_course_id: string; p_professor_id: string }
         Returns: undefined
