@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import styles from "@/app/ui/form.module.css";
 import { ACCOUNT_EMAIL_ENDINGS } from "@/lib/auth/validation";
 import { RegisterForm } from "../forms";
@@ -17,7 +18,10 @@ export default function RegisterPage() {
         Start with your TU Delft email address, ending in {ACCOUNT_EMAIL_ENDINGS}. We send it a
         code, and with the code you choose your password, programme and year.
       </p>
-      <RegisterForm />
+      {/* The form reads the page to return to from the page address, which is only known per request. */}
+      <Suspense fallback={<div className={styles.skeleton} />}>
+        <RegisterForm />
+      </Suspense>
       <p className={styles.footer}>
         Already have an account? <Link href="/login">Log in</Link>
       </p>

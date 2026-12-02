@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import styles from "@/app/ui/form.module.css";
-import { LoginForm } from "../forms";
+import { LoginForm, RegisterLink } from "../forms";
 
 export const metadata: Metadata = { title: "Log in — DelftRate" };
 
@@ -19,7 +19,11 @@ export default function LoginPage() {
         <LoginForm />
       </Suspense>
       <p className={styles.footer}>
-        No account yet? <Link href="/register">Create one</Link>
+        No account yet?{" "}
+        {/* Keeps ?next=, which is only known per request. */}
+        <Suspense fallback={<Link href="/register">Create one</Link>}>
+          <RegisterLink />
+        </Suspense>
       </p>
     </>
   );
