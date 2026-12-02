@@ -4,7 +4,14 @@
 // Never log the code, the state or their hashes.
 import { getCurrentUser } from "@/lib/auth/session";
 import { safeNextPath } from "@/lib/auth/routes";
-import { isValidState, newCode, returnUrl, sha256Hex } from "@/lib/nudge/handoff";
+import {
+  handoffRefusal,
+  isRouterRequest,
+  isValidState,
+  newCode,
+  returnUrl,
+  sha256Hex,
+} from "@/lib/nudge/handoff";
 import { createClient } from "@/lib/supabase/server";
 
 function text(message: string, status: number): Response {
@@ -14,14 +21,30 @@ function text(message: string, status: number): Response {
   });
 }
 
+function redirectTo(location: string): Response {
+  return new Response(null, {
+    status: 303,
+    headers: { Location: location, "Cache-Control": "no-store" },
+  });
+}
+
 export async function GET(request: Request) {
+  // A fetch by the Next.js router (after the login action redirects here, or a client-side
+  // navigation) gets no code and no redirect: an empty answer that is not RSC data makes
+  // the browser load this address itself, and only that visit gets a code.
+  if (isRouterRequest(request.headers)) {
+    return new Response(null, {
+      status: 204,
+      headers: { "Cache-Control": "no-store", Vary: "rsc, next-router-prefetch" },
+    });
+  }
+
   // Reading the session reads cookies, so this runs at request time (cache components).
   const user = await getCurrentUser();
   const url = new URL(request.url);
   const { pathname, search, origin } = url;
   if (!user) {
-    const next = safeNextPath(pathname + search);
-    return Response.redirect(`${origin}/login?next=${encodeURIComponent(next)}`, 303);
+    return redirectTo(`${origin}/login?next=${encodeURIComponent(safeNextPath(pathname + search))}`);
   }
 
   const state = url.searchParams.get("state");
@@ -50,11 +73,24 @@ export async function GET(request: Request) {
     p_state_hash: sha256Hex(state),
   });
   if (error) {
-    // Only the error code: never the hashes.
-    console.error("Nudge handoff: the token could not be issued:", error.code);
-    // 42501: the address is not confirmed or the registration is not finished.
-    if (error.code === "42501") return text("Finish registering on DelftRate first.", 403);
-    return text("Could not continue to Nudge. Try again.", 503);
+    switch (handoffRefusal(error.code)) {
+      case "signed-out":
+        // Not back to the login page: it would send a signed-in browser straight back here.
+        return text("Your session has ended. Log in on DelftRate again and try once more.", 401);
+      case "unfinished":
+        // Like requireProfile: the account page asks for the programme and year.
+        return redirectTo(`${origin}/account`);
+      case "unconfirmed":
+        return text("Confirm your email address on DelftRate first.", 403);
+      case "blocked":
+        return text("This account cannot be used to sign in to Nudge.", 403);
+      case "too-many":
+        return text("Too many attempts. Wait a minute and try again.", 429);
+      case "server":
+        // Only the error code: never the hashes.
+        console.error("Nudge handoff: the token could not be issued:", error.code);
+        return text("Could not continue to Nudge. Try again in a moment.", 500);
+    }
   }
 
   return new Response(null, {

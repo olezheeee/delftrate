@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isValidState, newCode, returnUrl, sha256Hex } from "./handoff";
+import { handoffRefusal, isRouterRequest, isValidState, newCode, returnUrl, sha256Hex } from "./handoff";
 
 const STATE = "A".repeat(43);
 
@@ -89,5 +89,31 @@ describe("returnUrl", () => {
     expect(url.pathname).toBe("/cb");
     expect(url.hash).toBe("");
     expect(url.searchParams.get("code")).toBe("@evil.example/");
+  });
+});
+
+describe("isRouterRequest", () => {
+  it("is true for the fetches of the Next.js router", () => {
+    expect(isRouterRequest(new Headers({ rsc: "1" }))).toBe(true);
+    expect(isRouterRequest(new Headers({ RSC: "1" }))).toBe(true);
+    expect(isRouterRequest(new Headers({ "Next-Router-Prefetch": "1" }))).toBe(true);
+  });
+  it("is false for a browser navigation", () => {
+    expect(isRouterRequest(new Headers({ accept: "text/html" }))).toBe(false);
+  });
+});
+
+describe("handoffRefusal", () => {
+  it("tells the function's own refusals apart", () => {
+    expect(handoffRefusal("NUD01")).toBe("unconfirmed");
+    expect(handoffRefusal("NUD02")).toBe("unfinished");
+    expect(handoffRefusal("NUD03")).toBe("blocked");
+    expect(handoffRefusal("54000")).toBe("too-many");
+    expect(handoffRefusal("28000")).toBe("signed-out");
+  });
+  it("treats every other code, a permission error included, as ours", () => {
+    for (const code of ["42501", "22023", "PGRST301", "", undefined]) {
+      expect(handoffRefusal(code)).toBe("server");
+    }
   });
 });

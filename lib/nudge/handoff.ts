@@ -38,3 +38,41 @@ export function returnUrl(code: string, state: string): URL | null {
   url.searchParams.set("state", state);
   return url;
 }
+
+// True for a request that Next.js makes for its own router rather than a browser
+// navigation: a client-side navigation or prefetch, and the fetch the server makes of a
+// redirect target after a server action (createRedirectRenderResult in
+// next/dist/server/app-render/action-handler.js sets `RSC: 1` and follows redirects). Such
+// a request must not get a code: it would follow the redirect to Nudge outside the
+// browser. Answered with anything that is not RSC data, the client router loads the address
+// itself with a full navigation, which then gets the one code.
+export function isRouterRequest(headers: { has(name: string): boolean }): boolean {
+  return headers.has("rsc") || headers.has("next-router-prefetch");
+}
+
+// What a refusal of nudge.issue_handoff_token means for the student (see the migration
+// 20261202000004_nudge_review_fixes.sql for the codes). Anything else is our problem.
+export type HandoffRefusal =
+  | "signed-out"
+  | "unconfirmed"
+  | "unfinished"
+  | "blocked"
+  | "too-many"
+  | "server";
+
+export function handoffRefusal(code: string | undefined): HandoffRefusal {
+  switch (code) {
+    case "28000":
+      return "signed-out";
+    case "NUD01":
+      return "unconfirmed";
+    case "NUD02":
+      return "unfinished";
+    case "NUD03":
+      return "blocked";
+    case "54000":
+      return "too-many";
+    default:
+      return "server";
+  }
+}
