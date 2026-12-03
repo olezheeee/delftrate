@@ -75,14 +75,13 @@ export function sameLecturers(parts: readonly CoursePart[]): boolean {
 }
 
 // Whether the part's calendar tile shows the whole course's numbers (partNumbers in
-// lib/calendar.ts): the part has neither full nor early averages of its own yet and the course has one
-// or the other.
+// lib/calendar.ts). Full beats early: the part keeps its own numbers once it has a full load, and
+// with only early averages of its own, only while the course has no full load to borrow. A part
+// with nothing of its own borrows the course's full or early numbers.
 export function borrowsCourseNumbers(part: CoursePart, courseSheet: CourseSheet): boolean {
-  return (
-    part.load === null &&
-    part.early === null &&
-    (courseSheet.subject.load !== null || courseSheet.subject.early !== null)
-  );
+  if (part.load !== null) return false;
+  if (part.early !== null) return courseSheet.subject.load !== null;
+  return courseSheet.subject.load !== null || courseSheet.subject.early !== null;
 }
 
 // course_ranks() ranks whole courses only, so a part page has no ranks.

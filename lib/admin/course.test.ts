@@ -135,15 +135,15 @@ describe("toAdminParts", () => {
 
 describe("earlyMinVotesOf", () => {
   it("reads the database's value", () => {
-    expect(earlyMinVotesOf({ data: 4, error: null })).toBe(4);
+    expect(earlyMinVotesOf({ data: 4, error: null }, 5)).toBe(4);
   });
-  it("falls back to 3 while early_min_votes() is not in the database yet", () => {
-    expect(earlyMinVotesOf({ data: null, error: { code: "PGRST202", message: "Could not find the function" } })).toBe(3);
-    expect(earlyMinVotesOf({ data: null, error: { code: "42883", message: "function does not exist" } })).toBe(3);
+  it("falls back to the full minimum while early_min_votes() is not in the database yet", () => {
+    expect(earlyMinVotesOf({ data: null, error: { code: "PGRST202", message: "Could not find the function" } }, 5)).toBe(5);
+    expect(earlyMinVotesOf({ data: null, error: { code: "42883", message: "function does not exist" } }, 7)).toBe(7);
   });
   it("throws on any other failure", () => {
-    expect(() => earlyMinVotesOf({ data: null, error: { code: "57014", message: "timeout" } })).toThrow("timeout");
-    expect(() => earlyMinVotesOf({ data: null, error: null })).toThrow();
+    expect(() => earlyMinVotesOf({ data: null, error: { code: "57014", message: "timeout" } }, 5)).toThrow("timeout");
+    expect(() => earlyMinVotesOf({ data: null, error: null }, 5)).toThrow();
   });
 });
 
@@ -159,5 +159,10 @@ describe("visibilityLabel before the early averages migration", () => {
   it("treats a row without averages_shown as not visible yet", () => {
     const row = { enough_votes: false, votes: 4 } as { enough_votes: boolean; averages_shown: boolean; votes: number };
     expect(visibilityLabel(row, 5, 3).visible).toBe(false);
+  });
+  it("counts towards the full minimum when early_min_votes() is missing, as before the feature", () => {
+    const row = { enough_votes: false, votes: 4 } as { enough_votes: boolean; averages_shown: boolean; votes: number };
+    const missing = { data: null, error: { code: "PGRST202", message: "Could not find the function" } };
+    expect(visibilityLabel(row, 5, earlyMinVotesOf(missing, 5)).text).toBe("Not visible to students yet — 4 of 5 votes");
   });
 });

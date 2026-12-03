@@ -191,9 +191,18 @@ describe("borrowsCourseNumbers with early averages", () => {
     };
     expect(borrowsCourseNumbers(empty, earlyCourse)).toBe(true);
   });
-  it("does not borrow when the part has early numbers of its own", () => {
-    const own = part({ averages: null, load: null, early: { difficulty: 5, exam_level: 5, interest: 5 } });
-    expect(borrowsCourseNumbers(own, courseSheet)).toBe(false);
+  const own = part({ averages: null, load: null, early: { difficulty: 5, exam_level: 5, interest: 5 } });
+  it("keeps borrowing the course's full numbers while the part's own are only early", () => {
+    expect(borrowsCourseNumbers(own, courseSheet)).toBe(true);
+  });
+  it("does not borrow when the part has early numbers and the course has no full ones", () => {
+    const earlyCourse: CourseSheet = {
+      ...courseSheet,
+      subject: { votes: 3, averages: null, early: { difficulty: 5, exam_level: 5, interest: 5 }, load: null },
+    };
+    expect(borrowsCourseNumbers(own, earlyCourse)).toBe(false);
+    const none: CourseSheet = { ...courseSheet, subject: { votes: 0, averages: null, early: null, load: null } };
+    expect(borrowsCourseNumbers(own, none)).toBe(false);
   });
   it("does not borrow when the course has nothing either", () => {
     const none: CourseSheet = { ...courseSheet, subject: { votes: 0, averages: null, early: null, load: null } };

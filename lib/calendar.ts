@@ -115,13 +115,17 @@ export function ratingText(numbers: CourseNumbers & { borrowed?: boolean }): str
 // itself, so a course that has just been split into parts would lose the numbers it had
 // from earlier student ratings and manual votes. So while a part has no load of its own,
 // its tile shows the load and score of the whole course, and its teaching value is the
-// part's own lecturer's when there is one, otherwise the course's. Once the part has its own
-// load, every number on the tile is its own.
+// part's own lecturer's when there is one, otherwise the course's. Full beats early: the tile
+// switches to the part's own numbers once its load is full (5 votes or more), or once it is
+// early while the course has no full load to borrow (none, or an early one). An early load of
+// the part does not replace a full load of the course. Then every number on the tile is its own.
+// borrowsCourseNumbers() in lib/part-sheet.ts makes the same choice for the part's page.
 // The tile has no professor to wait for when its teaching value can come from nowhere: from
 // the part's lecturers only once it has its own load, otherwise from neither the part's
 // lecturers nor the course's professors.
 export function partNumbers(course: CourseNumbers | undefined, part: CourseNumbers | undefined): PartNumbers {
-  if (part && part.load !== null) return { ...part, borrowed: false };
+  const courseFull = course !== undefined && course.load !== null && !course.loadEarly;
+  if (part && part.load !== null && (!part.loadEarly || !courseFull)) return { ...part, borrowed: false };
   // The flag of a number follows the number: the part's teach when it has one, else the course's.
   const ownTeach = part?.teach != null;
   return {
