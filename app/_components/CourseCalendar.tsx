@@ -292,7 +292,8 @@ export function CourseCalendar({
             </span>
           ))}
           <span>
-            Blue: a light subject, a strong professor. A question mark: too few votes so far. A dash: no
+            Blue: a light subject, a strong professor. A question mark: too few votes so far. Faded, or ≈ before the difficulty: an early rating from
+            fewer than 5 votes. A dash: no
             professor listed.
           </span>
         </p>

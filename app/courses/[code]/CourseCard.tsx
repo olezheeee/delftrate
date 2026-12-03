@@ -84,7 +84,14 @@ import {
   type CourseVoteDetails,
 } from "@/lib/vote-details";
 import { courseNote } from "@/lib/course-notes";
-import { quartersText } from "../course-card-text";
+import {
+  EARLY_SCORE_LABEL,
+  RANKED_FROM_NOTE,
+  earlyCaption,
+  earlyScoreSpeech,
+  earlyScoreVotes,
+  quartersText,
+} from "../course-card-text";
 import { submitRating } from "./actions";
 import { ANONYMOUS_NOTE, hasSavedRating, rateButtonText, savedStatusText, submitButtonText } from "./rate-button";
 import { Fireworks } from "./Fireworks";
@@ -215,7 +222,8 @@ type Criterion = { key: string; label: string; hint: string };
 function Averages({
   block,
   criteria,
-  averages,
+  averages: fullAverages,
+  early = null,
   votes,
   details,
   openRow,
@@ -224,6 +232,8 @@ function Averages({
   block: string;
   criteria: readonly Criterion[];
   averages: Record<string, number> | null;
+  // Early averages (3 or 4 votes): bars without a chart, and a caption.
+  early?: Record<string, number> | null;
   votes: number;
   details: CourseVoteDetails;
   openRow: string | null;
@@ -231,15 +241,19 @@ function Averages({
 }) {
   const [ref, seen] = useInViewOnce<HTMLDivElement>();
   const prefix = useId();
+  const averages = fullAverages ?? early;
+  const isEarly = fullAverages === null && early !== null;
   return (
     <div ref={ref} data-seen={seen ? "" : undefined}>
       {averages ? (
+        <>
         <ul className={styles.bars}>
           {criteria.map((criterion) => {
             const average = averages[criterion.key];
             const scale = scaleFor(criterion.key);
             const tone = scaleColour(average, scale);
-            const found = detailsFor(details, block, criterion.key);
+            // Vote details do not exist below 5 votes.
+            const found = isEarly ? null : detailsFor(details, block, criterion.key);
             const row = `${block}:${criterion.key}`;
             const open = found !== null && openRow === row;
             const panelId = `${prefix}-${criterion.key}`;
@@ -291,6 +305,8 @@ function Averages({
             );
           })}
         </ul>
+        {isEarly && <p className={`${styles.earlyNote} ${styles.caption}`}>{earlyCaption(votes)}</p>}
+        </>
       ) : (
         <p className={`${styles.waiting} ${styles.body2}`}>
           {MIN_VOTES_NOTE} · {votes} {votes === 1 ? "vote" : "votes"} so far
@@ -583,6 +599,8 @@ export function CourseCard({
 
   const professor = sheet.professors.find((p) => p.id === professorId) ?? null;
   const combined = professor?.combined ?? null;
+  const earlyScore = combined === null ? (professor?.earlyScore ?? null) : null;
+  const earlyVotes = professor ? earlyScoreVotes(sheet.subject.votes, professor.votes) : 0;
   // The best lecturer only while it is still listed: after a reload it may be gone, and then the student
   // chooses again. Everything below uses this, never `best` itself.
   const validBest = parallel ? currentBest(lecturerIds, best) : null;
@@ -820,7 +838,9 @@ export function CourseCard({
               score and the verdict are heard once, in this order. The text names the professor, so
               switching between two professors with the same score is still announced. */}
           <span className={styles.srOnly} aria-live="polite">
-            {combined && professor
+            {earlyScore !== null && professor
+              ? earlyScoreSpeech(professor.name, one(earlyScore), earlyVotes)
+              : combined && professor
               ? `Difficulty with ${professor.name}: ${one(combined.score)} out of 10, higher is harder. ${VERDICT_LABELS[combined.verdict]}.`
               : professor
                 ? `No difficulty score yet with ${professor.name}. It appears once the subject and a professor each have enough votes.`
@@ -844,6 +864,21 @@ export function CourseCard({
                   aria-hidden="true"
                 />
                 {VERDICT_LABELS[combined.verdict]}
+              </span>
+            </>
+          ) : earlyScore !== null ? (
+            <>
+              <p className={`${styles.scoreLabel} ${styles.mono} ${styles.caption}`} aria-hidden="true">
+                {EARLY_SCORE_LABEL}
+              </p>
+              <p className={styles.number} aria-hidden="true">
+                <b className={`${styles.mono} ${styles.display}`} style={{ color: difficultyColour(earlyScore) }}>
+                  <CountUp target={earlyScore} />
+                </b>
+                <small className={`${styles.mono} ${styles.title2}`}>/ 10</small>
+              </p>
+              <span className={`${styles.earlyNote} ${styles.caption}`} aria-hidden="true">
+                {earlyCaption(earlyVotes)}
               </span>
             </>
           ) : (
@@ -882,17 +917,23 @@ export function CourseCard({
           {rankTile(
             professor ? ranks.score[professor.id] : undefined,
             "Difficulty rank · #1 is the hardest",
-            professor ? undefined : NO_PROFESSOR_NOTE,
+            professor ? (professor.earlyScore !== null ? RANKED_FROM_NOTE : undefined) : NO_PROFESSOR_NOTE,
           )}
           <Tile
             value={ranks.lighterLoad}
             caption="Of rated courses have a lighter load"
-            note={sheet.subject.averages ? "No other rated courses yet" : MIN_VOTES_NOTE}
+            note={
+              sheet.subject.averages
+                ? "No other rated courses yet"
+                : sheet.subject.early
+                  ? RANKED_FROM_NOTE
+                  : MIN_VOTES_NOTE
+            }
           />
           {rankTile(
             professor ? ranks.professor[professor.id] : undefined,
             "Professor teaching rank",
-            professor ? undefined : NO_PROFESSOR_NOTE,
+            professor ? (professor.early ? RANKED_FROM_NOTE : undefined) : NO_PROFESSOR_NOTE,
           )}
         </ul>
         )}
@@ -913,6 +954,7 @@ export function CourseCard({
             block={SUBJECT_BLOCK}
             criteria={SUBJECT_CRITERIA}
             averages={sheet.subject.averages}
+            early={sheet.subject.early}
             votes={sheet.subject.votes}
             details={details}
             openRow={openRow}
@@ -954,6 +996,7 @@ export function CourseCard({
                   block={`part:${part.id}`}
                   criteria={SUBJECT_CRITERIA}
                   averages={part.averages}
+                  early={part.early}
                   votes={part.votes}
                   details={{}}
                   openRow={openRow}
@@ -997,6 +1040,7 @@ export function CourseCard({
               block={professor.id}
               criteria={PROFESSOR_CRITERIA}
               averages={professor.averages}
+              early={professor.early}
               votes={professor.votes}
               details={details}
               openRow={openRow}

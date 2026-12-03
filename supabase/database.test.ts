@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  combinedScore,
   courseScore,
   defaultProfessor,
   load,
@@ -578,71 +579,106 @@ describe("the minimum of 5 votes", () => {
     expect(await one("select public.min_votes()")).toBe(5);
   });
 
-  it("hides a subject block with 4 votes from a non-admin and shows it with 5", async () => {
-    // 1 student vote and 3 manual votes on every subject criterion: 4 each.
+  it("hides a subject block with 2 votes from a non-admin, rounds it at 4 and shows it exactly with 5", async () => {
+    // 1 student vote and 1 manual vote on every subject criterion: 2 each.
     await rate(other, cse, ada, [10, 10, 10, 5, 5, 5]);
-    for (const criterion of SUBJECT) await setManualVotes(admin, cse, null, criterion, 1, 3);
+    for (const criterion of SUBJECT) await setManualVotes(admin, cse, null, criterion, 1, 1);
 
     expect(await subjectStats(student, cse)).toMatchObject({
       difficulty: null,
       exam_level: null,
       interest: null,
-      difficulty_votes: 4,
-      votes: 4,
+      difficulty_votes: 2,
+      votes: 2,
       enough_votes: false,
+      averages_shown: false,
     });
-    // An admin sees the averages anyway, with the flag saying students do not.
+    // An admin sees the averages anyway, with the flags saying students do not.
     const forAdmin = await subjectStats(admin, cse);
-    expect(Number(forAdmin.difficulty)).toBeCloseTo(3.25);
-    expect(forAdmin.enough_votes).toBe(false);
+    expect(Number(forAdmin.difficulty)).toBeCloseTo(5.5);
+    expect(forAdmin).toMatchObject({ enough_votes: false, averages_shown: false });
+
+    // Three manual votes: 4 votes, an early average of 3.25 shown as 3.5 to a student.
+    for (const criterion of SUBJECT) await setManualVotes(admin, cse, null, criterion, 1, 3);
+    const early = await subjectStats(student, cse);
+    expect(early).toMatchObject({ votes: 4, enough_votes: false, averages_shown: true });
+    expect(Number(early.difficulty)).toBe(3.5);
+    expect(Number((await subjectStats(admin, cse)).difficulty)).toBeCloseTo(3.25);
 
     // The fifth vote is a student's own rating.
     await rate(student, cse, ada, [10, 10, 10, 5, 5, 5]);
     const shown = await subjectStats(student, cse);
-    expect(shown).toMatchObject({ votes: 5, enough_votes: true });
+    expect(shown).toMatchObject({ votes: 5, enough_votes: true, averages_shown: true });
     expect(Number(shown.difficulty)).toBeCloseTo(4.6);
     expect(Number(shown.exam_level)).toBeCloseTo(4.6);
     expect(Number(shown.interest)).toBeCloseTo(4.6);
   });
 
-  it("hides a professor block with 4 votes from a non-admin and shows it with 5", async () => {
-    for (const criterion of PROFESSOR) await setManualVotes(admin, cse, ada, criterion, 7, 4);
+  it("hides a professor block with 2 votes from a non-admin, rounds it at 3 and shows it with 5", async () => {
+    for (const criterion of PROFESSOR) await setManualVotes(admin, cse, ada, criterion, 7, 2);
 
     expect(await professorStats(student, cse, ada)).toMatchObject({
       engagement: null,
       understanding: null,
       approachability: null,
-      votes: 4,
+      votes: 2,
       enough_votes: false,
+      averages_shown: false,
     });
     expect(Number((await professorStats(admin, cse, ada))?.engagement)).toBe(7);
 
+    // Three manual votes of 7: early, shown rounded.
+    for (const criterion of PROFESSOR) await setManualVotes(admin, cse, ada, criterion, 7, 3);
+    const early = await professorStats(student, cse, ada);
+    expect(early).toMatchObject({ votes: 3, enough_votes: false, averages_shown: true });
+    expect(Number(early?.engagement)).toBe(7);
+
     for (const criterion of PROFESSOR) await setManualVotes(admin, cse, ada, criterion, 7, 5);
     const shown = await professorStats(student, cse, ada);
-    expect(shown).toMatchObject({ votes: 5, enough_votes: true });
+    expect(shown).toMatchObject({ votes: 5, enough_votes: true, averages_shown: true });
     expect(Number(shown?.engagement)).toBe(7);
+  });
+
+  it("has an early minimum of 3, and shows a student averages rounded to 0.5 from there", async () => {
+    expect(await one("select public.early_min_votes()")).toBe(3);
+    const third = await createUser(db, { programme: "CSE", year: 2 });
+    // Difficulty 6, 6, 7.5 gives 6.5; exam level 6, 6.5, 6.5 gives 6.333..., which also shows as 6.5.
+    await rate(student, cse, ada, [6, 6, 6, 5, 5, 5]);
+    await rate(other, cse, ada, [6, 6.5, 6, 5, 5, 5]);
+    await rate(third, cse, ada, [7.5, 6.5, 6, 5, 5, 5]);
+
+    const early = await subjectStats(student, cse);
+    expect(early).toMatchObject({ votes: 3, enough_votes: false, averages_shown: true });
+    expect(Number(early.difficulty)).toBe(6.5);
+    expect(Number(early.exam_level)).toBe(6.5);
+    expect(Number(early.interest)).toBe(6);
+    // An admin gets the exact average.
+    const forAdmin = await subjectStats(admin, cse);
+    expect(Number(forAdmin.exam_level)).toBeCloseTo(19 / 3, 9);
+    expect(forAdmin).toMatchObject({ enough_votes: false, averages_shown: true });
   });
 
   it("keeps the whole block empty while one criterion is short", async () => {
     await setManualVotes(admin, cse, null, "difficulty", 5, 50);
     await setManualVotes(admin, cse, null, "exam_level", 5, 50);
-    await setManualVotes(admin, cse, null, "interest", 5, 4);
+    await setManualVotes(admin, cse, null, "interest", 5, 2);
 
     expect(await subjectStats(student, cse)).toMatchObject({
       difficulty: null,
       exam_level: null,
       interest: null,
       difficulty_votes: 50,
-      interest_votes: 4,
-      votes: 4,
+      interest_votes: 2,
+      votes: 2,
       enough_votes: false,
+      averages_shown: false,
     });
   });
 
   it("is decided per block: one professor of a course can be shown while another is not", async () => {
     for (const criterion of PROFESSOR) {
       await setManualVotes(admin, cse, ada, criterion, 8, 5);
-      await setManualVotes(admin, cse, bob, criterion, 8, 4);
+      await setManualVotes(admin, cse, bob, criterion, 8, 2);
     }
     expect((await professorStats(student, cse, ada))?.enough_votes).toBe(true);
     expect(await professorStats(student, cse, bob)).toMatchObject({ engagement: null, enough_votes: false });
@@ -765,6 +801,9 @@ describe("the site totals", () => {
   });
 });
 
+// A full block on the calendar: none of the three numbers comes from an early block.
+const NOT_EARLY = { score_early: false, load_early: false, teach_early: false };
+
 describe("the calendar scores", () => {
   const scores = (userId: string | null) => rows(userId, "select * from public.calendar_scores() order by code");
 
@@ -811,7 +850,7 @@ describe("the calendar scores", () => {
     await subjectVotes(cse, [7, 8, 6]);
     await professorVotes(cse, ada, [9, 9, 9]);
 
-    const expected = [{ code: "CSE1", score: 0.65 * 7.5 + 0.23 * (10 - 9) + 0.12 * (10 - 6), load: 7.5, teach: 9 }];
+    const expected = [{ code: "CSE1", ...NOT_EARLY, score: 0.65 * 7.5 + 0.23 * (10 - 9) + 0.12 * (10 - 6), load: 7.5, teach: 9 }];
     // An admin gets no more than anyone else: these are the numbers the site shows.
     for (const reader of [null, student, aeStudent, admin]) {
       expect(await scores(reader)).toEqual(expected);
@@ -823,14 +862,14 @@ describe("the calendar scores", () => {
   });
 
   it("show nothing of a block that is below the minimum", async () => {
-    await subjectVotes(cse, [7, 8, 6], 4);
-    await professorVotes(cse, ada, [9, 9, 9], 4);
+    await subjectVotes(cse, [7, 8, 6], 2);
+    await professorVotes(cse, ada, [9, 9, 9], 2);
     expect(await scores(null)).toEqual([]);
     expect(await scores(admin)).toEqual([]);
 
     // The subject reaches the minimum: its load shows. The score needs the professor too.
     await subjectVotes(cse, [7, 8, 6]);
-    expect(await scores(null)).toEqual([{ code: "CSE1", score: null, load: 7.5, teach: null }]);
+    expect(await scores(null)).toEqual([{ code: "CSE1", ...NOT_EARLY, score: null, load: 7.5, teach: null }]);
 
     // One criterion of the professor stays below the minimum.
     await setManualVotes(admin, cse, ada, "engagement", 9, 10);
@@ -844,7 +883,7 @@ describe("the calendar scores", () => {
 
   it("show the teaching score alone while the subject is below the minimum", async () => {
     await professorVotes(ae, eve, [8, 7, 9]);
-    expect(await scores(null)).toEqual([{ code: "AE1", score: null, load: null, teach: 8 }]);
+    expect(await scores(null)).toEqual([{ code: "AE1", ...NOT_EARLY, score: null, load: null, teach: 8 }]);
   });
 
   it("use the best rated professor, and never a hidden one", async () => {
@@ -855,13 +894,13 @@ describe("the calendar scores", () => {
 
     await rows(admin, "update public.professors set hidden = true where id = $1", [ada]);
     for (const reader of [null, student, admin]) {
-      expect((await scores(reader))[0]).toEqual({ code: "CSE1", ...(await pageNumbers(cse)) });
+      expect((await scores(reader))[0]).toEqual({ code: "CSE1", ...NOT_EARLY, ...(await pageNumbers(cse)) });
       expect((await scores(reader))[0].teach).toBe(6);
     }
 
     // With every professor hidden only the load is left.
     await rows(admin, "update public.professors set hidden = true where id = $1", [bob]);
-    expect(await scores(null)).toEqual([{ code: "CSE1", score: null, load: 7.5, teach: null }]);
+    expect(await scores(null)).toEqual([{ code: "CSE1", ...NOT_EARLY, score: null, load: 7.5, teach: null }]);
   });
 
   it("pick between equally rated professors as the course page does: more votes, then the lower id", async () => {
@@ -869,10 +908,10 @@ describe("the calendar scores", () => {
     // The same teaching score from different votes: 8 three times, and 7, 8 and 9.
     await professorVotes(cse, ada, [8, 8, 8], 12);
     await professorVotes(cse, bob, [7, 8, 9], 30);
-    expect(await scores(null)).toEqual([{ code: "CSE1", ...(await pageNumbers(cse)) }]);
+    expect(await scores(null)).toEqual([{ code: "CSE1", ...NOT_EARLY, ...(await pageNumbers(cse)) }]);
 
     await professorVotes(cse, ada, [8, 8, 8], 30);
-    expect(await scores(null)).toEqual([{ code: "CSE1", ...(await pageNumbers(cse)) }]);
+    expect(await scores(null)).toEqual([{ code: "CSE1", ...NOT_EARLY, ...(await pageNumbers(cse)) }]);
   });
 
   it("are the numbers of the course's own page, to the last digit", async () => {
@@ -904,7 +943,7 @@ describe("the calendar scores", () => {
       }
       const page = await pageNumbers(cse);
       expect(page.score).not.toBeNull();
-      expect(await scores(null)).toEqual([{ code: "CSE1", ...page }]);
+      expect(await scores(null)).toEqual([{ code: "CSE1", ...NOT_EARLY, ...page }]);
     }
     // The last case was not rounded on the way: its teaching score is a number without end.
     expect(String((await scores(null))[0].teach).length).toBeGreaterThan(12);
@@ -914,7 +953,7 @@ describe("the calendar scores", () => {
     await subjectVotes(cse, [7, 8, 6], 4);
     await professorVotes(cse, ada, [9, 9, 9], 4);
     await rate(student, cse, ada, [2, 3, 10, 4, 5, 6]);
-    expect(await scores(null)).toEqual([{ code: "CSE1", ...(await pageNumbers(cse)) }]);
+    expect(await scores(null)).toEqual([{ code: "CSE1", ...NOT_EARLY, ...(await pageNumbers(cse)) }]);
     // Difficulty (4 * 7 + 2) / 5 = 6 and exam level (4 * 8 + 3) / 5 = 7.
     expect((await scores(null))[0].load).toBe(6.5);
   });
@@ -1694,11 +1733,25 @@ describe("the seed data", () => {
           { load: (row.load as number).toFixed(1), teach: (row.teach as number).toFixed(1), score: (row.score as number).toFixed(1) },
           code,
         ).toEqual({ load: card.load, teach: card.teach, score: card.score });
-      } else {
-        // No combined score: the course is left out, or shows only one of the small circles.
-        expect(row?.score ?? null, code).toBeNull();
+        expect(row, code).toMatchObject({ score_early: false, load_early: false, teach_early: false });
+      } else if (code === "AE1001") {
+        expect(row, code).toBeUndefined();
       }
     }
+    // No full combined score on these two, but one block of 4 votes: an early score that says so.
+    // CSE2001: the subject is early (8.0, 7.8 and 8.0 shown as 8, 8 and 8), Bellandi is full.
+    expect(shown.CSE2001).toMatchObject({ load: 8, load_early: true, teach_early: false, score_early: true });
+    expect(shown.CSE2001.teach as number).toBeCloseTo((9.0 + 9.1 + 8.8) / 3, 9);
+    expect(shown.CSE2001.score as number).toBeCloseTo(
+      combinedScore({ difficulty: 8, exam_level: 8, interest: 8 }, { engagement: 9.0, understanding: 9.1, approachability: 8.8 }),
+      9,
+    );
+    // CSE2002: the subject is full, Haddadi is early (9.5 stays 9.5).
+    expect(shown.CSE2002).toMatchObject({ teach: 9.5, load_early: false, teach_early: true, score_early: true });
+    expect(shown.CSE2002.score as number).toBeCloseTo(
+      combinedScore({ difficulty: 5.8, exam_level: 6.1, interest: 7.2 }, { engagement: 9.5, understanding: 9.5, approachability: 9.5 }),
+      9,
+    );
     // The curriculum courses in the seed have no votes.
     expect(Object.keys(shown).sort()).toEqual(["AE2001", "AE3001", "CSE1001", "CSE1002", "CSE2001", "CSE2002"]);
   });
@@ -1837,7 +1890,7 @@ describe("the seed data", () => {
     await older.exec(readFileSync(join(import.meta.dirname, "seed.sql"), "utf8"));
     expect(await votes(older)).toEqual(await votes(seeded));
     const rated = await as(older, null, (tx) =>
-      tx.query<Row>("select code from public.calendar_scores() where score is not null order by code"),
+      tx.query<Row>("select code from public.calendar_scores() where score is not null and not score_early order by code"),
     );
     expect(rated.rows.map((row) => row.code)).toEqual(["AE2001", "AE3001", "CSE1001", "CSE1002"]);
     await older.close();
@@ -1906,5 +1959,169 @@ describe("TU Delft addresses only", () => {
     await db.query("alter table auth.users enable trigger student_addresses_only");
     await db.query("update auth.users set encrypted_password = 'y', email_confirmed_at = now() where id = $1", [id]);
     expect(await one<string>("select email from auth.users where id = $1", [id])).toBe("old@example.com");
+  });
+});
+
+describe("early averages", () => {
+  const scores = (userId: string | null) => rows(userId, "select * from public.calendar_scores() order by code");
+
+  async function subjectVotesOf(course: string, votes: [number, number][][]) {
+    for (const [i, criterion] of SUBJECT.entries()) {
+      for (const [value, count] of votes[i]) await setManualVotes(admin, course, null, criterion, value, count);
+    }
+  }
+  async function professorVotesOf(course: string, professor: string, value: number, count: number) {
+    for (const criterion of PROFESSOR) await setManualVotes(admin, course, professor, criterion, value, count);
+  }
+
+  it("put an early subject and a full professor on the calendar, with the early flags only where they belong", async () => {
+    // Three subject votes: difficulty 6, 6, 7 (6.33, shown as 6.5), exam level 8, interest 5, 5, 6 (5.33, shown as 5.5).
+    await subjectVotesOf(cse, [[[6, 2], [7, 1]], [[8, 3]], [[5, 2], [6, 1]]]);
+    await professorVotesOf(cse, ada, 9, 10);
+
+    const expected = combinedScore(
+      { difficulty: 6.5, exam_level: 8, interest: 5.5 },
+      { engagement: 9, understanding: 9, approachability: 9 },
+    );
+    for (const reader of [null, student, admin]) {
+      const [row] = await scores(reader);
+      expect(row).toMatchObject({ code: "CSE1", score_early: true, load_early: true, teach_early: false });
+      expect(row.load).toBeCloseTo(7.25, 9);
+      expect(row.teach).toBeCloseTo(9, 9);
+      expect(row.score as number).toBeCloseTo(expected, 9);
+    }
+  });
+
+  it("flag an early professor, and leave the score unflagged when it is null", async () => {
+    await subjectVotesOf(cse, [[[7, 10]], [[7, 10]], [[7, 10]]]);
+    await professorVotesOf(cse, ada, 8, 3);
+    expect((await scores(null))[0]).toMatchObject({ load_early: false, teach_early: true, score_early: true });
+
+    // An early subject alone: the load is early, the score does not exist and so is not flagged.
+    await db.query("delete from public.manual_votes");
+    await subjectVotesOf(cse, [[[7, 4]], [[7, 4]], [[7, 4]]]);
+    expect((await scores(null))[0]).toEqual({
+      code: "CSE1",
+      score: null,
+      load: 7,
+      teach: null,
+      score_early: false,
+      load_early: true,
+      teach_early: false,
+    });
+  });
+
+  it("decide a block with unequal counts per criterion on its smallest count, around 3 and around 5", async () => {
+    // Difficulty 6, 6, 7 (3 votes, 6.33); exam level 7, 7, 7, 7, 8 (5 votes, 7.2); interest 5, 5 (2 votes).
+    await subjectVotesOf(cse, [[[6, 2], [7, 1]], [[7, 4], [8, 1]], [[5, 2]]]);
+    // Engagement 3 votes and understanding 5, but approachability 2: the professor is hidden too.
+    await setManualVotes(admin, cse, ada, "engagement", 7, 3);
+    await setManualVotes(admin, cse, ada, "understanding", 7, 5);
+    await setManualVotes(admin, cse, ada, "approachability", 7, 2);
+
+    // Smallest count 2: nothing at all, not even the criterion that has 5 votes of its own.
+    expect(await subjectStats(student, cse)).toMatchObject({
+      difficulty: null,
+      exam_level: null,
+      interest: null,
+      difficulty_votes: 3,
+      exam_level_votes: 5,
+      interest_votes: 2,
+      votes: 2,
+      enough_votes: false,
+      averages_shown: false,
+    });
+    expect(await professorStats(student, cse, ada)).toMatchObject({
+      engagement: null,
+      understanding: null,
+      approachability: null,
+      votes: 2,
+      averages_shown: false,
+    });
+    expect(await scores(null)).toEqual([]);
+
+    // A third interest vote: smallest count 3, so every average is early and rounded, also the
+    // exam level that has 5 votes of its own (7.2 shows as 7).
+    await setManualVotes(admin, cse, null, "interest", 6, 1);
+    await setManualVotes(admin, cse, ada, "approachability", 7, 3);
+    const early = await subjectStats(student, cse);
+    expect(early).toMatchObject({ votes: 3, enough_votes: false, averages_shown: true });
+    expect([early.difficulty, early.exam_level, early.interest].map(Number)).toEqual([6.5, 7, 5.5]);
+    expect(Number((await subjectStats(admin, cse)).exam_level)).toBeCloseTo(7.2, 9);
+    // The calendar uses the same rounded values, never the exact 7.2 or 6.33.
+    const [row] = await scores(null);
+    expect(row).toMatchObject({ load: (6.5 + 7) / 2, teach: 7, load_early: true, teach_early: true, score_early: true });
+    expect(row.score as number).toBeCloseTo(
+      combinedScore({ difficulty: 6.5, exam_level: 7, interest: 5.5 }, { engagement: 7, understanding: 7, approachability: 7 }),
+      12,
+    );
+
+    // Difficulty and interest reach 4, the exam level 6: still early.
+    await setManualVotes(admin, cse, null, "difficulty", 6, 3); // 6, 6, 6, 7: 6.25, shown as 6.5
+    await setManualVotes(admin, cse, null, "interest", 6, 2); // 5, 5, 6, 6: 5.5
+    await setManualVotes(admin, cse, null, "exam_level", 8, 2); // 7, 7, 7, 7, 8, 8: 7.33
+    const four = await subjectStats(student, cse);
+    expect(four).toMatchObject({ votes: 4, enough_votes: false, averages_shown: true });
+    expect([four.difficulty, four.exam_level, four.interest].map(Number)).toEqual([6.5, 7.5, 5.5]);
+
+    // Every criterion at 5 or more: exact, and no longer early on the calendar.
+    await setManualVotes(admin, cse, null, "difficulty", 7, 2); // 6, 6, 6, 7, 7: 6.4
+    await setManualVotes(admin, cse, null, "interest", 6, 3); // 5, 5, 6, 6, 6: 5.6
+    const full = await subjectStats(student, cse);
+    expect(full).toMatchObject({ votes: 5, enough_votes: true });
+    expect(Number(full.difficulty)).toBeCloseTo(6.4, 9);
+    expect(Number(full.interest)).toBeCloseTo(5.6, 9);
+    const [after] = await scores(null);
+    expect(after).toMatchObject({ load_early: false, teach_early: true, score_early: true });
+    expect(after.load as number).toBeCloseTo((6.4 + 44 / 6) / 2, 9);
+  });
+
+  it("choose a full professor over an early one with a higher teaching value", async () => {
+    await subjectVotesOf(cse, [[[7, 10]], [[7, 10]], [[7, 10]]]);
+    await professorVotesOf(cse, ada, 6, 5);
+    await professorVotesOf(cse, bob, 9.0, 4);
+    const [row] = await scores(null);
+    expect(row.teach).toBe(6);
+    expect(row).toMatchObject({ teach_early: false, score_early: false, load_early: false });
+  });
+
+  it("let the ranks ignore early blocks", async () => {
+    const ranks = (course: string) => rows(student, "select * from public.course_ranks($1)", [course]);
+    await subjectVotesOf(cse, [[[5, 10]], [[5, 10]], [[5, 10]]]);
+    await professorVotesOf(cse, ada, 8, 10);
+    await professorVotesOf(cse, bob, 9, 4); // early: no teaching rank
+    await subjectVotesOf(ae, [[[1, 4]], [[1, 4]], [[1, 4]]]); // early: not counted for CSE1
+    const found = await ranks(cse);
+    const byProfessor = (id: string) => found.find((r) => r.professor_id === id);
+    // The early AE1 subject is not counted, so CSE1 has no other course to compare with.
+    expect(byProfessor(ada)).toMatchObject({ teach_rank: 1, teach_of: 1, lighter_load: null });
+    expect(byProfessor(bob)).toMatchObject({ teach_rank: null, teach_of: null, score_rank: null });
+    // The early course has no value of its own either.
+    expect((await ranks(ae)).every((r) => r.lighter_load === null && r.score_rank === null)).toBe(true);
+  });
+
+  it("leave an early block out of the vote distribution", async () => {
+    await subjectVotesOf(cse, [[[5, 4]], [[5, 4]], [[5, 4]]]);
+    await professorVotesOf(cse, ada, 7, 3);
+    expect(await rows(student, "select * from public.course_vote_distribution($1)", [cse])).toEqual([]);
+  });
+
+  it("open early_min_votes() and the calendar to a signed-out visitor, and the stats functions only to signed-in users", async () => {
+    const can = (role: string, fn: string) =>
+      one<boolean>("select has_function_privilege($1, $2, 'execute')", [role, fn]);
+    for (const fn of ["public.early_min_votes()", "public.calendar_scores()", "public.calendar_part_scores()"]) {
+      expect(await can("anon", fn), fn).toBe(true);
+      expect(await can("authenticated", fn), fn).toBe(true);
+    }
+    for (const fn of [
+      "public.course_subject_stats(uuid)",
+      "public.course_professor_stats(uuid)",
+      "public.course_part_stats(uuid)",
+    ]) {
+      expect(await can("anon", fn), fn).toBe(false);
+      expect(await can("authenticated", fn), fn).toBe(true);
+    }
+    expect(await one("select public.early_min_votes()")).toBe(3);
+    expect(await one("select public.min_votes()")).toBe(5);
   });
 });

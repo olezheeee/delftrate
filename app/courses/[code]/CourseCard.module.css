@@ -951,3 +951,10 @@
   color: hsl(var(--fg) / 0.6);
   overflow-wrap: anywhere;
 }
+
+/* The caption of early averages (3 or 4 votes). */
+.earlyNote {
+  display: block;
+  margin: var(--s-8) 0 0;
+  color: hsl(var(--fg) / 0.6);
+}

@@ -12,6 +12,7 @@ const subject: SubjectStatsRow = {
   interest_votes: 5,
   votes: 3,
   enough_votes: false,
+  averages_shown: true,
 };
 
 const professor: ProfessorStatsRow = {
@@ -26,6 +27,7 @@ const professor: ProfessorStatsRow = {
   approachability_votes: 10,
   votes: 10,
   enough_votes: true,
+  averages_shown: true,
 };
 
 describe("formatAverage", () => {
@@ -61,25 +63,34 @@ describe("criteria", () => {
 
 describe("visibilityLabel", () => {
   it("says visible when there are enough votes", () => {
-    expect(visibilityLabel(professor, 5)).toEqual({ visible: true, text: "Visible to students" });
+    expect(visibilityLabel(professor, 5, 3)).toEqual({ visible: true, text: "Visible to students" });
   });
-  it("says how many votes there are when there are too few", () => {
-    expect(visibilityLabel(subject, 5)).toEqual({
-      visible: false,
-      text: "Not visible to students yet — 3 of 5 votes",
+  it("says early average when only the early minimum is reached", () => {
+    expect(visibilityLabel({ enough_votes: false, averages_shown: true, votes: 4 }, 5, 3)).toEqual({
+      visible: true,
+      text: "Early average visible to students — 4 of 5 votes for the full rating",
     });
   });
-  it("uses the minimum it is given", () => {
-    expect(visibilityLabel({ enough_votes: false, votes: 4 }, 8).text).toBe(
-      "Not visible to students yet — 4 of 8 votes",
+  it("says how many votes there are when there are too few", () => {
+    expect(visibilityLabel({ ...subject, votes: 2, averages_shown: false }, 5, 3)).toEqual({
+      visible: false,
+      text: "Not visible to students yet — 2 of 3 votes",
+    });
+  });
+  it("uses the minimums it is given", () => {
+    expect(visibilityLabel({ enough_votes: false, averages_shown: false, votes: 4 }, 8, 6).text).toBe(
+      "Not visible to students yet — 4 of 6 votes",
     );
-    expect(visibilityLabel({ enough_votes: true, votes: 8 }, 8)).toEqual({ visible: true, text: "Visible to students" });
+    expect(visibilityLabel({ enough_votes: true, averages_shown: true, votes: 8 }, 8, 6)).toEqual({
+      visible: true,
+      text: "Visible to students",
+    });
   });
   it("says hidden for a hidden professor, even with enough votes", () => {
-    expect(visibilityLabel(professor, 5, true)).toEqual({ visible: false, text: "Hidden from students" });
+    expect(visibilityLabel(professor, 5, 3, true)).toEqual({ visible: false, text: "Hidden from students" });
   });
   it("handles no row", () => {
-    expect(visibilityLabel(null, 5).text).toBe("Not visible to students yet — 0 of 5 votes");
+    expect(visibilityLabel(null, 5, 3).text).toBe("Not visible to students yet — 0 of 3 votes");
   });
 });
 
@@ -94,6 +105,7 @@ describe("toAdminParts", () => {
     interest_votes: 7,
     votes: 5,
     enough_votes: true,
+    averages_shown: true,
   };
   it("keeps the order of the parts and gives each its own averages", () => {
     const parts = toAdminParts([{ id: "a", name: "General" }, { id: "b", name: "Aerodynamics" }], [stats]);

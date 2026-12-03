@@ -21,6 +21,8 @@ export type AdminCourse = {
   manualVotes: ManualVoteRow[];
   /** The votes needed before students see an average: the database's min_votes(). */
   minVotes: number;
+  /** The votes needed before students see an early average: the database's early_min_votes(). */
+  earlyMinVotes: number;
 };
 
 /** One row of course_part_stats(): the averages of a part, with the count per criterion. */
@@ -34,6 +36,7 @@ export type PartStatsRow = {
   interest_votes: number;
   votes: number;
   enough_votes: boolean;
+  averages_shown: boolean;
 };
 
 export type CriterionRow = {
@@ -81,15 +84,22 @@ export function professorCriteria(row: ProfessorStatsRow | null): CriterionRow[]
  * professor is invisible to students whatever the votes, so that comes first.
  */
 export function visibilityLabel(
-  row: { enough_votes: boolean; votes: number } | null,
+  row: { enough_votes: boolean; averages_shown: boolean; votes: number } | null,
   minVotes: number,
+  earlyMinVotes: number,
   hidden = false,
 ): { visible: boolean; text: string } {
   if (hidden) return { visible: false, text: "Hidden from students" };
   if (row?.enough_votes) return { visible: true, text: "Visible to students" };
+  if (row?.averages_shown) {
+    return {
+      visible: true,
+      text: `Early average visible to students — ${row.votes} of ${minVotes} votes for the full rating`,
+    };
+  }
   return {
     visible: false,
-    text: `Not visible to students yet — ${row?.votes ?? 0} of ${minVotes} votes`,
+    text: `Not visible to students yet — ${row?.votes ?? 0} of ${earlyMinVotes} votes`,
   };
 }
 
@@ -113,12 +123,13 @@ export async function getAdminCourse(code: string): Promise<AdminCourse | null> 
   if (error) throw new Error(`The course could not be read: ${error.message}`);
   if (!course) return null;
 
-  const [links, subject, professorStats, manual, minVotes, parts, partStats, partManual] = await Promise.all([
+  const [links, subject, professorStats, manual, minVotes, earlyMinVotes, parts, partStats, partManual] = await Promise.all([
     supabase.from("course_professors").select("professors (id, name, hidden)").eq("course_id", course.id),
     supabase.rpc("course_subject_stats", { p_course_id: course.id }),
     supabase.rpc("course_professor_stats", { p_course_id: course.id }),
     supabase.from("manual_votes").select("professor_id, criterion, value, count").eq("course_id", course.id),
     supabase.rpc("min_votes"),
+    supabase.rpc("early_min_votes"),
     supabase.from("course_parts").select("id, name, position").eq("course_id", course.id).order("position"),
     supabase.rpc("course_part_stats", { p_course_id: course.id }),
     supabase.from("part_manual_votes").select("part_id, criterion, value, count").eq("course_id", course.id),
@@ -130,6 +141,9 @@ export async function getAdminCourse(code: string): Promise<AdminCourse | null> 
   }
   if (manual.error) throw new Error(`The manual votes could not be read: ${manual.error.message}`);
   if (minVotes.error) throw new Error(`The minimum votes could not be read: ${minVotes.error.message}`);
+  if (earlyMinVotes.error) {
+    throw new Error(`The early minimum votes could not be read: ${earlyMinVotes.error.message}`);
+  }
   if (parts.error) throw new Error(`The parts could not be read: ${parts.error.message}`);
   if (partStats.error) throw new Error(`The part averages could not be read: ${partStats.error.message}`);
   if (partManual.error) throw new Error(`The manual votes of the parts could not be read: ${partManual.error.message}`);
@@ -153,5 +167,6 @@ export async function getAdminCourse(code: string): Promise<AdminCourse | null> 
     parts: toAdminParts(parts.data, partStats.data as PartStatsRow[]),
     manualVotes: [...manual.data, ...partManual.data.map((row) => ({ ...row, professor_id: null }))],
     minVotes: minVotes.data,
+    earlyMinVotes: earlyMinVotes.data,
   };
 }

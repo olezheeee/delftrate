@@ -28,6 +28,7 @@ function subject(course: string, votes: number, values: [number, number, number]
     interest_votes: votes,
     votes,
     enough_votes: values !== null,
+    averages_shown: values !== null,
   };
 }
 
@@ -44,6 +45,7 @@ function professorStats(course: string, id: string, votes: number, value: number
     approachability_votes: votes,
     votes,
     enough_votes: value !== null,
+    averages_shown: value !== null,
   };
 }
 
@@ -122,6 +124,20 @@ describe("building the course list", () => {
     const [bare] = buildCourseList([course("x", "X1", "Bare")], [], [], []);
     expect(bare).toMatchObject({ professor: null, score: null, verdict: null, votes: 0 });
     expect(bare.sheet.professors).toEqual([]);
+  });
+
+  it("gives no score or verdict from early blocks, but starts on the same professor as the course page", () => {
+    const early = (row: ProfessorStatsRow | SubjectStatsRow) => ({ ...row, enough_votes: false, averages_shown: true });
+    const [entry] = buildCourseList(
+      [course("e", "E1", "Early")],
+      [link("e", "pa", "Anna Aalders"), link("e", "pb", "Bram Bos")],
+      [early(subject("e", 4, [6, 7, 5])) as SubjectStatsRow],
+      [early(professorStats("e", "pa", 3, 6)) as ProfessorStatsRow, professorStats("e", "pb", 5, 7)],
+    );
+    // Bram is full, Anna only early: Bram, as the calendar picks, though Anna comes first by name.
+    expect(entry).toMatchObject({ score: null, verdict: null });
+    expect(entry.professor?.id).toBe("pb");
+    expect(entry.professor?.earlyScore).not.toBeNull();
   });
 });
 

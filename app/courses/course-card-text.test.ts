@@ -85,3 +85,21 @@ describe("quartersText", () => {
     expect(quartersText([1, 3])).toBe("Q1, Q3");
   });
 });
+
+import { earlyCaption, earlyScoreSpeech, earlyScoreVotes } from "./course-card-text";
+
+describe("early rating text", () => {
+  it("captions with the vote count", () => {
+    expect(earlyCaption(3)).toBe("Early rating · 3 votes");
+    expect(earlyCaption(1)).toBe("Early rating · 1 vote");
+  });
+  it("uses the least votes", () => {
+    expect(earlyScoreVotes(4, 7)).toBe(4);
+    expect(earlyScoreVotes(9, 3)).toBe(3);
+  });
+  it("speaks the headline", () => {
+    expect(earlyScoreSpeech("Dr X", "6.5", 3)).toBe(
+      "Early difficulty with Dr X: 6.5 out of 10, higher is harder, from 3 votes. The verdict appears at 5 votes.",
+    );
+  });
+});

@@ -107,6 +107,8 @@ export type SubjectStatsRow = SubjectStats & {
   exam_level_votes: number;
   interest_votes: number;
   votes: number;
+  /** True from early_min_votes() votes; with enough_votes false the averages are early (rounded to 0.5). */
+  averages_shown: boolean;
 };
 
 /** A full row of course_professor_stats(). The averages are null until there are enough votes. */
@@ -115,6 +117,8 @@ export type ProfessorStatsRow = ProfessorStats & {
   engagement_votes: number;
   understanding_votes: number;
   approachability_votes: number;
+  /** True from early_min_votes() votes; with enough_votes false the averages are early (rounded to 0.5). */
+  averages_shown: boolean;
 };
 
 export type CourseScore = {

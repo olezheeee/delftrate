@@ -13,6 +13,7 @@ const part = (id: string, name: string, quarter: number): CoursePart => ({
   everyLecturer: true,
   votes: 0,
   averages: null,
+  early: null,
   load: null,
 });
 const parts = [part("a", "Calculus 1A", 1), part("b", "Calculus 1B", 2)];

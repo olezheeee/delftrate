@@ -11,8 +11,10 @@
 -- What to expect when signed in as a student:
 --   CSE1001  two professors with enough votes; van Houten is the best rated one
 --   CSE1002  one professor, enough votes
---   CSE2001  subject one vote short on interest (4 of 5): no subject averages, so no combined score
---   CSE2002  subject has enough votes, its only professor has 4: no combined score
+--   CSE2001  subject one vote short on interest (4 of 5): early subject averages (rounded to 0.5)
+--            and an early combined score, no verdict
+--   CSE2002  subject has enough votes, its only professor has 4: early professor averages and an
+--            early combined score, no verdict
 --   AE2001   one professor, enough votes
 --   AE3001   one visible professor, and one hidden professor with better ratings who must
 --            not appear anywhere and must not be used for the combined score

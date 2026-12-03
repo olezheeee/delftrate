@@ -179,10 +179,20 @@ describe("part averages with manual votes", () => {
     expect(Number(a.interest)).toBe(7);
   });
 
-  it("hides the averages below the minimum from students, not from admins", async () => {
-    await block(partA, 6, 4);
-    expect((await stats(student))[0]).toMatchObject({ votes: 4, enough_votes: false, difficulty: null });
+  it("hides the averages below 3 votes from students, not from admins", async () => {
+    await block(partA, 6, 2);
+    expect((await stats(student))[0]).toMatchObject({ votes: 2, enough_votes: false, averages_shown: false, difficulty: null });
     expect(Number((await stats(admin))[0].difficulty)).toBe(6);
+  });
+
+  it("shows early averages, rounded to 0.5, from 3 to 4 votes", async () => {
+    // Three manual votes of 6 and one of 7: 4 votes, average 6.25, shown as 6.5.
+    await block(partA, 6, 3);
+    await block(partA, 7, 1);
+    const [a] = await stats(student);
+    expect(a).toMatchObject({ votes: 4, enough_votes: false, averages_shown: true });
+    expect(Number(a.exam_level)).toBe(6.5);
+    expect(Number((await stats(admin))[0].exam_level)).toBe(6.25);
   });
 
   it("puts a part with enough manual votes on the calendar", async () => {

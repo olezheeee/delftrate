@@ -6,6 +6,7 @@ import { programmeName } from "@/lib/auth/programmes";
 import { loadColour, withCalendarFrom } from "@/lib/calendar";
 import { calendarBackHref } from "@/lib/calendar-return";
 import type { CoursePart } from "@/lib/course-parts";
+import { load as loadOf } from "@/lib/score";
 import type { CourseDetails } from "@/lib/course-sheet-data";
 import { partPagePath } from "@/lib/part-pages";
 import type { CourseResources } from "@/lib/resources";
@@ -86,10 +87,13 @@ export function PartIndex({
                   {part.lecturers.length > 0 && !part.everyLecturer && ` · ${part.lecturers.map((l) => l.name).join(", ")}`}
                 </span>
               </span>
-              {part.load !== null ? (
-                <b className={`${styles.load} ${cardStyles.mono} ${cardStyles.title1}`} style={{ color: loadColour(part.load) }}>
-                  <small className={cardStyles.caption}>Load</small>
-                  {oneDecimal(part.load)}
+              {part.load !== null || part.early !== null ? (
+                <b
+                  className={`${styles.load} ${cardStyles.mono} ${cardStyles.title1}`}
+                  style={{ color: loadColour((part.load ?? (part.early ? loadOf(part.early) : 0))) }}
+                >
+                  <small className={cardStyles.caption}>{part.load === null ? "Early load" : "Load"}</small>
+                  {oneDecimal(part.load ?? (part.early ? loadOf(part.early) : null))}
                 </b>
               ) : (
                 <span className={`${styles.waiting} ${cardStyles.caption}`}>Not enough votes yet</span>
