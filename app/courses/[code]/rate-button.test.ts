@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OwnRating } from "@/lib/rating";
-import { hasSavedRating, rateButtonText, savedStatusText, submitButtonText } from "./rate-button";
+import { ANONYMOUS_NOTE, hasSavedRating, rateButtonText, savedStatusText, submitButtonText } from "./rate-button";
 
 const SCORES: NonNullable<OwnRating["subject"]> = { difficulty: 5, exam_level: 5, interest: 5 };
 const PROF: OwnRating["professors"][string] = { engagement: 5, understanding: 5, approachability: 5 };
@@ -84,5 +84,11 @@ describe("the dialog line for a saved rating", () => {
   it("names a newly opened unrated part", () => {
     expect(savedStatusText(["Calculus 1B"])).toBe("This is your saved rating. Tick Calculus 1B to rate it too.");
     expect(savedStatusText(["A", "B", "C"])).toBe("This is your saved rating. Tick A, B and C to rate them too.");
+  });
+});
+
+describe("the anonymity note", () => {
+  it("is exact and true to the privacy page", () => {
+    expect(ANONYMOUS_NOTE).toBe("Anonymous on the site: others see only averages and vote counts.");
   });
 });

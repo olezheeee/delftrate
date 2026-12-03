@@ -37,6 +37,11 @@ export function submitButtonText(pending: boolean, saved: boolean): string {
   return saved ? "Update rating" : "Post rating";
 }
 
+// The line under the Rate button and the dialog's submit button. True to the privacy page: on the
+// site others see only averages and how many votes each value got, never one student's rating.
+// "On the site" because the database maintainers have technical access.
+export const ANONYMOUS_NOTE = "Anonymous on the site: others see only averages and vote counts.";
+
 // The dialog's line when nothing differs from the saved rating. `unratedOpen` names the open parts the student
 // has neither rated nor ticked: a part that opened after the saved rating starts unticked (the student may not
 // have taken it), so the line names it instead of saying that there is nothing to do.
