@@ -786,7 +786,10 @@
   margin: var(--s-8) var(--s-0) var(--s-0);
   color: hsl(var(--fg) / 0.6);
 }
+/* margin-left: auto keeps the button on the right when a long status wraps it to a line of its
+   own, so the note under it stays under it. */
 .post {
+  margin-left: auto;
   padding: var(--s-8) var(--s-12);
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -836,7 +839,8 @@
     flex-basis: 100%;
     margin-left: 0;
   }
-  .anonNote {
+  .anonNote,
+  .rateStatus {
     text-align: center;
   }
   .heading1 {

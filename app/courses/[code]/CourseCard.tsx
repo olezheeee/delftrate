@@ -628,7 +628,9 @@ export function CourseCard({
   const tooMany =
     lecturerIds.filter((id) => effective.has(id)).length > MAX_LECTURERS ||
     (hasParts && openParts.filter((p) => chosenParts.has(p.id)).length > MAX_PARTS);
-  const canPost = !viewOnly && lock === null && complete && !pending && !unchanged && !tooMany;
+  // Rating is possible from this page: not locked, not viewing as another student.
+  const canRate = lock === null && !viewOnly;
+  const canPost = canRate && complete && !pending && !unchanged && !tooMany;
   // There is no delete: a lecturer unticked now keeps the earlier rating, only this post leaves it out.
   // In parallel mode nothing is posted until a best lecturer is chosen, so nothing is left out yet.
   const keptOut =
@@ -856,12 +858,15 @@ export function CourseCard({
             data-rated={saved ? "" : undefined}
             aria-label={rateText.ariaLabel}
             aria-haspopup="dialog"
-            aria-describedby={`${anonId}-card`}
+            aria-describedby={canRate ? `${anonId}-card` : undefined}
             onClick={() => setRateOpen(true)}
           >
             {rateText.label}
           </button>
-          <p id={`${anonId}-card`} className={`${styles.anonNote} ${styles.caption}`}>{ANONYMOUS_NOTE}</p>
+          {/* Only when the student can rate from here: a locked or view-only page saves nothing. */}
+          {canRate && (
+            <p id={`${anonId}-card`} className={`${styles.anonNote} ${styles.caption}`}>{ANONYMOUS_NOTE}</p>
+          )}
           {/* Posting closes the dialog, so the confirmation is said here, on the card. A failure shows
               in the dialog, and here too when the student closed it while saving. Always in the page,
               so the change of text is announced. */}
@@ -1121,14 +1126,16 @@ export function CourseCard({
                   <button
                     type="submit"
                     className={`${styles.post} ${styles.body2}`}
-                    aria-describedby={`${anonId}-dialog`}
+                    aria-describedby={viewOnly ? undefined : `${anonId}-dialog`}
                     disabled={!complete}
                     aria-disabled={!canPost || undefined}
                   >
                     {submitButtonText(pending, saved)}
                   </button>
                 </div>
-                <p id={`${anonId}-dialog`} className={`${styles.postNote} ${styles.caption}`}>{ANONYMOUS_NOTE}</p>
+                {!viewOnly && (
+                  <p id={`${anonId}-dialog`} className={`${styles.postNote} ${styles.caption}`}>{ANONYMOUS_NOTE}</p>
+                )}
                 {/* Any kept-out name, a lecturer's or a part's, gets the note. */}
                 {keptOutNames.length > 0 && <p className={`${styles.keptOut} ${styles.caption}`}>{keptOutNote}</p>}
               </form>

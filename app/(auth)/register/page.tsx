@@ -23,8 +23,8 @@ export default function RegisterPage() {
         <RegisterForm />
       </Suspense>
       <p className={styles.footer}>
-        We use your email address only to confirm your account and sign you in. It is never shown
-        with your ratings: others see only averages.
+        We use your email address to confirm your account, sign you in and reset your password. On
+        the site it is never shown with your ratings: others see only averages and vote counts.
       </p>
       <p className={styles.footer}>
         Already have an account? <Link href="/login">Log in</Link>
