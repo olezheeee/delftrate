@@ -15,6 +15,7 @@ export type PartStatsRow = {
   interest: number | null;
   votes: number;
   enough_votes: boolean;
+  averages_shown: boolean;
 };
 export type CoursePart = {
   id: string;
@@ -27,6 +28,8 @@ export type CoursePart = {
   everyLecturer: boolean;
   votes: number;
   averages: SubjectAverages | null;
+  // The early averages (3 or 4 votes), rounded to 0.5.
+  early: SubjectAverages | null;
   load: number | null;
 };
 
@@ -62,6 +65,15 @@ export function buildCourseParts(
               interest: Number(stat.interest),
             }
           : null;
+      // Early: shown from 3 votes but not yet 5. Rounded here so an admin sees what students see.
+      const early: SubjectAverages | null =
+        stat && !stat.enough_votes && stat.averages_shown && present(stat.difficulty) && present(stat.exam_level) && present(stat.interest)
+          ? {
+              difficulty: Math.round(Number(stat.difficulty) * 2) / 2,
+              exam_level: Math.round(Number(stat.exam_level) * 2) / 2,
+              interest: Math.round(Number(stat.interest) * 2) / 2,
+            }
+          : null;
       return {
         id: row.id,
         name: row.name,
@@ -70,6 +82,7 @@ export function buildCourseParts(
         everyLecturer: professors.length >= 2 && lecturers.length === professors.length,
         votes: stat ? Number(stat.votes) : 0,
         averages,
+        early,
         load: averages ? load(averages) : null,
       };
     });

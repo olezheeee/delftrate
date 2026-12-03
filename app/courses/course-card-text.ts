@@ -90,3 +90,22 @@ export function cardLabel(entry: CourseListEntry, matched: SheetProfessor | null
 export function countText(count: number): string {
   return `${count} ${count === 1 ? "course" : "courses"}`;
 }
+
+// Early ratings: a block with 3 or 4 votes shows its averages, rounded to 0.5, with this caption.
+export function earlyCaption(votes: number): string {
+  return `Early rating · ${votesText(votes)}`;
+}
+
+export const EARLY_SCORE_LABEL = "Difficulty · early rating";
+
+// The headline's votes line: the least of the subject's and the professor's votes.
+export function earlyScoreVotes(subjectVotes: number, professorVotes: number): number {
+  return Math.min(subjectVotes, professorVotes);
+}
+
+export function earlyScoreSpeech(professor: string, score: string, votes: number): string {
+  return `Early difficulty with ${professor}: ${score} out of 10, higher is harder, from ${votes} votes. The verdict appears at 5 votes.`;
+}
+
+// The note of a rank tile whose block is only early: ranks start at 5 votes.
+export const RANKED_FROM_NOTE = "Ranked from 5 votes";

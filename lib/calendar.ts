@@ -33,7 +33,9 @@ export function partScoreKey(code: string, part: string): string {
 
 // The ratings of a course as the calendar shows them next to its name, each out of 10:
 // the overall difficulty (higher is harder), the subject's load, and the teaching score of
-// the course's default professor. Each is null until its block has enough votes; the score needs both blocks.
+// the course's default professor. Each is null below early_min_votes() votes in its block; the
+// score needs both blocks. Below min_votes() a number is early (worked out from averages
+// rounded to 0.5) and carries its *Early flag; without the flag it is full.
 // They come from the database function calendar_scores().
 // noProfessor: the course (or part) has no visible professor, so its teaching value and its
 // difficulty will never come, however many votes it gets (calendar_without_professor()).
@@ -43,6 +45,11 @@ export type CourseNumbers = {
   load: number | null;
   teach: number | null;
   noProfessor?: boolean;
+  // The number comes from an early block (3 or 4 votes, fewer than the 5 of a final one). Only
+  // ever true for a number that is there; missing means false.
+  scoreEarly?: boolean;
+  loadEarly?: boolean;
+  teachEarly?: boolean;
 };
 
 // The numbers of a part's tile, and whether its load and score are those of the whole course.
@@ -57,10 +64,15 @@ export function tenth(value: number): string {
 
 // The names of the numbers in the text a screen reader gets, in the order of the circles.
 const RATING_NAMES = [
-  { kind: "score", name: "difficulty" },
-  { kind: "load", name: "subject load" },
-  { kind: "teach", name: "professor" },
-] as const satisfies readonly { kind: keyof CourseNumbers; name: string }[];
+  { kind: "score", name: "difficulty", early: "scoreEarly" },
+  { kind: "load", name: "subject load", early: "loadEarly" },
+  { kind: "teach", name: "professor", early: "teachEarly" },
+] as const satisfies readonly { kind: keyof CourseNumbers; name: string; early: keyof CourseNumbers }[];
+
+// "a", "a and b", "a, b and c".
+function joinNames(names: readonly string[]): string {
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
 
 // For a screen reader, which gets the numbers in the link's name instead of the circles.
 // A number that is not shown yet is said as "not enough votes yet", never as the "?" on screen.
@@ -73,19 +85,22 @@ export function ratingText(numbers: CourseNumbers & { borrowed?: boolean }): str
   const known: string[] = [];
   const missing: string[] = [];
   const borrowed: string[] = [];
-  for (const { kind, name } of RATING_NAMES) {
+  const early: string[] = [];
+  for (const { kind, name, early: flag } of RATING_NAMES) {
     if (noProfessor && kind !== "load") continue;
     const value = numbers[kind];
     if (value === null) {
       missing.push(name);
     } else {
       known.push(`${name} ${tenth(value)}`);
+      if (numbers[flag] === true) early.push(name);
       if (numbers.borrowed && kind !== "teach") borrowed.push(name);
     }
   }
   const text: string[] = [];
   if (known.length > 0) text.push(`${known.join(", ")} out of 10`);
   if (borrowed.length > 0) text.push(`${borrowed.join(" and ")} of the whole course`);
+  if (early.length > 0) text.push(`early rating from fewer than 5 votes for ${joinNames(early)}`);
   if (missing.length > 0) {
     // With nothing else to say, "not enough votes yet" covers every number.
     text.push(
@@ -100,18 +115,27 @@ export function ratingText(numbers: CourseNumbers & { borrowed?: boolean }): str
 // itself, so a course that has just been split into parts would lose the numbers it had
 // from earlier student ratings and manual votes. So while a part has no load of its own,
 // its tile shows the load and score of the whole course, and its teaching value is the
-// part's own lecturer's when there is one, otherwise the course's. Once the part has its own
-// load, every number on the tile is its own.
+// part's own lecturer's when there is one, otherwise the course's. Full beats early: the tile
+// switches to the part's own numbers once its load is full (5 votes or more), or once it is
+// early while the course has no full load to borrow (none, or an early one). An early load of
+// the part does not replace a full load of the course. Then every number on the tile is its own.
+// borrowsCourseNumbers() in lib/part-sheet.ts makes the same choice for the part's page.
 // The tile has no professor to wait for when its teaching value can come from nowhere: from
 // the part's lecturers only once it has its own load, otherwise from neither the part's
 // lecturers nor the course's professors.
 export function partNumbers(course: CourseNumbers | undefined, part: CourseNumbers | undefined): PartNumbers {
-  if (part && part.load !== null) return { ...part, borrowed: false };
+  const courseFull = course !== undefined && course.load !== null && !course.loadEarly;
+  if (part && part.load !== null && (!part.loadEarly || !courseFull)) return { ...part, borrowed: false };
+  // The flag of a number follows the number: the part's teach when it has one, else the course's.
+  const ownTeach = part?.teach != null;
   return {
     score: course?.score ?? null,
     load: course?.load ?? null,
     teach: part?.teach ?? course?.teach ?? null,
     borrowed: !!course && (course.score !== null || course.load !== null),
+    ...(course?.scoreEarly ? { scoreEarly: true } : {}),
+    ...(course?.loadEarly ? { loadEarly: true } : {}),
+    ...((ownTeach ? part?.teachEarly : course?.teachEarly) ? { teachEarly: true } : {}),
     ...(part?.noProfessor && course?.noProfessor ? { noProfessor: true } : {}),
   };
 }

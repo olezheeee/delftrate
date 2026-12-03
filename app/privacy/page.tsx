@@ -18,7 +18,7 @@ const RESEND_STORAGE = "in the United States, for 30 days.";
 // Where people send questions and requests about their data.
 const CONTACT_EMAIL = "o.fishman@student.tudelft.nl";
 
-const LAST_UPDATED = "30 November 2026";
+const LAST_UPDATED = "3 December 2026";
 
 // The page itself reads no data and needs no sign-in. Only the "View as" bar in the root
 // layout is rendered per request.
@@ -53,11 +53,15 @@ export default function PrivacyPage() {
         </ul>
         <p>The same is stored for a member of TU Delft staff who registers.</p>
         <p>
-          On the site, your individual ratings are visible to you only. Other people with an account cannot see
-          them, and neither can admins. Others see only averages and how many votes each value
-          got, and only once a course or professor has at least 5 votes. The few team members
-          who manage the database itself have technical access to everything in it, including
-          individual ratings.
+          On the site, your individual ratings are visible to you only. Other people with an account
+          cannot see them, and neither can admins. Others see only averages and vote counts, and
+          from 5 votes also how many votes each value got. An average appears once a course, a part
+          of a course or a professor has 3 votes; until it has 5, it is shown as an early rating,
+          rounded to the nearest half. The averages on the calendar of the home page can be seen
+          without signing in. While there are only a few votes, someone who rated the same course
+          may be able to work out how the others rated it. The few team members who manage
+          the database itself have technical access to everything in it, including individual
+          ratings.
         </p>
         <p>
           Admins can see the programme and year of every account, so they can help with

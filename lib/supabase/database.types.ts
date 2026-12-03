@@ -676,9 +676,12 @@ export type Database = {
         Returns: {
           code: string
           load: number | null
+          load_early: boolean
           part: string
           score: number | null
+          score_early: boolean
           teach: number | null
+          teach_early: boolean
         }[]
       }
       calendar_scores: {
@@ -686,8 +689,11 @@ export type Database = {
         Returns: {
           code: string
           load: number | null
+          load_early: boolean
           score: number | null
+          score_early: boolean
           teach: number | null
+          teach_early: boolean
         }[]
       }
       calendar_without_professor: {
@@ -701,6 +707,7 @@ export type Database = {
       course_part_stats: {
         Args: { p_course_id: string }
         Returns: {
+          averages_shown: boolean
           difficulty: number | null
           difficulty_votes: number
           enough_votes: boolean
@@ -717,6 +724,7 @@ export type Database = {
         Returns: {
           approachability: number | null
           approachability_votes: number
+          averages_shown: boolean
           course_id: string
           engagement: number | null
           engagement_votes: number
@@ -742,6 +750,7 @@ export type Database = {
       course_subject_stats: {
         Args: { p_course_id?: string }
         Returns: {
+          averages_shown: boolean
           course_id: string
           difficulty: number | null
           difficulty_votes: number
@@ -763,6 +772,7 @@ export type Database = {
         }[]
       }
       delete_own_account: { Args: never; Returns: undefined }
+      early_min_votes: { Args: never; Returns: number }
       is_admin: { Args: never; Returns: boolean }
       min_votes: { Args: never; Returns: number }
       own_account_deletion_refusal: { Args: never; Returns: string }

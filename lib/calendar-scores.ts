@@ -58,11 +58,33 @@ export async function getCalendarScores(): Promise<CalendarScores> {
 
 type PartScoreRow = { code: string; part: string } & CourseNumbers;
 
+type EarlyRow = {
+  score: number | null;
+  load: number | null;
+  teach: number | null;
+  score_early: boolean;
+  load_early: boolean;
+  teach_early: boolean;
+};
+
+// The numbers of a calendar_scores() or calendar_part_scores() row, with their early flags.
+// The flags are only set when true, so a tile without early numbers is the same as before.
+export function rowNumbers(row: EarlyRow): CourseNumbers {
+  return {
+    score: row.score,
+    load: row.load,
+    teach: row.teach,
+    ...(row.score_early ? { scoreEarly: true } : {}),
+    ...(row.load_early ? { loadEarly: true } : {}),
+    ...(row.teach_early ? { teachEarly: true } : {}),
+  };
+}
 // Adds the numbers of each part under partScoreKey(code, part), next to the course codes.
 export function withPartScores(courses: CalendarScores, parts: readonly PartScoreRow[]): CalendarScores {
   const scores: CalendarScores = { ...courses };
   for (const row of parts) {
-    scores[partScoreKey(row.code, row.part)] = { score: row.score, load: row.load, teach: row.teach };
+    const { code, part, ...numbers } = row;
+    scores[partScoreKey(code, part)] = numbers;
   }
   return scores;
 }
@@ -96,7 +118,7 @@ async function readCourseScores(): Promise<CalendarScores> {
     throw new Error(`Only ${data.length} of ${count} rated courses were read: the API row limit was reached.`);
   }
   return Object.fromEntries(
-    data.map((row) => [row.code, { score: row.score, load: row.load, teach: row.teach }]),
+    data.map((row) => [row.code, rowNumbers(row)]),
   );
 }
 
@@ -113,7 +135,7 @@ async function readPartScores(): Promise<PartScoreRow[]> {
   if (count !== null && data.length < count) {
     throw new Error(`Only ${data.length} of ${count} rated parts were read: the API row limit was reached.`);
   }
-  return data.map((row) => ({ code: row.code, part: row.part, score: row.score, load: row.load, teach: row.teach }));
+  return data.map((row) => ({ code: row.code, part: row.part, ...rowNumbers(row) }));
 }
 
 // Hiding a professor tells the scores' tag, and changing who teaches a course the courses'

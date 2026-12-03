@@ -385,8 +385,7 @@ describe("several manual values for one criterion", () => {
 
 describe("manual votes make a professor visible to students", () => {
   beforeEach(async () => {
-    const students = [student, other, await createUser(db, { programme: "CSE", year: 2 }), await createUser(db, { programme: "CSE", year: 2 })];
-    for (const s of students) await rate(s, cse, ada, [5, 5, 5, 8, 8, 8]);
+    for (const s of [student, other]) await rate(s, cse, ada, [5, 5, 5, 8, 8, 8]);
   });
 
   const nothingShown = (row: Row | undefined) => {
@@ -395,27 +394,37 @@ describe("manual votes make a professor visible to students", () => {
     expect(row?.understanding).toBeNull();
     expect(row?.approachability).toBeNull();
     expect(row?.enough_votes).toBe(false);
+    expect(row?.averages_shown).toBe(false);
   };
 
   it("only once every criterion reaches the minimum, counting students and manual votes together", async () => {
     nothingShown(await professorStats(student, cse, ada));
-    expect((await professorStats(student, cse, ada))?.votes).toBe(4);
+    expect((await professorStats(student, cse, ada))?.votes).toBe(2);
 
-    // One manual vote in two of the three criteria: the block counts its smallest, still 4.
+    // One manual vote in two of the three criteria: the block counts its smallest, still 2.
     await setManualVotes(admin, cse, ada, "engagement", 5, 1);
     await setManualVotes(admin, cse, ada, "understanding", 5, 1);
     nothingShown(await professorStats(student, cse, ada));
-    expect((await professorStats(student, cse, ada))?.votes).toBe(4);
+    expect((await professorStats(student, cse, ada))?.votes).toBe(2);
 
-    // The third criterion reaches 5 as well: now the student sees the averages.
+    // The third criterion reaches 3 as well: the student sees early averages, rounded to 0.5.
     await setManualVotes(admin, cse, ada, "approachability", 5, 1);
+    const early = await professorStats(student, cse, ada);
+    expect(early).toMatchObject({ enough_votes: false, averages_shown: true, votes: 3 });
+    // (2 x 8 + 1 x 5) / 3 = 7, for every criterion.
+    expect(num(early?.engagement)).toBe(7);
+
+    // Three more manual votes of 5 on every criterion: 5 votes, the exact average.
+    for (const criterion of ["engagement", "understanding", "approachability"]) {
+      await setManualVotes(admin, cse, ada, criterion, 5, 3);
+    }
     const seen = await professorStats(student, cse, ada);
     expect(seen?.enough_votes).toBe(true);
     expect(seen?.votes).toBe(5);
-    // (4 x 8 + 1 x 5) / 5 = 7.4 for every criterion
-    expect(num(seen?.engagement)).toBeCloseTo(7.4, 2);
-    expect(num(seen?.understanding)).toBeCloseTo(7.4, 2);
-    expect(num(seen?.approachability)).toBeCloseTo(7.4, 2);
+    // (2 x 8 + 3 x 5) / 5 = 6.2 for every criterion
+    expect(num(seen?.engagement)).toBeCloseTo(6.2, 2);
+    expect(num(seen?.understanding)).toBeCloseTo(6.2, 2);
+    expect(num(seen?.approachability)).toBeCloseTo(6.2, 2);
   });
 });
 

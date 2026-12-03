@@ -626,3 +626,77 @@ describe("softHyphens", () => {
     expect(show("Aerodynamics and Mathematics")).toBe("Aero-dynamics and Mathe-matics");
   });
 });
+
+describe("ratingText with early numbers", () => {
+  it("names the early numbers after the known ones", () => {
+    expect(ratingText({ score: 5.4, load: 6.3, teach: 8, scoreEarly: true, loadEarly: true })).toBe(
+      "difficulty 5.4, subject load 6.3, professor 8.0 out of 10, early rating from fewer than 5 votes for difficulty and subject load",
+    );
+    expect(ratingText({ score: 5, load: 6, teach: 8, scoreEarly: true, loadEarly: true, teachEarly: true })).toBe(
+      "difficulty 5.0, subject load 6.0, professor 8.0 out of 10, early rating from fewer than 5 votes for difficulty, subject load and professor",
+    );
+    expect(ratingText({ score: 5, load: 6, teach: 8, scoreEarly: true })).toContain("votes for difficulty");
+  });
+
+  it("puts the early part after the whole-course part and before the missing part", () => {
+    expect(ratingText({ score: 5, load: 6, teach: null, loadEarly: true, borrowed: true })).toBe(
+      "difficulty 5.0, subject load 6.0 out of 10, difficulty and subject load of the whole course, early rating from fewer than 5 votes for subject load, not enough votes yet for professor",
+    );
+  });
+
+  it("ignores a flag on a number that is not there, and is unchanged without flags", () => {
+    expect(ratingText({ score: null, load: null, teach: null, scoreEarly: true })).toBe("not enough votes yet");
+    expect(ratingText({ score: 5, load: 6, teach: 8 })).toBe("difficulty 5.0, subject load 6.0, professor 8.0 out of 10");
+  });
+});
+
+describe("early flags of a part's tile", () => {
+  it("keeps the part's own flags once it has a load", () => {
+    const part = { score: 3, load: 4, teach: 5, loadEarly: true };
+    expect(partNumbers({ score: 5, load: 6, teach: 7, scoreEarly: true, loadEarly: true }, part)).toEqual({
+      ...part,
+      borrowed: false,
+    });
+  });
+
+  it("takes the course's score and load flags while it borrows", () => {
+    const course = { score: 5, load: 6, teach: 7, scoreEarly: true, loadEarly: true, teachEarly: true };
+    const result = partNumbers(course, undefined);
+    expect(result).toMatchObject({ scoreEarly: true, loadEarly: true, teachEarly: true, borrowed: true });
+  });
+
+  it("takes the teach flag from where the teach came from", () => {
+    const course = { score: 5, load: 6, teach: 7, teachEarly: true };
+    expect(partNumbers(course, { score: null, load: null, teach: 9 }).teachEarly).toBeUndefined();
+    expect(partNumbers(course, { score: null, load: null, teach: 9, teachEarly: true }).teachEarly).toBe(true);
+    expect(partNumbers(course, { score: null, load: null, teach: null, teachEarly: true }).teachEarly).toBe(true);
+    expect(partNumbers({ ...course, teachEarly: false }, { score: null, load: null, teach: null, teachEarly: true }).teachEarly).toBeUndefined();
+  });
+});
+
+describe("full beats early on a part's tile", () => {
+  const early = { score: 3, load: 4, teach: null, scoreEarly: true, loadEarly: true };
+  it("keeps the course's full numbers while the part's own load is only early", () => {
+    const course = { score: 5, load: 6, teach: 7 };
+    expect(partNumbers(course, early)).toEqual({ score: 5, load: 6, teach: 7, borrowed: true });
+    expect(partNumbers(course, { ...early, teach: 8, teachEarly: true })).toEqual({
+      score: 5,
+      load: 6,
+      teach: 8,
+      teachEarly: true,
+      borrowed: true,
+    });
+  });
+  it("uses the part's early numbers when the course has no full load", () => {
+    expect(partNumbers({ score: 5, load: 6, teach: 7, loadEarly: true, scoreEarly: true }, early)).toEqual({
+      ...early,
+      borrowed: false,
+    });
+    expect(partNumbers({ score: null, load: null, teach: 7 }, early)).toEqual({ ...early, borrowed: false });
+    expect(partNumbers(undefined, early)).toEqual({ ...early, borrowed: false });
+  });
+  it("uses the part's own full numbers whatever the course has", () => {
+    const full = { score: 3, load: 4, teach: null };
+    expect(partNumbers({ score: 5, load: 6, teach: 7 }, full)).toEqual({ ...full, borrowed: false });
+  });
+});

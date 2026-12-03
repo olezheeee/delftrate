@@ -19,10 +19,10 @@ export function Ratings({ numbers }: { numbers: TileNumbers }) {
   const whole = numbers.borrowed === true;
   return (
     <span className={styles.scores}>
-      <Overall score={numbers.score} whole={whole} noProfessor={numbers.noProfessor} />
+      <Overall score={numbers.score} whole={whole} noProfessor={numbers.noProfessor} early={numbers.scoreEarly === true} />
       <span className={styles.pair}>
-        <Ring kind="load" value={numbers.load} whole={whole} />
-        <Ring kind="teach" value={numbers.teach} noProfessor={numbers.noProfessor} />
+        <Ring kind="load" value={numbers.load} whole={whole} early={numbers.loadEarly === true} />
+        <Ring kind="teach" value={numbers.teach} noProfessor={numbers.noProfessor} early={numbers.teachEarly === true} />
       </span>
     </span>
   );
@@ -39,26 +39,34 @@ function Overall({
   score,
   whole = false,
   noProfessor = false,
+  early: earlyFlag = false,
 }: {
   score: number | null;
   whole?: boolean;
   noProfessor?: boolean;
+  early?: boolean;
 }) {
   const text = score === null || noProfessor ? null : tenth(score);
+  // An early number (from fewer than 5 votes) is faded and has a "~" before it.
+  const early = earlyFlag && text !== null;
   return (
     <span
       className={styles.overall}
       data-empty={text === null ? "" : undefined}
+      data-early={early ? "" : undefined}
       title={
         noProfessor
           ? "Difficulty: none without a professor, and no professor is listed"
           : text === null
             ? "Difficulty: too few votes so far"
-            : `Difficulty${whole ? " of the whole course" : ""}: ${text} out of 10. Higher is harder.`
+            : `Difficulty${whole ? " of the whole course" : ""}: ${text} out of 10${early ? ", an early rating from fewer than 5 votes" : ""}. Higher is harder.`
       }
       style={text === null || score === null ? undefined : ({ "--tone": difficultyColour(score) } as CSSProperties)}
     >
-      <b aria-hidden="true">{text ?? (noProfessor ? "–" : "?")}</b>
+      <b aria-hidden="true">
+        {early ? "~" : ""}
+        {text ?? (noProfessor ? "–" : "?")}
+      </b>
       <span aria-hidden="true">/10</span>
     </span>
   );
@@ -73,27 +81,31 @@ function Ring({
   value: given,
   whole = false,
   noProfessor = false,
+  early: earlyFlag = false,
 }: {
   kind: "load" | "teach";
   value: number | null;
   whole?: boolean;
   noProfessor?: boolean;
+  early?: boolean;
 }) {
   const name = CIRCLES.find((circle) => circle.kind === kind)!.name;
   const absent = kind === "teach" && noProfessor;
   const value = absent ? null : given;
   const text = value === null ? null : tenth(value);
+  const early = earlyFlag && text !== null;
   const title = absent
     ? `${name}: no professor listed`
     : text === null
       ? `${name}: too few votes so far`
-      : `${name}${whole ? " of the whole course" : ""}: ${text} out of 10`;
+      : `${name}${whole ? " of the whole course" : ""}: ${text} out of 10${early ? ", an early rating from fewer than 5 votes" : ""}`;
   const colour = value === null ? null : kind === "load" ? loadColour(value) : teachColour(value);
   return (
     <span
       className={styles.ring}
       data-kind={kind}
       data-empty={text === null ? "" : undefined}
+      data-early={early ? "" : undefined}
       title={title}
       style={colour ? ({ "--tone": colour } as CSSProperties) : undefined}
     >
