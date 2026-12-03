@@ -24,7 +24,10 @@ export type AdminCourse = {
    * average, rounded to 0.5, from earlyMinVotes; check enough_votes before treating one as full.
    */
   minVotes: number;
-  /** The votes needed before students see an early average: the database's early_min_votes(). */
+  /**
+   * The votes needed before students see an early average: the database's early_min_votes(), or
+   * minVotes on a database without it (no early averages there).
+   */
   earlyMinVotes: number;
 };
 
@@ -113,13 +116,14 @@ export function isMissingFunction(error: { code?: string | null } | null | undef
   return error?.code === "PGRST202" || error?.code === "42883";
 }
 
-// The database's early_min_votes(), or 3 (its value in the migration) while that function is
-// not there yet. Other failures throw.
-export function earlyMinVotesOf(result: {
-  data: number | null;
-  error: { code?: string | null; message: string } | null;
-}): number {
-  if (isMissingFunction(result.error)) return 3;
+// The database's early_min_votes(), or minVotes while that function is not there yet: a database
+// without it shows no early averages, so students see nothing below the full minimum. Other
+// failures throw.
+export function earlyMinVotesOf(
+  result: { data: number | null; error: { code?: string | null; message: string } | null },
+  minVotes: number,
+): number {
+  if (isMissingFunction(result.error)) return minVotes;
   if (result.error || result.data === null) {
     throw new Error(`The early minimum votes could not be read: ${result.error?.message ?? "no value"}`);
   }
@@ -187,6 +191,6 @@ export async function getAdminCourse(code: string): Promise<AdminCourse | null> 
     parts: toAdminParts(parts.data, partStats.data as PartStatsRow[]),
     manualVotes: [...manual.data, ...partManual.data.map((row) => ({ ...row, professor_id: null }))],
     minVotes: minVotes.data,
-    earlyMinVotes: earlyMinVotesOf(earlyMinVotes),
+    earlyMinVotes: earlyMinVotesOf(earlyMinVotes, minVotes.data),
   };
 }

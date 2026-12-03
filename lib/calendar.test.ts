@@ -653,7 +653,10 @@ describe("ratingText with early numbers", () => {
 describe("early flags of a part's tile", () => {
   it("keeps the part's own flags once it has a load", () => {
     const part = { score: 3, load: 4, teach: 5, loadEarly: true };
-    expect(partNumbers({ score: 5, load: 6, teach: 7, scoreEarly: true }, part)).toEqual({ ...part, borrowed: false });
+    expect(partNumbers({ score: 5, load: 6, teach: 7, scoreEarly: true, loadEarly: true }, part)).toEqual({
+      ...part,
+      borrowed: false,
+    });
   });
 
   it("takes the course's score and load flags while it borrows", () => {
@@ -668,5 +671,32 @@ describe("early flags of a part's tile", () => {
     expect(partNumbers(course, { score: null, load: null, teach: 9, teachEarly: true }).teachEarly).toBe(true);
     expect(partNumbers(course, { score: null, load: null, teach: null, teachEarly: true }).teachEarly).toBe(true);
     expect(partNumbers({ ...course, teachEarly: false }, { score: null, load: null, teach: null, teachEarly: true }).teachEarly).toBeUndefined();
+  });
+});
+
+describe("full beats early on a part's tile", () => {
+  const early = { score: 3, load: 4, teach: null, scoreEarly: true, loadEarly: true };
+  it("keeps the course's full numbers while the part's own load is only early", () => {
+    const course = { score: 5, load: 6, teach: 7 };
+    expect(partNumbers(course, early)).toEqual({ score: 5, load: 6, teach: 7, borrowed: true });
+    expect(partNumbers(course, { ...early, teach: 8, teachEarly: true })).toEqual({
+      score: 5,
+      load: 6,
+      teach: 8,
+      teachEarly: true,
+      borrowed: true,
+    });
+  });
+  it("uses the part's early numbers when the course has no full load", () => {
+    expect(partNumbers({ score: 5, load: 6, teach: 7, loadEarly: true, scoreEarly: true }, early)).toEqual({
+      ...early,
+      borrowed: false,
+    });
+    expect(partNumbers({ score: null, load: null, teach: 7 }, early)).toEqual({ ...early, borrowed: false });
+    expect(partNumbers(undefined, early)).toEqual({ ...early, borrowed: false });
+  });
+  it("uses the part's own full numbers whatever the course has", () => {
+    const full = { score: 3, load: 4, teach: null };
+    expect(partNumbers({ score: 5, load: 6, teach: 7 }, full)).toEqual({ ...full, borrowed: false });
   });
 });

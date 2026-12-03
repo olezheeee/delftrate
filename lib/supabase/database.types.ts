@@ -676,8 +676,8 @@ export type Database = {
         Returns: {
           code: string
           load: number | null
-          part: string
           load_early: boolean
+          part: string
           score: number | null
           score_early: boolean
           teach: number | null

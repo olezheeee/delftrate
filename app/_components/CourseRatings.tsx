@@ -47,7 +47,7 @@ function Overall({
   early?: boolean;
 }) {
   const text = score === null || noProfessor ? null : tenth(score);
-  // An early number (from fewer than 5 votes) is faded and has a "≈" before it.
+  // An early number (from fewer than 5 votes) is faded and has a "~" before it.
   const early = earlyFlag && text !== null;
   return (
     <span
@@ -64,7 +64,7 @@ function Overall({
       style={text === null || score === null ? undefined : ({ "--tone": difficultyColour(score) } as CSSProperties)}
     >
       <b aria-hidden="true">
-        {early ? "≈" : ""}
+        {early ? "~" : ""}
         {text ?? (noProfessor ? "–" : "?")}
       </b>
       <span aria-hidden="true">/10</span>
