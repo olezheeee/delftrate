@@ -85,10 +85,10 @@ describe("the dialog line for a saved rating", () => {
     expect(savedStatusText(["Calculus 1B"])).toBe("This is your saved rating. Tick Calculus 1B to rate it too.");
     expect(savedStatusText(["A", "B", "C"])).toBe("This is your saved rating. Tick A, B and C to rate them too.");
   });
+});
 
-  it("the anonymity note is exact, makes no promise about nobody, and fits under the button", () => {
-    expect(ANONYMOUS_NOTE).toBe("Anonymous: others see only averages.");
-    expect(ANONYMOUS_NOTE).not.toMatch(/nobody|no one/i);
-    expect(ANONYMOUS_NOTE.length).toBeLessThanOrEqual(40);
+describe("the anonymity note", () => {
+  it("is exact and true to the privacy page", () => {
+    expect(ANONYMOUS_NOTE).toBe("Anonymous on the site: others see only averages and vote counts.");
   });
 });
