@@ -86,7 +86,7 @@ import {
 import { courseNote } from "@/lib/course-notes";
 import { quartersText } from "../course-card-text";
 import { submitRating } from "./actions";
-import { hasSavedRating, rateButtonText, savedStatusText, submitButtonText } from "./rate-button";
+import { ANONYMOUS_NOTE, hasSavedRating, rateButtonText, savedStatusText, submitButtonText } from "./rate-button";
 import { Fireworks } from "./Fireworks";
 import { BestLecturer } from "./BestLecturer";
 import { LecturerColumns } from "./LecturerColumns";
@@ -601,6 +601,7 @@ export function CourseCard({
   const note = courseNote(course.code);
   const saved = hasSavedRating(ownRating, part !== null, parts.map((p) => p.id), closedParts);
   const rateText = rateButtonText(saved, part !== null);
+  const anonId = useId();
   // The same numbers as the saved rating: posting would change nothing. For a course with parts the
   // subject is the chosen parts, each of which must have been saved with these values.
   const subjectUnchanged = hasParts
@@ -855,10 +856,12 @@ export function CourseCard({
             data-rated={saved ? "" : undefined}
             aria-label={rateText.ariaLabel}
             aria-haspopup="dialog"
+            aria-describedby={`${anonId}-card`}
             onClick={() => setRateOpen(true)}
           >
             {rateText.label}
           </button>
+          <p id={`${anonId}-card`} className={`${styles.anonNote} ${styles.caption}`}>{ANONYMOUS_NOTE}</p>
           {/* Posting closes the dialog, so the confirmation is said here, on the card. A failure shows
               in the dialog, and here too when the student closed it while saving. Always in the page,
               so the change of text is announced. */}
@@ -1118,12 +1121,14 @@ export function CourseCard({
                   <button
                     type="submit"
                     className={`${styles.post} ${styles.body2}`}
+                    aria-describedby={`${anonId}-dialog`}
                     disabled={!complete}
                     aria-disabled={!canPost || undefined}
                   >
                     {submitButtonText(pending, saved)}
                   </button>
                 </div>
+                <p id={`${anonId}-dialog`} className={`${styles.postNote} ${styles.caption}`}>{ANONYMOUS_NOTE}</p>
                 {/* Any kept-out name, a lecturer's or a part's, gets the note. */}
                 {keptOutNames.length > 0 && <p className={`${styles.keptOut} ${styles.caption}`}>{keptOutNote}</p>}
               </form>
