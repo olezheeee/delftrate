@@ -94,6 +94,30 @@ describe("getCalendarScores", () => {
   });
 });
 
+describe("early flags", () => {
+  beforeEach(() => {
+    answers.calendar_without_professor = ok([]);
+  });
+
+  it("maps the early flags of courses and parts, and leaves them out when false", async () => {
+    const f = { score_early: false, load_early: false, teach_early: false };
+    answers.calendar_scores = ok([
+      { code: "A", score: 5, load: 6, teach: 7, score_early: true, load_early: true, teach_early: false },
+      { code: "B", score: 5, load: 6, teach: 7, ...f },
+    ]);
+    answers.calendar_part_scores = ok([{ code: "A", part: "Q3", score: 4, load: 5, teach: 6, ...f, teach_early: true }]);
+    const scores = await getCalendarScores();
+    expect(scores.A).toStrictEqual({ score: 5, load: 6, teach: 7, scoreEarly: true, loadEarly: true });
+    expect(scores.B).toStrictEqual({ score: 5, load: 6, teach: 7 });
+    expect(scores["A::Q3"]).toStrictEqual({ score: 4, load: 5, teach: 6, teachEarly: true });
+  });
+
+  it("keeps the flags when a course is marked as without a professor", () => {
+    const marked = withoutProfessor({ A: { score: null, load: 2, teach: null, loadEarly: true } }, [{ code: "A", part: null }]);
+    expect(marked.A).toEqual({ score: null, load: 2, teach: null, loadEarly: true, noProfessor: true });
+  });
+});
+
 describe("withPartScores", () => {
   it("does not change the numbers it is given", () => {
     const courses = { A: { score: 1, load: 2, teach: 3 } };

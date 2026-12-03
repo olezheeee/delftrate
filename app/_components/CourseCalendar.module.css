@@ -368,6 +368,17 @@
 .overall[data-empty] b {
   color: hsl(var(--fg) / 0.32);
 }
+/* An early number (from fewer than 5 votes): the number fades, so does the arc. The tone
+   colours stay. On the dark tile 0.7 of the lightest tone is still well above 4.5:1. */
+.overall[data-early] b {
+  opacity: 0.7;
+}
+.ring[data-early] .arc {
+  stroke-opacity: 0.5;
+}
+.ring[data-early] b {
+  opacity: 0.75;
+}
 .pair {
   display: flex;
   gap: 3px;

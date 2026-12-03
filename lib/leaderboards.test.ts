@@ -10,7 +10,9 @@ function prof(id: string, name: string, approach: number | null, teach: number |
     name,
     votes: 10,
     averages: approach === null ? null : { engagement: 5, understanding: 5, approachability: approach },
+    early: null,
     teach,
+    earlyScore: null,
     combined: null,
   };
 }
@@ -40,6 +42,7 @@ function course(
       subject: {
         votes: 20,
         averages: exam === null ? null : { difficulty: 5, exam_level: exam, interest: o.interest ?? 5 },
+        early: null,
         load: o.load ?? null,
       },
       professors: o.professors ?? [],

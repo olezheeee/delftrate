@@ -1,9 +1,9 @@
 // Turns a course's sheet into the sheet of one of its parts, for the part's own page. No database.
 import type { CourseRanks } from "./course-insights";
 import type { CoursePart } from "./course-parts";
-import type { CourseSheet, SheetProfessor } from "./course-sheet";
+import { earlyScoreOf, startProfessor, type CourseSheet, type SheetProfessor } from "./course-sheet";
 import type { OwnRating } from "./rating";
-import { combinedScore, defaultProfessor, verdict } from "./score";
+import { combinedScore, verdict } from "./score";
 import { SUBJECT_BLOCK, type CourseVoteDetails } from "./vote-details";
 
 // The course sheet as one part's page shows it: the part's own votes, averages and load, and only
@@ -22,23 +22,14 @@ export function partSheet(sheet: CourseSheet, part: CoursePart): CourseSheet {
               verdict: verdict(part.averages, professor.averages),
             }
           : null,
+      earlyScore: earlyScoreOf(part, professor),
     }));
-  // The same choice as the course's: the best rated lecturer with enough votes, else the first.
-  const best = defaultProfessor(
-    professors.map((professor) => ({
-      professor_id: professor.id,
-      hidden: false,
-      votes: professor.votes,
-      enough_votes: professor.averages !== null,
-      engagement: professor.averages?.engagement ?? null,
-      understanding: professor.averages?.understanding ?? null,
-      approachability: professor.averages?.approachability ?? null,
-    })),
-  );
+  // The same choice as the course's: the best rated lecturer with enough votes, else the best early
+  // one, else the first.
   return {
-    subject: { votes: part.votes, averages: part.averages, load: part.load },
+    subject: { votes: part.votes, averages: part.averages, early: part.early, load: part.load },
     professors,
-    startProfessorId: best?.professor_id ?? professors[0]?.id ?? null,
+    startProfessorId: startProfessor(professors) ?? professors[0]?.id ?? null,
   };
 }
 
@@ -84,9 +75,14 @@ export function sameLecturers(parts: readonly CoursePart[]): boolean {
 }
 
 // Whether the part's calendar tile shows the whole course's numbers (partNumbers in
-// lib/calendar.ts): the part has no load of its own yet and the course has one.
+// lib/calendar.ts): the part has neither full nor early averages of its own yet and the course has one
+// or the other.
 export function borrowsCourseNumbers(part: CoursePart, courseSheet: CourseSheet): boolean {
-  return part.load === null && courseSheet.subject.load !== null;
+  return (
+    part.load === null &&
+    part.early === null &&
+    (courseSheet.subject.load !== null || courseSheet.subject.early !== null)
+  );
 }
 
 // course_ranks() ranks whole courses only, so a part page has no ranks.

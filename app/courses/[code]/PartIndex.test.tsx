@@ -23,6 +23,7 @@ const part = (id: string, name: string, lecturer: string, load: number | null): 
     lecturers: [{ id: `p-${id}`, name: lecturer }],
     load,
     averages: null,
+    early: null,
     votes: 0,
   }) as unknown as CoursePart;
 
@@ -92,4 +93,12 @@ it("says the lecturers are rated once only when the page is told every part list
 it("says any part's page when the course has more than two parts", () => {
   const three = [...calculusParts, part("c", "Calculus 1C", "A Lecturer", null)];
   expect(render({ parts: three, sharedLecturers: true })).toContain("from any part&#x27;s page.");
+});
+
+it("shows the load of early averages with the caption Early load", () => {
+  const early = { difficulty: 6, exam_level: 8, interest: 5 };
+  const out = render({ parts: [{ ...part("e", "Early part", "A Lecturer", null), early }] });
+  expect(out).toContain("Early load");
+  expect(out).toContain("7.0");
+  expect(out).not.toContain("Not enough votes yet");
 });

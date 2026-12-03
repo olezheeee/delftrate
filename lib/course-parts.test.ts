@@ -19,6 +19,7 @@ const stat = (part_id: string, over: Partial<PartStatsRow> = {}): PartStatsRow =
   interest: 5,
   votes: 12,
   enough_votes: true,
+  averages_shown: true,
   ...over,
 });
 
@@ -96,5 +97,23 @@ describe("dialogLecturers", () => {
     const withC = [...profs, { id: "c", name: "Cleo" }];
     expect(dialogLecturers(withC, parts, {}, false).map((p) => p.id)).toEqual(["a", "b"]);
     expect(dialogLecturers(withC, parts, {}, true)).toBe(withC);
+  });
+});
+
+describe("early part averages", () => {
+  it("rounds early averages to 0.5 and leaves averages and load empty", () => {
+    const [part] = buildCourseParts(
+      [row("x", 1)],
+      [stat("x", { enough_votes: false, votes: 3, difficulty: 6.3, exam_level: 7.8, interest: 5.2 })],
+      profs,
+    );
+    expect(part.averages).toBeNull();
+    expect(part.load).toBeNull();
+    expect(part.early).toEqual({ difficulty: 6.5, exam_level: 8, interest: 5 });
+  });
+  it("has no early averages at 2 votes or with enough votes", () => {
+    const two = buildCourseParts([row("x", 1)], [stat("x", { enough_votes: false, averages_shown: false, votes: 2, difficulty: null, exam_level: null, interest: null })], profs)[0];
+    expect(two.early).toBeNull();
+    expect(buildCourseParts([row("x", 1)], [stat("x")], profs)[0].early).toBeNull();
   });
 });

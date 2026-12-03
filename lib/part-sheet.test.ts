@@ -3,7 +3,7 @@ import type { CoursePart } from "./course-parts";
 import type { CourseSheet, SheetProfessor } from "./course-sheet";
 import { borrowsCourseNumbers, NO_PART_RANKS, ownRatingForPart, partDetails, partSheet, sameLecturers, sharesLecturers } from "./part-sheet";
 import type { OwnRating } from "./rating";
-import { load } from "./score";
+import { combinedScore, load } from "./score";
 import type { CourseVoteDetails } from "./vote-details";
 
 const subjectAverages = { difficulty: 6, exam_level: 7, interest: 5 };
@@ -13,11 +13,13 @@ const professor = (id: string, teachValue: number | null, votes = 30): SheetProf
   votes,
   averages:
     teachValue === null ? null : { engagement: teachValue, understanding: teachValue, approachability: teachValue },
+  early: null,
   teach: teachValue,
+  earlyScore: null,
   combined: null,
 });
 const courseSheet: CourseSheet = {
-  subject: { votes: 100, averages: { difficulty: 3, exam_level: 3, interest: 3 }, load: 3 },
+  subject: { votes: 100, averages: { difficulty: 3, exam_level: 3, interest: 3 }, early: null, load: 3 },
   professors: [professor("a", 6), professor("b", 9), professor("c", null, 2)],
   startProfessorId: "b",
 };
@@ -29,6 +31,7 @@ const part = (over: Partial<CoursePart> = {}): CoursePart => ({
   everyLecturer: false,
   votes: 12,
   averages: subjectAverages,
+  early: null,
   load: load(subjectAverages),
   ...over,
 });
@@ -39,7 +42,7 @@ describe("partSheet", () => {
   });
   it("uses the part's own votes, averages and load", () => {
     const sheet = partSheet(courseSheet, part());
-    expect(sheet.subject).toEqual({ votes: 12, averages: subjectAverages, load: load(subjectAverages) });
+    expect(sheet.subject).toEqual({ votes: 12, averages: subjectAverages, early: null, load: load(subjectAverages) });
   });
   it("combines the part with each lecturer who has averages", () => {
     const [a, c] = partSheet(courseSheet, part()).professors;
@@ -125,7 +128,7 @@ describe("borrowsCourseNumbers", () => {
   });
   it("is false when the part has its own load or the course has none", () => {
     expect(borrowsCourseNumbers(part(), courseSheet)).toBe(false);
-    const empty = { ...courseSheet, subject: { votes: 0, averages: null, load: null } };
+    const empty = { ...courseSheet, subject: { votes: 0, averages: null, early: null, load: null } };
     expect(borrowsCourseNumbers(part({ load: null }), empty)).toBe(false);
   });
 });
@@ -152,5 +155,48 @@ describe("sameLecturers", () => {
   it("is false with fewer than 2 parts or without lecturers", () => {
     expect(sameLecturers([part()])).toBe(false);
     expect(sameLecturers([part({ lecturers: [] }), part({ id: "part-2", lecturers: [] })])).toBe(false);
+  });
+});
+
+describe("partSheet with early averages", () => {
+  const early = { difficulty: 6.5, exam_level: 7, interest: 5 };
+  const earlyPart = part({ votes: 3, averages: null, early, load: null });
+  it("carries the part's early averages and scores each lecturer with them", () => {
+    const sheet = partSheet(courseSheet, earlyPart);
+    expect(sheet.subject).toEqual({ votes: 3, averages: null, early, load: null });
+    const [a, c] = sheet.professors;
+    expect(a.combined).toBeNull();
+    expect(a.earlyScore).toBe(combinedScore(early, { engagement: 6, understanding: 6, approachability: 6 }));
+    expect(c.earlyScore).toBeNull();
+  });
+  it("starts on the best early lecturer when no one has full averages", () => {
+    const sheet: CourseSheet = {
+      ...courseSheet,
+      professors: [
+        { ...professor("a", null, 3), early: { engagement: 6, understanding: 6, approachability: 6 } },
+        { ...professor("c", null, 3), early: { engagement: 8, understanding: 8, approachability: 8 } },
+      ],
+    };
+    expect(partSheet(sheet, earlyPart).startProfessorId).toBe("c");
+  });
+});
+
+describe("borrowsCourseNumbers with early averages", () => {
+  const empty = part({ averages: null, load: null, early: null });
+  it("borrows when the part has nothing and the course has full or early numbers", () => {
+    expect(borrowsCourseNumbers(empty, courseSheet)).toBe(true);
+    const earlyCourse: CourseSheet = {
+      ...courseSheet,
+      subject: { votes: 3, averages: null, early: { difficulty: 5, exam_level: 5, interest: 5 }, load: null },
+    };
+    expect(borrowsCourseNumbers(empty, earlyCourse)).toBe(true);
+  });
+  it("does not borrow when the part has early numbers of its own", () => {
+    const own = part({ averages: null, load: null, early: { difficulty: 5, exam_level: 5, interest: 5 } });
+    expect(borrowsCourseNumbers(own, courseSheet)).toBe(false);
+  });
+  it("does not borrow when the course has nothing either", () => {
+    const none: CourseSheet = { ...courseSheet, subject: { votes: 0, averages: null, early: null, load: null } };
+    expect(borrowsCourseNumbers(empty, none)).toBe(false);
   });
 });

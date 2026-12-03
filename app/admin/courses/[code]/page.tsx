@@ -55,7 +55,7 @@ async function AdminCourse({ params }: { params: PageProps<"/admin/courses/[code
   }
   const found = await getAdminCourse(decoded);
   if (!found) notFound();
-  const { course, subject, professors, parts, manualVotes, minVotes } = found;
+  const { course, subject, professors, parts, manualVotes, minVotes, earlyMinVotes } = found;
   const grouped = groupManualVotes(manualVotes);
 
   return (
@@ -79,7 +79,7 @@ async function AdminCourse({ params }: { params: PageProps<"/admin/courses/[code
         grouped={grouped}
         title={parts.length > 0 ? "Subject · whole course" : "Subject"}
         headingLevel={2}
-        visibility={visibilityLabel(subject, minVotes)}
+        visibility={visibilityLabel(subject, minVotes, earlyMinVotes)}
         criteria={subjectCriteria(subject)}
       />
 
@@ -99,7 +99,7 @@ async function AdminCourse({ params }: { params: PageProps<"/admin/courses/[code
               grouped={grouped}
               title={part.name}
               headingLevel={3}
-              visibility={visibilityLabel(part.stats, minVotes)}
+              visibility={visibilityLabel(part.stats, minVotes, earlyMinVotes)}
               criteria={subjectCriteria(part.stats)}
             />
           ))}
@@ -119,7 +119,7 @@ async function AdminCourse({ params }: { params: PageProps<"/admin/courses/[code
             grouped={grouped}
             title={p.name}
             headingLevel={3}
-            visibility={visibilityLabel(p.stats, minVotes, p.hidden)}
+            visibility={visibilityLabel(p.stats, minVotes, earlyMinVotes, p.hidden)}
             criteria={professorCriteria(p.stats)}
           />
         ))

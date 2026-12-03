@@ -104,27 +104,38 @@ describe("the score after rating", () => {
     expectAverages(p, PROFESSOR, [69 / 11, 67 / 11, 65 / 11]);
   });
 
-  it("raises the count below 5 votes without showing averages, until the fifth vote", async () => {
-    await giveVotes(null, 3, 6);
-    await giveVotes(ada, 3, 6);
+  it("raises the count: hidden at 2 votes, early (rounded to 0.5) at 3, exact from the fifth vote", async () => {
+    await giveVotes(null, 1, 6);
+    await giveVotes(ada, 1, 6);
 
     await rate(student, ada, [10, 8, 4, 9, 7, 5]);
     let s = await subject();
     let p = await professorRow(ada);
-    expect(num(s.votes)).toBe(4);
-    expect(num(p.votes)).toBe(4);
-    expect(s.enough_votes).toBe(false);
-    expect(p.enough_votes).toBe(false);
+    expect(num(s.votes)).toBe(2);
+    expect(num(p.votes)).toBe(2);
+    expect(s).toMatchObject({ enough_votes: false, averages_shown: false });
+    expect(p).toMatchObject({ enough_votes: false, averages_shown: false });
     for (const key of SUBJECT) expect(s[key], key).toBeNull();
     for (const key of PROFESSOR) expect(p[key], key).toBeNull();
 
     await rate(other, ada, [2, 4, 6, 1, 3, 5]);
     s = await subject();
     p = await professorRow(ada);
+    expect(num(s.votes)).toBe(3);
+    expect(s).toMatchObject({ enough_votes: false, averages_shown: true });
+    expect(p).toMatchObject({ enough_votes: false, averages_shown: true });
+    // 6, 6 and 5.33 (rounded up to 5.5) for the subject; 5.33 each for the professor.
+    expectAverages(s, SUBJECT, [6, 6, 5.5]);
+    expectAverages(p, PROFESSOR, [5.5, 5.5, 5.5]);
+
+    await giveVotes(null, 3, 6);
+    await giveVotes(ada, 3, 6);
+    s = await subject();
+    p = await professorRow(ada);
     expect(num(s.votes)).toBe(5);
     expect(num(p.votes)).toBe(5);
-    expect(s.enough_votes).toBe(true);
-    expect(p.enough_votes).toBe(true);
+    expect(s).toMatchObject({ enough_votes: true, averages_shown: true });
+    expect(p).toMatchObject({ enough_votes: true, averages_shown: true });
     expectAverages(s, SUBJECT, [(18 + 10 + 2) / 5, (18 + 8 + 4) / 5, (18 + 4 + 6) / 5]);
     expectAverages(p, PROFESSOR, [(18 + 9 + 1) / 5, (18 + 7 + 3) / 5, (18 + 5 + 5) / 5]);
   });

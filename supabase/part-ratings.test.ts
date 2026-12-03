@@ -373,8 +373,15 @@ describe("course_part_stats", () => {
     await ratePart(student, [partA], [[7, 8, 9]]);
     const found = await stats(other);
     expect(found.map((r) => r.part_id)).toEqual([partA, partB, partC]);
-    expect(found[0]).toMatchObject({ difficulty: null, exam_level: null, interest: null, votes: 1, enough_votes: false });
-    expect(found[1]).toMatchObject({ votes: 0, enough_votes: false });
+    expect(found[0]).toMatchObject({
+      difficulty: null,
+      exam_level: null,
+      interest: null,
+      votes: 1,
+      enough_votes: false,
+      averages_shown: false,
+    });
+    expect(found[1]).toMatchObject({ votes: 0, enough_votes: false, averages_shown: false });
     const seen = await stats(admin);
     expect(Number(seen[0].difficulty)).toBe(7);
     expect(Number(seen[0].exam_level)).toBe(8);
@@ -382,17 +389,44 @@ describe("course_part_stats", () => {
     expect(seen[1].difficulty).toBeNull();
   });
 
-  it("hides the averages at 4 votes and shows them at 5", async () => {
-    for (const user of await users(4)) await ratePart(user, [partA], [[7, 8, 9]]);
-    const hidden = await stats(student);
-    expect(hidden[0]).toMatchObject({ votes: 4, enough_votes: false });
-    expect(hidden[0].difficulty).toBeNull();
-
-    const [fifth] = await users(1);
-    await ratePart(fifth, [partA], [[7, 8, 9]]);
+  it("hides the averages at 2 votes", async () => {
+    for (const user of await users(2)) await ratePart(user, [partA], [[7, 8, 9]]);
     const found = await stats(student);
-    expect(found[0]).toMatchObject({ votes: 5, enough_votes: true });
-    expect(Number(found[0].difficulty)).toBe(7);
+    expect(found[0]).toMatchObject({ votes: 2, enough_votes: false, averages_shown: false });
+    expect(found[0].difficulty).toBeNull();
+  });
+
+  it("shows averages rounded to 0.5 from 3 votes, exact to an admin, and exact from 5", async () => {
+    const [u1, u2, u3] = await users(3);
+    await ratePart(u1, [partA], [[6, 6, 6]]);
+    await ratePart(u2, [partA], [[6, 6.5, 6.5]]);
+    await ratePart(u3, [partA], [[6.5, 6.5, 7.5]]);
+    // difficulty 6.1666..., exam level 6.3333..., interest 6.6666...
+    const early = (await stats(student))[0];
+    expect(early).toMatchObject({ votes: 3, enough_votes: false, averages_shown: true });
+    expect(Number(early.difficulty)).toBe(6);
+    expect(Number(early.exam_level)).toBe(6.5);
+    expect(Number(early.interest)).toBe(6.5);
+    const seen = (await stats(admin))[0];
+    expect(Number(seen.exam_level)).toBeCloseTo(19 / 3, 9);
+    expect(seen).toMatchObject({ enough_votes: false, averages_shown: true });
+
+    for (const user of await users(2)) await ratePart(user, [partA], [[6, 6, 6]]);
+    const full = (await stats(student))[0];
+    expect(full).toMatchObject({ votes: 5, enough_votes: true, averages_shown: true });
+    expect(Number(full.exam_level)).toBeCloseTo(31 / 5, 9);
+  });
+
+  it("counts part manual votes towards the 3 votes", async () => {
+    const [u1] = await users(1);
+    await ratePart(u1, [partA], [[7, 7, 7]]);
+    for (const criterion of ["difficulty", "exam_level", "interest"]) {
+      await db.query("insert into public.part_manual_votes (part_id, course_id, criterion, value, count) values ($1, $2, $3, 6, 2)", [partA, cse, criterion]);
+    }
+    const found = (await stats(student))[0];
+    expect(found).toMatchObject({ votes: 3, enough_votes: false, averages_shown: true });
+    // (7 + 6 + 6) / 3 = 6.33... rounds to 6.5
+    expect(Number(found.difficulty)).toBe(6.5);
   });
 });
 
@@ -421,6 +455,40 @@ describe("calendar_part_scores", () => {
     expect(Number(row.score)).toBeCloseTo(expected, 9);
     // Part B has neither votes nor a lecturer with votes.
     expect((await scores(null)).some((r) => r.part === "B")).toBe(false);
+  });
+
+  it("flags nothing for a full part with a full lecturer", async () => {
+    await vote();
+    const row = (await scores(null)).find((r) => r.part === "A")!;
+    expect(row).toMatchObject({ score_early: false, load_early: false, teach_early: false });
+  });
+
+  it("counts a part from 3 votes, worked out from rounded averages, and flags it early", async () => {
+    const [u1, u2, u3] = await users(3);
+    await ratePart(u1, [partA], [[6, 6, 6]], { prof: [6, 7, 8] });
+    await ratePart(u2, [partA], [[6, 6.5, 6.5]], { prof: [6, 7, 8] });
+    await ratePart(u3, [partA], [[7.5, 6.5, 6.5]], { prof: [6, 7, 8] });
+    for (const user of await users(2)) await ratePart(user, [partB], [[5, 5, 5]], { professor: bob, prof: [6, 7, 8] });
+    // Part A: difficulty 6.5, exam level 6.333 -> 6.5, interest 6.333 -> 6.5; Ada has 3 votes (6, 7, 8).
+    const row = (await scores(null)).find((r) => r.part === "A")!;
+    const expected = combinedScore(
+      { difficulty: 6.5, exam_level: 6.5, interest: 6.5 },
+      { engagement: 6, understanding: 7, approachability: 8 },
+    );
+    expect(Number(row.score)).toBeCloseTo(expected, 9);
+    expect(row.load).toBeCloseTo(6.5, 9);
+    expect(row).toMatchObject({ score_early: true, load_early: true, teach_early: true });
+    // Part B has only 2 votes.
+    expect((await scores(null)).some((r) => r.part === "B")).toBe(false);
+  });
+
+  it("flags only the early side: an early part with a full lecturer", async () => {
+    for (const user of await users(3)) await ratePart(user, [partA], [[7, 8, 9]], { prof: [6, 7, 8] });
+    // Two more students rate part C: Ada now has 5 votes on the course, part A still has 3.
+    for (const user of await users(2)) await ratePart(user, [partC], [[7, 8, 9]], { prof: [6, 7, 8] });
+    const row = (await scores(null)).find((r) => r.part === "A")!;
+    expect(row.teach).toBeCloseTo(7, 9);
+    expect(row).toMatchObject({ load_early: true, teach_early: false, score_early: true });
   });
 
   it("loses the teaching value, and so the score, when the lecturer is hidden", async () => {
@@ -521,6 +589,15 @@ describe("who may call the new functions", () => {
     const columns = async (fn: string) =>
       (await db.query<Row>(`select * from ${fn} limit 0`)).fields.map((f) => f.name);
     expect(await columns("public.calendar_course_parts()")).toEqual(["code", "name", "position", "quarter"]);
-    expect(await columns("public.calendar_part_scores()")).toEqual(["code", "part", "score", "load", "teach"]);
+    expect(await columns("public.calendar_part_scores()")).toEqual([
+      "code",
+      "part",
+      "score",
+      "load",
+      "teach",
+      "score_early",
+      "load_early",
+      "teach_early",
+    ]);
   });
 });
