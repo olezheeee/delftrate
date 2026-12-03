@@ -390,6 +390,13 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+/* Under the Rate button, on a line of its own, like the status below it. */
+.anonNote {
+  flex-basis: 100%;
+  margin: calc(-1 * var(--s-4)) 0 0;
+  text-align: right;
+  color: hsl(var(--fg) / 0.6);
+}
 .rate:hover {
   animation: none;
   background: linear-gradient(180deg, rgb(127 208 247 / 0.62), rgb(127 208 247 / 0.26));
@@ -764,6 +771,12 @@
   gap: var(--s-12);
   margin-top: var(--s-16);
 }
+/* Under the submit button: the rating is anonymous. */
+.postNote {
+  margin: var(--s-8) var(--s-0) var(--s-0);
+  text-align: right;
+  color: hsl(var(--fg) / 0.6);
+}
 .status {
   margin: var(--s-0);
   color: hsl(var(--fg) / 0.6);
@@ -822,6 +835,9 @@
   .rate {
     flex-basis: 100%;
     margin-left: 0;
+  }
+  .anonNote {
+    text-align: center;
   }
   .heading1 {
     font-size: 36px;
