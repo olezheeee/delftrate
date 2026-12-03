@@ -33,7 +33,9 @@ export function partScoreKey(code: string, part: string): string {
 
 // The ratings of a course as the calendar shows them next to its name, each out of 10:
 // the overall difficulty (higher is harder), the subject's load, and the teaching score of
-// the course's default professor. Each is null until its block has enough votes; the score needs both blocks.
+// the course's default professor. Each is null below early_min_votes() votes in its block; the
+// score needs both blocks. Below min_votes() a number is early (worked out from averages
+// rounded to 0.5) and carries its *Early flag; without the flag it is full.
 // They come from the database function calendar_scores().
 // noProfessor: the course (or part) has no visible professor, so its teaching value and its
 // difficulty will never come, however many votes it gets (calendar_without_professor()).

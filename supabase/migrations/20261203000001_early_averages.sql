@@ -8,7 +8,11 @@
 -- Why 3 and not 2: with two votes each of the two voters could work out the other's exact
 -- grade from the average and their own vote. With three that is no longer possible.
 -- Why round to 0.5: it blurs the difference between the average before and after one new
--- vote, so a single vote cannot be read from a change in the number.
+-- vote for someone who has not rated the block, so one before/after comparison does not give
+-- away a single vote. It does not protect against a student who rated the block: ratings are
+-- upserts, so they can re-post their own rating with other values and watch where the
+-- rounded average flips. With 3 votes that yields the sum of the other two, and a later
+-- single vote exactly; the same as what exact averages already allow from 5 votes.
 --
 -- Everything else keeps min_votes() = 5: the ranks, the vote distribution, the number of
 -- best-professor votes and the "without professor" calendar rows are untouched, and so is

@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { ProfessorStatsRow, SubjectStatsRow } from "@/lib/score";
-import { formatAverage, professorCriteria, subjectCriteria, toAdminParts, visibilityLabel, type PartStatsRow } from "./course";
+import {
+  earlyMinVotesOf,
+  formatAverage,
+  isMissingFunction,
+  professorCriteria,
+  subjectCriteria,
+  toAdminParts,
+  visibilityLabel,
+  type PartStatsRow,
+} from "./course";
 
 const subject: SubjectStatsRow = {
   course_id: "c",
@@ -121,5 +130,34 @@ describe("toAdminParts", () => {
   });
   it("is empty for a course without parts", () => {
     expect(toAdminParts([], [])).toEqual([]);
+  });
+});
+
+describe("earlyMinVotesOf", () => {
+  it("reads the database's value", () => {
+    expect(earlyMinVotesOf({ data: 4, error: null })).toBe(4);
+  });
+  it("falls back to 3 while early_min_votes() is not in the database yet", () => {
+    expect(earlyMinVotesOf({ data: null, error: { code: "PGRST202", message: "Could not find the function" } })).toBe(3);
+    expect(earlyMinVotesOf({ data: null, error: { code: "42883", message: "function does not exist" } })).toBe(3);
+  });
+  it("throws on any other failure", () => {
+    expect(() => earlyMinVotesOf({ data: null, error: { code: "57014", message: "timeout" } })).toThrow("timeout");
+    expect(() => earlyMinVotesOf({ data: null, error: null })).toThrow();
+  });
+});
+
+describe("isMissingFunction", () => {
+  it("is true only for a function the database does not know", () => {
+    expect(isMissingFunction({ code: "PGRST202" })).toBe(true);
+    expect(isMissingFunction({ code: "PGRST205" })).toBe(false);
+    expect(isMissingFunction(null)).toBe(false);
+  });
+});
+
+describe("visibilityLabel before the early averages migration", () => {
+  it("treats a row without averages_shown as not visible yet", () => {
+    const row = { enough_votes: false, votes: 4 } as { enough_votes: boolean; averages_shown: boolean; votes: number };
+    expect(visibilityLabel(row, 5, 3).visible).toBe(false);
   });
 });

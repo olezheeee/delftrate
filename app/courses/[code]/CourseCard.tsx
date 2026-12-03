@@ -316,8 +316,9 @@ function Averages({
   );
 }
 
-// One rank tile. A missing value shows a question mark while there are too few votes and a dash
-// when there is nothing to rank; its note says why in words.
+// One rank tile. A missing value shows a question mark while there are too few votes (also for an
+// early block, which is ranked from 5 votes) and a dash when there is nothing to rank, such as no
+// professor; its note says why in words.
 function Tile({
   value,
   of,
@@ -333,7 +334,7 @@ function Tile({
   return (
     <li className={`${styles.tile} ${styles.target}`}>
       <span className={`${styles.tileValue} ${styles.mono} ${styles.title1}`}>
-        {known ? `${of === undefined ? value : `#${value}`}${of === undefined ? "%" : ""}` : <span aria-hidden="true">{note === MIN_VOTES_NOTE ? "?" : "–"}</span>}
+        {known ? `${of === undefined ? value : `#${value}`}${of === undefined ? "%" : ""}` : <span aria-hidden="true">{note === MIN_VOTES_NOTE || note === RANKED_FROM_NOTE ? "?" : "–"}</span>}
         {known && of !== undefined && <small className={styles.caption}> of {of}</small>}
       </span>
       <span className={`${styles.tileCaption} ${styles.caption}`}>{known ? caption : note}</span>

@@ -59,7 +59,7 @@ export default function PrivacyPage() {
           of a course or a professor has 3 votes; until it has 5, it is shown as an early rating,
           rounded to the nearest half. The averages on the calendar of the home page can be seen
           without signing in. While there are only a few votes, someone who rated the same course
-          may be able to work out roughly how the others rated it. The few team members who manage
+          may be able to work out how the others rated it. The few team members who manage
           the database itself have technical access to everything in it, including individual
           ratings.
         </p>

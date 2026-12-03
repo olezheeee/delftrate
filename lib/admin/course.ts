@@ -19,7 +19,10 @@ export type AdminCourse = {
   parts: Array<{ id: string; name: string; stats: PartStatsRow | null }>;
   /** The manual votes of the course, its professors and its parts (those carry part_id). */
   manualVotes: ManualVoteRow[];
-  /** The votes needed before students see an average: the database's min_votes(). */
+  /**
+   * The votes for a full (exact) average: the database's min_votes(). Students see an early
+   * average, rounded to 0.5, from earlyMinVotes; check enough_votes before treating one as full.
+   */
   minVotes: number;
   /** The votes needed before students see an early average: the database's early_min_votes(). */
   earlyMinVotes: number;
@@ -103,6 +106,26 @@ export function visibilityLabel(
   };
 }
 
+// Whether a failed call only means that the function is not in this database yet (its
+// migration is not applied, the app was deployed first): PostgREST answers PGRST202 for a
+// function it does not know, Postgres itself 42883. Any other failure is a real one.
+export function isMissingFunction(error: { code?: string | null } | null | undefined): boolean {
+  return error?.code === "PGRST202" || error?.code === "42883";
+}
+
+// The database's early_min_votes(), or 3 (its value in the migration) while that function is
+// not there yet. Other failures throw.
+export function earlyMinVotesOf(result: {
+  data: number | null;
+  error: { code?: string | null; message: string } | null;
+}): number {
+  if (isMissingFunction(result.error)) return 3;
+  if (result.error || result.data === null) {
+    throw new Error(`The early minimum votes could not be read: ${result.error?.message ?? "no value"}`);
+  }
+  return result.data;
+}
+
 /** The parts in page order, each with its row of course_part_stats() (null when it has none). */
 export function toAdminParts(
   parts: ReadonlyArray<{ id: string; name: string }>,
@@ -141,9 +164,6 @@ export async function getAdminCourse(code: string): Promise<AdminCourse | null> 
   }
   if (manual.error) throw new Error(`The manual votes could not be read: ${manual.error.message}`);
   if (minVotes.error) throw new Error(`The minimum votes could not be read: ${minVotes.error.message}`);
-  if (earlyMinVotes.error) {
-    throw new Error(`The early minimum votes could not be read: ${earlyMinVotes.error.message}`);
-  }
   if (parts.error) throw new Error(`The parts could not be read: ${parts.error.message}`);
   if (partStats.error) throw new Error(`The part averages could not be read: ${partStats.error.message}`);
   if (partManual.error) throw new Error(`The manual votes of the parts could not be read: ${partManual.error.message}`);
@@ -167,6 +187,6 @@ export async function getAdminCourse(code: string): Promise<AdminCourse | null> 
     parts: toAdminParts(parts.data, partStats.data as PartStatsRow[]),
     manualVotes: [...manual.data, ...partManual.data.map((row) => ({ ...row, professor_id: null }))],
     minVotes: minVotes.data,
-    earlyMinVotes: earlyMinVotes.data,
+    earlyMinVotes: earlyMinVotesOf(earlyMinVotes),
   };
 }

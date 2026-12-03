@@ -100,7 +100,11 @@ export type ProfessorStats = {
   enough_votes: boolean;
 };
 
-/** A full row of course_subject_stats(). The averages are null until there are enough votes. */
+/**
+ * A full row of course_subject_stats(). The averages appear from early_min_votes() votes,
+ * rounded to 0.5 ("early"), and are exact from min_votes(). Check enough_votes before
+ * treating them as full.
+ */
 export type SubjectStatsRow = SubjectStats & {
   course_id: string;
   difficulty_votes: number;
@@ -111,7 +115,11 @@ export type SubjectStatsRow = SubjectStats & {
   averages_shown: boolean;
 };
 
-/** A full row of course_professor_stats(). The averages are null until there are enough votes. */
+/**
+ * A full row of course_professor_stats(). The averages appear from early_min_votes() votes,
+ * rounded to 0.5 ("early"), and are exact from min_votes(). Check enough_votes before
+ * treating them as full.
+ */
 export type ProfessorStatsRow = ProfessorStats & {
   course_id: string;
   engagement_votes: number;

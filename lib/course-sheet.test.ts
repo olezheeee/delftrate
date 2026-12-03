@@ -62,6 +62,14 @@ describe("the course sheet", () => {
     expect(sheet.professors[0]).toMatchObject({ votes: 4, averages: null, teach: null, combined: null });
   });
 
+  it("shows nothing early for rows from before the early averages migration (no averages_shown)", () => {
+    const oldSubject = { ...subject(4, null), averages_shown: undefined } as unknown as SubjectStatsRow;
+    const oldProfessor = { ...professor("a", 3, null), averages_shown: undefined } as unknown as ProfessorStatsRow;
+    const sheet = buildCourseSheet([ADA], oldSubject, [oldProfessor]);
+    expect(sheet.subject).toEqual({ votes: 4, averages: null, early: null, load: null });
+    expect(sheet.professors[0]).toMatchObject({ averages: null, early: null, earlyScore: null, combined: null });
+  });
+
   it("has no combined score while only one of the two blocks has enough votes", () => {
     expect(buildCourseSheet([ADA], subject(9, null), [professor("a", 10, 9)]).professors[0].combined).toBeNull();
     expect(buildCourseSheet([ADA], subject(10, [5, 5, 5]), [professor("a", 9, null)]).professors[0].combined).toBeNull();

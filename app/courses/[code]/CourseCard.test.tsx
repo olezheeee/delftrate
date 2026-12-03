@@ -98,6 +98,14 @@ describe("the course card with early ratings", () => {
     expect(html).not.toContain("aria-expanded");
   });
 
+  it("shows a question mark, not a dash, on the rank tiles of early blocks", () => {
+    const html = render(subjectRow(4, [6, 7, 5], true), professorRow(3, 8, true));
+    const tiles = html.slice(html.indexOf('aria-label="Ranks"'), html.indexOf("</ul>", html.indexOf('aria-label="Ranks"')));
+    expect(tiles).toContain("Ranked from 5 votes");
+    const values = [...tiles.matchAll(/<span aria-hidden="true">([^<]*)<\/span>/g)].map((m) => m[1]);
+    expect(values).toEqual(["?", "?", "?"]);
+  });
+
   it("shows the plain headline and no early text when both blocks are full", () => {
     const html = render(subjectRow(10, [6, 7, 5], false), professorRow(10, 8, false));
     expect(html).toContain("Difficulty · higher is harder");
