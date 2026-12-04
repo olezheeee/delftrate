@@ -1,35 +1,46 @@
 // Reads which courses and parts the signed-in student may rate and has rated, for the colours
-// of the calendar tiles. Personal, so it is NOT cached (no "use cache"). It uses the Supabase
-// server client, so the component that calls it must sit inside <Suspense>.
+// of the calendar tiles and for "Start rating" (lib/start-rating-data.ts). Personal, so it is
+// NOT cached (no "use cache"). It uses the Supabase server client, so it must run at request
+// time.
 import { isMissingTable } from "./course-parts";
-import { rateStates, type RateStateCourse, type RateStates } from "./rating-states";
+import type { RateStateCourse } from "./rating-states";
 import { createClient } from "./supabase/server";
 
 // The API hands out a limited number of rows per request. A cut-off list would colour tiles
 // wrongly, so that is an error, as in lib/course-list-data.ts.
-function checkComplete(what: string, got: number, count: number | null) {
+export function checkComplete(what: string, got: number, count: number | null) {
   if (count !== null && got < count) {
     throw new Error(`Only ${got} of ${count} ${what} were read: the API row limit was reached.`);
   }
 }
 
-export async function getRateStates(
+// A user id that no account has: the rating states of a student who has rated nothing.
+export const NO_RATER_ID = "00000000-0000-0000-0000-000000000000";
+
+export type RateStateInput = {
+  courses: RateStateCourse[];
+  ratedCourseIds: Set<string>;
+  ratedPartIds: Set<string>;
+};
+
+// Reads the courses of a programme with their parts and visible professors, and what the user
+// has rated. A programme without courses gives no courses.
+export async function readRateStateInput(
+  supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
-  student: { programme: string; year: number },
-  today: string,
-): Promise<RateStates> {
-  const supabase = await createClient();
+  programme: string,
+): Promise<RateStateInput> {
   const { data: courses, error, count } = await supabase
     .from("courses")
     .select(
       "id, code, programme_id, year, quarters, first_cohort, previous_code, previous_year, previous_quarters, is_elective",
       { count: "exact" },
     )
-    .eq("programme_id", student.programme);
+    .eq("programme_id", programme);
   if (error) throw new Error(`The courses could not be read: ${error.message}`);
   checkComplete("courses", courses.length, count);
   const ids = courses.map((course) => course.id);
-  if (ids.length === 0) return {};
+  if (ids.length === 0) return { courses: [], ratedCourseIds: new Set(), ratedPartIds: new Set() };
 
   // The user_id filters are explicit even though the access rules already return only the
   // user's own rows: an admin must not be different.
@@ -108,11 +119,9 @@ export async function getRateStates(
     };
   });
 
-  return rateStates({
+  return {
     courses: input,
     ratedCourseIds: new Set(subjects.data.map((row) => row.course_id)),
     ratedPartIds: new Set(ratedParts.map((row) => row.part_id)),
-    student,
-    today,
-  });
+  };
 }
