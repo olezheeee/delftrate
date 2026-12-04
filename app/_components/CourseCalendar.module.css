@@ -70,6 +70,88 @@
   cursor: default;
 }
 
+/* The "Start rating" button: green glass with faint grey stripes, at the right end of the
+   steps row, level with the pills. It is much like the main buttons of the site (the glow is
+   modelled on --glass-accent-glow in globals.css), in green: the green of --rate-open,
+   rgb(74 222 128), the colour of "ready for your rating" on the tiles. The text carries a dark
+   shadow because the clip behind it can be bright. It is as tall as the pills and sits on the
+   same bottom line, so its top is level with theirs too. */
+.startRating {
+  /* Under the stripes and the green. See-through while the glass is; opaque where it is not
+     (below). */
+  --start-base: linear-gradient(transparent, transparent);
+  align-self: flex-end;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 28px;
+  border: 1px solid rgb(134 239 172 / 0.55);
+  border-radius: 16px;
+  background:
+    repeating-linear-gradient(135deg, rgb(210 215 212 / 0.16) 0 6px, transparent 6px 14px),
+    linear-gradient(180deg, rgb(74 222 128 / 0.5), rgb(74 222 128 / 0.2)), var(--start-base);
+  backdrop-filter: var(--glass-blur);
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
+  text-decoration: none;
+  white-space: nowrap;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 0 18px rgb(74 222 128 / 0.2), 0 0 8px rgb(74 222 128 / 0.5),
+    0 0 20px rgb(74 222 128 / 0.28);
+  transition:
+    box-shadow 300ms var(--ease),
+    transform 300ms var(--ease);
+}
+/* A gradient cannot fade, so the brighter green takes over at once; the glow fades. */
+.startRating:hover {
+  background:
+    repeating-linear-gradient(135deg, rgb(210 215 212 / 0.16) 0 6px, transparent 6px 14px),
+    linear-gradient(180deg, rgb(74 222 128 / 0.66), rgb(74 222 128 / 0.32)), var(--start-base);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 0 22px rgb(74 222 128 / 0.3), 0 0 10px rgb(74 222 128 / 0.7),
+    0 0 28px rgb(74 222 128 / 0.42);
+}
+.startRating:active {
+  background:
+    repeating-linear-gradient(135deg, rgb(210 215 212 / 0.16) 0 6px, transparent 6px 14px),
+    linear-gradient(180deg, rgb(74 222 128 / 0.4), rgb(74 222 128 / 0.14)), var(--start-base);
+  transform: scale(0.97);
+}
+.startRating:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+/* Without transparency (the visitor asked for less of it, or the browser cannot blur) the
+   button gets an opaque dark base, like the glass in globals.css. */
+@media (prefers-reduced-transparency: reduce) {
+  .startRating {
+    --start-base: linear-gradient(hsl(210 12% 5%), hsl(210 12% 5%));
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .startRating {
+    --start-base: linear-gradient(hsl(210 12% 5%), hsl(210 12% 5%));
+  }
+}
+/* On a phone the button takes a full row of its own, under the steps. */
+@media (max-width: 860px) {
+  .startRating {
+    flex: 1 1 100%;
+    align-self: stretch;
+    margin-left: 0;
+    min-height: 52px;
+  }
+}
+
 .message {
   margin: 0;
   padding: 28px 24px;
@@ -560,11 +642,13 @@
   .course,
   .course[data-glow],
   .pill,
-  .step > span {
+  .step > span,
+  .startRating {
     transition: none;
   }
   .course:hover,
-  .course:focus-visible {
+  .course:focus-visible,
+  .startRating:active {
     transform: none;
   }
 }

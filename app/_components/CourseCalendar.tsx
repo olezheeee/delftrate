@@ -8,6 +8,7 @@ import { useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { amsterdamDayOf, yearPosition } from "@/lib/academic-year";
 import { calendarFrom } from "@/lib/calendar-return";
+import { hasStartTarget } from "@/lib/start-rating";
 import { PROGRAMMES, YEARS, programmeName } from "@/lib/auth/programmes";
 import {
   blockRows,
@@ -200,6 +201,10 @@ export function CourseCalendar({
         block.item.tiles.some((t) => rateOf(t.item.course.code, t.item.part) !== undefined),
       ) ?? false);
 
+  // Whoever has something open to rate gets the button, whichever programme or year is
+  // shown: it depends on the student, not on what is on screen.
+  const canStart = signedIn && hasStartTarget(courses, rateStates);
+
   return (
     <section className={styles.calendar} aria-label="Course schedule">
       <div className={styles.steps}>
@@ -241,6 +246,13 @@ export function CourseCalendar({
           </div>
         </div>
         {curriculum !== null && <CurriculumSwitch value={curriculum} onChange={chooseCurriculum} />}
+        {canStart && (
+          // A plain link, not next/link: the address is a route handler that answers with a
+          // redirect, so it must be a normal page load and must never be prefetched.
+          <a href="/start-rating" className={styles.startRating}>
+            Start rating
+          </a>
+        )}
       </div>
 
       {/* Only this short line is read out when the choice changes. With the grid inside it, a

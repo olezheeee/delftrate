@@ -7,7 +7,7 @@ import { parseChoice, type CalendarCourse } from "@/lib/calendar";
 import { getCalendarScores, RATINGS_WAIT_MS, within, type CalendarScores } from "@/lib/calendar-scores";
 import { getCalendarCourses } from "@/lib/courses";
 import { getOldCurricula } from "@/lib/old-curriculum-data";
-import { getRateStates } from "@/lib/rating-states-data";
+import { getRateStates, NO_RATER_ID } from "@/lib/rating-states-data";
 import type { RateStates } from "@/lib/rating-states";
 import { BackgroundVideo } from "./_components/BackgroundVideo";
 import { CourseCalendar } from "./_components/CourseCalendar";
@@ -16,9 +16,6 @@ import { SiteFooter } from "./_components/SiteFooter";
 import { TopBar } from "./_components/TopBar";
 import { ViewAsSync } from "./_components/ViewAsSync";
 import styles from "./page.module.css";
-
-// A user id that no account has: the rating states of a student who has rated nothing.
-const NOBODY = "00000000-0000-0000-0000-000000000000";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -92,7 +89,7 @@ async function Calendar({ searchParams }: { searchParams: PageProps<"/">["search
     if (user && student) {
       states = within(
         // Under "View as" no rating counts as given, as on the course pages: the id of nobody.
-        getRateStates(view ? NOBODY : user.id, student, amsterdamDayOf(new Date())),
+        getRateStates(view ? NO_RATER_ID : user.id, student, amsterdamDayOf(new Date())),
         RATINGS_WAIT_MS,
       ).catch((error) => {
         console.error("Home page: your rating states could not be read.", error);
