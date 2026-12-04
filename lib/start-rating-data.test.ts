@@ -30,7 +30,7 @@ const rpc = (fn: string, args?: Record<string, unknown>) => {
 };
 vi.mock("./supabase/server", () => ({ createClient: async () => ({ from: query, rpc }) }));
 
-const { getHomeRateStates, getStartRatingPath } = await import("./start-rating-data");
+const { getHomeRateStates, getStartRatingPath, RATE_STATES_WAIT_MS } = await import("./start-rating-data");
 const { RATINGS_WAIT_MS } = await import("./calendar-scores");
 
 const ok = (data: unknown[]): Answer => ({ data, error: null, count: data.length });
@@ -83,6 +83,50 @@ describe("getStartRatingPath", () => {
     expect(await getStartRatingPath("u", student, "2026-11-30")).toBe("/courses/AE1111/part/ii");
     // Only parts are open, so no course votes are needed.
     expect(rpcCalls).toEqual([{ fn: "course_part_stats", args: { p_course_id: "c1" } }]);
+  });
+
+  // A course whose parts are rated together (quarters 1 and 2) and a whole course. Part A is
+  // over and rated by many; part B is over too and has no votes yet.
+  function togetherAndWhole() {
+    answers.courses = ok([c1, { ...c2, quarters: [1, 2] }]);
+    answers.course_parts = ok([
+      { id: "t1", course_id: "c2", name: "A", position: 0, quarter: 1, course_part_professors: [{ professor_id: "pr1" }] },
+      { id: "t2", course_id: "c2", name: "B", position: 1, quarter: 2, course_part_professors: [{ professor_id: "pr1" }] },
+    ]);
+    // The course count of c2 holds everyone who rated part A.
+    rpcs.course_subject_stats = () => ok([{ course_id: "c1", votes: 5 }, { course_id: "c2", votes: 40 }]);
+    rpcs.course_part_stats = () => ok([{ part_id: "t1", votes: 40 }, { part_id: "t2", votes: 0 }]);
+  }
+
+  it("ranks a course whose parts are rated together by its open parts' votes", async () => {
+    togetherAndWhole();
+    expect(await getStartRatingPath("u", student, "2027-05-01")).toBe("/courses/AE1112");
+    expect(rpcCalls).toEqual([
+      { fn: "course_subject_stats", args: undefined, in: ["course_id", ["c1"]] },
+      { fn: "course_part_stats", args: { p_course_id: "c2" } },
+    ]);
+  });
+
+  it("drops every count when the part votes of a course rated together fail", async () => {
+    togetherAndWhole();
+    rpcs.course_part_stats = () => ({ data: null, error: { message: "boom" }, count: null });
+    // Part B at 0 would beat c1's 5; without counts the tie order (the course code) picks AE1111.
+    expect(await getStartRatingPath("u", student, "2027-05-01")).toBe("/courses/AE1111");
+    expect(console.error).toHaveBeenCalledTimes(1);
+  });
+
+  it("throws when the rate states are late, so the route can send the student home", async () => {
+    vi.useFakeTimers();
+    try {
+      const never = new Promise<Answer>(() => {});
+      answers.subject_ratings = { then: never.then.bind(never) } as unknown as Answer;
+      const path = getStartRatingPath("u", student, "2026-11-30");
+      const failed = expect(path).rejects.toThrow(`No answer within ${RATE_STATES_WAIT_MS} ms.`);
+      await vi.advanceTimersByTimeAsync(RATE_STATES_WAIT_MS);
+      await failed;
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("counts 0 votes everywhere when the stats read fails, and the tie order decides", async () => {

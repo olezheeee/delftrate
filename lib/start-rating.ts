@@ -5,7 +5,7 @@
 import { studentCohort } from "./academic-year";
 import { partScoreKey } from "./calendar";
 import type { OldCurricula } from "./old-curriculum";
-import { partPagePath, partsHaveOwnPages } from "./part-pages";
+import { partPagePath, partPageResolves, partsHaveOwnPages } from "./part-pages";
 import type { RateStateCourse, RateStates } from "./rating-states";
 
 // Who is rating: their year (and so their cohort), and the old curricula, which say what a
@@ -27,8 +27,10 @@ function followsOld(course: RateStateCourse, studentYear: number): boolean {
 export function electiveFor(course: RateStateCourse, student: StartStudent): boolean {
   if (!followsOld(course, student.year)) return course.elective;
   const old = student.oldCurricula[course.programme]?.courses.filter((entry) => entry.now === course.code) ?? [];
-  // No old course behind it: this cohort never takes it, and rateStates leaves it closed.
-  if (old.length === 0) return course.elective;
+  // No old course behind it in the files: by the files this cohort never takes it, so it is left out as an
+  // elective. rateStates does not close it on its own: it opens it by the previous year and quarters of the
+  // database row, which a course import can fill before the deploy that brings the matching course file.
+  if (old.length === 0) return true;
   // One normal tile on the old calendar is enough: the student had it as a compulsory course.
   return old.every((entry) => entry.elective);
 }
@@ -36,6 +38,16 @@ export function electiveFor(course: RateStateCourse, student: StartStudent): boo
 // The year the student takes the course in: that of the old course for an older cohort.
 function yearFor(course: RateStateCourse, studentYear: number): number {
   return followsOld(course, studentYear) && course.previous ? course.previous.year : course.year;
+}
+
+// Whether a whole-course target is ranked by the votes of its parts: a course of two or more
+// parts rated together on the course page (Physics). Each rating of a part also writes the
+// subject rating of the course, so the course's own count holds everyone who rated its first
+// part, and a part that has just opened with no votes would sit behind every course with fewer.
+// A course of one part keeps the course count: rating its only part is rating the course, and
+// its state sits on the course code, so the two counts tell the same thing.
+export function rankedByParts(course: RateStateCourse): boolean {
+  return course.parts.length >= 2 && !partsHaveOwnPages(course.code, course.parts);
 }
 
 // Whatever can be rated now: a whole course (part null), or one part that has its own page.
@@ -50,9 +62,14 @@ export function openTargets(
   for (const course of courses) {
     if (electiveFor(course, student)) continue;
     if (partsHaveOwnPages(course.code, course.parts)) {
-      // Each part is a subject of its own, with its own state.
+      // Each part is a subject of its own, with its own state. A part whose page address does
+      // not open (a name without a letter or digit, or a slug shared with another part) is left
+      // out: the course page of such a course has no rating of its own, so sending the student
+      // there would leave them nothing to rate, while another target still lets them rate.
       for (const part of course.parts) {
-        if (states[partScoreKey(course.code, part.name)] === "open") targets.push({ course, part });
+        if (states[partScoreKey(course.code, part.name)] === "open" && partPageResolves(course.parts, part.name)) {
+          targets.push({ course, part });
+        }
       }
     } else if (
       states[course.code] === "open" ||
@@ -74,7 +91,25 @@ export function hasStartTarget(
   return openTargets(courses, states, student).length > 0;
 }
 
-// The path of the open target with the fewest votes (a missing count is 0). Ties go to the
+// The votes a target is ranked by (a missing count is 0). A course whose parts are rated
+// together counts the fewest votes among its parts this student may rate now, so the part that
+// is missing ratings most decides where the course stands.
+function targetVotes(
+  course: RateStateCourse,
+  part: Part | null,
+  states: RateStates,
+  courseVotes: ReadonlyMap<string, number>,
+  partVotes: ReadonlyMap<string, number>,
+): number {
+  if (part) return partVotes.get(part.id) ?? 0;
+  if (rankedByParts(course)) {
+    const open = course.parts.filter((each) => states[partScoreKey(course.code, each.name)] === "open");
+    if (open.length > 0) return Math.min(...open.map((each) => partVotes.get(each.id) ?? 0));
+  }
+  return courseVotes.get(course.id) ?? 0;
+}
+
+// The path of the open target with the fewest votes (targetVotes). Ties go to the
 // student's own year, then the other years from the latest down, then the course code, then
 // the position of the part in the course. Null when nothing is open.
 export function pickStartRating(input: {
@@ -90,7 +125,7 @@ export function pickStartRating(input: {
     part,
     // For an older cohort the year of the old course, as rateStates judges them.
     year: yearFor(course, student.year),
-    votes: (part ? partVotes.get(part.id) : courseVotes.get(course.id)) ?? 0,
+    votes: targetVotes(course, part, states, courseVotes, partVotes),
     position: part ? course.parts.indexOf(part) : -1,
   }));
   if (ranked.length === 0) return null;

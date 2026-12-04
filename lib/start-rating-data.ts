@@ -6,7 +6,7 @@ import { RATINGS_WAIT_MS, within } from "./calendar-scores";
 import { getOldCurricula } from "./old-curriculum-data";
 import { checkComplete, readRateStateInput } from "./rating-states-data";
 import { rateStates, type RateStates } from "./rating-states";
-import { hasStartTarget, openTargets, pickStartRating, type StartStudent } from "./start-rating";
+import { hasStartTarget, openTargets, pickStartRating, rankedByParts, type StartStudent } from "./start-rating";
 import { createClient } from "./supabase/server";
 
 type Student = { programme: string; year: number };
@@ -14,7 +14,8 @@ type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 // The home page's read: the colours of the calendar tiles, and whether the button shows. Both
 // come from the rows the route reads, judged by the same rule (lib/start-rating.ts), so a
-// button that shows always leads somewhere.
+// button that shows always leads somewhere. No votes are read here: whether there is a target
+// does not depend on them, only which one comes first.
 export async function getHomeRateStates(
   userId: string,
   student: Student,
@@ -47,15 +48,16 @@ function votesById<Row>(
 }
 
 // The votes of the open targets. Votes are read only for those: course votes for whole
-// courses, part votes per course for courses whose parts have a page each. Unfiltered, the
-// subject stats would hold a row for every course of every programme and could reach the API
-// row limit.
+// courses, part votes per course for courses whose parts have a page each or are rated
+// together (rankedByParts). Unfiltered, the subject stats would hold a row for every course of
+// every programme and could reach the API row limit.
 async function readVotes(
   supabase: Supabase,
   targets: ReturnType<typeof openTargets>,
 ): Promise<{ courseVotes: Map<string, number>; partVotes: Map<string, number> }> {
-  const wholeCourses = [...new Set(targets.filter((target) => !target.part).map((target) => target.course.id))];
-  const partCourses = [...new Set(targets.filter((target) => target.part).map((target) => target.course.id))];
+  const byParts = (target: (typeof targets)[number]) => target.part !== null || rankedByParts(target.course);
+  const wholeCourses = [...new Set(targets.filter((target) => !byParts(target)).map((target) => target.course.id))];
+  const partCourses = [...new Set(targets.filter(byParts).map((target) => target.course.id))];
   const courseVotes = new Map<string, number>();
   const partVotes = new Map<string, number>();
   try {
@@ -89,11 +91,15 @@ async function readVotes(
   return { courseVotes, partVotes };
 }
 
+// How long the route waits for the rate states. Generous, because without them there is nowhere
+// to go but the home page, but not unbounded: a read that hangs throws here, and the route sends
+// the student home instead of leaving them on a page that never loads.
+export const RATE_STATES_WAIT_MS = 8000;
+
 export async function getStartRatingPath(userId: string, student: Student, today: string): Promise<string | null> {
   const supabase = await createClient();
-  // Not cut off by a time limit: without the rate states there is nowhere to go but the home
-  // page, so waiting for them is better than giving up on them. A failure throws, as before.
-  const input = await readRateStateInput(supabase, userId, student.programme);
+  // A failure or a read that takes longer than RATE_STATES_WAIT_MS throws; the route catches it.
+  const input = await within(readRateStateInput(supabase, userId, student.programme), RATE_STATES_WAIT_MS);
   const states = rateStates({ ...input, student, today });
   const who = startStudent(student);
   const targets = openTargets(input.courses, states, who);
