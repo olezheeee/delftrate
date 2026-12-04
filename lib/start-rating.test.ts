@@ -84,6 +84,16 @@ describe("openTargets", () => {
     expect(targets.map((t) => t.part?.name)).toEqual(["II", "III"]);
   });
 
+  it("skips a part whose page address does not open, and keeps the others", () => {
+    // "–" has no letter or digit, so its slug is empty; "A b" and "A-b" share "a-b".
+    const a = course("AE1110", { parts: [part("p1", "–"), part("p2", "A b"), part("p3", "A-b"), part("p4", "IV")] });
+    const states: RateStates = { "AE1110::–": "open", "AE1110::A b": "open", "AE1110::A-b": "open", "AE1110::IV": "open" };
+    expect(openTargets([a], states, firstYear).map((t) => t.part?.name)).toEqual(["IV"]);
+    expect(hasStartTarget([a], { "AE1110::–": "open" }, firstYear)).toBe(false);
+    // With fewer votes the broken parts would have come first; the route never leads to them.
+    expect(pick([a], states, { partVotes: new Map([["p4", 9]]) })).toBe("/courses/AE1110/part/iv");
+  });
+
   it("skips electives and done states", () => {
     const e = course("AE9999", { elective: true });
     const d = course("AE1111");
@@ -112,9 +122,27 @@ describe("electiveFor", () => {
     }
   });
 
-  it("falls back to the database flag when no old course is behind it", () => {
-    expect(electiveFor(newOnly(), student(2))).toBe(false);
-    expect(electiveFor(graphics(), { year: 2, oldCurricula: {} })).toBe(true);
+  it("leaves out a course with no old course behind it in the files, for an older cohort", () => {
+    expect(electiveFor(newOnly(), student(2))).toBe(true);
+    expect(electiveFor(compulsory(), { year: 2, oldCurricula: {} })).toBe(true);
+    // A student of the new curriculum still goes by the database flag.
+    expect(electiveFor(newOnly(), firstYear)).toBe(false);
+  });
+
+  it("does not send an older cohort to a course the database opens before the course file knows it", () => {
+    // The import gave CSE12B a previous year and quarters, but the course file deployed has no
+    // old course behind it: rateStates opens it, the route must not lead there.
+    const row = cseRow("CSE12B", { year: 1, quarters: [2], previous: { year: 1, quarters: [2] } });
+    const states = rateStates({
+      courses: [row],
+      ratedCourseIds: new Set(),
+      ratedPartIds: new Set(),
+      student: { programme: "CSE", year: 2 },
+      today: "2027-05-01",
+    });
+    expect(states).toEqual({ CSE12B: "open" });
+    expect(hasStartTarget([row], states, student(2))).toBe(false);
+    expect(pick([row], states, { studentYear: 2 })).toBeNull();
   });
 
   it("takes a course that some old compulsory course moved into as compulsory", () => {
@@ -246,6 +274,54 @@ describe("pickStartRating", () => {
     expect(
       pickStartRating({ ...input, courses: [security(), compulsory()], student: { year: 1, oldCurricula: curricula } }),
     ).toBe("/courses/CSE21B");
+  });
+
+  describe("a course whose parts are rated together", () => {
+    // Physics-like: part A in quarter 1, part B in quarter 2, rated on the course page.
+    const together = () => course("AE1241", { parts: [part("t1", "A", 1), part("t2", "B", 2)] });
+
+    it("goes by the fewest votes among its open parts, not by the course count", () => {
+      const a = together();
+      const b = course("AE1111");
+      // Everyone who rated part A is in the course count (40); part B has just opened with none.
+      const states: RateStates = { "AE1241::A": "done", "AE1241::B": "open", AE1111: "open" };
+      const courseVotes = new Map([[a.id, 40], [b.id, 5]]);
+      const partVotes = new Map([["t1", 40], ["t2", 0]]);
+      expect(pick([a, b], states, { courseVotes, partVotes })).toBe("/courses/AE1241");
+    });
+
+    it("leaves out the parts this student rated or may not rate yet", () => {
+      const a = together();
+      const b = course("AE1111");
+      const courseVotes = new Map([[b.id, 5]]);
+      const partVotes = new Map([["t1", 0], ["t2", 30]]);
+      // Part A, with no votes, is done for this student: part B's 30 count.
+      expect(pick([a, b], { "AE1241::A": "done", "AE1241::B": "open", AE1111: "open" }, { courseVotes, partVotes })).toBe(
+        "/courses/AE1111",
+      );
+      // Part A is open too: its 0 counts.
+      expect(pick([a, b], { "AE1241::A": "open", "AE1241::B": "open", AE1111: "open" }, { courseVotes, partVotes })).toBe(
+        "/courses/AE1241",
+      );
+      // Part B not open yet (no state): only part A, done, so the course is no target at all.
+      expect(pick([a, b], { "AE1241::A": "done", AE1111: "open" }, { courseVotes, partVotes })).toBe("/courses/AE1111");
+    });
+
+    it("counts a missing part count as 0", () => {
+      const a = together();
+      const b = course("AE1111");
+      const states: RateStates = { "AE1241::B": "open", AE1111: "open" };
+      expect(pick([a, b], states, { courseVotes: new Map([[a.id, 40], [b.id, 1]]) })).toBe("/courses/AE1241");
+    });
+
+    it("keeps the course count for a course of one part", () => {
+      const one = course("AE1003", { parts: [part("q1", "Only")] });
+      const b = course("AE1111");
+      const states: RateStates = { AE1003: "open", AE1111: "open" };
+      // The part count is not used: rating the only part is rating the course.
+      const input = { courseVotes: new Map([[one.id, 9], [b.id, 3]]), partVotes: new Map([["q1", 0]]) };
+      expect(pick([one, b], states, input)).toBe("/courses/AE1111");
+    });
   });
 
   it("puts fewer votes before every tie-break", () => {

@@ -21,6 +21,7 @@ import {
   ratingText,
   softHyphens,
   tileHref,
+  withCalendarFrom,
   type CalendarCourse,
   type CalendarPart,
   type Choice,
@@ -154,6 +155,8 @@ export function CourseCalendar({
   const curriculum = shownCurriculum(old, choice.year, requested);
   // Carried by every course link, so the course page's "← Calendar" leads back to this year and curriculum.
   const from = calendarFrom(choice.year, curriculum);
+  // The button carries it too, so "← Calendar" on the course it leads to comes back here.
+  const startHref = withCalendarFrom("/start-rating", from);
   const oldView = useMemo(() => {
     if (curriculum !== "old" || !old || !courses || !choice.programme || !choice.year) return null;
     return oldYearView(old, courses, choice.programme, choice.year);
@@ -251,7 +254,7 @@ export function CourseCalendar({
         {signedIn && canStart && (
           // A plain link, not next/link: the address is a route handler that answers with a
           // redirect, so it must be a normal page load and must never be prefetched.
-          <a href="/start-rating" className={styles.startRating}>
+          <a href={startHref} className={styles.startRating}>
             Start rating
           </a>
         )}

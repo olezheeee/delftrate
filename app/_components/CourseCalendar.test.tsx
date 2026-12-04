@@ -18,7 +18,7 @@ const course = (code: string): CalendarCourse => ({
   quarters: [1],
 });
 
-const render = (signedIn: boolean, canStart: boolean) =>
+const render = (signedIn: boolean, canStart: boolean, year: number | null = null) =>
   renderToStaticMarkup(
     <CourseCalendar
       courses={[course("CSE1")]}
@@ -26,7 +26,7 @@ const render = (signedIn: boolean, canStart: boolean) =>
       rateStates={signedIn ? { CSE1: "open" } : null}
       canStart={canStart}
       oldCurricula={{}}
-      initial={{ programme: null, year: null }}
+      initial={{ programme: year === null ? null : "CSE", year }}
       signedIn={signedIn}
     />,
   );
@@ -46,4 +46,9 @@ it("has no link when signed out", () => {
 // may be an elective, which the route skips.
 it("has no link when the server found nothing to start, even with an open tile", () => {
   expect(render(true, false)).not.toContain(link);
+});
+
+// Like every tile, so "← Calendar" on the course it leads to comes back to this calendar.
+it("carries the calendar's year in the link", () => {
+  expect(render(true, true, 2)).toContain('href="/start-rating?from=2"');
 });
