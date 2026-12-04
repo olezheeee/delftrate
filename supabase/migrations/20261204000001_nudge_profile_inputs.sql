@@ -80,6 +80,35 @@ create table nudge.aspirational_companies (
 create unique index aspirational_companies_user_name_idx
   on nudge.aspirational_companies (user_id, lower(btrim(company_name)));
 
+-- Replaces the student's whole list in one transaction, so a failed save never leaves it
+-- half written or empty. Security invoker: row level security applies as for any student
+-- write, and user_id is filled from the signed-in user by its default.
+-- p_companies: [{"company_id": uuid or null, "company_name": text}, ...] in order, at most 5.
+create function nudge.set_aspirational_companies(p_companies jsonb) returns void
+language plpgsql security invoker
+set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in' using errcode = '28000';
+  end if;
+  if p_companies is null or jsonb_typeof(p_companies) <> 'array'
+     or jsonb_array_length(p_companies) > 5 then
+    raise exception 'Invalid list of companies' using errcode = '22023';
+  end if;
+
+  delete from nudge.aspirational_companies a where a.user_id = auth.uid();
+
+  insert into nudge.aspirational_companies (position, company_id, company_name)
+  select e.ord::smallint,
+         nullif(e.value ->> 'company_id', '')::uuid,
+         e.value ->> 'company_name'
+  from jsonb_array_elements(p_companies) with ordinality as e(value, ord);
+end;
+$$;
+revoke execute on function nudge.set_aspirational_companies(jsonb) from public, anon;
+grant execute on function nudge.set_aspirational_companies(jsonb) to authenticated;
+
 -- Students cannot add rows to the shared companies list, so excluded_company_ids alone
 -- could only name companies the server already knows. Names cover the rest.
 alter table nudge.rules
