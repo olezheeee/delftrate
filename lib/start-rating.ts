@@ -1,39 +1,63 @@
 // Where the "Start rating" button leads: the course or part the student may rate now ("open")
 // that has the fewest votes, so the ratings that are missing most get filled first. Pure: the
-// rows come from lib/start-rating-data.ts.
-import { partScoreKey, type CalendarCourse } from "./calendar";
+// rows come from lib/start-rating-data.ts, which also tells the home page whether to show the
+// button, so the button and the route always judge the same rows by the same rule.
+import { studentCohort } from "./academic-year";
+import { partScoreKey } from "./calendar";
+import type { OldCurricula } from "./old-curriculum";
 import { partPagePath, partsHaveOwnPages } from "./part-pages";
 import type { RateStateCourse, RateStates } from "./rating-states";
 
-type Targetable = {
-  code: string;
-  elective?: boolean;
-  parts?: readonly { name: string; quarter: number }[] | null;
-};
+// Who is rating: their year (and so their cohort), and the old curricula, which say what a
+// course was for a cohort older than the course's first cohort.
+export type StartStudent = { year: number; oldCurricula: OldCurricula };
 
-type PartOf<C extends Targetable> = NonNullable<C["parts"]>[number];
+type Part = RateStateCourse["parts"][number];
+
+// A student of a cohort older than the course's first takes it as the old course it replaced,
+// as rateStates and ratingLock judge them.
+function followsOld(course: RateStateCourse, studentYear: number): boolean {
+  return course.firstCohort !== null && studentCohort(studentYear) < course.firstCohort;
+}
+
+// Whether the course is an elective in the student's own curriculum. The database flag is
+// that of the new curriculum, which is wrong for an older cohort both ways: Computer Graphics
+// is an elective now but was compulsory, and CSE23A is compulsory now but replaced the
+// elective CSE3220. The old curriculum files say what each old course was.
+export function electiveFor(course: RateStateCourse, student: StartStudent): boolean {
+  if (!followsOld(course, student.year)) return course.elective;
+  const old = student.oldCurricula[course.programme]?.courses.filter((entry) => entry.now === course.code) ?? [];
+  // No old course behind it: this cohort never takes it, and rateStates leaves it closed.
+  if (old.length === 0) return course.elective;
+  // One normal tile on the old calendar is enough: the student had it as a compulsory course.
+  return old.every((entry) => entry.elective);
+}
+
+// The year the student takes the course in: that of the old course for an older cohort.
+function yearFor(course: RateStateCourse, studentYear: number): number {
+  return followsOld(course, studentYear) && course.previous ? course.previous.year : course.year;
+}
 
 // Whatever can be rated now: a whole course (part null), or one part that has its own page.
 // Electives are left out: nobody knows which electives a student took, and with the fewest
 // votes they would nearly always come first.
-export function openTargets<C extends Targetable>(
-  courses: readonly C[],
+export function openTargets(
+  courses: readonly RateStateCourse[],
   states: RateStates,
-): { course: C; part: PartOf<C> | null }[] {
-  const targets: { course: C; part: PartOf<C> | null }[] = [];
+  student: StartStudent,
+): { course: RateStateCourse; part: Part | null }[] {
+  const targets: { course: RateStateCourse; part: Part | null }[] = [];
   for (const course of courses) {
-    if (course.elective) continue;
-    const parts: readonly PartOf<C>[] = course.parts ?? [];
-    const own = partsHaveOwnPages(course.code, parts);
-    if (own) {
+    if (electiveFor(course, student)) continue;
+    if (partsHaveOwnPages(course.code, course.parts)) {
       // Each part is a subject of its own, with its own state.
-      for (const part of parts) {
+      for (const part of course.parts) {
         if (states[partScoreKey(course.code, part.name)] === "open") targets.push({ course, part });
       }
     } else if (
       states[course.code] === "open" ||
       // Parts rated together on the course page: one target for the course.
-      parts.some((part) => states[partScoreKey(course.code, part.name)] === "open")
+      course.parts.some((part) => states[partScoreKey(course.code, part.name)] === "open")
     ) {
       targets.push({ course, part: null });
     }
@@ -41,8 +65,13 @@ export function openTargets<C extends Targetable>(
   return targets;
 }
 
-export function hasStartTarget(courses: readonly CalendarCourse[] | null, states: RateStates | null): boolean {
-  return courses !== null && states !== null && openTargets(courses, states).length > 0;
+// Whether the home page shows the button: whether the route would find somewhere to go.
+export function hasStartTarget(
+  courses: readonly RateStateCourse[],
+  states: RateStates,
+  student: StartStudent,
+): boolean {
+  return openTargets(courses, states, student).length > 0;
 }
 
 // The path of the open target with the fewest votes (a missing count is 0). Ties go to the
@@ -53,12 +82,14 @@ export function pickStartRating(input: {
   states: RateStates;
   courseVotes: ReadonlyMap<string, number>;
   partVotes: ReadonlyMap<string, number>;
-  studentYear: number;
+  student: StartStudent;
 }): string | null {
-  const { courses, states, courseVotes, partVotes, studentYear } = input;
-  const ranked = openTargets(courses, states).map(({ course, part }) => ({
+  const { courses, states, courseVotes, partVotes, student } = input;
+  const ranked = openTargets(courses, states, student).map(({ course, part }) => ({
     course,
     part,
+    // For an older cohort the year of the old course, as rateStates judges them.
+    year: yearFor(course, student.year),
     votes: (part ? partVotes.get(part.id) : courseVotes.get(course.id)) ?? 0,
     position: part ? course.parts.indexOf(part) : -1,
   }));
@@ -67,14 +98,14 @@ export function pickStartRating(input: {
   // The student's own year comes first; the other years follow, the latest first.
   const byYear = (a: number, b: number) => {
     if (a === b) return 0;
-    if (a === studentYear) return -1;
-    if (b === studentYear) return 1;
+    if (a === student.year) return -1;
+    if (b === student.year) return 1;
     return b - a;
   };
   ranked.sort(
     (a, b) =>
       a.votes - b.votes ||
-      byYear(a.course.year, b.course.year) ||
+      byYear(a.year, b.year) ||
       (a.course.code < b.course.code ? -1 : a.course.code > b.course.code ? 1 : 0) ||
       a.position - b.position,
   );

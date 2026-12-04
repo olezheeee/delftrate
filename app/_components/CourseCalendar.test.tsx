@@ -1,4 +1,4 @@
-// The "Start rating" button shows only to a signed-in student who has something open to rate.
+// The "Start rating" button shows only to a signed-in student the server found something open for.
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import type { CalendarCourse } from "@/lib/calendar";
@@ -10,25 +10,21 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/",
 }));
 
-const course = (code: string, elective = false): CalendarCourse => ({
+const course = (code: string): CalendarCourse => ({
   code,
   name: "Data Management",
   programme: "cse",
   year: 1,
   quarters: [1],
-  elective,
 });
 
-const render = (
-  signedIn: boolean,
-  courses: CalendarCourse[] | null,
-  rateStates: Record<string, "open" | "done"> | null,
-) =>
+const render = (signedIn: boolean, canStart: boolean) =>
   renderToStaticMarkup(
     <CourseCalendar
-      courses={courses}
+      courses={[course("CSE1")]}
       scores={null}
-      rateStates={rateStates}
+      rateStates={signedIn ? { CSE1: "open" } : null}
+      canStart={canStart}
       oldCurricula={{}}
       initial={{ programme: null, year: null }}
       signedIn={signedIn}
@@ -37,19 +33,17 @@ const render = (
 
 const link = 'href="/start-rating"';
 
-it("links to /start-rating when signed in with an open course", () => {
-  expect(render(true, [course("CSE1")], { CSE1: "open" })).toContain(link);
+it("links to /start-rating when signed in and the server found something open", () => {
+  expect(render(true, true)).toContain(link);
 });
 
 it("has no link when signed out", () => {
-  expect(render(false, [course("CSE1")], null)).not.toContain(link);
+  expect(render(false, true)).not.toContain(link);
+  expect(render(false, false)).not.toContain(link);
 });
 
-it("has no link when nothing is open", () => {
-  expect(render(true, [course("CSE1")], { CSE1: "done" })).not.toContain(link);
-  expect(render(true, [course("CSE1")], {})).not.toContain(link);
-});
-
-it("has no link when the only open course is an elective", () => {
-  expect(render(true, [course("ELE1", true)], { ELE1: "open" })).not.toContain(link);
+// Whether anything is open is the server's call (getHomeRateStates): an open tile on screen
+// may be an elective, which the route skips.
+it("has no link when the server found nothing to start, even with an open tile", () => {
+  expect(render(true, false)).not.toContain(link);
 });

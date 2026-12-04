@@ -7,8 +7,9 @@ import { parseChoice, type CalendarCourse } from "@/lib/calendar";
 import { getCalendarScores, RATINGS_WAIT_MS, within, type CalendarScores } from "@/lib/calendar-scores";
 import { getCalendarCourses } from "@/lib/courses";
 import { getOldCurricula } from "@/lib/old-curriculum-data";
-import { getRateStates, NO_RATER_ID } from "@/lib/rating-states-data";
+import { NO_RATER_ID } from "@/lib/rating-states-data";
 import type { RateStates } from "@/lib/rating-states";
+import { getHomeRateStates } from "@/lib/start-rating-data";
 import { BackgroundVideo } from "./_components/BackgroundVideo";
 import { CourseCalendar } from "./_components/CourseCalendar";
 import calendarStyles from "./_components/CourseCalendar.module.css";
@@ -70,9 +71,10 @@ async function Calendar({ searchParams }: { searchParams: PageProps<"/">["search
   );
 
   let signedIn = false;
-  // Which tiles this student may rate now or has rated. Personal, so read here per request
-  // and never cached; the calendar waits for it only so long, like the ratings.
-  let states: Promise<RateStates | null> = Promise.resolve(null);
+  // Which tiles this student may rate now or has rated, and whether "Start rating" has
+  // somewhere to go. Personal, so read here per request and never cached; the calendar waits
+  // for it only so long, like the ratings.
+  let states: Promise<{ states: RateStates; canStart: boolean } | null> = Promise.resolve(null);
   let view: ViewAs | null = null;
   try {
     const user = await getCurrentUser();
@@ -89,7 +91,7 @@ async function Calendar({ searchParams }: { searchParams: PageProps<"/">["search
     if (user && student) {
       states = within(
         // Under "View as" no rating counts as given, as on the course pages: the id of nobody.
-        getRateStates(view ? NO_RATER_ID : user.id, student, amsterdamDayOf(new Date())),
+        getHomeRateStates(view ? NO_RATER_ID : user.id, student, amsterdamDayOf(new Date())),
         RATINGS_WAIT_MS,
       ).catch((error) => {
         console.error("Home page: your rating states could not be read.", error);
@@ -101,13 +103,15 @@ async function Calendar({ searchParams }: { searchParams: PageProps<"/">["search
     console.error("Home page: the session or profile could not be read.", error);
   }
 
+  const rating = await states;
   return (
     <>
       <ViewAsSync view={view ? formatViewAs(view) : ""} />
       <CourseCalendar
         courses={await loading}
         scores={await scores}
-        rateStates={await states}
+        rateStates={rating?.states ?? null}
+        canStart={rating?.canStart ?? false}
         oldCurricula={getOldCurricula()}
         initial={choice}
         signedIn={signedIn}

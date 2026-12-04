@@ -1,4 +1,5 @@
-// The read behind the colours of the calendar tiles, with a fake database.
+// The read behind the colours of the calendar tiles (readRateStateInput, through the home
+// page's getHomeRateStates), with a fake database.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Answer = { data: unknown[] | null; error: { message: string; code?: string } | null; count: number | null };
@@ -22,13 +23,14 @@ function query(table: string) {
 }
 vi.mock("./supabase/server", () => ({ createClient: async () => ({ from: query }) }));
 
-const { getRateStates } = await import("./rating-states-data");
+const { getHomeRateStates } = await import("./start-rating-data");
+const getRateStates = async (...args: Parameters<typeof getHomeRateStates>) => (await getHomeRateStates(...args)).states;
 
 const ok = (data: unknown[]): Answer => ({ data, error: null, count: data.length });
 const course = { id: "c1", code: "AE1111", programme_id: "AE", year: 1, quarters: [1], first_cohort: null, previous_code: null, previous_year: null, previous_quarters: null, is_elective: false };
 const student = { programme: "AE", year: 2 };
 
-describe("getRateStates", () => {
+describe("readRateStateInput", () => {
   beforeEach(() => {
     filters.length = 0;
     vi.spyOn(console, "error").mockImplementation(() => {});

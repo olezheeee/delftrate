@@ -1,8 +1,9 @@
 // Reads which courses and parts the signed-in student may rate and has rated, for the colours
-// of the calendar tiles. Personal, so it is NOT cached (no "use cache"). It uses the Supabase
-// server client, so the component that calls it must sit inside <Suspense>.
+// of the calendar tiles and for "Start rating" (lib/start-rating-data.ts). Personal, so it is
+// NOT cached (no "use cache"). It uses the Supabase server client, so it must run at request
+// time.
 import { isMissingTable } from "./course-parts";
-import { rateStates, type RateStateCourse, type RateStates } from "./rating-states";
+import type { RateStateCourse } from "./rating-states";
 import { createClient } from "./supabase/server";
 
 // The API hands out a limited number of rows per request. A cut-off list would colour tiles
@@ -23,7 +24,7 @@ export type RateStateInput = {
 };
 
 // Reads the courses of a programme with their parts and visible professors, and what the user
-// has rated. Shared with lib/start-rating-data.ts. A programme without courses gives no courses.
+// has rated. A programme without courses gives no courses.
 export async function readRateStateInput(
   supabase: Awaited<ReturnType<typeof createClient>>,
   userId: string,
@@ -123,16 +124,4 @@ export async function readRateStateInput(
     ratedCourseIds: new Set(subjects.data.map((row) => row.course_id)),
     ratedPartIds: new Set(ratedParts.map((row) => row.part_id)),
   };
-}
-
-export async function getRateStates(
-  userId: string,
-  student: { programme: string; year: number },
-  today: string,
-): Promise<RateStates> {
-  const supabase = await createClient();
-  const { courses, ratedCourseIds, ratedPartIds } = await readRateStateInput(supabase, userId, student.programme);
-  // Without courses there is nothing to colour (rateStates would answer {} too).
-  if (courses.length === 0) return {};
-  return rateStates({ courses, ratedCourseIds, ratedPartIds, student, today });
 }
