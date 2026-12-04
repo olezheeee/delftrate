@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { findPartBySlug, partBackLink, partForProfessor, partPagePath, partSlug, partsHaveOwnPages } from "./part-pages";
+import {
+  findPartBySlug,
+  partBackLink,
+  partForProfessor,
+  partPagePath,
+  partPageResolves,
+  partSlug,
+  partsHaveOwnPages,
+} from "./part-pages";
 
 describe("partSlug", () => {
   it("writes names in lower case with hyphens", () => {
@@ -52,6 +60,21 @@ describe("findPartBySlug", () => {
   });
   it("returns null when two parts share the slug", () => {
     expect(findPartBySlug([{ name: "A b" }, { name: "A-b" }], "a-b")).toBeNull();
+  });
+});
+
+describe("partPageResolves", () => {
+  it("is true for a part whose slug names only it", () => {
+    expect(partPageResolves([{ name: "I" }, { name: "II" }], "II")).toBe(true);
+  });
+  it("is false for a name without a letter or digit", () => {
+    expect(partPageResolves([{ name: "I" }, { name: "–" }], "–")).toBe(false);
+  });
+  it("is false for both parts when they share a slug", () => {
+    const parts = [{ name: "A b" }, { name: "A-b" }, { name: "C" }];
+    expect(partPageResolves(parts, "A b")).toBe(false);
+    expect(partPageResolves(parts, "A-b")).toBe(false);
+    expect(partPageResolves(parts, "C")).toBe(true);
   });
 });
 
