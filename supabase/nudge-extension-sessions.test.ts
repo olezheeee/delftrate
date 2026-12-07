@@ -48,15 +48,38 @@ async function connect(userId: string): Promise<string> {
 
 const alive = async (sessionId: string) =>
   (await owner<number>("select count(*)::int from auth.sessions where id = $1", [sessionId])) === 1;
+
+// The website session each student calls with (their access token names it), made on first use.
+const website = new Map<string, string>();
+async function websiteSession(userId: string): Promise<string> {
+  if (!website.has(userId)) website.set(userId, await mint(userId));
+  return website.get(userId)!;
+}
+
+// Runs a query as a signed-in student whose access token belongs to this session.
+async function withSession(userId: string, sessionId: string, sql: string, params: unknown[] = []): Promise<Row[]> {
+  return as(db, userId, async (tx) => {
+    await tx.query("select set_config('request.jwt.claims', $1, true)", [
+      JSON.stringify({ sub: userId, role: "authenticated", session_id: sessionId }),
+    ]);
+    return (await tx.query<Row>(sql, params)).rows;
+  });
+}
+const signedIn = async (userId: string, sql: string, params: unknown[] = []) =>
+  withSession(userId, await websiteSession(userId), sql, params);
+
 const list = async (userId: string) =>
-  (await rows(userId, "select session_id from nudge.list_extension_sessions()")).map((r) => r.session_id);
-const end = async (userId: string | null, sessionId?: string) =>
-  (await rows(userId, "select nudge.end_extension_sessions($1) as ended", [sessionId ?? null]))[0].ended;
+  (await signedIn(userId, "select session_id from nudge.list_extension_sessions()")).map((r) => r.session_id);
+const end = async (userId: string, sessionId: string) =>
+  (await signedIn(userId, "select nudge.end_extension_session($1) as ended", [sessionId]))[0].ended;
+const endAll = async (userId: string) =>
+  (await signedIn(userId, "select nudge.end_all_extension_sessions() as ended"))[0].ended;
 // Makes every record of a student this much older.
 const age = (userId: string, interval: string) =>
   db.query(`update nudge_private.extension_sessions set created_at = created_at - interval '${interval}' where user_id = $1`, [userId]);
 
 beforeEach(async () => {
+  website.clear();
   db = await createTestDatabase();
   a = await owner<string>("insert into auth.users default values returning id");
   b = await owner<string>("insert into auth.users default values returning id");
@@ -77,6 +100,20 @@ describe("the table", () => {
       { column_name: "created_at", data_type: "timestamp with time zone" },
       { column_name: "recorded", data_type: "bigint" },
     ]);
+  });
+
+  it("has row level security on, no policy, and no right for any role of the API", async () => {
+    expect(await owner("select relrowsecurity from pg_class where oid = 'nudge_private.extension_sessions'::regclass")).toBe(true);
+    expect(await owner("select count(*)::int from pg_policies where schemaname = 'nudge_private' and tablename = 'extension_sessions'")).toBe(0);
+    for (const role of ["anon", "authenticated", "service_role"]) {
+      for (const right of ["select", "insert", "update", "delete", "truncate"]) {
+        expect(await owner("select has_table_privilege($1, 'nudge_private.extension_sessions', $2)", [role, right])).toBe(false);
+      }
+      expect(await owner("select has_function_privilege($1, 'nudge_private.end_extension_sessions(uuid, uuid)', 'execute')", [role])).toBe(false);
+      expect(await owner("select has_function_privilege($1, 'nudge_private.caller_with_live_session()', 'execute')", [role])).toBe(false);
+    }
+    // The sequence behind the order of recording is closed too.
+    expect(await owner("select has_sequence_privilege('authenticated', pg_get_serial_sequence('nudge_private.extension_sessions', 'recorded'), 'usage')")).toBe(false);
   });
 
   it("is reached by no role of the API, the server's included", async () => {
@@ -122,7 +159,7 @@ describe("recording", () => {
   });
 
   it("keeps the newest three live sessions and ends the older ones with their refresh tokens", async () => {
-    const website = await mint(a);
+    const site = await websiteSession(a);
     const beas = await connect(b);
     const ids = [];
     for (let i = 0; i < 5; i += 1) ids.push(await connect(a));
@@ -130,14 +167,28 @@ describe("recording", () => {
     expect(await list(a)).toEqual([ids[4], ids[3], ids[2]]);
     expect(await owner("select count(*)::int from auth.refresh_tokens where session_id = any($1)", [ids.slice(0, 2)])).toBe(0);
     // Not the website's own session, and nothing of another student.
-    expect(await alive(website)).toBe(true);
+    expect(await alive(site)).toBe(true);
     expect(await alive(beas)).toBe(true);
+  });
+
+  it("does not count a session that has expired toward the three", async () => {
+    const old = await connect(a);
+    const expired = [await connect(a), await connect(a)];
+    await db.query("update auth.sessions set not_after = now() - interval '1 minute' where id = any($1)", [expired]);
+    const fresh = [await connect(a), await connect(a)];
+    expect(await alive(old)).toBe(true);
+    expect(await list(a)).toEqual([fresh[1], fresh[0], old]);
+  });
+
+  it("refuses an account that is gone", async () => {
+    const id = await mint(a);
+    await expect(record("00000000-0000-0000-0000-000000000000", id)).rejects.toMatchObject({ code: "22023" });
   });
 
   it("counts only live sessions toward the three", async () => {
     const old = await connect(a);
     const gone = [await connect(a), await connect(a)];
-    for (const id of gone) await end(a, id);
+    for (const id of gone) expect(await end(a, id)).toBe(true);
     // Three records are newer than `old`, but two of their sessions are over.
     const fresh = [await connect(a), await connect(a)];
     expect(await alive(old)).toBe(true);
@@ -148,7 +199,7 @@ describe("recording", () => {
     for (let i = 0; i < 10; i += 1) await connect(a);
     const eleventh = await mint(a);
     await expect(record(a, eleventh)).rejects.toMatchObject({ code: "54000" });
-    expect(await end(a)).toBe(3);
+    expect(await endAll(a)).toBe(3);
     await expect(record(a, eleventh)).rejects.toMatchObject({ code: "54000" });
     // The refused one is not recorded: the server ends it itself.
     expect(await list(a)).toEqual([]);
@@ -165,18 +216,18 @@ describe("recording", () => {
 
 describe("listing", () => {
   it("shows a student their own live extension sessions, newest first, with when each was used", async () => {
-    const website = await mint(a);
+    const site = await websiteSession(a);
     const first = await connect(a);
     const second = await connect(a);
     await connect(b);
     await db.query("update auth.sessions set created_at = '2026-12-07T08:00:00Z' where id = any($1)", [[first, second]]);
     await db.query("update auth.sessions set refreshed_at = '2026-12-07 09:30:00' where id = $1", [second]);
-    const listed = await rows(a, "select session_id, connected_at is not null as connected, to_char(last_used_at at time zone 'UTC', 'HH24:MI') as used from nudge.list_extension_sessions()");
+    const listed = await signedIn(a, "select session_id, connected_at is not null as connected, to_char(last_used_at at time zone 'UTC', 'HH24:MI') as used from nudge.list_extension_sessions()");
     expect(listed).toEqual([
       { session_id: second, connected: true, used: "09:30" },
       { session_id: first, connected: true, used: "08:00" },
     ]);
-    expect(listed.map((r) => r.session_id)).not.toContain(website);
+    expect(listed.map((r) => r.session_id)).not.toContain(site);
   });
 
   it("leaves out a session that is over", async () => {
@@ -188,45 +239,78 @@ describe("listing", () => {
     expect(await list(a)).toEqual([live]);
   });
 
-  it("is not for signed-out visitors", async () => {
-    await expect(rows(null, "select * from nudge.list_extension_sessions()")).rejects.toThrow(/permission denied/);
-  });
 });
 
 describe("ending", () => {
-  it("ends one session, or all of them, and says how many", async () => {
+  it("ends one session, or all of them, and says what it did", async () => {
     const ids = [await connect(a), await connect(a), await connect(a)];
-    expect(await end(a, ids[1])).toBe(1);
+    expect(await end(a, ids[1])).toBe(true);
     expect(await Promise.all(ids.map(alive))).toEqual([true, false, true]);
     expect(await owner("select count(*)::int from auth.refresh_tokens where session_id = $1", [ids[1]])).toBe(0);
-    expect(await end(a, ids[1])).toBe(0);
-    expect(await end(a)).toBe(2);
-    expect(await end(a)).toBe(0);
+    expect(await end(a, ids[1])).toBe(false);
+    expect(await endAll(a)).toBe(2);
+    expect(await endAll(a)).toBe(0);
     expect(await list(a)).toEqual([]);
   });
 
   it("never ends the website session, or anything of another student", async () => {
-    const website = await mint(a);
+    const site = await websiteSession(a);
     const mine = await connect(a);
-    const beasWebsite = await mint(b);
+    const beasSite = await websiteSession(b);
     const beas = await connect(b);
-    for (const id of [website, beasWebsite, beas]) expect(await end(a, id)).toBe(0);
-    expect(await end(a)).toBe(1);
-    expect(await Promise.all([website, mine, beasWebsite, beas].map(alive))).toEqual([true, false, true, true]);
+    for (const id of [site, beasSite, beas]) expect(await end(a, id)).toBe(false);
+    expect(await endAll(a)).toBe(1);
+    expect(await Promise.all([site, mine, beasSite, beas].map(alive))).toEqual([true, false, true, true]);
     expect(await list(b)).toEqual([beas]);
   });
 
-  it("is refused for a signed-out visitor, and is not the server's to call for a student", async () => {
+  it("needs to be told which session: a call without an id ends nothing", async () => {
+    const mine = await connect(a);
+    await expect(signedIn(a, "select nudge.end_extension_session(null)")).rejects.toMatchObject({ code: "22023" });
+    await expect(signedIn(a, "select nudge.end_extension_session()")).rejects.toThrow(/does not exist/);
+    expect(await alive(mine)).toBe(true);
+  });
+
+  it("is not for a signed-out visitor, nor the server's to call for a student", async () => {
     await connect(a);
-    await expect(end(null)).rejects.toThrow(/permission denied/);
-    await expect(server("select nudge.end_extension_sessions()")).rejects.toThrow(/permission denied/);
-    await expect(server("select * from nudge.list_extension_sessions()")).rejects.toThrow(/permission denied/);
-    // A signed-in token whose user is gone has no id: refused, not "ended 0".
-    await expect(
-      as(db, a, async (tx) => {
-        await tx.query("select set_config('request.jwt.claims', '{}', true)");
-        return tx.query("select nudge.end_extension_sessions()");
-      }),
-    ).rejects.toMatchObject({ code: "28000" });
+    for (const call of ["nudge.end_all_extension_sessions()", "nudge.end_extension_session(gen_random_uuid())", "nudge.list_extension_sessions()"]) {
+      await expect(rows(null, `select ${call}`)).rejects.toThrow(/permission denied/);
+      await expect(server(`select ${call}`)).rejects.toThrow(/permission denied/);
+    }
+  });
+});
+
+describe("a session that has been ended", () => {
+  // Its access token is still a valid signature for up to an hour.
+  it("can no longer list or end the student's other extension sessions", async () => {
+    const lost = await connect(a);
+    const kept = await connect(a);
+    expect(await end(a, lost)).toBe(true);
+    expect(await withSession(a, lost, "select * from nudge.list_extension_sessions()")).toEqual([]);
+    await expect(withSession(a, lost, "select nudge.end_all_extension_sessions()")).rejects.toMatchObject({ code: "28000" });
+    await expect(withSession(a, lost, "select nudge.end_extension_session($1)", [kept])).rejects.toMatchObject({ code: "28000" });
+    expect(await alive(kept)).toBe(true);
+  });
+
+  it("is the same for a token without a session, one of an expired session, and one naming someone else's session", async () => {
+    const kept = await connect(a);
+    const expired = await mint(a);
+    await db.query("update auth.sessions set not_after = now() - interval '1 minute' where id = $1", [expired]);
+    const beasSite = await websiteSession(b);
+    // No session_id claim at all.
+    await expect(rows(a, "select nudge.end_all_extension_sessions()")).rejects.toMatchObject({ code: "28000" });
+    expect(await rows(a, "select * from nudge.list_extension_sessions()")).toEqual([]);
+    for (const session of [expired, beasSite, "not-a-uuid"]) {
+      await expect(withSession(a, session, "select nudge.end_all_extension_sessions()")).rejects.toMatchObject({ code: "28000" });
+      expect(await withSession(a, session, "select * from nudge.list_extension_sessions()")).toEqual([]);
+    }
+    expect(await alive(kept)).toBe(true);
+  });
+
+  it("an extension session that is still alive can end itself and list", async () => {
+    const mine = await connect(a);
+    expect((await withSession(a, mine, "select session_id from nudge.list_extension_sessions()")).map((r) => r.session_id)).toEqual([mine]);
+    expect((await withSession(a, mine, "select nudge.end_extension_session($1) as ended", [mine]))[0].ended).toBe(true);
+    expect(await alive(mine)).toBe(false);
   });
 });
