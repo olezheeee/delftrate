@@ -35,6 +35,12 @@ export function findPartBySlug<T extends { name: string }>(parts: readonly T[], 
   return found.length === 1 ? found[0] : null;
 }
 
+// Whether the address partPagePath gives this part opens its page: not when its name has no letter or digit
+// to make a slug of, nor when another part of the course has the same slug (findPartBySlug refuses both).
+export function partPageResolves(parts: readonly { name: string }[], partName: string): boolean {
+  return findPartBySlug(parts, partSlug(partName))?.name === partName;
+}
+
 export function partPagePath(code: string, partName: string): string {
   return `/courses/${encodeURIComponent(code)}/part/${partSlug(partName)}`;
 }

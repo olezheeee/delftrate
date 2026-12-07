@@ -21,6 +21,7 @@ import {
   ratingText,
   softHyphens,
   tileHref,
+  withCalendarFrom,
   type CalendarCourse,
   type CalendarPart,
   type Choice,
@@ -90,6 +91,7 @@ export function CourseCalendar({
   courses,
   scores,
   rateStates,
+  canStart,
   oldCurricula,
   initial,
   signedIn,
@@ -102,6 +104,10 @@ export function CourseCalendar({
   // Which tiles the signed-in student may rate now ("open") or has rated ("done"), by course
   // code or partScoreKey. null for a visitor who is not signed in, or when they could not be read.
   rateStates: RateStates | null;
+  // Whether "Start rating" shows. Worked out on the server from the rows the route reads
+  // (lib/start-rating-data.ts), so the button never leads back home: the calendar does not
+  // know the student's cohort, which decides what an elective is for them.
+  canStart: boolean;
   // The old curriculum of each programme that has one, by programme id.
   oldCurricula: OldCurricula;
   initial: Choice;
@@ -149,6 +155,8 @@ export function CourseCalendar({
   const curriculum = shownCurriculum(old, choice.year, requested);
   // Carried by every course link, so the course page's "← Calendar" leads back to this year and curriculum.
   const from = calendarFrom(choice.year, curriculum);
+  // The button carries it too, so "← Calendar" on the course it leads to comes back here.
+  const startHref = withCalendarFrom("/start-rating", from);
   const oldView = useMemo(() => {
     if (curriculum !== "old" || !old || !courses || !choice.programme || !choice.year) return null;
     return oldYearView(old, courses, choice.programme, choice.year);
@@ -241,6 +249,15 @@ export function CourseCalendar({
           </div>
         </div>
         {curriculum !== null && <CurriculumSwitch value={curriculum} onChange={chooseCurriculum} />}
+        {/* Whoever has something open to rate gets the button, whichever programme or year
+            is shown: it depends on the student, not on what is on screen. */}
+        {signedIn && canStart && (
+          // A plain link, not next/link: the address is a route handler that answers with a
+          // redirect, so it must be a normal page load and must never be prefetched.
+          <a href={startHref} className={styles.startRating}>
+            Start rating
+          </a>
+        )}
       </div>
 
       {/* Only this short line is read out when the choice changes. With the grid inside it, a
