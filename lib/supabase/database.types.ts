@@ -26,6 +26,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           professor_id: string
@@ -54,6 +55,7 @@ export type Database = {
           part_id: string
           professor_id: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           part_id: string
@@ -96,6 +98,7 @@ export type Database = {
           position: number
           quarter: number
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           id?: string
@@ -125,6 +128,7 @@ export type Database = {
           course_id: string
           professor_id: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           professor_id: string
@@ -166,6 +170,7 @@ export type Database = {
           taught_in_parallel: boolean
           year: number
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -214,6 +219,7 @@ export type Database = {
           new_count: number
           old_count: number
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string
           changed_by?: string | null
@@ -243,6 +249,7 @@ export type Database = {
           count: number
           id: boolean
         }
+        ComputedFields: never
         Insert: {
           count?: number
           id?: boolean
@@ -266,6 +273,7 @@ export type Database = {
           professor_id: string | null
           value: number
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string
           changed_by?: string | null
@@ -309,6 +317,7 @@ export type Database = {
           professor_id: string | null
           value: number
         }
+        ComputedFields: never
         Insert: {
           count: number
           course_id: string
@@ -351,6 +360,7 @@ export type Database = {
           part_id: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           count: number
           course_id: string
@@ -388,6 +398,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
@@ -436,6 +447,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           approachability: number
           course_id: string
@@ -481,6 +493,7 @@ export type Database = {
           id: number
           professor_id: string
         }
+        ComputedFields: never
         Insert: {
           changed_at?: string
           changed_by?: string | null
@@ -512,6 +525,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           hidden?: boolean
@@ -534,6 +548,7 @@ export type Database = {
           programme_id: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -563,6 +578,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           id: string
           name: string
@@ -583,6 +599,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
@@ -624,7 +641,7 @@ export type Database = {
     }
     Functions: {
       admin_activity: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           last_30_days: number
           last_7_days: number
@@ -663,7 +680,7 @@ export type Database = {
         }[]
       }
       calendar_course_parts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           code: string
           name: string
@@ -672,7 +689,7 @@ export type Database = {
         }[]
       }
       calendar_part_scores: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           code: string
           load: number | null
@@ -685,7 +702,7 @@ export type Database = {
         }[]
       }
       calendar_scores: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           code: string
           load: number | null
@@ -697,13 +714,16 @@ export type Database = {
         }[]
       }
       calendar_without_professor: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           code: string
           part: string | null
         }[]
       }
-      cancel_unfinished_registration: { Args: never; Returns: boolean }
+      cancel_unfinished_registration: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       course_part_stats: {
         Args: { p_course_id: string }
         Returns: {
@@ -771,11 +791,18 @@ export type Database = {
           votes: number
         }[]
       }
-      delete_own_account: { Args: never; Returns: undefined }
-      early_min_votes: { Args: never; Returns: number }
-      is_admin: { Args: never; Returns: boolean }
-      min_votes: { Args: never; Returns: number }
-      own_account_deletion_refusal: { Args: never; Returns: string }
+      delete_own_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      early_min_votes: { Args: Record<PropertyKey, never>; Returns: number }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      min_votes: { Args: Record<PropertyKey, never>; Returns: number }
+      nudge_published_portfolio: { Args: { p_slug: string }; Returns: Json }
+      own_account_deletion_refusal: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       set_best_professor: {
         Args: { p_course_id: string; p_professor_id: string }
         Returns: undefined
@@ -806,7 +833,7 @@ export type Database = {
         Returns: undefined
       }
       site_totals: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           courses: number
           students: number
