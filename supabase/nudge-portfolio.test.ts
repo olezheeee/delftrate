@@ -110,6 +110,7 @@ describe("the address", () => {
   it.each([
     "ab", "a".repeat(41), "Ann", "ann_de", "ann--de", "-ann", "ann-", "ann de", "ann.de", ".", "..", "...",
     "a/b", "a\\b", "ann\n", "\nann", "ånn", "", "admin", "api", "login", "nudge", "delftrate", "www", "new", "edit",
+    "tudelft", "tu-delft", "staff", "official", "careers", "security",
   ])("refuses %j", async (slug) => {
     await expect(save(a, slug)).rejects.toThrow(/check constraint/);
   });
@@ -122,6 +123,20 @@ describe("limits", () => {
     await expect(save(a, "ann", "headline=$$" + "x".repeat(161) + "$$")).rejects.toThrow(/check constraint/);
     await expect(save(a, "ann", "about=$$" + "x".repeat(2001) + "$$")).rejects.toThrow(/check constraint/);
     await rows(a, "insert into nudge.portfolios (slug, display_name, headline, about) values ('ann', $1, $2, $3)", ["A".repeat(80), "x".repeat(160), "x".repeat(2000)]);
+  });
+
+  it("keep the page's texts plain: nothing invisible, and a name of one line", async () => {
+    const name = (value: string) => rows(a, "insert into nudge.portfolios (slug, display_name) values ('ann', $1)", [value]);
+    for (const bad of ["\u200B\u200B", "\u202Eevil", "Ann\u0007", "Ann\nde Vries", "\uFEFFAnn", "Ann\u2066"]) {
+      await expect(name(bad)).rejects.toThrow(/check constraint/);
+    }
+    await expect(save(a, "ann", "headline=E'two\\nlines'")).rejects.toThrow(/check constraint/);
+    await expect(save(a, "ann", "about=E'bell\\x07'")).rejects.toThrow(/check constraint/);
+    await expect(save(a, "ann", "about=U&'turned \\202E round'")).rejects.toThrow(/check constraint/);
+    // Names in any script, and an About of several paragraphs, are fine.
+    await rows(a, "insert into nudge.portfolios (slug, display_name, headline, about) values ('ann', $1, $2, $3)", [
+      "Zoë van 't Hof 李", "MSc student · Delft", "First paragraph.\n\n\tSecond one.\r\n",
+    ]);
   });
 
   it("hold for the list of facts", async () => {
@@ -151,9 +166,17 @@ describe("the time of publishing", () => {
     await db.query("alter table nudge.portfolios enable trigger portfolio_published_now");
     const at = "to_char(published_at at time zone 'UTC', 'YYYY-MM-DD') as day";
     expect(await rows(a, `update nudge.portfolios set about = 'New text' returning ${at}`)).toEqual([{ day: "2026-12-01" }]);
-    // Publishing again, as the site does with a new time, moves it to now.
-    expect(await rows(a, "update nudge.portfolios set published_at = '2026-12-02T00:00:00Z' returning published_at = now() as now")).toEqual([{ now: true }]);
+    // Publishing again, as the site does with a new time, changes nothing: it is published already.
+    expect(await rows(a, `update nudge.portfolios set published_at = '2026-12-02T00:00:00Z' returning ${at}`)).toEqual([{ day: "2026-12-01" }]);
+    // Nor does sending its own time back less exactly, or saving with insert ... on conflict.
+    expect(await rows(a, `update nudge.portfolios set published_at = '2026-12-01T12:00:00.123Z' returning ${at}`)).toEqual([{ day: "2026-12-01" }]);
+    expect(
+      await rows(a, `insert into nudge.portfolios (slug, display_name, published_at) values ('ann', 'Ann', '2020-01-01T00:00:00Z')
+        on conflict (user_id) do update set about = 'y', published_at = excluded.published_at returning ${at}`),
+    ).toEqual([{ day: "2026-12-01" }]);
     expect(await rows(a, "update nudge.portfolios set published_at = null returning published_at")).toEqual([{ published_at: null }]);
+    // Published again after that, it is published now.
+    expect(await rows(a, "update nudge.portfolios set published_at = '2026-12-02T00:00:00Z' returning published_at = now() as now")).toEqual([{ now: true }]);
   });
 });
 
@@ -181,7 +204,7 @@ describe("the public page", () => {
     await save(a, "ann");
     expect(await page("ann")).toBeNull();
     expect(await page("ann", b)).toBeNull();
-    await rows(a, "update nudge.portfolios set published_at = now(), headline = 'Aerospace student', about = 'Hello'");
+    await rows(a, "update nudge.portfolios set published_at = now(), headline = 'Aerospace student', about = 'Hello', show_degree = true");
     const expected = {
       displayName: "Ann",
       headline: "Aerospace student",
@@ -230,6 +253,9 @@ describe("the public page", () => {
       a, ["Python"], ["Dutch"], ["Secret role"], ["NL"],
     ]);
     await rows(a, "insert into nudge.portfolios (slug, display_name, published_at) values ('ann', 'Ann', now())");
+    // The degree is off until the student turns it on.
+    expect(await page("ann")).toMatchObject({ skills: ["Python"], languages: ["Dutch"], degree: null });
+    await rows(a, "update nudge.portfolios set show_degree = true");
     expect(await page("ann")).toMatchObject({ skills: ["Python"], languages: ["Dutch"], degree: { year: 2 } });
     await rows(a, "update nudge.portfolios set show_degree = false, show_skills = false, show_languages = false");
     expect(await page("ann")).toMatchObject({ skills: [], languages: [], degree: null });
@@ -256,6 +282,28 @@ describe("the public page", () => {
     expect(await page("ann")).toBeNull();
     await db.query("update auth.users set banned_until = now() - interval '1 day' where id = $1", [a]);
     expect(await page("ann")).not.toBeNull();
+  });
+
+  it("stays down once a lead has taken it down, whatever the student does", async () => {
+    await rows(a, "insert into nudge.portfolios (slug, display_name, published_at) values ('ann', 'Ann', now())");
+    await db.query("update nudge.portfolios set taken_down_at = now() where user_id = $1", [a]);
+    expect(await page("ann")).toBeNull();
+    // The student sees that it was taken down, and can still edit, unpublish and publish.
+    expect(await rows(a, "select taken_down_at is not null as down from nudge.portfolios")).toEqual([{ down: true }]);
+    await rows(a, "update nudge.portfolios set published_at = null");
+    await rows(a, "update nudge.portfolios set published_at = now(), slug = 'ann-again', about = 'Back'");
+    expect(await page("ann-again")).toBeNull();
+    // They cannot lift it, set it, or start again with a new row.
+    await expect(rows(a, "update nudge.portfolios set taken_down_at = null")).rejects.toThrow(/permission denied/);
+    expect(await rows(a, "delete from nudge.portfolios returning 1")).toHaveLength(0);
+    await expect(rows(a, "insert into nudge.portfolios (slug, display_name, published_at) values ('ann-three', 'Ann', now())")).rejects.toThrow(/portfolios_pkey/);
+    await expect(rows(b, "insert into nudge.portfolios (slug, display_name, taken_down_at) values ('bea', 'Bea', null)")).rejects.toThrow(/permission denied/);
+    // The server can, and a lead lifting it puts the page back.
+    await db.transaction(async (tx) => {
+      await tx.exec("set local role service_role");
+      await tx.query("update nudge.portfolios set taken_down_at = null");
+    });
+    expect(await page("ann-again")).not.toBeNull();
   });
 
   it("is not there for an account that has not finished registering", async () => {
