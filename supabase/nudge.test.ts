@@ -249,12 +249,15 @@ describe("DelftRate", () => {
     const without = await createTestDatabase({ only: (f) => !isNudge(f) });
     try {
       const snapshot = async (d: PGlite) => (await d.query<{ line: string }>(OUTSIDE_NUDGE)).rows.map((r) => r.line);
-      // The one planned exception: 20261202000005 adds the read-only check that the account
+      // The planned exceptions. 20261202000005 adds the read-only check that the account
       // page asks before it removes a student's Nudge files (see account-deletion.test.ts for
-      // its rights). delete_own_account itself keeps its rights.
+      // its rights); delete_own_account itself keeps its rights. 20261207000005 adds the
+      // function behind a published portfolio page, open to signed-out visitors on purpose
+      // (see nudge-portfolio.test.ts for what it returns).
       const planned = [
         "function own_account_deletion_refusal() {postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}",
         "function private.account_deletion_refusal(uuid) {postgres=X/postgres}",
+        "function nudge_published_portfolio(text) {postgres=X/postgres,service_role=X/postgres,anon=X/postgres,authenticated=X/postgres}",
       ];
       const withNudge = await snapshot(db);
       expect(withNudge).toEqual(expect.arrayContaining(planned));
