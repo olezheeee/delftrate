@@ -31,6 +31,22 @@ const PRELUDE = `
     select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid;
   $$;
 
+  -- Stand-ins for Supabase Auth's sessions and their refresh tokens (the real tables are
+  -- richer). The column types are those of a hosted project: refreshed_at has no time zone.
+  -- Like there, the API roles get nothing on them.
+  create table auth.sessions (
+    id uuid primary key default gen_random_uuid(),
+    user_id uuid not null references auth.users (id) on delete cascade,
+    created_at timestamptz default now(),
+    refreshed_at timestamp,
+    not_after timestamptz
+  );
+  create table auth.refresh_tokens (
+    id bigint generated always as identity primary key,
+    session_id uuid references auth.sessions (id) on delete cascade,
+    token text
+  );
+
   -- Stand-ins for what hosted Supabase provides in its storage schema (the real tables are
   -- richer). Row level security on buckets and objects is already enabled there, so it is
   -- enabled here.
