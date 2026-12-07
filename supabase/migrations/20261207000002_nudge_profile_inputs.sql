@@ -1,6 +1,6 @@
 -- Nudge: what a student fills in on Day 2 of the build plan (Nudge steps 2.1 to 2.3, 2.8).
--- Runs on a database that has 20261202000001..4 applied. Nothing in DelftRate's own tables
--- or policies changes; degree and year are read from public.profiles as they are.
+-- Runs after 20261207000001. Nothing in DelftRate's own tables or policies changes; degree
+-- and year are read from public.profiles as they are.
 --
 --   * nudge.profiles            skills, languages, availability, target roles, countries
 --   * nudge.profile_facts       facts about the student, each with its own id, read from a CV
@@ -12,23 +12,51 @@
 -- Every new student-owned table follows the rules of 20261202000001: user_id is filled from
 -- the signed-in user, row level security is on, and a student reads and changes only their
 -- own rows.
+--
+-- Students also write here through the API, past the Nudge site's own checks, so every limit
+-- the site applies is a check here too. Text limits are on the text as stored, not on a
+-- trimmed copy, so spaces around it cannot get past them.
 
 -- ---------------------------------------------------------------------------
--- Profile columns. Lists are bounded so a profile can never grow without limit.
--- Countries are ISO 3166-1 alpha-2 codes in capitals.
+-- A list of texts is fine when it is a plain list and every entry is there (not null), has
+-- at most p_max characters and matches p_pattern. The default pattern asks for one character
+-- that is not white space, so an empty or blank entry is refused.
+-- Used in check constraints, which run as whoever writes the row: hence the execute right
+-- for the student and the server. It reads nothing, so it tells nobody anything.
+-- ---------------------------------------------------------------------------
+create function nudge_private.text_list_ok(p_list text[], p_max integer, p_pattern text default '\S')
+returns boolean
+language sql immutable
+set search_path = ''
+as $$
+  select coalesce(array_ndims(p_list), 1) = 1
+    and not exists (
+      select 1 from unnest(p_list) as e(entry)
+      where e.entry is null or char_length(e.entry) > p_max or e.entry !~ p_pattern
+    );
+$$;
+revoke all on function nudge_private.text_list_ok(text[], integer, text) from public, anon;
+grant execute on function nudge_private.text_list_ok(text[], integer, text)
+  to authenticated, service_role;
+
+-- ---------------------------------------------------------------------------
+-- Profile columns. Lists are bounded in how many entries they hold and in how long each
+-- entry is, so a profile can never grow without limit. The entry lengths are those of the
+-- Nudge site (LIMITS in lib/profile/types.ts). Countries are ISO 3166-1 alpha-2 codes in
+-- capitals.
 -- ---------------------------------------------------------------------------
 alter table nudge.profiles
   add column skills text[] not null default '{}'
-    check (cardinality(skills) <= 60),
+    check (cardinality(skills) <= 60 and nudge_private.text_list_ok(skills, 80)),
   add column languages text[] not null default '{}'
-    check (cardinality(languages) <= 20),
+    check (cardinality(languages) <= 20 and nudge_private.text_list_ok(languages, 80)),
   add column availability text
     check (char_length(availability) <= 500),
   add column target_roles text[] not null default '{}'
-    check (cardinality(target_roles) <= 20),
+    check (cardinality(target_roles) <= 20 and nudge_private.text_list_ok(target_roles, 80)),
   add column countries text[] not null default '{}'
     check (cardinality(countries) <= 60
-      and array_to_string(countries, ',') ~ '^([A-Z]{2}(,|$))*$'),
+      and nudge_private.text_list_ok(countries, 2, '^[A-Z]{2}$')),
   -- Set when the student finishes onboarding; null means onboarding is still to do.
   add column onboarded_at timestamptz;
 
@@ -42,7 +70,7 @@ create table nudge.profile_facts (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   kind text not null check (kind in ('education', 'experience', 'project', 'skill',
     'language', 'achievement', 'certificate', 'other')),
-  body text not null check (char_length(btrim(body)) between 1 and 2000),
+  body text not null check (char_length(body) <= 2000 and body ~ '\S'),
   source text not null default 'manual' check (source in ('cv', 'manual', 'linkedin')),
   document_id uuid,
   -- Null until the student confirms the fact. Only confirmed facts are used in drafts.
@@ -57,28 +85,61 @@ create index profile_facts_user_id_idx on nudge.profile_facts (user_id);
 create table nudge.writing_samples (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  title text not null check (char_length(btrim(title)) between 1 and 200),
-  body text not null check (char_length(btrim(body)) between 1 and 20000),
+  title text not null check (char_length(title) <= 200 and title ~ '\S'),
+  body text not null check (char_length(body) <= 20000 and body ~ '\S'),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 create index writing_samples_user_id_idx on nudge.writing_samples (user_id);
 
+-- A student keeps at most this many rows in a table: the number is the trigger's argument.
+-- Each row is bounded above, and this bounds how many there are, so what the drafting step
+-- reads for one student has a limit. It holds for every writer, the server included. Two
+-- inserts at once wait for each other. Past the limit: error 54000.
+create function nudge_private.cap_rows_per_student() returns trigger
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  v_max integer := tg_argv[0]::integer;
+  v_count integer;
+begin
+  perform pg_advisory_xact_lock(
+    hashtextextended('nudge.cap:' || tg_table_name || ':' || new.user_id::text, 0));
+  execute format('select count(*) from %I.%I t where t.user_id = $1', tg_table_schema, tg_table_name)
+    into v_count using new.user_id;
+  if v_count >= v_max then
+    raise exception 'Too many rows in %', tg_table_name using errcode = '54000';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function nudge_private.cap_rows_per_student() from public;
+
+create trigger cap_rows_per_student before insert on nudge.profile_facts
+  for each row execute function nudge_private.cap_rows_per_student('500');
+create trigger cap_rows_per_student before insert on nudge.writing_samples
+  for each row execute function nudge_private.cap_rows_per_student('50');
+
 -- At most five: position runs from 1 to 5 and is unique per student, so a sixth row has
 -- nowhere to go. company_id is set when the company is in the shared list; company_name is
--- always filled, so a company that is not in the list can still be picked.
+-- always filled, so a company that is not in the list can still be picked. A company takes
+-- one place only, whether it is told apart by its name or by its id.
 create table nudge.aspirational_companies (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   position smallint not null check (position between 1 and 5),
   company_id uuid references nudge.companies (id) on delete set null,
-  company_name text not null check (char_length(btrim(company_name)) between 1 and 200),
+  company_name text not null check (char_length(company_name) <= 200 and company_name ~ '\S'),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (user_id, position)
 );
 create unique index aspirational_companies_user_name_idx
   on nudge.aspirational_companies (user_id, lower(btrim(company_name)));
+create unique index aspirational_companies_user_company_idx
+  on nudge.aspirational_companies (user_id, company_id) where company_id is not null;
+create index aspirational_companies_company_id_idx on nudge.aspirational_companies (company_id);
 
 -- Replaces the student's whole list in one transaction, so a failed save never leaves it
 -- half written or empty. Security invoker: row level security applies as for any student
@@ -88,8 +149,10 @@ create function nudge.set_aspirational_companies(p_companies jsonb) returns void
 language plpgsql security invoker
 set search_path = ''
 as $$
+declare
+  v_user uuid := auth.uid();
 begin
-  if auth.uid() is null then
+  if v_user is null then
     raise exception 'Not signed in' using errcode = '28000';
   end if;
   if p_companies is null or jsonb_typeof(p_companies) <> 'array'
@@ -97,7 +160,12 @@ begin
     raise exception 'Invalid list of companies' using errcode = '22023';
   end if;
 
-  delete from nudge.aspirational_companies a where a.user_id = auth.uid();
+  -- One save at a time per student. Without this, two saves at the same moment (a double
+  -- click, two tabs) each delete what they see and then collide on the positions, and one
+  -- of them fails. With it the second waits, sees the first one's rows and replaces them.
+  perform pg_advisory_xact_lock(hashtextextended('nudge.aspirational:' || v_user::text, 0));
+
+  delete from nudge.aspirational_companies a where a.user_id = v_user;
 
   insert into nudge.aspirational_companies (position, company_id, company_name)
   select e.ord::smallint,
@@ -113,7 +181,8 @@ grant execute on function nudge.set_aspirational_companies(jsonb) to authenticat
 -- could only name companies the server already knows. Names cover the rest.
 alter table nudge.rules
   add column excluded_company_names text[] not null default '{}'
-    check (cardinality(excluded_company_names) <= 200);
+    check (cardinality(excluded_company_names) <= 200
+      and nudge_private.text_list_ok(excluded_company_names, 200));
 
 -- ---------------------------------------------------------------------------
 -- updated_at, access.
