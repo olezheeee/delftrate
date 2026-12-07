@@ -37,8 +37,9 @@ afterEach(async () => {
   await db.close();
 });
 
-// Characters that take no room or look like a space.
-const UNSEEN = ["‍", "‌", " ", "ㅤ", "­", "‎", "⠀", " ‍ 　"];
+// Characters that take no room or look like a space, always written as escapes.
+const TAG_LETTERS = String.fromCodePoint(0xe0041, 0xe0042);
+const UNSEEN = [TAG_LETTERS, String.fromCodePoint(0xe0100), String.fromCodePoint(0x1d173), String.fromCodePoint(0x1bca0), "\uFFF9", "\u180F", "\u200D", "\u200C", "\u00A0", "\u3164", "\u00AD", "\u200E", "\u2800", "\u00A0\u200D \u3000"];
 
 describe("a saved login's site", () => {
   const SEALED = "A".repeat(300);
@@ -60,12 +61,24 @@ describe("a saved login's site", () => {
 describe("texts a public page shows", () => {
   it("a fact is plain text with something to see", async () => {
     const add = (body: string) => rows(a, "insert into nudge.profile_facts (kind, body) values ('skill', $1)", [body]);
-    for (const bad of ["‮gnp.exe", "bell\u0007", "zero​width", "﻿bom", ...UNSEEN]) {
+    for (const bad of UNSEEN) {
       await expect(add(bad)).rejects.toThrow(/check constraint/);
     }
+    // A direction override or a bell is taken out, so what is stored and shown is plain.
+    expect((await rows(a, "insert into nudge.profile_facts (kind, body) values ('skill', $1) returning body", ["\u202Egnp.exe\u0007"]))[0].body).toBe("gnp.exe");
     await add("Built a wind tunnel.\n\n\tMeasured drag on three models.");
-    await add("Zoë · 日本語 · 👩‍🚀 · فارسی‌نویسی");
-    await expect(rows(a, "update nudge.profile_facts set body = $1", ["‮turned"])).rejects.toThrow(/check constraint/);
+    // What a CV file leaves in a text is taken out, not refused; a line separator becomes a line break.
+    const [cleaned] = await worker(
+      "insert into nudge.profile_facts (user_id, kind, body, source) values ($1, 'experience', $2, 'cv') returning body",
+      [a, "\uFEFFIntern\u200B at ASML\f\u2028Second line\u2060"],
+    );
+    expect(cleaned.body).toBe("Intern at ASML\nSecond line");
+    // Cleaning alone does not unconfirm a fact.
+    await rows(a, "update nudge.profile_facts set confirmed_at = now() where source = 'cv'");
+    const [same] = await rows(a, "update nudge.profile_facts set body = $1 where source = 'cv' returning confirmed_at is not null as confirmed", ["Intern at ASML\nSecond line\u200B"]);
+    expect(same.confirmed).toBe(true);
+    await add("Zoë · 日本語 · 👩\u200D🚀 · فارسی\u200Cنویسی");
+    await expect(rows(a, "update nudge.profile_facts set body = $1", ["\u202E\u200B"])).rejects.toThrow(/check constraint/);
   });
 
   it("a name has something to see", async () => {
@@ -73,7 +86,7 @@ describe("texts a public page shows", () => {
       await expect(rows(a, "insert into nudge.portfolios (slug, display_name) values ('ann', $1)", [bad])).rejects.toThrow(/check constraint/);
     }
     // Such characters inside a name are fine.
-    await rows(a, "insert into nudge.portfolios (slug, display_name) values ('ann', $1)", ["Ann de Vries"]);
+    await rows(a, "insert into nudge.portfolios (slug, display_name) values ('ann', $1)", ["Ann\u00A0de\u00A0Vries"]);
   });
 
   it("a skill, language, role or tag has something to see", async () => {
@@ -84,7 +97,7 @@ describe("texts a public page shows", () => {
       }
       await expect(rows(a, "insert into nudge.answers (question, answer, tags) values ('q', 'a', $1)", [[bad]])).rejects.toThrow(/check constraint/);
     }
-    await rows(a, "update nudge.profiles set skills = $1, countries = $2", [["C++", "Finite elements", "👩‍🚀"], ["NL"]]);
+    await rows(a, "update nudge.profiles set skills = $1, countries = $2", [["C++", "Finite\u00A0elements", "👩\u200D🚀"], ["NL"]]);
     // The earlier rules still hold.
     await expect(rows(a, "update nudge.profiles set skills = $1", [["a\nb"]])).rejects.toThrow(/check constraint/);
     await expect(rows(a, "update nudge.profiles set countries = $1", [["nl"]])).rejects.toThrow(/check constraint/);
@@ -96,6 +109,7 @@ describe("texts a public page shows", () => {
     await worker("insert into nudge.portfolios (user_id, slug, display_name) values ($1, 'ann', 'Ann')", [a]);
     await expect(worker("update nudge.profiles set skills = $1", [["\u00A0"]])).rejects.toThrow(/check constraint/);
     await expect(worker("update nudge.profile_facts set body = $1", ["\u200D"])).rejects.toThrow(/check constraint/);
+    await expect(worker("update nudge.profiles set skills = $1", [[TAG_LETTERS]])).rejects.toThrow(/check constraint/);
     await expect(worker("update nudge.portfolios set display_name = $1", ["\u3164"])).rejects.toThrow(/check constraint/);
   });
 
@@ -119,15 +133,30 @@ describe("the row limit", () => {
   });
 
   it("gives nothing away about another student's rows, and does not let their row be taken over", async () => {
-    await db.query("insert into nudge.writing_samples (user_id, title, body) select $1, 't' || i, 'b' from generate_series(1, 50) i", [a]);
+    await db.query("insert into nudge.writing_samples (user_id, title, body) values ($1, 'anns', 'b')", [a]);
     const anns = await owner<string>("select id from nudge.writing_samples limit 1");
+    await rows(b, "insert into nudge.writing_samples (title, body) select 't' || i, 'b' from generate_series(1, 50) i");
+    // Bea is at the limit: an id that exists for Ann and one that exists for nobody get the same answer.
+    for (const id of [anns, "00000000-0000-0000-0000-000000000000"]) {
+      await expect(
+        rows(b, "insert into nudge.writing_samples (id, title, body) values ($1, 'mine', 'b') on conflict (id) do update set body = 'taken'", [id]),
+      ).rejects.toMatchObject({ code: "54000" });
+    }
+    // Below the limit the upsert on Ann's row is refused by its policy.
+    await rows(b, "delete from nudge.writing_samples where title = 't1'");
     await expect(
       rows(b, "insert into nudge.writing_samples (id, title, body) values ($1, 'mine', 'b') on conflict (id) do update set body = 'taken'", [anns]),
-    ).rejects.toThrow(/row-level security|duplicate key/);
-    await expect(
-      rows(b, "insert into nudge.writing_samples (user_id, title, body) values ($1, 't', 'b')", [a]),
     ).rejects.toThrow(/row-level security/);
     expect(await owner("select count(*)::int from nudge.writing_samples where body = 'taken'")).toBe(0);
+  });
+
+  it("does not let the server move another student's row to a student at the limit", async () => {
+    await db.query("insert into nudge.writing_samples (user_id, title, body) values ($1, 'anns', 'b')", [a]);
+    const anns = await owner<string>("select id from nudge.writing_samples limit 1");
+    await db.query("insert into nudge.writing_samples (user_id, title, body) select $1, 't' || i, 'b' from generate_series(1, 50) i", [b]);
+    await expect(
+      worker("insert into nudge.writing_samples (id, user_id, title, body) values ($1, $2, 'x', 'b') on conflict (id) do update set user_id = excluded.user_id", [anns, b]),
+    ).rejects.toMatchObject({ code: "54000" });
   });
 
   it("lets the server upsert an existing row at the limit too", async () => {
@@ -145,6 +174,12 @@ describe("employer feeds", () => {
     await add("career_page", "https://acme.example/Jobs");
     await add("career_page", "https://acme.example/jobs");
     await expect(add("career_page", "https://acme.example/jobs")).rejects.toThrow(/duplicate/);
+    // The scheme and the host are in lower case, so the same page cannot be written two ways.
+    for (const bad of ["https://ACME.example/jobs", "HTTPS://acme.example/jobs", "acme.example/jobs", "ftp://acme.example", "https://", "https://acme .example/"]) {
+      await expect(add("career_page", bad)).rejects.toThrow(/check constraint/);
+    }
+    await add("career_page", "https://acme.example");
+    await add("career_page", "http://jobs.acme.example:8080/Open?Team=AE#Top");
     // A long address in another script fits.
     await add("career_page", "https://пример.example/" + "я".repeat(1970));
   });
