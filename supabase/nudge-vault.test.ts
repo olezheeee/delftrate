@@ -49,8 +49,22 @@ const save = (userId: string | null, id = ID_1, site = "jobs.example.com", seale
     [id, site, sealed, KEY],
   );
 
-const open = (id = ID_1, purpose: string | null = "apply", application: string | null = null) =>
-  worker("select * from nudge.vault_open($1, $2, $3)", [id, purpose, application]);
+// What the worker sends: the login, the student it works for, why, and the keys it holds.
+type Use = {
+  id?: string;
+  user?: string | null;
+  purpose?: string | null;
+  keys?: string[] | null;
+  application?: string | null;
+};
+const open = (use: Use = {}) =>
+  worker("select * from nudge.vault_open($1, $2, $3, $4, $5)", [
+    use.id ?? ID_1,
+    use.user === undefined ? a : use.user,
+    use.purpose === undefined ? "check_login" : use.purpose,
+    use.keys === undefined ? [KEY] : use.keys,
+    use.application ?? null,
+  ]);
 
 const log = () => owner("select user_id, credential_id, site, event, purpose, application_id from nudge.vault_log order by id");
 
@@ -124,7 +138,13 @@ describe("a student's own logins", () => {
   });
 
   it("refuses a site that is not a plain lower-case host name, and sealed text of the wrong shape", async () => {
-    for (const site of ["Jobs.Example.com", "https://jobs.example.com", "jobs.example.com/login", "localhost", "a b.com", ""]) {
+    const refused = [
+      "Jobs.Example.com", "https://jobs.example.com", "jobs.example.com/login", "localhost", "a b.com", "",
+      // Addresses and names inside a network: the worker must never be sent there.
+      "169.254.169.254", "10.0.0.5", "127.0.0.1", "1.1", "db.internal", "printer.local", "a..b.com",
+      "x.localhost", "jobs.test", "jobs.invalid", "jobs.example",
+    ];
+    for (const site of refused) {
       await expect(save(a, ID_1, site)).rejects.toThrow(/check constraint/);
     }
     await expect(save(a, ID_1, "jobs.example.com", "short")).rejects.toThrow(/check constraint/);
@@ -144,9 +164,32 @@ describe("a student's own logins", () => {
     await expect(rows(null, "select id from nudge.vault_credentials")).rejects.toThrow(/permission denied/);
     await expect(rows(null, "select id from nudge.vault_log")).rejects.toThrow(/permission denied/);
     await expect(save(null)).rejects.toThrow(/permission denied/);
-    await expect(rows(null, "select * from nudge.vault_open($1, 'apply')", [ID_1])).rejects.toThrow(
-      /permission denied/,
-    );
+    await expect(
+      rows(null, "select * from nudge.vault_open($1, $2, 'check_login', $3)", [ID_1, a, [KEY]]),
+    ).rejects.toThrow(/permission denied/);
+    // Not only the schema is closed to them: neither table has any right for anon.
+    for (const table of ["nudge.vault_credentials", "nudge.vault_log"]) {
+      for (const right of ["select", "insert", "update", "delete", "truncate"]) {
+        expect(await owner("select has_table_privilege('anon', $1, $2) as has", [table, right])).toEqual([{ has: false }]);
+      }
+      expect(await owner("select has_any_column_privilege('anon', $1, 'select, insert, update') as has", [table])).toEqual([{ has: false }]);
+    }
+  });
+
+  it("stops at 100 saves and replacements in 24 hours, but always lets a login be removed", async () => {
+    await save(a);
+    for (let i = 0; i < 99; i++) {
+      await rows(a, "update nudge.vault_credentials set sealed = $1 where id = $2", [i % 2 ? SEALED : SEALED_2, ID_1]);
+    }
+    await expect(
+      rows(a, "update nudge.vault_credentials set sealed = $1 where id = $2", ["C".repeat(252), ID_1]),
+    ).rejects.toThrow(/Too many changes/);
+    await expect(save(a, ID_2, "other.example.com")).rejects.toThrow(/Too many changes/);
+    // Another student is not affected, and a day later it works again.
+    await save(b, ID_2);
+    expect(await rows(a, "delete from nudge.vault_credentials where id = $1 returning id", [ID_1])).toEqual([{ id: ID_1 }]);
+    await owner("update nudge.vault_log set at = at - interval '25 hours' where user_id = $1", [a]);
+    await save(a);
   });
 });
 
@@ -155,10 +198,13 @@ describe("the log", () => {
     await save(a);
     await rows(a, "update nudge.vault_credentials set username_hint = 'x' where id = $1", [ID_1]);
     await rows(a, "update nudge.vault_credentials set sealed = $1 where id = $2", [SEALED_2, ID_1]);
+    // A new key id alone is a replacement too: it decides whether the login can be opened.
+    await rows(a, "update nudge.vault_credentials set key_id = 'ffffffffffffffff' where id = $1", [ID_1]);
     await rows(a, "delete from nudge.vault_credentials where id = $1", [ID_1]);
-    expect((await log()).map((line) => line.event)).toEqual(["saved", "replaced", "removed"]);
+    expect((await log()).map((line) => line.event)).toEqual(["saved", "replaced", "replaced", "removed"]);
     expect(await rows(a, "select event, site from nudge.vault_log order by id")).toEqual([
       { event: "saved", site: "jobs.example.com" },
+      { event: "replaced", site: "jobs.example.com" },
       { event: "replaced", site: "jobs.example.com" },
       { event: "removed", site: "jobs.example.com" },
     ]);
@@ -196,6 +242,9 @@ describe("use by the worker", () => {
       /permission denied/,
     );
     await expect(worker("delete from nudge.vault_credentials")).rejects.toThrow(/permission denied/);
+    await expect(
+      worker("insert into nudge.vault_credentials (id, user_id, site, username_hint, sealed, key_id) values ($1, $2, 'other.example.com', 'o', $3, $4)", [ID_2, a, SEALED, KEY]),
+    ).rejects.toThrow(/permission denied/);
     // What it may see: which student has a login for which site.
     expect(await worker("select id, user_id, site from nudge.vault_credentials")).toEqual([
       { id: ID_1, user_id: a, site: "jobs.example.com" },
@@ -213,7 +262,7 @@ describe("use by the worker", () => {
       credential_id: ID_1,
       site: "jobs.example.com",
       event: "used",
-      purpose: "apply",
+      purpose: "check_login",
       application_id: null,
     });
     const after = await owner("select updated_at, last_used_at from nudge.vault_credentials");
@@ -221,17 +270,17 @@ describe("use by the worker", () => {
     expect(after[0].updated_at).toEqual(before[0].updated_at);
     // The student sees the use.
     expect(await rows(a, "select event, purpose from nudge.vault_log where event = 'used'")).toEqual([
-      { event: "used", purpose: "apply" },
+      { event: "used", purpose: "check_login" },
     ]);
   });
 
   it("logs every single use", async () => {
     await save(a);
     await open();
-    await open(ID_1, "check_login");
-    await open(ID_1, "create_account");
+    await open();
+    await open({ purpose: "create_account" });
     expect((await log()).filter((line) => line.event === "used").map((line) => line.purpose)).toEqual([
-      "apply",
+      "check_login",
       "check_login",
       "create_account",
     ]);
@@ -239,19 +288,50 @@ describe("use by the worker", () => {
 
   it("gives nothing, and logs nothing, for a login that does not exist or a purpose it does not know", async () => {
     await save(a);
-    expect(await open(ID_2)).toEqual([]);
-    await expect(open(ID_1, "curiosity")).rejects.toThrow(/Invalid purpose/);
-    await expect(open(ID_1, null)).rejects.toThrow(/Invalid purpose/);
+    expect(await open({ id: ID_2 })).toEqual([]);
+    await expect(open({ purpose: "curiosity" })).rejects.toThrow(/Invalid purpose/);
+    await expect(open({ purpose: null })).rejects.toThrow(/Invalid purpose/);
+    await expect(open({ user: null })).rejects.toThrow(/required/);
+    await expect(open({ keys: null })).rejects.toThrow(/required/);
     expect((await log()).map((line) => line.event)).toEqual(["saved"]);
+  });
+
+  it("gives a login only to a job for the student it belongs to", async () => {
+    await save(a);
+    expect(await open({ user: b })).toEqual([]);
+    expect(await open({ user: "33333333-3333-4333-8333-333333333333" })).toEqual([]);
+    expect((await log()).map((line) => line.event)).toEqual(["saved"]);
+    expect(await owner("select last_used_at from nudge.vault_credentials")).toEqual([{ last_used_at: null }]);
+  });
+
+  it("refuses a login sealed with a key the worker does not hold, without logging a use", async () => {
+    await save(a);
+    await expect(open({ keys: ["ffffffffffffffff"] })).rejects.toThrow(/does not hold/);
+    await expect(open({ keys: [] })).rejects.toThrow(/does not hold/);
+    expect((await log()).map((line) => line.event)).toEqual(["saved"]);
+    expect(await owner("select last_used_at from nudge.vault_credentials")).toEqual([{ last_used_at: null }]);
+    expect(await open({ keys: ["ffffffffffffffff", KEY] })).toHaveLength(1);
+  });
+
+  it("does nothing in the name of a blocked account", async () => {
+    await save(a);
+    await owner("update auth.users set banned_until = now() + interval '1 year' where id = $1", [a]);
+    await expect(open()).rejects.toThrow(/blocked/);
+    expect((await log()).map((line) => line.event)).toEqual(["saved"]);
+    // A block that has ended no longer counts.
+    await owner("update auth.users set banned_until = now() - interval '1 day' where id = $1", [a]);
+    expect(await open()).toHaveLength(1);
   });
 
   it("ties a use to an application of the same student only", async () => {
     await save(a);
     const mine = (await owner("insert into nudge.applications (user_id, title) values ($1, 'Intern') returning id", [a]))[0].id as string;
     const theirs = (await owner("insert into nudge.applications (user_id, title) values ($1, 'Intern') returning id", [b]))[0].id as string;
-    await expect(open(ID_1, "apply", theirs)).rejects.toThrow(/not this student/);
+    await expect(open({ purpose: "apply", application: theirs })).rejects.toThrow(/not this student/);
+    // A use to apply always names its application.
+    await expect(open({ purpose: "apply" })).rejects.toThrow(/needs its application/);
     expect((await log()).map((line) => line.event)).toEqual(["saved"]);
-    await open(ID_1, "apply", mine);
+    await open({ purpose: "apply", application: mine });
     expect((await log()).at(-1)).toMatchObject({ event: "used", application_id: mine });
     // The line stays when the application is deleted.
     await owner("delete from nudge.applications where id = $1", [mine]);
@@ -260,8 +340,8 @@ describe("use by the worker", () => {
 
   it("cannot be called by a student", async () => {
     await save(a);
-    await expect(rows(a, "select * from nudge.vault_open($1, 'apply')", [ID_1])).rejects.toThrow(
-      /permission denied/,
-    );
+    await expect(
+      rows(a, "select * from nudge.vault_open($1, $2, 'check_login', $3)", [ID_1, a, [KEY]]),
+    ).rejects.toThrow(/permission denied/);
   });
 });
