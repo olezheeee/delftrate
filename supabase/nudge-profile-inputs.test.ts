@@ -161,6 +161,28 @@ describe("profile lists", () => {
     await save(Array.from({ length: 200 }, (_, i) => `c${i}`));
   });
 
+  it("an entry is one line of plain text, with nothing invisible in it", async () => {
+    for (const bad of ["a\nb", "a\tb", "\u0007bell", "zero\u200Bwidth", "\u202Eevil", "\u2066isolate", "\uFEFFbom", "line\u2028sep"]) {
+      await expect(set(a, "skills", [bad])).rejects.toThrow(/check constraint/);
+    }
+    // Letters of every script, emoji and their joiners are fine.
+    await set(a, "skills", ["Français", "日本語", "فارسی‌نویسی", "👩‍🚀 crew"]);
+  });
+
+  it("excluded companies are at most 200 in all, ids and names together", async () => {
+    const ids = (n: number) => Array.from({ length: n }, (_, i) => `00000000-0000-0000-0000-${String(i).padStart(12, "0")}`);
+    const names = (n: number) => Array.from({ length: n }, (_, i) => `c${i}`);
+    const save = (i: number, n: number) =>
+      rows(a, `insert into nudge.rules (excluded_company_ids, excluded_company_names) values ($1, $2)
+        on conflict (user_id) do update set excluded_company_ids = excluded.excluded_company_ids,
+          excluded_company_names = excluded.excluded_company_names`, [ids(i), names(n)]);
+    await save(200, 0);
+    await save(120, 80);
+    await expect(save(201, 0)).rejects.toThrow(/check constraint/);
+    await expect(save(120, 81)).rejects.toThrow(/check constraint/);
+    await expect(rows(a, "update nudge.rules set excluded_company_ids = array[null]::uuid[]")).rejects.toThrow(/check constraint/);
+  });
+
   it("the helper is not for signed-out visitors", async () => {
     await expect(rows(null, "select nudge_private.text_list_ok(array['a'], 5)")).rejects.toThrow(/permission denied/);
   });
@@ -193,6 +215,53 @@ describe("text limits", () => {
   });
 });
 
+describe("the answer library", () => {
+  const add = (question: unknown, answer: unknown, tags: unknown = []) =>
+    rows(a, "insert into nudge.answers (question, answer, tags) values ($1, $2, $3)", [question, answer, tags]);
+
+  it("takes what the site sends, and refuses more", async () => {
+    await add("q".repeat(500), "a".repeat(10000), Array.from({ length: 10 }, (_, i) => "t".repeat(39) + i));
+    await expect(add("q".repeat(501), "a")).rejects.toThrow(/check constraint/);
+    await expect(add("q", "a".repeat(10001))).rejects.toThrow(/check constraint/);
+    await expect(add(" ", "a")).rejects.toThrow(/check constraint/);
+    await expect(add("q", "\n")).rejects.toThrow(/check constraint/);
+    await expect(add("q", "a", Array.from({ length: 11 }, (_, i) => `t${i}`))).rejects.toThrow(/check constraint/);
+    await expect(add("q", "a", ["t".repeat(41)])).rejects.toThrow(/check constraint/);
+    await expect(add("q", "a", [null])).rejects.toThrow(/check constraint/);
+    // An answer may have more than one line.
+    await add("Why us?", "Because.\n\nAnd more.");
+  });
+
+  it("stops at 500 answers", async () => {
+    await rows(a, "insert into nudge.answers (question, answer) select 'q' || i, 'a' from generate_series(1, 500) i");
+    await expect(add("q", "a")).rejects.toMatchObject({ code: "54000" });
+  });
+});
+
+describe("a fact that changes", () => {
+  const confirmed = async () => (await rows(a, "select confirmed_at is not null as yes from nudge.profile_facts"))[0].yes;
+
+  it("is no longer confirmed, whoever changed it", async () => {
+    await rows(a, "insert into nudge.profile_facts (kind, body, confirmed_at) values ('skill', 'Python', now())");
+    await rows(a, "update nudge.profile_facts set body = 'Rust'");
+    expect(await confirmed()).toBe(false);
+    await rows(a, "update nudge.profile_facts set confirmed_at = now()");
+    await rows(a, "update nudge.profile_facts set kind = 'project'");
+    expect(await confirmed()).toBe(false);
+    await rows(a, "update nudge.profile_facts set confirmed_at = now()");
+    await server("update nudge.profile_facts set body = 'Rewritten by the worker'");
+    expect(await confirmed()).toBe(false);
+  });
+
+  it("stays confirmed when nothing of it changes, or when the student confirms the new text in the same step", async () => {
+    await rows(a, "insert into nudge.profile_facts (kind, body, confirmed_at) values ('skill', 'Python', now() - interval '1 day')");
+    await rows(a, "update nudge.profile_facts set body = 'Python', source = 'cv'");
+    expect(await confirmed()).toBe(true);
+    await rows(a, "update nudge.profile_facts set body = 'Rust', confirmed_at = now()");
+    expect(await confirmed()).toBe(true);
+  });
+});
+
 describe("how many rows a student keeps", () => {
   it("stops at 500 facts, also when they come in one statement", async () => {
     await expect(
@@ -212,6 +281,14 @@ describe("how many rows a student keeps", () => {
   it("stops at 50 writing samples", async () => {
     await rows(a, "insert into nudge.writing_samples (title, body) select 't' || i, 'b' from generate_series(1, 50) i");
     await expect(rows(a, "insert into nudge.writing_samples (title, body) values ('t', 'b')")).rejects.toMatchObject({ code: "54000" });
+  });
+
+  it("tells a student nothing about another student's rows", async () => {
+    await db.query("insert into nudge.writing_samples (user_id, title, body) select $1, 't' || i, 'b' from generate_series(1, 50) i", [a]);
+    // Bea writes a row for Ann, who is at the limit: the answer is the same as when she is not.
+    await expect(
+      rows(b, "insert into nudge.writing_samples (user_id, title, body) values ($1, 't', 'b')", [a]),
+    ).rejects.toThrow(/row-level security/);
   });
 
   it("cannot be switched off or called by a student", async () => {
@@ -270,6 +347,10 @@ describe("set_aspirational_companies", () => {
     const company = await owner<string>("insert into nudge.companies (name) values ('Shell') returning id");
     await save(a, [{ company_id: null, company_name: "Acme" }]);
     const refused: unknown[] = [
+      [{ company_id: null, company_name: 12 }],
+      [{ company_id: null, company_name: { a: 1 } }],
+      [{ company_id: 7, company_name: "Seven" }],
+      [["Acme"]],
       "not a list",
       null,
       [{ company_id: null, company_name: "Same" }, { company_id: null, company_name: " same " }],
