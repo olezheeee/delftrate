@@ -8,6 +8,7 @@
 --   * nudge.writing_samples     texts the drafting step may learn the student's style from
 --   * nudge.aspirational_companies  at most five, one per position 1 to 5
 --   * nudge.rules               companies never to apply to, by name as well as by id
+--   * nudge.answers             the limits of the answer library, which had none
 --
 -- Every new student-owned table follows the rules of 20261202000001: user_id is filled from
 -- the signed-in user, row level security is on, and a student reads and changes only their
@@ -16,11 +17,18 @@
 -- Students also write here through the API, past the Nudge site's own checks, so every limit
 -- the site applies is a check here too. Text limits are on the text as stored, not on a
 -- trimmed copy, so spaces around it cannot get past them.
+--
+-- The checks on columns that were already there (nudge.answers, rules.excluded_company_ids)
+-- are tested against the rows that exist, so this migration fails on a database where a row
+-- breaks one. Count such rows before pushing; the development project had none on
+-- 7 December 2026.
 
 -- ---------------------------------------------------------------------------
 -- A list of texts is fine when it is a plain list and every entry is there (not null), has
 -- at most p_max characters and matches p_pattern. The default pattern asks for one character
--- that is not white space, so an empty or blank entry is refused.
+-- that is not white space, so an empty or blank entry is refused. An entry is one line of
+-- plain text: no control characters, and none of the invisible characters that hide text or
+-- turn its direction around (some of these lists are shown on a public page).
 -- Used in check constraints, which run as whoever writes the row: hence the execute right
 -- for the student and the server. It reads nothing, so it tells nobody anything.
 -- ---------------------------------------------------------------------------
@@ -33,6 +41,7 @@ as $$
     and not exists (
       select 1 from unnest(p_list) as e(entry)
       where e.entry is null or char_length(e.entry) > p_max or e.entry !~ p_pattern
+        or e.entry ~ '[\u0001-\u001F\u007F-\u009F\u200B\u2028-\u202E\u2060\u2066-\u2069\uFEFF]'
     );
 $$;
 revoke all on function nudge_private.text_list_ok(text[], integer, text) from public, anon;
@@ -82,6 +91,27 @@ create table nudge.profile_facts (
 );
 create index profile_facts_user_id_idx on nudge.profile_facts (user_id);
 
+-- A fact whose text or kind changes is no longer the fact the student confirmed. Whoever
+-- changes it, the student or the server, it goes back to unconfirmed, unless the same
+-- statement sets confirmed_at itself (the student confirming the new text). Drafts and the
+-- public portfolio use confirmed facts only, so neither can show a text nobody confirmed.
+create function nudge_private.profile_fact_unconfirm_on_change() returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if (new.body is distinct from old.body or new.kind is distinct from old.kind)
+     and new.confirmed_at is not distinct from old.confirmed_at then
+    new.confirmed_at = null;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function nudge_private.profile_fact_unconfirm_on_change() from public;
+
+create trigger profile_fact_unconfirm_on_change before update on nudge.profile_facts
+  for each row execute function nudge_private.profile_fact_unconfirm_on_change();
+
 create table nudge.writing_samples (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -96,16 +126,20 @@ create index writing_samples_user_id_idx on nudge.writing_samples (user_id);
 -- Each row is bounded above, and this bounds how many there are, so what the drafting step
 -- reads for one student has a limit. It holds for every writer, the server included. Two
 -- inserts at once wait for each other. Past the limit: error 54000.
+-- Security invoker on purpose: the count runs under row level security, so a student who
+-- sends a row with someone else's user_id counts none of that student's rows and learns
+-- nothing about them (the row is then refused by its policy), and the lock a student takes
+-- is always their own.
 create function nudge_private.cap_rows_per_student() returns trigger
-language plpgsql security definer
+language plpgsql security invoker
 set search_path = ''
 as $$
 declare
   v_max integer := tg_argv[0]::integer;
   v_count integer;
 begin
-  perform pg_advisory_xact_lock(
-    hashtextextended('nudge.cap:' || tg_table_name || ':' || new.user_id::text, 0));
+  perform pg_advisory_xact_lock(hashtextextended(
+    'nudge.cap:' || tg_table_name || ':' || coalesce(auth.uid(), new.user_id)::text, 0));
   execute format('select count(*) from %I.%I t where t.user_id = $1', tg_table_schema, tg_table_name)
     into v_count using new.user_id;
   if v_count >= v_max then
@@ -165,6 +199,17 @@ begin
   -- of them fails. With it the second waits, sees the first one's rows and replaces them.
   perform pg_advisory_xact_lock(hashtextextended('nudge.aspirational:' || v_user::text, 0));
 
+  -- Every entry is an object whose name is a text and whose id is a text or missing; a
+  -- number or an object would otherwise be stored as its text.
+  if exists (
+    select 1 from jsonb_array_elements(p_companies) as e(value)
+    where jsonb_typeof(e.value) is distinct from 'object'
+       or jsonb_typeof(e.value -> 'company_name') is distinct from 'string'
+       or coalesce(jsonb_typeof(e.value -> 'company_id'), 'null') not in ('string', 'null')
+  ) then
+    raise exception 'Invalid list of companies' using errcode = '22023';
+  end if;
+
   delete from nudge.aspirational_companies a where a.user_id = v_user;
 
   insert into nudge.aspirational_companies (position, company_id, company_name)
@@ -183,6 +228,28 @@ alter table nudge.rules
   add column excluded_company_names text[] not null default '{}'
     check (cardinality(excluded_company_names) <= 200
       and nudge_private.text_list_ok(excluded_company_names, 200));
+
+-- At most 200 excluded companies in all, as on the Rules screen. The list of ids had no
+-- limit of its own.
+alter table nudge.rules
+  add constraint rules_excluded_company_ids_check
+    check (coalesce(array_ndims(excluded_company_ids), 1) = 1
+      and array_position(excluded_company_ids, null) is null),
+  add constraint rules_excluded_companies_count
+    check (cardinality(excluded_company_ids) + cardinality(excluded_company_names) <= 200);
+
+-- ---------------------------------------------------------------------------
+-- The answer library (20261202000001) is part of the profile and had no limits. They are
+-- those of the Nudge site (LIMITS in lib/profile/types.ts), and at most 500 answers.
+-- ---------------------------------------------------------------------------
+alter table nudge.answers
+  add constraint answers_question_check check (char_length(question) <= 500 and question ~ '\S'),
+  add constraint answers_answer_check check (char_length(answer) <= 10000 and answer ~ '\S'),
+  add constraint answers_tags_check
+    check (cardinality(tags) <= 10 and nudge_private.text_list_ok(tags, 40));
+
+create trigger cap_rows_per_student before insert on nudge.answers
+  for each row execute function nudge_private.cap_rows_per_student('500');
 
 -- ---------------------------------------------------------------------------
 -- updated_at, access.
