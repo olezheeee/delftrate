@@ -224,7 +224,7 @@ We have two Supabase projects, **development** and **production**. Both get the 
 
 4. Check the result: in the Supabase dashboard, Table Editor shows the tables (`courses`, `professors`, `profiles` and the others), each marked as protected by row level security.
 
-5. Nudge, the sister app on the same project, calls its tables and functions through the API in schema `nudge` (the migrations with `_nudge_` in their name, `20261202000001` to `20261202000005`). In the dashboard, under Project Settings > Data API, add `nudge` to the exposed schemas. Never add `nudge_private`. This is a dashboard setting of each project: `supabase/config.jsonc` has `nudge` for a database on your own computer only, and development and production each need it set by hand.
+5. Nudge, the sister app on the same project, calls its tables and functions through the API in schema `nudge` (the migrations with `_nudge_` in their name). In the dashboard, under Project Settings > Data API, add `nudge` to the exposed schemas. Never add `nudge_private`. This is a dashboard setting of each project: `supabase/config.jsonc` has `nudge` for a database on your own computer only, and development and production each need it set by hand.
 
 **Development project only: example data.** This loads a few fictional courses, professors and votes, so the pages have something to show before the real course import. Never run it on production.
 
@@ -629,7 +629,7 @@ The same domain sends the email through Resend. Do not remove or change DNS reco
 
   The dry run must list exactly the new files of the release: the same files as the `git diff` line, no more and no fewer. Anything else, stop and ask Oleg. Then run it without `--dry-run`. Only then merge. The new code expects the new schema ("Importing the courses" says the same: migrations before the code that uses them). A migration must therefore also keep the old code working until the merge; ask Oleg if one cannot.
 - A release with the Nudge hand-off (`app/connect/nudge`) or Nudge's file storage needs three things on production before the merge, besides the code:
-  1. All the Nudge migrations, `20261202000001` to `20261202000005` (the files with `_nudge_` in their name). The dry run above shows the ones production does not have yet. The hand-off and the account deletion call functions from these files, so without them both fail.
+  1. All the Nudge migrations (the files with `_nudge_` in their name; Nudge's saved logins need `20261207000001_nudge_password_vault.sql`). The dry run above shows the ones production does not have yet. The hand-off and the account deletion call functions from these files, so without them both fail.
   2. `nudge` in the exposed schemas of the production project: Project Settings > Data API, as in "The database", step 5. `supabase/config.jsonc` does not reach a hosted project; without this setting "Continue with DelftRate" answers "Could not continue to Nudge".
   3. `NUDGE_HANDOFF_RETURN_URL` in the Vercel Production environment, with Nudge's live `https://` callback address (see "Keys for the site"). Without it the route answers "Nudge is not set up". After adding it, redeploy.
 - If the release changes `data/courses`, run the production import after the migrations. The site can show the old course list for a few minutes.
