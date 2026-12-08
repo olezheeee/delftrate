@@ -44,7 +44,10 @@ create table nudge.linkedin_connections (
 
 create table nudge.linkedin_threads (
   id uuid primary key default gen_random_uuid(),
-  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  -- To the connection row, not to auth.users: a conversation cannot outlive the acceptance.
+  -- An insert locks that row, so it cannot slip past a switch-off that runs at the same
+  -- time: it either lands before and is deleted with the row, or is refused after.
+  user_id uuid not null default auth.uid() references nudge.linkedin_connections (user_id) on delete cascade,
   -- LinkedIn's id of the conversation, from its address. Null for a conversation that was
   -- only seen in the list (an unread one is not opened, so LinkedIn keeps showing it as
   -- unread): those rows are replaced on every read.
@@ -58,7 +61,7 @@ create table nudge.linkedin_threads (
   unread boolean not null default false,
   -- [{ "sender": "...", "fromMe": true, "sentText": "Nov 27 2:07 PM", "sentAt": "...", "body": "..." }]
   messages jsonb not null default '[]' check (jsonb_typeof(messages) = 'array'
-    and jsonb_array_length(messages) <= 200 and octet_length(messages::text) <= 200000),
+    and jsonb_array_length(messages) <= 200 and octet_length(messages::text) <= 100000),
   messages_read_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -146,9 +149,18 @@ revoke all on function nudge_private.linkedin_daily_limit(text) from public, ano
 
 -- ---------------------------------------------------------------------------
 -- Accept: the signed-in student accepts the risk text of the given version. Accepting again
--- with the same version changes nothing; a newer text is recorded with a new time. Every
+-- with the same or an older version changes nothing; a newer text is recorded with a new time. Every
 -- acceptance also goes into the activity log, which students cannot change.
 -- ---------------------------------------------------------------------------
+-- The version of the risk text that can be accepted now. Raise it here, in a new migration,
+-- before LINKEDIN_RISK_VERSION is raised on the Nudge site: a version the database does not
+-- know is refused, so the record never names a text that did not exist.
+create function nudge_private.linkedin_risk_text_version() returns integer
+language sql immutable
+set search_path = ''
+as $$ select 1 $$;
+revoke execute on function nudge_private.linkedin_risk_text_version() from public, anon, authenticated;
+
 create function nudge.accept_linkedin_risk(p_version integer) returns void
 language plpgsql security definer
 set search_path = ''
@@ -160,7 +172,7 @@ begin
   if v_user is null then
     raise exception 'Not signed in' using errcode = '28000';
   end if;
-  if p_version is null or p_version < 1 or p_version > 32767 then
+  if p_version is null or p_version < 1 or p_version > nudge_private.linkedin_risk_text_version() then
     raise exception 'Invalid arguments' using errcode = '22023';
   end if;
 
@@ -168,7 +180,7 @@ begin
   values (v_user, p_version)
   on conflict (user_id) do update
     set risk_accepted_at = now(), risk_text_version = excluded.risk_text_version
-    where c.risk_text_version <> excluded.risk_text_version;
+    where c.risk_text_version < excluded.risk_text_version;
   get diagnostics v_changed = row_count;
 
   if v_changed > 0 then

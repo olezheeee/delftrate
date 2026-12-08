@@ -1,4 +1,4 @@
-// Tests of the Nudge LinkedIn connection (20261208000001): the risk must be accepted before
+// Tests of the Nudge LinkedIn connection (20261208000003): the risk must be accepted before
 // anything is read or stored, reads are capped per day, and switching off removes what was read.
 import type { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -74,9 +74,31 @@ describe("accepting the risk", () => {
     expect(await logged(a)).toBe(1);
   });
 
+  // A later migration raises the version that can be accepted.
+  const raiseTextTo = (version: number) =>
+    db.exec(`create or replace function nudge_private.linkedin_risk_text_version() returns integer language sql immutable set search_path = '' as $$ select ${version} $$`);
+
+  it("refuses a version of the text the database does not know", async () => {
+    await expect(accept(a, 2)).rejects.toMatchObject({ code: "22023" });
+    await expect(accept(a, 32767)).rejects.toMatchObject({ code: "22023" });
+    expect(await owner("select count(*)::int from nudge.linkedin_connections where user_id = $1", [a])).toBe(0);
+    expect(await logged(a)).toBe(0);
+  });
+
+  it("keeps a newer acceptance when an older text is accepted afterwards", async () => {
+    await raiseTextTo(2);
+    await accept(a, 2);
+    await db.query("update nudge.linkedin_connections set risk_accepted_at = now() - interval '1 day' where user_id = $1", [a]);
+    await accept(a, 1);
+    expect(await owner("select risk_text_version from nudge.linkedin_connections where user_id = $1", [a])).toBe(2);
+    expect(await owner("select risk_accepted_at < now() - interval '1 hour' from nudge.linkedin_connections where user_id = $1", [a])).toBe(true);
+    expect(await logged(a)).toBe(1);
+  });
+
   it("records a newer text with a new time", async () => {
     await accept(a, 1);
     await db.query("update nudge.linkedin_connections set risk_accepted_at = now() - interval '1 day' where user_id = $1", [a]);
+    await raiseTextTo(2);
     await accept(a, 2);
     expect(await owner("select risk_text_version from nudge.linkedin_connections where user_id = $1", [a])).toBe(2);
     expect(await owner("select risk_accepted_at > now() - interval '1 hour' from nudge.linkedin_connections where user_id = $1", [a])).toBe(true);
@@ -238,6 +260,24 @@ describe("switching LinkedIn off", () => {
     expect(await owner("select count(*)::int from nudge.linkedin_threads where user_id = $1", [a])).toBe(0);
     expect(await logged(a)).toBe(2);
     await expect(claim(a, "profile")).rejects.toMatchObject({ code: "55000" });
+  });
+
+  it("takes the conversations with the connection row, however the row goes", async () => {
+    await accept(a, 1);
+    await addThread(a, "t1");
+    // As the owner, past switch_off_linkedin: the conversations cannot stay behind.
+    await db.query("delete from nudge.linkedin_connections where user_id = $1", [a]);
+    expect(await owner("select count(*)::int from nudge.linkedin_threads where user_id = $1", [a])).toBe(0);
+    // And none can be stored without the row, not even by the owner.
+    await expect(db.query("insert into nudge.linkedin_threads (user_id, thread_key, participant_name) values ($1, 't2', 'Sam')", [a])).rejects.toMatchObject({ code: "23503" });
+  });
+
+  it("refuses a conversation over 100,000 bytes", async () => {
+    await accept(a, 1);
+    const big = JSON.stringify([{ body: "x".repeat(100_000) }]);
+    await expect(
+      signedIn(a, "insert into nudge.linkedin_threads (thread_key, participant_name, messages) values ('big', 'Sam', $1::jsonb)", [big]),
+    ).rejects.toMatchObject({ code: "23514" });
   });
 
   it("says so when LinkedIn was not on, and touches nobody else", async () => {
