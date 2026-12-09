@@ -79,7 +79,7 @@ describe("accepting the risk", () => {
     db.exec(`create or replace function nudge_private.linkedin_risk_text_version() returns integer language sql immutable set search_path = '' as $$ select ${version} $$`);
 
   it("refuses a version of the text the database does not know", async () => {
-    await expect(accept(a, 2)).rejects.toMatchObject({ code: "22023" });
+    await expect(accept(a, 3)).rejects.toMatchObject({ code: "22023" });
     await expect(accept(a, 32767)).rejects.toMatchObject({ code: "22023" });
     expect(await owner("select count(*)::int from nudge.linkedin_connections where user_id = $1", [a])).toBe(0);
     expect(await logged(a)).toBe(0);
