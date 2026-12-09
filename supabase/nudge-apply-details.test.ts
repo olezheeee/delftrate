@@ -74,10 +74,16 @@ describe("nudge.apply_details", () => {
   it("holds every field to its bounds", async () => {
     const refused: [string, unknown][] = [
       ["first_name", ""],
+      ["first_name", "   "],
       ["first_name", "x".repeat(101)],
+      ["last_name", ""],
+      ["last_name", " "],
       ["last_name", "x".repeat(101)],
       ["phone", "12345"],
       ["phone", "1".repeat(31)],
+      ["phone", "abcdef"],
+      ["city", ""],
+      ["city", " "],
       ["city", "x".repeat(101)],
       ["country", "nl"],
       ["country", "NLD"],
@@ -90,6 +96,19 @@ describe("nudge.apply_details", () => {
         /check constraint/,
       );
     }
+    // And takes what is exactly at a bound.
+    await rows(
+      a,
+      "insert into nudge.apply_details (first_name, last_name, phone, city, country, website_url) values ($1, $1, '123456', $1, 'NL', $2)",
+      ["x".repeat(100), "https://" + "x".repeat(292)],
+    );
+    await rows(a, "update nudge.apply_details set phone = $1", ["1".repeat(30)]);
+  });
+
+  it("notes when a row was changed", async () => {
+    await rows(a, "insert into nudge.apply_details (first_name, updated_at) values ('Sam', '2026-01-01')");
+    await rows(a, "update nudge.apply_details set city = 'Delft'");
+    expect(await owner<boolean>("select updated_at > '2026-06-01' from nudge.apply_details")).toBe(true);
   });
 });
 
@@ -100,9 +119,18 @@ describe("the daily limit for Easy Apply", () => {
     await expect(claim(a)).rejects.toMatchObject({ code: "55000" });
   });
 
-  it("allows 15 a day per student and keeps the limits of the reads", async () => {
+  it("needs the risk text that names applying: version 1 only allows reading", async () => {
     await signedIn(a, "select nudge.accept_linkedin_risk(1)");
-    await signedIn(b, "select nudge.accept_linkedin_risk(1)");
+    await expect(claim(a)).rejects.toMatchObject({ code: "55000" });
+    expect((await signedIn(a, "select * from nudge.claim_linkedin_read('profile')"))[0]).toMatchObject({ allowed: true });
+    await signedIn(a, "select nudge.accept_linkedin_risk(2)");
+    expect(await claim(a)).toEqual({ allowed: true, used: 1, daily_limit: 15 });
+    await expect(signedIn(a, "select nudge.accept_linkedin_risk(3)")).rejects.toMatchObject({ code: "22023" });
+  });
+
+  it("allows 15 a day per student and keeps the limits of the reads", async () => {
+    await signedIn(a, "select nudge.accept_linkedin_risk(2)");
+    await signedIn(b, "select nudge.accept_linkedin_risk(2)");
     for (let i = 1; i <= 15; i += 1) expect(await claim(a)).toEqual({ allowed: true, used: i, daily_limit: 15 });
     expect(await claim(a)).toEqual({ allowed: false, used: 15, daily_limit: 15 });
     expect(await claim(b)).toEqual({ allowed: true, used: 1, daily_limit: 15 });

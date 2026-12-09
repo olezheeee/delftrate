@@ -13,13 +13,20 @@
 --     student's LinkedIn account, not our data, and it is refused until the student has
 --     accepted the LinkedIn risk. The student's own daily cap (nudge.rules.daily_cap) applies
 --     on top, on the Nudge site.
+--     Applying is more than reading, and the risk text of version 1 said Nudge changes
+--     nothing on LinkedIn. So the text gets version 2 (it now names Easy Apply), and an
+--     Easy Apply is refused until the student accepted that version. Reads go on under
+--     either version here; the Nudge site asks for the new text before it reads again.
+--     The limit is per calendar day in Amsterdam, like the reads: around midnight two days'
+--     worth can follow each other. The student's daily cap bounds that further.
 
 create table nudge.apply_details (
   user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
-  first_name text check (char_length(first_name) between 1 and 100),
-  last_name text check (char_length(last_name) between 1 and 100),
-  phone text check (char_length(phone) between 6 and 30),
-  city text check (char_length(city) between 1 and 100),
+  -- Never only white space: a blank name must not reach an employer's form.
+  first_name text check (char_length(first_name) between 1 and 100 and first_name ~ '\S'),
+  last_name text check (char_length(last_name) between 1 and 100 and last_name ~ '\S'),
+  phone text check (char_length(phone) between 6 and 30 and phone ~ '[0-9]'),
+  city text check (char_length(city) between 1 and 100 and city ~ '\S'),
   -- Where the student lives: ISO 3166-1 alpha-2, capitals.
   country text check (country ~ '^[A-Z]{2}$'),
   linkedin_url text check (char_length(linkedin_url) <= 300 and linkedin_url ~* '^https://'),
@@ -67,3 +74,60 @@ as $$
   end;
 $$;
 revoke all on function nudge_private.linkedin_daily_limit(text) from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- The risk text that can be accepted now: version 2, which says that Nudge sends Easy Apply
+-- applications in the student's name. Raised here before LINKEDIN_RISK_VERSION on the site.
+-- ---------------------------------------------------------------------------
+create or replace function nudge_private.linkedin_risk_text_version() returns integer
+language sql immutable
+set search_path = ''
+as $$ select 2 $$;
+revoke execute on function nudge_private.linkedin_risk_text_version() from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Claim, as in 20261208000003, with one more refusal:
+--   55000  also for 'easy_apply' when the student accepted only the text of version 1,
+--          which did not mention applying
+-- ---------------------------------------------------------------------------
+create or replace function nudge.claim_linkedin_read(p_kind text)
+returns table (allowed boolean, used integer, daily_limit integer)
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  v_user uuid := nudge_private.caller_with_live_session();
+  v_limit integer := nudge_private.linkedin_daily_limit(p_kind);
+  v_day date := (now() at time zone 'Europe/Amsterdam')::date;
+  v_used integer;
+begin
+  if v_user is null then
+    raise exception 'Not signed in' using errcode = '28000';
+  end if;
+  if v_limit is null then
+    raise exception 'Invalid arguments' using errcode = '22023';
+  end if;
+  if not exists (
+    select 1 from nudge.linkedin_connections c
+    where c.user_id = v_user and (p_kind <> 'easy_apply' or c.risk_text_version >= 2)
+  ) then
+    raise exception 'LinkedIn is not connected' using errcode = '55000';
+  end if;
+
+  -- Counts of earlier days are of no use after a month.
+  delete from nudge_private.linkedin_reads r where r.user_id = v_user and r.day < v_day - 30;
+
+  insert into nudge_private.linkedin_reads as r (user_id, day, kind, reads)
+  values (v_user, v_day, p_kind, 1)
+  on conflict (user_id, day, kind) do update set reads = r.reads + 1 where r.reads < v_limit
+  returning r.reads into v_used;
+
+  if v_used is null then
+    return query select false, v_limit, v_limit;
+  else
+    return query select true, v_used, v_limit;
+  end if;
+end;
+$$;
+revoke execute on function nudge.claim_linkedin_read(text) from public, anon;
+grant execute on function nudge.claim_linkedin_read(text) to authenticated;
