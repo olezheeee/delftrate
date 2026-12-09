@@ -92,6 +92,17 @@ describe("nudge.rules for automatic applying", () => {
     expect(await rows(b, "select 1 from nudge.rules")).toEqual([]);
   });
 
+  it("has the rule for a CV written per job, off until the student switches it on (20261209000003)", async () => {
+    await rows(a, "insert into nudge.rules (auto_apply) values (false)");
+    expect(await rows(a, "select tailored_cv from nudge.rules")).toEqual([{ tailored_cv: false }]);
+    await rows(a, "update nudge.rules set tailored_cv = true");
+    await rows(b, "insert into nudge.rules (user_id, tailored_cv) values ($1, true) on conflict (user_id) do update set tailored_cv = excluded.tailored_cv", [b]);
+    expect(await rows(a, "select tailored_cv from nudge.rules")).toEqual([{ tailored_cv: true }]);
+    // Still not the agreement, and still only their own row.
+    await expect(rows(a, "update nudge.rules set tailored_cv = true, auto_apply_text_version = 1")).rejects.toThrow(/permission denied/);
+    expect((await rows(b, "update nudge.rules set tailored_cv = false where user_id = $1 returning user_id", [a])).length).toBe(0);
+  });
+
   it("bounds the run of rejections", async () => {
     await expect(rows(a, "insert into nudge.rules (pause_after_rejections) values (0)")).rejects.toThrow(/pause_after_rejections/);
     await expect(rows(a, "insert into nudge.rules (pause_after_rejections) values (21)")).rejects.toThrow(/pause_after_rejections/);
