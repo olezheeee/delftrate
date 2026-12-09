@@ -33,14 +33,63 @@ afterEach(async () => {
   await db.close();
 });
 
+// Runs a query as a signed-in student whose access token belongs to a live session.
+async function signedIn(userId: string, sql: string, params: unknown[] = []): Promise<Row[]> {
+  const sessionId = await owner<string>("insert into auth.sessions (user_id) values ($1) returning id", [userId]);
+  return as(db, userId, async (tx) => {
+    await tx.query("select set_config('request.jwt.claims', $1, true)", [
+      JSON.stringify({ sub: userId, role: "authenticated", session_id: sessionId }),
+    ]);
+    return (await tx.query<Row>(sql, params)).rows;
+  });
+}
+
 describe("nudge.rules for automatic applying", () => {
-  it("cannot be on without the student's agreement and a minimum score", async () => {
-    await rows(a, "insert into nudge.rules (auto_apply) values (false)");
-    await expect(rows(a, "update nudge.rules set auto_apply = true, min_match_score = 70")).rejects.toThrow(/rules_auto_apply_accepted/);
-    await expect(rows(a, "update nudge.rules set auto_apply = true, auto_apply_accepted_at = now()")).rejects.toThrow(/rules_auto_apply_minimum/);
-    await rows(a, "update nudge.rules set auto_apply = true, auto_apply_accepted_at = now(), min_match_score = 70, pause_after_rejections = 5");
-    expect(await rows(a, "select auto_apply, pause_after_rejections from nudge.rules")).toEqual([{ auto_apply: true, pause_after_rejections: 5 }]);
-    await expect(rows(a, "update nudge.rules set min_match_score = null")).rejects.toThrow(/rules_auto_apply_minimum/);
+  it("records the agreement only through the function, with the database's clock", async () => {
+    await signedIn(a, "select nudge.accept_auto_apply(1)");
+    expect(await rows(a, "select auto_apply, auto_apply_text_version, auto_apply_accepted_at > now() - interval '1 minute' as fresh from nudge.rules")).toEqual([
+      { auto_apply: false, auto_apply_text_version: 1, fresh: true },
+    ]);
+    expect(await owner<number>("select count(*)::int from nudge.activity_log where user_id = $1 and action = 'auto_apply_accepted'", [a])).toBe(1);
+    // Again changes nothing, and writes no second line.
+    await db.query("update nudge.rules set auto_apply_accepted_at = now() - interval '1 day' where user_id = $1", [a]);
+    await signedIn(a, "select nudge.accept_auto_apply(1)");
+    expect(await owner<boolean>("select auto_apply_accepted_at < now() - interval '1 hour' from nudge.rules where user_id = $1", [a])).toBe(true);
+    expect(await owner<number>("select count(*)::int from nudge.activity_log where user_id = $1 and action = 'auto_apply_accepted'", [a])).toBe(1);
+  });
+
+  it("keeps the student's rules when they agree later", async () => {
+    await rows(a, "insert into nudge.rules (auto_apply, min_match_score, daily_cap) values (true, 70, 3)");
+    await signedIn(a, "select nudge.accept_auto_apply(1)");
+    expect(await rows(a, "select auto_apply, min_match_score, daily_cap, auto_apply_text_version from nudge.rules")).toEqual([
+      { auto_apply: true, min_match_score: 70, daily_cap: 3, auto_apply_text_version: 1 },
+    ]);
+  });
+
+  it("refuses a text the database does not know, and a caller without a live session", async () => {
+    await expect(signedIn(a, "select nudge.accept_auto_apply(2)")).rejects.toMatchObject({ code: "22023" });
+    await expect(signedIn(a, "select nudge.accept_auto_apply(0)")).rejects.toMatchObject({ code: "22023" });
+    await expect(as(db, a, (tx) => tx.query("select nudge.accept_auto_apply(1)"))).rejects.toMatchObject({ code: "28000" });
+    expect(await owner<number>("select count(*)::int from nudge.rules")).toBe(0);
+  });
+
+  it("does not let a student write the agreement themselves", async () => {
+    await expect(rows(a, "insert into nudge.rules (auto_apply_accepted_at, auto_apply_text_version) values (now(), 1)")).rejects.toThrow(/permission denied/);
+    await rows(a, "insert into nudge.rules (auto_apply) values (true)");
+    await expect(rows(a, "update nudge.rules set auto_apply_accepted_at = now(), auto_apply_text_version = 1")).rejects.toThrow(/permission denied/);
+    await expect(rows(a, "update nudge.rules set auto_apply_text_version = 9")).rejects.toThrow(/permission denied/);
+  });
+
+  it("still takes what the rules screen saves, also from before this change", async () => {
+    await rows(a, "insert into nudge.rules (user_id, auto_apply, paused, min_match_score, daily_cap, excluded_company_ids, excluded_company_names) values ($1, true, false, null, 5, '{}', '{}')", [a]);
+    await rows(
+      a,
+      "insert into nudge.rules (user_id, auto_apply, paused, daily_cap, pause_after_rejections) values ($1, false, true, 9, 5) on conflict (user_id) do update set user_id = excluded.user_id, auto_apply = excluded.auto_apply, paused = excluded.paused, daily_cap = excluded.daily_cap, pause_after_rejections = excluded.pause_after_rejections",
+      [a],
+    );
+    await rows(a, "update nudge.rules set paused = true, auto_paused_at = now()");
+    expect(await rows(a, "select auto_apply, paused, daily_cap, pause_after_rejections from nudge.rules")).toEqual([{ auto_apply: false, paused: true, daily_cap: 9, pause_after_rejections: 5 }]);
+    expect(await rows(b, "select 1 from nudge.rules")).toEqual([]);
   });
 
   it("bounds the run of rejections", async () => {
@@ -66,13 +115,15 @@ describe("nudge.apply_queue", () => {
     await expect(rows(a, "insert into nudge.apply_queue (job_id, state, application_id) values ($1, 'queued', $2)", [job, theirs])).rejects.toThrow(/foreign key/);
   });
 
-  it("keeps the row when the tracker entry is removed, and goes with the job", async () => {
+  it("keeps what was sent when the tracker entry or the job's row is removed", async () => {
     const mine = (await rows(a, "insert into nudge.applications (title, job_id) values ('Mine', $1) returning id", [job]))[0].id;
-    await rows(a, "insert into nudge.apply_queue (job_id, state, application_id) values ($1, 'sent', $2)", [job, mine]);
+    await rows(a, "insert into nudge.apply_queue (job_id, state, application_id, attempts) values ($1, 'sent', $2, 25)", [job, mine]);
     await rows(a, "delete from nudge.applications where id = $1", [mine]);
     expect(await rows(a, "select state, application_id from nudge.apply_queue")).toEqual([{ state: "sent", application_id: null }]);
     await db.query("delete from nudge.jobs where id = $1", [job]);
-    expect(await rows(a, "select 1 from nudge.apply_queue")).toEqual([]);
+    expect(await rows(a, "select state, job_id from nudge.apply_queue")).toEqual([{ state: "sent", job_id: null }]);
+    await db.query("delete from auth.users where id = $1", [a]);
+    expect(await owner<number>("select count(*)::int from nudge.apply_queue")).toBe(0);
   });
 
   it("is closed to visitors", async () => {
