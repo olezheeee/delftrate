@@ -1,0 +1,199 @@
+/* The test scanner under the Rate area: a small button and a dark glass panel with a scanned photo.
+   Sizes are set here because CourseCard.module.css classes cannot be reused; the --s-*, --r-inner and
+   --ease variables come from .card. Motion uses transform and opacity only. */
+.root {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s-12);
+}
+
+.trigger {
+  border: 1px solid var(--glass-accent-edge);
+  border-radius: 16px;
+  background: var(--glass-inner);
+  box-shadow: var(--glass-hi-inner);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: var(--s-12) var(--s-16);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.trigger:hover,
+.trigger[aria-expanded="true"] {
+  background: var(--glass-accent);
+  box-shadow: var(--glass-accent-glow);
+}
+
+.trigger:focus-visible,
+.again:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.panel {
+  width: 100%;
+  max-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-8);
+  padding: var(--s-12);
+  border: 1px solid var(--glass-edge-soft);
+  border-radius: var(--r-inner);
+  background: var(--glass-inner);
+}
+
+.frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 278 / 371;
+  border-radius: 12px;
+  border: 1px solid rgb(127 208 247 / 0.4);
+  background: hsl(210 12% 8%);
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, hsl(210 12% 12%), hsl(210 14% 6%));
+}
+
+/* A faint grid over the photo. */
+.grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(127 208 247 / 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(127 208 247 / 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* The scanline layer is as tall as the frame, so moving it by its own height (translateY(-100%)) puts
+   the bar, pinned to its bottom edge, at the frame's top; at translateY(0) it is at the bottom. */
+.scanline {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms linear;
+  /* Paused where it is when the scan ends, so the bar stops and fades instead of jumping to the bottom. */
+  animation: scan 2.4s ease-in-out infinite alternate paused;
+}
+
+.scanline::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  height: 48px;
+  background: linear-gradient(to top, rgb(127 208 247 / 0.28), transparent);
+}
+
+.scanline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--accent);
+  box-shadow:
+    0 0 12px rgb(127 208 247 / 0.9),
+    0 0 32px rgb(127 208 247 / 0.5);
+}
+
+.frame[data-scanning] .scanline {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+@keyframes scan {
+  from {
+    transform: translateY(calc(-100% + 3px));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.title {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  min-height: 32px;
+}
+
+.track {
+  height: 6px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.08);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 100ms linear;
+  box-shadow: 0 0 8px rgb(127 208 247 / 0.7);
+}
+
+.again {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 var(--s-8);
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  .root {
+    align-items: center;
+  }
+  .trigger {
+    width: 100%;
+  }
+  .panel {
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanline {
+    animation: none;
+    transform: translateY(-50%);
+    transition: none;
+  }
+  .fill {
+    transition: none;
+  }
+}
