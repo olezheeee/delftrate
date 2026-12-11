@@ -125,18 +125,48 @@ describe("education and work experience on nudge.apply_details (20261211000001)"
     expect(await rows(b, "select education from nudge.apply_details")).toEqual([]);
   });
 
-  it("hold only lists, of a bounded size", async () => {
+  it("hold only lists of entries, of a bounded size", async () => {
     await rows(a, "insert into nudge.apply_details (first_name) values ('Ada')");
     const set = (column: string, value: unknown) => rows(a, `update nudge.apply_details set ${column} = $1::jsonb`, [JSON.stringify(value)]);
-    await expect(set("education", { school: "x" })).rejects.toThrow();
-    await expect(set("education", "text")).rejects.toThrow();
-    await expect(set("education", Array.from({ length: 9 }, () => ({ school: "x" })))).rejects.toThrow();
-    await expect(set("education", [{ school: "x".repeat(17000) }])).rejects.toThrow();
-    await expect(set("experience", Array.from({ length: 16 }, () => ({ company: "x" })))).rejects.toThrow();
-    await expect(set("experience", [{ description: "x".repeat(61000) }])).rejects.toThrow();
-    await expect(rows(a, "update nudge.apply_details set education = null")).rejects.toThrow();
+    const refused: [string, unknown][] = [
+      ["education", { school: "x" }],
+      ["education", "text"],
+      ["education", [null]],
+      ["education", [{ school: "x" }, 42]],
+      ["education", [["x"]]],
+      ["education", Array.from({ length: 9 }, () => ({ school: "x" }))],
+      ["education", [{ school: "x".repeat(17000) }]],
+      ["experience", [{ company: "x" }, "y"]],
+      ["experience", Array.from({ length: 16 }, () => ({ company: "x" }))],
+      ["experience", [{ description: "x".repeat(101000) }]],
+    ];
+    for (const [column, value] of refused) {
+      await expect(set(column, value), `${column} ${JSON.stringify(value).slice(0, 40)}`).rejects.toThrow(/check constraint/);
+    }
+    await expect(rows(a, "update nudge.apply_details set education = null")).rejects.toThrow(/not-null/);
     await set("education", Array.from({ length: 8 }, () => ({ school: "x" })));
     await set("experience", Array.from({ length: 15 }, () => ({ company: "x" })));
+  });
+
+  it("take the most the Settings form accepts, in any script", async () => {
+    await rows(a, "insert into nudge.apply_details (first_name) values ('Ada')");
+    // 15 entries with every text at its limit, in characters of three bytes each and with
+    // quotes and line breaks, which JSON writes as two characters.
+    const entry = {
+      company: "\u4e2d".repeat(200),
+      title: "\u0e01".repeat(200),
+      location: "\u0939".repeat(200),
+      startYear: 2025,
+      startMonth: 12,
+      endYear: 2026,
+      endMonth: 12,
+      current: false,
+      description: ("\u4e2d".repeat(8) + '"\n').repeat(200),
+    };
+    await rows(a, "update nudge.apply_details set experience = $1::jsonb", [JSON.stringify(Array.from({ length: 15 }, () => entry))]);
+    const school = { school: "\u4e2d".repeat(200), degree: "bachelor", field: "\u4e2d".repeat(200), startYear: 2023, endYear: 2026 };
+    await rows(a, "update nudge.apply_details set education = $1::jsonb", [JSON.stringify(Array.from({ length: 8 }, () => school))]);
+    expect((await rows(a, "select jsonb_array_length(experience) as n from nudge.apply_details"))[0].n).toBe(15);
   });
 });
 
