@@ -125,7 +125,7 @@ describe("the daily limit for Easy Apply", () => {
     expect((await signedIn(a, "select * from nudge.claim_linkedin_read('profile')"))[0]).toMatchObject({ allowed: true });
     await signedIn(a, "select nudge.accept_linkedin_risk(2)");
     expect(await claim(a)).toEqual({ allowed: true, used: 1, daily_limit: 15 });
-    await expect(signedIn(a, "select nudge.accept_linkedin_risk(3)")).rejects.toMatchObject({ code: "22023" });
+    await expect(signedIn(a, "select nudge.accept_linkedin_risk(4)")).rejects.toMatchObject({ code: "22023" });
   });
 
   it("allows 15 a day per student and keeps the limits of the reads", async () => {
@@ -138,6 +138,7 @@ describe("the daily limit for Easy Apply", () => {
     // An application is not a read: Settings' list of reads does not show it.
     expect((await signedIn(a, "select kind from nudge.linkedin_reads_today() order by kind")).map((r) => r.kind)).toEqual([
       "connections",
+      "jobs",
       "messages",
       "profile",
       "thread",
