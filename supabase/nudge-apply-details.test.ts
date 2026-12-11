@@ -112,6 +112,34 @@ describe("nudge.apply_details", () => {
   });
 });
 
+describe("education and work experience on nudge.apply_details (20261211000001)", () => {
+  it("are empty lists until the student saves them, and are the student's own", async () => {
+    await rows(a, "insert into nudge.apply_details (first_name) values ('Ada')");
+    const [row] = await rows(a, "select education, experience from nudge.apply_details");
+    expect(row).toEqual({ education: [], experience: [] });
+    await rows(a, "update nudge.apply_details set education = $1::jsonb, experience = $2::jsonb", [
+      JSON.stringify([{ school: "Delft University of Technology", degree: "bachelor", field: "Aerospace Engineering", startYear: 2023, endYear: null }]),
+      JSON.stringify([{ company: "Philips", title: "Intern", current: false }]),
+    ]);
+    expect((await rows(a, "select education from nudge.apply_details"))[0].education).toHaveLength(1);
+    expect(await rows(b, "select education from nudge.apply_details")).toEqual([]);
+  });
+
+  it("hold only lists, of a bounded size", async () => {
+    await rows(a, "insert into nudge.apply_details (first_name) values ('Ada')");
+    const set = (column: string, value: unknown) => rows(a, `update nudge.apply_details set ${column} = $1::jsonb`, [JSON.stringify(value)]);
+    await expect(set("education", { school: "x" })).rejects.toThrow();
+    await expect(set("education", "text")).rejects.toThrow();
+    await expect(set("education", Array.from({ length: 9 }, () => ({ school: "x" })))).rejects.toThrow();
+    await expect(set("education", [{ school: "x".repeat(17000) }])).rejects.toThrow();
+    await expect(set("experience", Array.from({ length: 16 }, () => ({ company: "x" })))).rejects.toThrow();
+    await expect(set("experience", [{ description: "x".repeat(61000) }])).rejects.toThrow();
+    await expect(rows(a, "update nudge.apply_details set education = null")).rejects.toThrow();
+    await set("education", Array.from({ length: 8 }, () => ({ school: "x" })));
+    await set("experience", Array.from({ length: 15 }, () => ({ company: "x" })));
+  });
+});
+
 describe("the daily limit for Easy Apply", () => {
   const claim = async (userId: string) => (await signedIn(userId, "select * from nudge.claim_linkedin_read('easy_apply')"))[0];
 
