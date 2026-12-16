@@ -17,6 +17,9 @@
 --   * Sizes are counted in characters, like the app's own limits. The row limits keep a student
 --     from filling the database: 200 conversations per student, 100 messages per conversation
 --     (error 54000, as the other row limits).
+--   * Each student message carries the page's id for it (client_id) and each answer the message it
+--     answers (reply_to), both unique: a message sent again after Stop or a lost answer is saved
+--     once and answered once.
 --   * links are the references the assistant shows under an answer (a job, a company, a page of
 --     the site). The app checks their shape; the database holds that it is a list of objects,
 --     and its size.
@@ -78,9 +81,23 @@ create table nudge.assistant_messages (
       and not jsonb_path_exists(links, '$[*] ? (@.type() != "object")')
       and char_length(links::text) <= 4000
     ),
+  -- client_id: the page's own id for a student message, kept when it sends the message again
+  -- (Stop, Try again), so a message is saved once. reply_to: for an answer, the student message it
+  -- answers; one answer per message, so two requests for the same message cannot both save one.
+  client_id uuid,
+  reply_to uuid,
   created_at timestamptz not null default now(),
   foreign key (conversation_id, user_id) references nudge.assistant_conversations (id, user_id)
-    on delete cascade
+    on delete cascade,
+  constraint assistant_messages_id_conversation_key unique (id, conversation_id),
+  constraint assistant_messages_client_id_key unique (conversation_id, client_id),
+  constraint assistant_messages_reply_to_key unique (reply_to),
+  -- An answer belongs to a message of the same conversation.
+  constraint assistant_messages_reply_to_fkey foreign key (reply_to, conversation_id)
+    references nudge.assistant_messages (id, conversation_id) on delete cascade,
+  constraint assistant_messages_role_fields check (
+    case when role = 'student' then reply_to is null else client_id is null and reply_to is not null end
+  )
 );
 create index assistant_messages_conversation_created_idx
   on nudge.assistant_messages (conversation_id, created_at);

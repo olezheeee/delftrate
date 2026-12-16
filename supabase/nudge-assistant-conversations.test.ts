@@ -88,7 +88,7 @@ describe("nudge.assistant_messages", () => {
     for (const [role, text, links] of bad) {
       await expect(rows(a, "insert into nudge.assistant_messages (conversation_id, role, text, links) values ($1, $2, $3, $4::jsonb)", [id, role, text, links])).rejects.toThrow(/check/);
     }
-    await rows(a, "insert into nudge.assistant_messages (conversation_id, role, text) values ($1, 'assistant', $2)", [id, "x".repeat(8000)]);
+    await rows(a, "insert into nudge.assistant_messages (conversation_id, role, text) values ($1, 'student', $2)", [id, "x".repeat(8000)]);
   });
 
   it("allows 100 per conversation", async () => {
@@ -97,5 +97,19 @@ describe("nudge.assistant_messages", () => {
     await db.query("insert into nudge.assistant_messages (conversation_id, user_id, role, text) select $1, $2, 'student', 'm' from generate_series(1, 100)", [id, a]);
     await expect(rows(a, "insert into nudge.assistant_messages (conversation_id, role, text) values ($1, 'student', 'one more')", [id])).rejects.toMatchObject({ code: "54000" });
     await rows(a, "insert into nudge.assistant_messages (conversation_id, role, text) values ($1, 'student', 'fine')", [other]);
+  });
+
+  it("saves a message once per page id and answers it once", async () => {
+    const c = await conversation(a);
+    const clientId = "11111111-2222-3333-4444-555555555555";
+    const q = (await rows(a, "insert into nudge.assistant_messages (conversation_id, role, text, client_id) values ($1, 'student', 'hi', $2) returning id", [c, clientId]))[0].id;
+    await expect(rows(a, "insert into nudge.assistant_messages (conversation_id, role, text, client_id) values ($1, 'student', 'hi', $2)", [c, clientId])).rejects.toMatchObject({ code: "23505" });
+    await rows(a, "insert into nudge.assistant_messages (conversation_id, role, text, reply_to) values ($1, 'assistant', 'Hello', $2)", [c, q]);
+    await expect(rows(a, "insert into nudge.assistant_messages (conversation_id, role, text, reply_to) values ($1, 'assistant', 'Again', $2)", [c, q])).rejects.toMatchObject({ code: "23505" });
+    // An answer needs the message it answers, in the same conversation; a student message has none.
+    await expect(rows(a, "insert into nudge.assistant_messages (conversation_id, role, text) values ($1, 'assistant', 'x')", [c])).rejects.toThrow(/check/);
+    const other = await conversation(a, "Other");
+    const q2 = (await rows(a, "insert into nudge.assistant_messages (conversation_id, role, text) values ($1, 'student', 'q') returning id", [other]))[0].id;
+    await expect(rows(a, "insert into nudge.assistant_messages (conversation_id, role, text, reply_to) values ($1, 'assistant', 'x', $2)", [c, q2])).rejects.toThrow(/foreign key/);
   });
 });
