@@ -33,7 +33,7 @@ describe("nudge.employer_feeds kinds", () => {
   });
 
   it("still refuses a kind it does not know", async () => {
-    await expect(worker("insert into nudge.employer_feeds (kind, board) values ('workday', 'acme')")).rejects.toThrow(/employer_feeds_kind_check/);
+    await expect(worker("insert into nudge.employer_feeds (kind, board) values ('taleo', 'acme')")).rejects.toThrow(/employer_feeds_kind_check/);
   });
 
   it("keeps one row per board of a new kind, whatever the capitals", async () => {
