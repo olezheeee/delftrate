@@ -1,5 +1,5 @@
 // Tests of the SuccessFactors, Oracle Recruiting and Eightfold hiring systems in
-// nudge.employer_feeds (20261221000002).
+// nudge.employer_feeds (20261221000004).
 import type { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestDatabase } from "./testing/database";
