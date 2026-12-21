@@ -1,4 +1,4 @@
-// Tests of automatic applying (20261209000002): the switch is never on without the student's
+// Tests of automatic applying (20261209000002, and 20261221000001 for the text's version 2): the switch is never on without the student's
 // agreement and a minimum score, and the queue is the student's own, one row per job.
 import type { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -66,8 +66,20 @@ describe("nudge.rules for automatic applying", () => {
     ]);
   });
 
+  it("records a newer text with a new time, and never goes back to the older one", async () => {
+    await signedIn(a, "select nudge.accept_auto_apply(1)");
+    await db.query("update nudge.rules set auto_apply_accepted_at = now() - interval '1 day' where user_id = $1", [a]);
+    await signedIn(a, "select nudge.accept_auto_apply(2)");
+    const fresh = [{ auto_apply_text_version: 2, fresh: true }];
+    const read = "select auto_apply_text_version, auto_apply_accepted_at > now() - interval '1 minute' as fresh from nudge.rules";
+    expect(await rows(a, read)).toEqual(fresh);
+    await signedIn(a, "select nudge.accept_auto_apply(1)");
+    expect(await rows(a, read)).toEqual(fresh);
+    expect(await owner<number>("select count(*)::int from nudge.activity_log where user_id = $1 and action = 'auto_apply_accepted'", [a])).toBe(2);
+  });
+
   it("refuses a text the database does not know, and a caller without a live session", async () => {
-    await expect(signedIn(a, "select nudge.accept_auto_apply(2)")).rejects.toMatchObject({ code: "22023" });
+    await expect(signedIn(a, "select nudge.accept_auto_apply(3)")).rejects.toMatchObject({ code: "22023" });
     await expect(signedIn(a, "select nudge.accept_auto_apply(0)")).rejects.toMatchObject({ code: "22023" });
     await expect(as(db, a, (tx) => tx.query("select nudge.accept_auto_apply(1)"))).rejects.toMatchObject({ code: "28000" });
     expect(await owner<number>("select count(*)::int from nudge.rules")).toBe(0);
