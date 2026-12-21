@@ -9,22 +9,30 @@
 --
 -- Design notes:
 --   * nudge_private.linkedin_job_search_runs holds one row per search (country and normalised
---     words): when it was last claimed, by whom, and when its cards were last stored. It is
---     closed to students and to anon; only the functions below read it. No user id leaves it:
+--     words): when it was last claimed, by whom (until it is stored), and when its cards were
+--     last stored. It is closed to students and to anon; only the functions below read it.
+--     No user id leaves it:
 --     nudge.linkedin_job_search_last_runs tells a student when a search was last stored by
 --     someone, never by whom.
 --   * A claim is made with nudge.claim_linkedin_job_search(words, country). It skips a search
 --     that was stored in the last 12 hours or claimed in the last 15 minutes, and a skipped
 --     search counts no claim. Otherwise it counts one 'jobs' claim like before (same day in
 --     Amsterdam, same limit of 10) and marks the search as claimed by the student.
---   * 15 minutes: someone is running that search right now. A claimed search whose read failed
---     (the tab was closed, LinkedIn showed a check) is free again soon, without waiting 12 hours.
---   * The search row is locked with select for update, so two claims of the same search at once
---     are serialised: the second one sees the first one's claim and is skipped.
+--   * 15 minutes: someone else is running that search right now. A claimed search whose read
+--     failed (the tab was closed, LinkedIn showed a check) is free again soon, without waiting
+--     12 hours. The student who claimed it is not held back by their own claim: they may try
+--     again at once, which counts one more claim.
+--   * The search row is locked by the insert (on conflict do update), so two claims of the same
+--     search at once are serialised: the second one sees the first one's claim and is skipped.
+--     The cleanup of old rows passes over rows another claim holds (skip locked), so two claims
+--     at once never wait for each other's rows.
 --   * A search counts as stored only when the student who claimed it adds cards under the same
 --     words (trigger on nudge.linkedin_job_reads, within an hour of the claim). Cards posted
 --     under other words, or by another student, mark nothing, so nobody can block a search for
---     everyone by posting cards for it.
+--     everyone by posting cards for it. Who claimed a search is forgotten once it is stored.
+--     Known limit, like the made-up cards of 20261210000001: the student who claimed a search
+--     can mark it stored with cards that are not real, and so keep up to 10 searches a day away
+--     from the others for 12 hours each.
 --   * Rows of the run table that have not been claimed or stored for 30 days, or never were,
 --     are deleted by the claim function, which keeps the table small.
 --   * nudge.claim_linkedin_read('jobs') is now refused with 22023. The site that is deployed
@@ -143,7 +151,8 @@ grant execute on function nudge.claim_linkedin_read(text) to authenticated;
 --   28000  not signed in
 --   22023  invalid keywords or country
 --   55000  LinkedIn is not connected, or the risk text of version 3 is not accepted
--- Returns skipped = true (and allowed = false, no claim counted) when the search is recent;
+-- Returns skipped = true (and allowed = false, no claim counted) when the search is recent
+-- (stored in the last 12 hours, or claimed in the last 15 minutes by another student);
 -- allowed = false with skipped = false when the daily limit of 10 is reached.
 -- last_run_at is when the search was last stored by anyone, before this claim.
 -- ---------------------------------------------------------------------------
@@ -159,6 +168,7 @@ declare
   v_key text;
   v_stored timestamptz;
   v_claimed timestamptz;
+  v_claimed_by uuid;
   v_used integer;
 begin
   if v_user is null then
@@ -184,22 +194,28 @@ begin
 
   v_key := nudge_private.linkedin_search_key(p_keywords);
 
-  -- Lock the search, so two claims of it at once are serialised.
-  insert into nudge_private.linkedin_job_search_runs (country, keywords_key)
+  -- Lock the search, so two claims of it at once are serialised. The insert itself takes the
+  -- lock (do update, which changes nothing): with do nothing and a select after it, the cleanup
+  -- of another claim could delete the row in between, and this claim would then mark nothing.
+  insert into nudge_private.linkedin_job_search_runs as s (country, keywords_key)
   values (p_country, v_key)
-  on conflict (country, keywords_key) do nothing;
-  select s.last_stored_at, s.last_claimed_at into v_stored, v_claimed
-  from nudge_private.linkedin_job_search_runs s
-  where s.country = p_country and s.keywords_key = v_key
-  for update;
+  on conflict (country, keywords_key) do update set keywords_key = excluded.keywords_key
+  returning s.last_stored_at, s.last_claimed_at, s.last_claimed_by into v_stored, v_claimed, v_claimed_by;
 
   -- Keeps the table small: rows unused for 30 days, and rows that were never claimed (a claim
-  -- at the daily limit leaves one), but not the row of this claim.
+  -- at the daily limit leaves one), but not the row of this claim. Rows that another claim
+  -- holds are passed over: waiting for them could leave two claims waiting for each other.
   delete from nudge_private.linkedin_job_search_runs s
-  where coalesce(greatest(s.last_claimed_at, s.last_stored_at), '-infinity'::timestamptz) < now() - interval '30 days'
-    and not (s.country = p_country and s.keywords_key = v_key);
+  where (s.country, s.keywords_key) in (
+    select d.country, d.keywords_key
+    from nudge_private.linkedin_job_search_runs d
+    where coalesce(greatest(d.last_claimed_at, d.last_stored_at), '-infinity'::timestamptz) < now() - interval '30 days'
+      and not (d.country = p_country and d.keywords_key = v_key)
+    for update skip locked
+  );
 
-  if nudge_private.linkedin_search_is_recent(v_stored, v_claimed) then
+  -- The student's own claim does not hold them back: a read that failed may be tried again.
+  if nudge_private.linkedin_search_is_recent(v_stored, case when v_claimed_by = v_user then null else v_claimed end) then
     return query select false, true,
       coalesce((select r.reads from nudge_private.linkedin_reads r
                 where r.user_id = v_user and r.day = v_day and r.kind = 'jobs'), 0),
@@ -225,8 +241,11 @@ grant execute on function nudge.claim_linkedin_job_search(text, text) to authent
 -- ---------------------------------------------------------------------------
 -- When were these searches last stored, so the site can order them. One row per given pair, in
 -- the given order, words as given. It tells a student when a search was last stored by someone,
--- never by whom. Errors:
+-- never by whom. A search the student claimed themselves and that is not stored yet is not
+-- recent for them, as in the claim. Only for students who connected LinkedIn: the others have
+-- no use for what students search for. Errors:
 --   28000  not signed in
+--   55000  LinkedIn is not connected
 --   22023  an array is null, the lengths differ, or there are more than 50 pairs
 -- ---------------------------------------------------------------------------
 create or replace function nudge.linkedin_job_search_last_runs(p_keywords text[], p_countries text[])
@@ -234,9 +253,14 @@ returns table (keywords text, country text, last_run_at timestamptz, recent bool
 language plpgsql stable security definer
 set search_path = ''
 as $$
+declare
+  v_user uuid := nudge_private.caller_with_live_session();
 begin
-  if nudge_private.caller_with_live_session() is null then
+  if v_user is null then
     raise exception 'Not signed in' using errcode = '28000';
+  end if;
+  if not exists (select 1 from nudge.linkedin_connections c where c.user_id = v_user) then
+    raise exception 'LinkedIn is not connected' using errcode = '55000';
   end if;
   if p_keywords is null or p_countries is null
     or coalesce(array_length(p_keywords, 1), 0) <> coalesce(array_length(p_countries, 1), 0)
@@ -246,7 +270,8 @@ begin
   end if;
   return query
     select p.kw, p.co, s.last_stored_at,
-      coalesce(nudge_private.linkedin_search_is_recent(s.last_stored_at, s.last_claimed_at), false)
+      coalesce(nudge_private.linkedin_search_is_recent(
+        s.last_stored_at, case when s.last_claimed_by = v_user then null else s.last_claimed_at end), false)
     from unnest(p_keywords, p_countries) with ordinality as p (kw, co, n)
     left join nudge_private.linkedin_job_search_runs s
       on s.country = p.co and s.keywords_key = nudge_private.linkedin_search_key(p.kw)
@@ -257,7 +282,8 @@ revoke execute on function nudge.linkedin_job_search_last_runs(text[], text[]) f
 grant execute on function nudge.linkedin_job_search_last_runs(text[], text[]) to authenticated;
 
 -- ---------------------------------------------------------------------------
--- A search is stored when the student who claimed it adds cards under the same words.
+-- A search is stored when the student who claimed it adds cards under the same words. Who
+-- claimed it is forgotten then: it is of no use any more, and it is a student's search words.
 -- ---------------------------------------------------------------------------
 create or replace function nudge_private.mark_linkedin_job_search_stored() returns trigger
 language plpgsql security definer
@@ -265,7 +291,7 @@ set search_path = ''
 as $$
 begin
   update nudge_private.linkedin_job_search_runs s
-  set last_stored_at = now()
+  set last_stored_at = now(), last_claimed_by = null
   where s.country = new.country
     and s.keywords_key = nudge_private.linkedin_search_key(new.keywords)
     and s.last_claimed_by = new.user_id

@@ -113,6 +113,39 @@ describe("claim_linkedin_job_search", () => {
     expect((await run())?.last_claimed_by).toBe(b);
   });
 
+  it("lets the student who claimed a search try it again, for one more claim", async () => {
+    expect(await claim(a)).toMatchObject({ allowed: true, used: 1 });
+    // The read failed: their own claim does not hold them back, the others still wait.
+    expect(await claim(a)).toMatchObject({ allowed: true, skipped: false, used: 2 });
+    expect(await claim(b)).toMatchObject({ allowed: false, skipped: true });
+    expect((await lastRuns(a, ["software"], ["NL"]))[0].recent).toBe(false);
+    expect((await lastRuns(b, ["software"], ["NL"]))[0].recent).toBe(true);
+    // Once it is stored, it is recent for them too.
+    await add(a);
+    expect(await claim(a)).toMatchObject({ allowed: false, skipped: true, used: 2 });
+    expect((await lastRuns(a, ["software"], ["NL"]))[0].recent).toBe(true);
+  });
+
+  it("forgets who claimed a search once it is stored", async () => {
+    await claim(a);
+    expect((await run())?.last_claimed_by).toBe(a);
+    await add(a);
+    const stored = await run();
+    expect(stored?.last_claimed_by).toBeNull();
+    expect(stored?.last_stored_at).not.toBeNull();
+    // More cards under the same words (with another claim) do not move the time on.
+    await db.query("update nudge_private.linkedin_job_search_runs set last_stored_at = now() - interval '5 hours' where keywords_key = 'software'");
+    await claim(a, "spare");
+    await add(a);
+    expect(await owner<boolean>("select last_stored_at < now() - interval '4 hours' from nudge_private.linkedin_job_search_runs where keywords_key = 'software'")).toBe(true);
+  });
+
+  it("claims a search whose row is there but was never claimed", async () => {
+    await db.query("insert into nudge_private.linkedin_job_search_runs (country, keywords_key) values ('NL', 'software')");
+    expect(await claim(a)).toMatchObject({ allowed: true, skipped: false, used: 1, last_run_at: null });
+    expect(await owner<number>("select count(*)::int from nudge_private.linkedin_job_search_runs where keywords_key = 'software'")).toBe(1);
+  });
+
   it("treats a search stored 13 hours ago as no longer recent", async () => {
     await claim(a);
     await add(a);
@@ -201,6 +234,9 @@ describe("linkedin_job_search_last_runs", () => {
     expect(await lastRuns(a, many.slice(0, 50), many.slice(0, 50).map(() => "NL"))).toHaveLength(50);
     await expect(signedIn(a, "select * from nudge.linkedin_job_search_last_runs(null, array['NL'])")).rejects.toMatchObject({ code: "22023" });
     expect(await lastRuns(a, [], [])).toEqual([]);
+    // Not for a student who has not connected LinkedIn.
+    const c = await owner<string>("insert into auth.users default values returning id");
+    await expect(lastRuns(c, ["x"], ["NL"])).rejects.toMatchObject({ code: "55000" });
   });
 });
 
