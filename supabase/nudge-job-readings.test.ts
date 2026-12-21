@@ -187,6 +187,21 @@ describe("nudge.postings_to_read", () => {
     expect(await toRead()).toMatchObject([{ job_id: id, failed_attempts: 0 }]);
   });
 
+  it("gives a posting again when its source no longer counts as whole (or now does)", async () => {
+    const id = await add(ats, "Intern", TEXT);
+    const hash = (await toRead())[0].text_hash as string;
+    await store(id, hash);
+    expect(await toRead()).toEqual([]);
+    // The worker now calls this source a part: the stored "whole posting" is no longer true.
+    const asPart = () =>
+      worker("select job_id, whole_posting, failed_attempts from nudge.postings_to_read($1, $2, 1, 200, 3, 100)", [[jsearch], [ats]]);
+    expect(await asPart()).toEqual([{ job_id: id, whole_posting: false, failed_attempts: 0 }]);
+    await worker("update nudge.job_readings set whole_posting = false where job_id = $1", [id]);
+    expect(await asPart()).toEqual([]);
+    // And back: a reading of a part is read again once the source gives the whole posting.
+    expect(await toRead()).toMatchObject([{ job_id: id, whole_posting: true }]);
+  });
+
   it("is the worker's only", async () => {
     await expect(rows(student, "select * from nudge.postings_to_read('{}', '{}', 1, 200, 3, 10)")).rejects.toThrow(/permission denied/);
     await expect(rows(null, "select * from nudge.postings_to_read('{}', '{}', 1, 200, 3, 10)")).rejects.toThrow(/permission denied/);

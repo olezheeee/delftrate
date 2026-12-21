@@ -64,8 +64,10 @@ create policy "Students read job readings" on nudge.job_readings
 
 -- The postings the worker has to read now: open jobs of the given sources with a title and
 -- at least p_min_chars of text, that have no reading, whose title or text changed since the
--- reading, that were read by another version of the reading, or that could not be read and were
--- tried fewer than p_max_attempts times. Whole postings (p_whole_source_ids) first, then the
+-- reading, that were read by another version of the reading, that could not be read and were
+-- tried fewer than p_max_attempts times, or whose reading says "whole posting" where the worker
+-- now says "part" (or the other way round): a reading marked whole may lead to an automatic
+-- application, so the mark never outlives the rule. Whole postings (p_whole_source_ids) first, then the
 -- newest. The worker says which sources give a whole posting and which a part
 -- (p_part_source_ids): that rule lives in apogee (lib/pipeline/reading.ts).
 --
@@ -113,6 +115,7 @@ as $$
       or r.text_hash <> h.text_hash
       or r.template_version <> p_template_version
       or (r.requirements is null and r.attempts < p_max_attempts)
+      or r.whole_posting <> (j.source_id = any (p_whole_source_ids))
     )
   order by (j.source_id = any (p_whole_source_ids)) desc, j.posted_at desc nulls last, j.id
   limit least(greatest(p_limit, 0), 1000);
