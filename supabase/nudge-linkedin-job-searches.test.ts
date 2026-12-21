@@ -31,8 +31,14 @@ async function signedIn(userId: string, sql: string, params: unknown[] = []): Pr
 
 const CARDS = JSON.stringify([{ jobId: "123", title: "Data Intern", company: "Acme", location: "Delft", postedAt: null, easyApply: false }]);
 
-const claim = async (userId: string) =>
-  (await signedIn(userId, "select * from nudge.claim_linkedin_read('jobs')"))[0] as { allowed: boolean; used: number; daily_limit: number };
+// Another search of the pool is claimed with other words: a search just claimed is skipped.
+const claim = async (userId: string, keywords = "software", country = "NL") =>
+  (await signedIn(userId, "select allowed, skipped, used, daily_limit from nudge.claim_linkedin_job_search($1, $2)", [keywords, country]))[0] as {
+    allowed: boolean;
+    skipped: boolean;
+    used: number;
+    daily_limit: number;
+  };
 const add = async (userId: string, country = "NL", cards = CARDS) =>
   (await signedIn(userId, "select nudge.add_linkedin_job_read('software', $1, $2::jsonb) as id", [country, cards]))[0].id as string;
 const today = () => owner<string>("select ((now() at time zone 'Europe/Amsterdam')::date)::text");
@@ -56,13 +62,13 @@ describe("LinkedIn job searches", () => {
     // The other kinds still work under version 2.
     expect((await signedIn(a, "select * from nudge.claim_linkedin_read('profile')"))[0]).toMatchObject({ allowed: true });
     await signedIn(a, "select nudge.accept_linkedin_risk(3)");
-    expect(await claim(a)).toEqual({ allowed: true, used: 1, daily_limit: 10 });
+    expect(await claim(a)).toEqual({ allowed: true, skipped: false, used: 1, daily_limit: 10 });
   });
 
   it("allows 10 job searches a day", async () => {
     await signedIn(a, "select nudge.accept_linkedin_risk(3)");
-    for (let i = 1; i <= 10; i += 1) expect(await claim(a)).toEqual({ allowed: true, used: i, daily_limit: 10 });
-    expect(await claim(a)).toEqual({ allowed: false, used: 10, daily_limit: 10 });
+    for (let i = 1; i <= 10; i += 1) expect(await claim(a, `search ${i}`)).toEqual({ allowed: true, skipped: false, used: i, daily_limit: 10 });
+    expect(await claim(a, "search 11")).toEqual({ allowed: false, skipped: false, used: 10, daily_limit: 10 });
   });
 
   it("adds one search per claim, and deleting a row does not free its claim", async () => {
@@ -73,7 +79,7 @@ describe("LinkedIn job searches", () => {
     await expect(add(a)).rejects.toMatchObject({ code: "54000" });
     await signedIn(a, "delete from nudge.linkedin_job_reads where id = $1", [id]);
     await expect(add(a)).rejects.toMatchObject({ code: "54000" });
-    await claim(a);
+    await claim(a, "hardware");
     await add(a);
     expect(await owner<number>("select count(*)::int from nudge.linkedin_job_reads")).toBe(1);
   });
