@@ -13,8 +13,8 @@ type Row = Record<string, unknown>;
 
 const MIGRATION = "20261222000001_nudge_profile_studies.sql";
 
-const NONE = { degree_level: null, study_year: null, programme: null };
-const SOME = { degree_level: "master", study_year: 2, programme: "Aerospace Engineering" };
+const NONE = { degree_level: null, study_year: null, study_year_from: null, programme: null };
+const SOME = { degree_level: "master", study_year: 2, study_year_from: 2026, programme: "Aerospace Engineering" };
 
 let db: PGlite;
 let a: string;
@@ -34,11 +34,11 @@ const set = (userId: string, column: string, value: unknown) =>
     on conflict (id) do update set ${column} = excluded.${column}`, [userId, value]);
 
 const read = (userId: string) =>
-  rows(userId, "select degree_level, study_year, programme from nudge.profiles");
+  rows(userId, "select degree_level, study_year, study_year_from, programme from nudge.profiles");
 
 const save = (userId: string) =>
-  rows(userId, `insert into nudge.profiles (id, degree_level, study_year, programme)
-    values ($1, $2, $3, $4)`, [userId, SOME.degree_level, SOME.study_year, SOME.programme]);
+  rows(userId, `insert into nudge.profiles (id, degree_level, study_year, study_year_from, programme)
+    values ($1, $2, $3, $4, $5)`, [userId, SOME.degree_level, SOME.study_year, SOME.study_year_from, SOME.programme]);
 
 afterEach(async () => {
   await db.close();
@@ -54,7 +54,7 @@ describe("studies on a profile", () => {
   it("a student saves and clears them on their own row", async () => {
     await save(a);
     expect(await read(a)).toEqual([SOME]);
-    await rows(a, "update nudge.profiles set degree_level = null, study_year = null, programme = null");
+    await rows(a, "update nudge.profiles set degree_level = null, study_year = null, study_year_from = null, programme = null");
     expect(await read(a)).toEqual([NONE]);
   });
 
@@ -73,7 +73,7 @@ describe("studies on a profile", () => {
 
   it("gives a signed-out visitor nothing", async () => {
     await save(a);
-    await expect(rows(null, "select degree_level, study_year, programme from nudge.profiles")).rejects.toThrow(/permission denied/);
+    await expect(rows(null, "select degree_level, study_year, study_year_from, programme from nudge.profiles")).rejects.toThrow(/permission denied/);
     await expect(rows(null, "update nudge.profiles set programme = 'Other'")).rejects.toThrow(/permission denied/);
     await expect(rows(null, "insert into nudge.profiles (id, programme) values ($1, 'x')", [b])).rejects.toThrow(/permission denied/);
   });
@@ -90,6 +90,13 @@ describe("studies on a profile", () => {
     await set(a, "study_year", 8);
     for (const bad of [0, 9, -1]) {
       await expect(set(a, "study_year", bad)).rejects.toThrow(/profiles_study_year_check/);
+    }
+  });
+
+  it("takes a plausible academic year", async () => {
+    await set(a, "study_year_from", 2026);
+    for (const bad of [2019, 2101]) {
+      await expect(set(a, "study_year_from", bad)).rejects.toThrow(/profiles_study_year_from_check/);
     }
   });
 
