@@ -55,6 +55,15 @@ describe("when a job starts", () => {
     ]);
   });
 
+  it("knows by itself whether there is a start", async () => {
+    await newJob();
+    await newJob("2027-06-01", "2027-08-31");
+    const known = async () => (await db.query<{ has_start: boolean }>("select has_start from nudge.jobs order by has_start desc")).rows.map((r) => r.has_start);
+    expect(await known()).toEqual([true, false]);
+    await db.query("update nudge.jobs set starts_from = null, starts_to = null");
+    expect(await known()).toEqual([false, false]);
+  });
+
   it("refuses one end without the other", async () => {
     await expect(newJob("2027-02-01", null)).rejects.toThrow(/jobs_starts_check/);
     await expect(newJob(null, "2027-02-01")).rejects.toThrow(/jobs_starts_check/);
