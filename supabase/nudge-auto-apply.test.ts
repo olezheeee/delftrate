@@ -1,4 +1,4 @@
-// Tests of automatic applying (20261209000002, and 20261221000001 and 20261221000005 for the text's versions 2 and 3): the switch is never on without the student's
+// Tests of automatic applying (20261209000002, and 20261221000001, 20261221000005 and 20261222000002 for the text's versions 2, 3 and 4): the switch is never on without the student's
 // agreement and a minimum score, and the queue is the student's own, one row per job.
 import type { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -73,17 +73,21 @@ describe("nudge.rules for automatic applying", () => {
     expect(await rows(a, "select auto_apply_text_version from nudge.rules")).toEqual([{ auto_apply_text_version: 2 }]);
     await db.query("update nudge.rules set auto_apply_accepted_at = now() - interval '1 day' where user_id = $1", [a]);
     await signedIn(a, "select nudge.accept_auto_apply(3)");
-    const fresh = [{ auto_apply_text_version: 3, fresh: true }];
+    expect(await rows(a, "select auto_apply_text_version from nudge.rules")).toEqual([{ auto_apply_text_version: 3 }]);
+    await db.query("update nudge.rules set auto_apply_accepted_at = now() - interval '1 day' where user_id = $1", [a]);
+    await signedIn(a, "select nudge.accept_auto_apply(4)");
+    const fresh = [{ auto_apply_text_version: 4, fresh: true }];
     const read = "select auto_apply_text_version, auto_apply_accepted_at > now() - interval '1 minute' as fresh from nudge.rules";
     expect(await rows(a, read)).toEqual(fresh);
     await signedIn(a, "select nudge.accept_auto_apply(1)");
     await signedIn(a, "select nudge.accept_auto_apply(2)");
+    await signedIn(a, "select nudge.accept_auto_apply(3)");
     expect(await rows(a, read)).toEqual(fresh);
-    expect(await owner<number>("select count(*)::int from nudge.activity_log where user_id = $1 and action = 'auto_apply_accepted'", [a])).toBe(3);
+    expect(await owner<number>("select count(*)::int from nudge.activity_log where user_id = $1 and action = 'auto_apply_accepted'", [a])).toBe(4);
   });
 
   it("refuses a text the database does not know, and a caller without a live session", async () => {
-    await expect(signedIn(a, "select nudge.accept_auto_apply(4)")).rejects.toMatchObject({ code: "22023" });
+    await expect(signedIn(a, "select nudge.accept_auto_apply(5)")).rejects.toMatchObject({ code: "22023" });
     await expect(signedIn(a, "select nudge.accept_auto_apply(0)")).rejects.toMatchObject({ code: "22023" });
     await expect(as(db, a, (tx) => tx.query("select nudge.accept_auto_apply(1)"))).rejects.toMatchObject({ code: "28000" });
     expect(await owner<number>("select count(*)::int from nudge.rules")).toBe(0);
