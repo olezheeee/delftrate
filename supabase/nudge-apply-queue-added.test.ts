@@ -13,9 +13,9 @@ type Row = Record<string, unknown>;
 
 const MIGRATION = "20261222000002_nudge_apply_queue_added.sql";
 
-const NONE = { added_at: null, confirmed: null, moved_up_at: null };
+const NONE = { added_at: null, confirmed: null, moved_up_at: null, maybe_sent_at: null };
 const AT = "2026-12-22T10:00:00.000Z";
-const SOME = { added_at: new Date(AT), confirmed: ["dutch", "work_permit"], moved_up_at: new Date(AT) };
+const SOME = { added_at: new Date(AT), confirmed: ["dutch", "work_permit"], moved_up_at: new Date(AT), maybe_sent_at: new Date(AT) };
 
 let db: PGlite;
 let a: string;
@@ -39,11 +39,11 @@ async function rows(userId: string | null, sql: string, params: unknown[] = []):
 }
 
 const read = (userId: string) =>
-  rows(userId, "select added_at, confirmed, moved_up_at from nudge.apply_queue");
+  rows(userId, "select added_at, confirmed, moved_up_at, maybe_sent_at from nudge.apply_queue");
 
 const add = (userId: string) =>
-  rows(userId, `insert into nudge.apply_queue (job_id, state, added_at, confirmed, moved_up_at)
-    values ($1, 'queued', $2, $3, $4)`, [job, AT, SOME.confirmed, AT]);
+  rows(userId, `insert into nudge.apply_queue (job_id, state, added_at, confirmed, moved_up_at, maybe_sent_at)
+    values ($1, 'queued', $2, $3, $4, $4)`, [job, AT, SOME.confirmed, AT]);
 
 const confirm = (userId: string, confirmed: unknown) =>
   rows(userId, "update nudge.apply_queue set confirmed = $1 returning 1", [confirmed]);
@@ -63,9 +63,9 @@ describe("a job the student added to the queue", () => {
   it("a student sets and clears the columns on their own row", async () => {
     await add(a);
     expect(await read(a)).toEqual([SOME]);
-    await rows(a, "update nudge.apply_queue set added_at = null, confirmed = null, moved_up_at = null");
+    await rows(a, "update nudge.apply_queue set added_at = null, confirmed = null, moved_up_at = null, maybe_sent_at = null");
     expect(await read(a)).toEqual([NONE]);
-    await rows(a, "update nudge.apply_queue set added_at = $1, confirmed = $2, moved_up_at = $1", [AT, SOME.confirmed]);
+    await rows(a, "update nudge.apply_queue set added_at = $1, confirmed = $2, moved_up_at = $1, maybe_sent_at = $1", [AT, SOME.confirmed]);
     expect(await read(a)).toEqual([SOME]);
   });
 
@@ -73,7 +73,7 @@ describe("a job the student added to the queue", () => {
     await add(a);
     expect(await read(b)).toEqual([]);
     expect(
-      await rows(b, "update nudge.apply_queue set added_at = null, confirmed = null, moved_up_at = null returning 1"),
+      await rows(b, "update nudge.apply_queue set added_at = null, confirmed = null, moved_up_at = null, maybe_sent_at = null returning 1"),
     ).toEqual([]);
     await expect(
       rows(b, "insert into nudge.apply_queue (user_id, job_id, state, added_at) values ($1, $2, 'queued', now())", [a, job]),
@@ -83,7 +83,7 @@ describe("a job the student added to the queue", () => {
 
   it("gives a signed-out visitor nothing", async () => {
     await add(a);
-    await expect(rows(null, "select added_at, confirmed, moved_up_at from nudge.apply_queue")).rejects.toThrow(/permission denied/);
+    await expect(rows(null, "select added_at, confirmed, moved_up_at, maybe_sent_at from nudge.apply_queue")).rejects.toThrow(/permission denied/);
     await expect(rows(null, "update nudge.apply_queue set confirmed = null")).rejects.toThrow(/permission denied/);
     await expect(
       rows(null, "insert into nudge.apply_queue (user_id, job_id, state, added_at) values ($1, $2, 'queued', now())", [b, job]),

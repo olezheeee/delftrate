@@ -2,9 +2,11 @@
 -- Runs after 20261222000001. It needs nudge.apply_queue as 20261209000002 made it, and
 -- nudge_private.text_list_ok (20261207000002).
 --
--- Until now only Nudge put jobs in the queue. Three optional columns record what the student
+-- Until now only Nudge put jobs in the queue. Four optional columns record what the student
 -- did: when they added the job (null when Nudge picked it), which of its unclear requirements
--- they confirmed for it, and when they moved it to the front of the queue. The text a student
+-- they confirmed for it, when they moved it to the front of the queue, and when they took it
+-- out while it may already have been sent (such a job is never added again, also after its
+-- tracker entry is deleted). The text a student
 -- accepts before automatic applying changes with this, so its version goes to 4 and everyone
 -- who had it on accepts it again.
 --
@@ -21,7 +23,8 @@ alter table nudge.apply_queue
       -- invisible-character entries, and a list of lists).
       check (confirmed is null
         or (cardinality(confirmed) <= 30 and nudge_private.text_list_ok(confirmed, 80))),
-  add column moved_up_at timestamptz;
+  add column moved_up_at timestamptz,
+  add column maybe_sent_at timestamptz;
 
 create or replace function nudge_private.auto_apply_text_version() returns integer
 language sql immutable
