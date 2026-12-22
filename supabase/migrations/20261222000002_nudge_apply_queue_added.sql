@@ -11,7 +11,7 @@
 -- accepts before automatic applying changes with this, so its version goes to 4 and everyone
 -- who had it on accepts it again.
 --
--- Existing rows get nulls, and the access rules do not change: the table's grants and row
+-- Existing rows get nulls (only jobs a student took out are marked as such), and the access rules do not change: the table's grants and row
 -- level security (20261209000002) already cover new columns. Apply this before the Nudge site
 -- that uses it is deployed: a column or a version the database does not know is refused.
 -- Versions 1 to 3 are still taken, so the site of before keeps working. Agreements on record
@@ -28,6 +28,13 @@ alter table nudge.apply_queue
   add column maybe_sent_at timestamptz,
   add column kept_out_at timestamptz,
   add column hidden_at timestamptz;
+
+-- What students took out before these columns: kept out, and never added again when its turn
+-- had come, because it may have been sent.
+update nudge.apply_queue
+set kept_out_at = updated_at,
+    maybe_sent_at = case when attempts > 0 then updated_at end
+where state = 'skipped' and reason = 'removed';
 
 create or replace function nudge_private.auto_apply_text_version() returns integer
 language sql immutable

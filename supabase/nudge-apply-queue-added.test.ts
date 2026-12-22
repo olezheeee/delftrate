@@ -124,4 +124,15 @@ describe("a queue row from before the columns", () => {
     await db.exec(readFileSync(file!, "utf8"));
     expect(await read(a)).toEqual([NONE]);
   });
+
+  it("is kept out when the student had taken it out, and never added again when its turn had come", async () => {
+    const other = await newJob();
+    await rows(a, "insert into nudge.apply_queue (job_id, state, reason, attempts) values ($1, 'skipped', 'removed', 0), ($2, 'skipped', 'removed', 1)", [job, other]);
+    const file = migrationFiles().find((path) => basename(path) === MIGRATION);
+    await db.exec(readFileSync(file!, "utf8"));
+    expect(await rows(a, "select attempts, kept_out_at is not null as kept, maybe_sent_at is not null as sent from nudge.apply_queue order by attempts")).toEqual([
+      { attempts: 0, kept: true, sent: false },
+      { attempts: 1, kept: true, sent: true },
+    ]);
+  });
 });
