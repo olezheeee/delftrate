@@ -117,7 +117,7 @@ describe("LinkedIn job searches", () => {
   it("says when the queue is full, apart from a used-up claim", async () => {
     await signedIn(a, "select nudge.accept_linkedin_risk(3)");
     await db.query(
-      "insert into nudge.linkedin_job_reads (user_id, keywords, country, cards) select $1, 'x', 'NL', '[]'::jsonb from generate_series(1, 200)",
+      "insert into nudge.linkedin_job_reads (user_id, keywords, country, cards) select $1, 'x', 'NL', '[]'::jsonb from generate_series(1, 2000)",
       [a],
     );
     await claim(a);

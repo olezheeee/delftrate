@@ -229,9 +229,9 @@ describe("linkedin_job_search_last_runs", () => {
   it("checks who asks and what", async () => {
     await expect(db.query("select * from nudge.linkedin_job_search_last_runs(array['x'], array['NL'])")).rejects.toMatchObject({ code: "28000" });
     await expect(lastRuns(a, ["x", "y"], ["NL"])).rejects.toMatchObject({ code: "22023" });
-    const many = Array.from({ length: 51 }, (_, i) => `k${i}`);
+    const many = Array.from({ length: 1001 }, (_, i) => `k${i}`);
     await expect(lastRuns(a, many, many.map(() => "NL"))).rejects.toMatchObject({ code: "22023" });
-    expect(await lastRuns(a, many.slice(0, 50), many.slice(0, 50).map(() => "NL"))).toHaveLength(50);
+    expect(await lastRuns(a, many.slice(0, 1000), many.slice(0, 1000).map(() => "NL"))).toHaveLength(1000);
     await expect(signedIn(a, "select * from nudge.linkedin_job_search_last_runs(null, array['NL'])")).rejects.toMatchObject({ code: "22023" });
     expect(await lastRuns(a, [], [])).toEqual([]);
     // Not for a student who has not connected LinkedIn.
