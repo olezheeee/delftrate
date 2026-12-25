@@ -204,8 +204,9 @@ $$;
 create table nudge.linkedin_job_pages (
   job_id uuid primary key references nudge.jobs (id) on delete cascade,
   -- easy_apply: an Easy Apply button. external: applied to on the employer's own site. closed:
-  -- no longer accepts applications. unknown: neither button was found.
-  apply_kind text not null check (apply_kind in ('easy_apply', 'external', 'closed', 'unknown')),
+  -- no longer accepts applications. applied: the student who read it had applied before, which
+  -- hides the button. unknown: neither button was found.
+  apply_kind text not null check (apply_kind in ('easy_apply', 'external', 'closed', 'applied', 'unknown')),
   apply_url text check (apply_url is null or (char_length(apply_url) <= 2000 and apply_url ~* '^https://')),
   read_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -230,7 +231,7 @@ create table nudge.linkedin_page_reads (
   -- queued pages.
   user_id uuid not null default auth.uid() references nudge.linkedin_connections (user_id) on delete cascade,
   job_id uuid not null references nudge.jobs (id) on delete cascade,
-  apply_kind text not null check (apply_kind in ('easy_apply', 'external', 'closed', 'unknown')),
+  apply_kind text not null check (apply_kind in ('easy_apply', 'external', 'closed', 'applied', 'unknown')),
   apply_url text check (apply_url is null or (char_length(apply_url) <= 2000 and apply_url ~* '^https://')),
   description text check (char_length(description) <= 30000),
   read_at timestamptz not null default now(),
@@ -249,7 +250,7 @@ create index linkedin_page_reads_job_id_idx on nudge.linkedin_page_reads (job_id
 create trigger cap_rows_per_student before insert on nudge.linkedin_page_reads
   for each row execute function nudge_private.cap_rows_per_student('2000');
 
--- Access: closed first. Students read their own rows and delete those that wait; they add rows only through
+-- Access: closed first. Students read and delete their own rows; they add rows only through
 -- nudge.add_linkedin_job_page.
 alter table nudge.linkedin_page_reads enable row level security;
 revoke all on nudge.linkedin_page_reads from public, anon, authenticated;
@@ -260,10 +261,27 @@ grant delete on nudge.linkedin_page_reads to authenticated;
 
 create policy "Students read their own rows" on nudge.linkedin_page_reads
   for select to authenticated using (user_id = (select auth.uid()));
--- Only what still waits: the worker counts the processed ones of the last day, so that one
--- student cannot close any number of shared jobs. It removes them after 7 days.
-create policy "Students delete their own waiting rows" on nudge.linkedin_page_reads
-  for delete to authenticated using (user_id = (select auth.uid()) and processed_at is null);
+create policy "Students delete their own rows" on nudge.linkedin_page_reads
+  for delete to authenticated using (user_id = (select auth.uid()));
+
+-- ---------------------------------------------------------------------------
+-- What one student's browser changed for every student: a job closed, or a text removed because
+-- it changed on LinkedIn. The worker writes and counts it, to limit how much one student can do
+-- in a day. Students have no access, and it does not go when LinkedIn is switched off. The
+-- worker removes rows after 7 days.
+-- ---------------------------------------------------------------------------
+create table nudge.linkedin_page_reports (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  job_id uuid not null references nudge.jobs (id) on delete cascade,
+  kind text not null check (kind in ('closed', 'changed')),
+  created_at timestamptz not null default now()
+);
+create index linkedin_page_reports_user_id_idx on nudge.linkedin_page_reports (user_id, kind, created_at);
+create index linkedin_page_reports_job_id_idx on nudge.linkedin_page_reports (job_id);
+alter table nudge.linkedin_page_reports enable row level security;
+revoke all on nudge.linkedin_page_reports from public, anon, authenticated;
+grant all on nudge.linkedin_page_reports to service_role;
 
 -- ---------------------------------------------------------------------------
 -- The claims. Closed first; only the security definer functions and the service role use them.
@@ -397,7 +415,7 @@ begin
     raise exception 'Not signed in' using errcode = '28000';
   end if;
   if p_job_id is null
-    or p_apply_kind is null or p_apply_kind <> all (array['easy_apply', 'external', 'closed', 'unknown'])
+    or p_apply_kind is null or p_apply_kind <> all (array['easy_apply', 'external', 'closed', 'applied', 'unknown'])
     or (p_description is null and p_apply_kind <> 'closed')
     or char_length(p_description) not between 200 and 30000
     or char_length(p_apply_url) > 2000

@@ -394,12 +394,6 @@ describe("access", () => {
     await expect(signedIn(a, "update nudge.linkedin_page_reads set processed_at = now()")).rejects.toThrow(/permission denied/);
     expect(await signedIn(b, "delete from nudge.linkedin_page_reads returning id")).toEqual([]);
     expect(await signedIn(a, "delete from nudge.linkedin_page_reads returning id")).toEqual([{ id: row }]);
-    // The worker counts the processed ones, so those stay.
-    const done = await job();
-    await claim(a, done);
-    await add(a, done);
-    await db.exec("update nudge.linkedin_page_reads set processed_at = now()");
-    expect(await signedIn(a, "delete from nudge.linkedin_page_reads returning id")).toEqual([]);
   });
 
   it("drops the queued pages when LinkedIn is switched off", async () => {
@@ -408,6 +402,18 @@ describe("access", () => {
     await add(a, id);
     await signedIn(a, "select nudge.switch_off_linkedin()");
     expect(await owner<number>("select count(*)::int from nudge.linkedin_page_reads")).toBe(0);
+  });
+
+  it("keeps the worker's record of reports from students, also after switching LinkedIn off", async () => {
+    const id = await job();
+    await db.query("insert into nudge.linkedin_page_reports (user_id, job_id, kind) values ($1, $2, 'closed')", [a, id]);
+    for (const sql of ["select * from nudge.linkedin_page_reports", "delete from nudge.linkedin_page_reports", "update nudge.linkedin_page_reports set kind = 'changed'"]) {
+      await expect(signedIn(a, sql)).rejects.toThrow(/permission denied/);
+    }
+    await signedIn(a, "select nudge.switch_off_linkedin()");
+    expect(await owner<number>("select count(*)::int from nudge.linkedin_page_reports")).toBe(1);
+    await db.query("delete from auth.users where id = $1", [a]);
+    expect(await owner<number>("select count(*)::int from nudge.linkedin_page_reports")).toBe(0);
   });
 
   it("keeps the claims, the helpers and the signed-out visitor out", async () => {
