@@ -59,7 +59,7 @@ const claimRow = (jobId: string) =>
   db.query<Row>("select * from nudge_private.linkedin_page_claims where job_id = $1", [jobId]).then((r) => r.rows[0]);
 const ageClaim = (jobId: string, interval: string) =>
   db.query("update nudge_private.linkedin_page_claims set claimed_at = now() - $2::interval where job_id = $1", [jobId, interval]);
-const unlimited = (userId: string) => signedIn(userId, "select nudge.set_linkedin_unlimited(true, 1)");
+const unlimited = (userId: string) => signedIn(userId, "select nudge.set_linkedin_unlimited(true, 2)");
 
 type Job = { source?: string; externalId?: string | null; status?: string; description?: string | null; postedAt?: string | null; title?: string; country?: string };
 
@@ -142,6 +142,13 @@ describe("the daily limit and the risk text", () => {
     expect((await claimRow(id))?.claimed_at ?? null).toBeNull();
     expect((await claimRow(id))?.tries ?? 0).toBe(0);
     expect(await claim(b, id)).toMatchObject({ allowed: true, used: 1 });
+  });
+
+  it("does not count an acceptance of the warning that named only searches", async () => {
+    await unlimited(a);
+    await db.exec("update nudge.linkedin_search_settings set unlimited_text_version = 1");
+    await setUsed(a, 40);
+    expect(await claim(a, await job())).toMatchObject({ allowed: false, daily_limit: 40 });
   });
 
   it("allows 1000 a day in unlimited mode", async () => {
@@ -387,6 +394,12 @@ describe("access", () => {
     await expect(signedIn(a, "update nudge.linkedin_page_reads set processed_at = now()")).rejects.toThrow(/permission denied/);
     expect(await signedIn(b, "delete from nudge.linkedin_page_reads returning id")).toEqual([]);
     expect(await signedIn(a, "delete from nudge.linkedin_page_reads returning id")).toEqual([{ id: row }]);
+    // The worker counts the processed ones, so those stay.
+    const done = await job();
+    await claim(a, done);
+    await add(a, done);
+    await db.exec("update nudge.linkedin_page_reads set processed_at = now()");
+    expect(await signedIn(a, "delete from nudge.linkedin_page_reads returning id")).toEqual([]);
   });
 
   it("drops the queued pages when LinkedIn is switched off", async () => {

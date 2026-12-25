@@ -1,5 +1,6 @@
 -- Nudge: LinkedIn job pages read by the student's extension (apogee#141, delftrate#110).
--- Runs after 20261224000001. It replaces nudge_private.linkedin_risk_text_version and
+-- Runs after 20261224000001. It replaces nudge_private.linkedin_unlimited_text_version (last
+-- defined in 20261224000001), nudge_private.linkedin_risk_text_version and
 -- nudge_private.linkedin_daily_limit (last defined in 20261210000001),
 -- nudge.claim_linkedin_read (last defined in 20261221000003), and
 -- nudge_private.linkedin_jobs_limit, nudge_private.count_linkedin_read and
@@ -44,6 +45,13 @@ create or replace function nudge_private.linkedin_risk_text_version() returns in
 language sql immutable
 set search_path = ''
 as $$ select 4 $$;
+
+-- Version 2 of the warning before unlimited mode names job pages (1000 a day), so unlimited mode
+-- is off until the student accepts it again.
+create or replace function nudge_private.linkedin_unlimited_text_version() returns integer
+language sql immutable
+set search_path = ''
+as $$ select 2 $$;
 
 -- ---------------------------------------------------------------------------
 -- The daily limits of 20261210000001, with one more kind:
@@ -241,7 +249,7 @@ create index linkedin_page_reads_job_id_idx on nudge.linkedin_page_reads (job_id
 create trigger cap_rows_per_student before insert on nudge.linkedin_page_reads
   for each row execute function nudge_private.cap_rows_per_student('2000');
 
--- Access: closed first. Students read and delete their own rows; they add rows only through
+-- Access: closed first. Students read their own rows and delete those that wait; they add rows only through
 -- nudge.add_linkedin_job_page.
 alter table nudge.linkedin_page_reads enable row level security;
 revoke all on nudge.linkedin_page_reads from public, anon, authenticated;
@@ -252,8 +260,10 @@ grant delete on nudge.linkedin_page_reads to authenticated;
 
 create policy "Students read their own rows" on nudge.linkedin_page_reads
   for select to authenticated using (user_id = (select auth.uid()));
-create policy "Students delete their own rows" on nudge.linkedin_page_reads
-  for delete to authenticated using (user_id = (select auth.uid()));
+-- Only what still waits: the worker counts the processed ones of the last day, so that one
+-- student cannot close any number of shared jobs. It removes them after 7 days.
+create policy "Students delete their own waiting rows" on nudge.linkedin_page_reads
+  for delete to authenticated using (user_id = (select auth.uid()) and processed_at is null);
 
 -- ---------------------------------------------------------------------------
 -- The claims. Closed first; only the security definer functions and the service role use them.
