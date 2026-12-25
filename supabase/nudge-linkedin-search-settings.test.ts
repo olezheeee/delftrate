@@ -34,7 +34,7 @@ const newStudent = () => owner<string>("insert into auth.users default values re
 const accept = (userId: string, version = 3) => signedIn(userId, "select nudge.accept_linkedin_risk($1)", [version]);
 const save = (userId: string, roles: (string | null)[] | null, countries: (string | null)[] | null) =>
   signedIn(userId, "select nudge.save_linkedin_search_settings($1::text[], $2::text[])", [roles, countries]);
-const unlimited = (userId: string, on: boolean | null, version: number | null = 1) =>
+const unlimited = (userId: string, on: boolean | null, version: number | null = 2) =>
   signedIn(userId, "select nudge.set_linkedin_unlimited($1, $2)", [on, version]);
 const settings = async (userId: string) =>
   (await signedIn(userId, "select roles, countries, unlimited_accepted_at, unlimited_text_version from nudge.linkedin_search_settings"))[0];
@@ -85,7 +85,7 @@ describe("save_linkedin_search_settings", () => {
     const countries = ["NL", "BE", "DE", "AT", "CH", "FR", "ES", "IT", "PL", "GB"];
     await save(a, roles, countries);
     const row = await settings(a);
-    expect(row).toMatchObject({ roles, countries, unlimited_text_version: 1 });
+    expect(row).toMatchObject({ roles, countries, unlimited_text_version: 2 });
     expect(row.unlimited_accepted_at).toBeInstanceOf(Date);
   });
 
@@ -148,7 +148,7 @@ describe("access", () => {
 
 describe("set_linkedin_unlimited", () => {
   it("needs the current version to switch on", async () => {
-    for (const version of [null, 0, 2]) await expect(unlimited(a, true, version)).rejects.toMatchObject({ code: "22023" });
+    for (const version of [null, 0, 1, 3]) await expect(unlimited(a, true, version)).rejects.toMatchObject({ code: "22023" });
     await expect(unlimited(a, null)).rejects.toMatchObject({ code: "22023" });
     expect(await settings(a)).toBeUndefined();
     expect(await log()).toEqual([]);
@@ -167,7 +167,7 @@ describe("set_linkedin_unlimited", () => {
     await unlimited(a, false);
     expect(await settings(a)).toEqual({ roles: ["data"], countries: ["NL"], unlimited_accepted_at: null, unlimited_text_version: null });
     expect(await log()).toEqual([
-      { user_id: a, actor: "student", action: "linkedin_unlimited_accepted", subject_type: "linkedin", details: { version: 1 } },
+      { user_id: a, actor: "student", action: "linkedin_unlimited_accepted", subject_type: "linkedin", details: { version: 2 } },
       { user_id: a, actor: "student", action: "linkedin_unlimited_switched_off", subject_type: "linkedin", details: null },
     ]);
   });
@@ -195,9 +195,9 @@ describe("set_linkedin_unlimited", () => {
 
   it("does not count an acceptance of another version of the warning", async () => {
     await unlimited(a, true);
-    await db.exec("create or replace function nudge_private.linkedin_unlimited_text_version() returns integer language sql immutable set search_path = '' as $$ select 2 $$");
+    await db.exec("create or replace function nudge_private.linkedin_unlimited_text_version() returns integer language sql immutable set search_path = '' as $$ select 3 $$");
     expect(await jobsToday(a)).toEqual({ used: 0, daily_limit: 10 });
-    await unlimited(a, true, 2);
+    await unlimited(a, true, 3);
     expect(await jobsToday(a)).toEqual({ used: 0, daily_limit: 1000 });
   });
 });
