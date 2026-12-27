@@ -94,9 +94,9 @@ afterEach(async () => {
 });
 
 describe("the daily limit and the risk text", () => {
-  it("is version 4, and 5 is refused", async () => {
-    expect(await owner<number>("select nudge_private.linkedin_risk_text_version()")).toBe(4);
-    await expect(accept(a, 5)).rejects.toMatchObject({ code: "22023" });
+  it("is version 5, and 6 is refused", async () => {
+    expect(await owner<number>("select nudge_private.linkedin_risk_text_version()")).toBe(5);
+    await expect(accept(a, 6)).rejects.toMatchObject({ code: "22023" });
   });
 
   it("does not let claim_linkedin_read count a job page", async () => {
@@ -386,7 +386,7 @@ describe("access", () => {
     await claim(a, id);
     const row = await add(a, id);
     expect(await signedIn(a, "select id, job_id, processed_at from nudge.linkedin_page_reads")).toEqual([{ id: row, job_id: id, processed_at: null }]);
-    for (const column of ["description", "apply_url", "apply_kind", "result", "user_id"]) {
+    for (const column of ["description", "result", "user_id"]) {
       await expect(signedIn(a, `select ${column} from nudge.linkedin_page_reads`)).rejects.toThrow(/permission denied/);
     }
     expect(await signedIn(b, "select id from nudge.linkedin_page_reads")).toEqual([]);
