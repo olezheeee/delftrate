@@ -31,7 +31,8 @@
 --     student and job in 20 hours and 3 in 7 days, so no student uses up another one's looks. A
 --     page that 3 students opened in 7 days without anything to send rests for everyone. Only
 --     students whose browser read another page within a day of that look count: a browser that is
---     signed out of LinkedIn, or set to another language, says nothing about the page.
+--     signed out of LinkedIn, or set to another language, says nothing about the page. With 6
+--     students in all it rests too, so that a removed job is not opened by everyone.
 --     nudge.linkedin_link_rests tells the site which of a student's jobs rest, by the same rule.
 --   * link_checked_at says when the worker last worked out apply_form_url from apply_url.
 --     Students do not read it. The rows that exist stay null, so the worker works through them.
@@ -113,13 +114,13 @@ as $$
   where (p_job_id is null or l.job_id = p_job_id)
     and l.looked_at > now() - interval '7 days'
     and not exists (select 1 from nudge.linkedin_page_reads r where r.job_id = l.job_id and r.user_id = l.user_id)
-    -- Their browser could read LinkedIn then, so it was the page.
-    and exists (
+  group by l.job_id
+  having count(*) >= 6
+    -- Or 3 whose browser could read LinkedIn then, so it was the page.
+    or count(*) filter (where exists (
       select 1 from nudge.linkedin_page_reads r
       where r.user_id = l.user_id and r.job_id <> l.job_id
-        and r.read_at between l.looked_at - interval '1 day' and l.looked_at + interval '1 day')
-  group by l.job_id
-  having count(*) >= 3
+        and r.read_at between l.looked_at - interval '1 day' and l.looked_at + interval '1 day')) >= 3
 $$;
 revoke all on function nudge_private.linkedin_link_rests(uuid, uuid) from public, anon, authenticated;
 

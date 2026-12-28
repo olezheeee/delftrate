@@ -183,6 +183,16 @@ describe("with the migration", () => {
       await db.exec("reset role");
     });
 
+    it("rests a page that 6 students opened, whatever else their browsers read", async () => {
+      const id = await scrapedJob();
+      await db.query("insert into nudge.apply_queue (user_id, job_id, state) values ($1, $2, 'queued')", [a, id]);
+      const rests = async () => (await signedIn(a, "select nudge.linkedin_link_rests() as list"))[0].list;
+      for (let i = 1; i <= 6; i += 1) {
+        await db.query("with u as (insert into auth.users default values returning id) insert into nudge_private.linkedin_link_looks (job_id, user_id) select $1, id from u", [id]);
+        expect(await rests()).toEqual(i < 6 ? [] : [id]);
+      }
+    });
+
     it("starts the tries to read a text anew when the job has one", async () => {
       const id = await scrapedJob();
       await db.query("insert into nudge_private.linkedin_page_claims (job_id, tries, claimed_at) values ($1, 3, now() - interval '6 days')", [id]);
