@@ -136,6 +136,8 @@ no past paper, exam question or model answer is copied. Shared fonts and KaTeX a
 `public/practice/vendor/`. Pictures there can be opened without signing in (see `proxy.ts`).
 The Videos tab loads its pictures from
 YouTube, and the player only after a click.
+Lecture slides are never in the repository. On a developer's own computer the notes show those in the
+page's `s/` folder, which git ignores; the live site has none.
 
 ## Refreshing
 

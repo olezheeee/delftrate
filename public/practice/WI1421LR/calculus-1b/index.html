@@ -174,7 +174,13 @@ footer{padding-top:40px;font-size:15px;color:var(--mut)}
 .go2{gap:10px}.go2 .plain{min-height:48px;padding:0 18px}.go2 .plain[disabled]{opacity:.45}.fold[open]>:not(summary){margin-top:14px}
 .rows a{padding-inline:10px;margin-inline:-10px;border-radius:8px}.rows a:hover{background:color-mix(in srgb,var(--c) 12%,transparent)}.rows a:hover b{text-decoration:none}
 #side a:hover{background:color-mix(in srgb,var(--c) 8%,transparent)}
-@media(max-width:600px){.tabs{gap:6px}.tabs a,.tabs a:first-child{padding:0 14px}}
+/* a slide with every row of the notes */
+.nt>div{grid-template-columns:150px minmax(0,1fr) auto}.nt .sim{grid-column:1/-1;margin-top:12px}
+.sim{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:auto;cursor:zoom-in}.sim img{display:block;width:100%;height:auto;border-radius:9px}.sim.zoom{cursor:zoom-out}
+@media(min-width:701px){.sim{cursor:default;pointer-events:none}}@media(max-width:700px){.sim.zoom img{width:230%;max-width:none}}
+#deck{margin-top:14px}.sbar{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0}.sbar b{min-width:84px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.strip{position:relative;display:flex;gap:10px;margin:0;padding:4px 4px 12px;list-style:none;overflow-x:auto;scrollbar-width:thin}.strip li{flex:none;width:132px}.strip button{display:block;width:100%;padding:0;border:2px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}.strip img{display:block;width:100%;height:auto}.strip button:hover{border-color:var(--c)}.strip [aria-current]{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+@media(max-width:600px){.nt>div{grid-template-columns:minmax(0,1fr) auto}.nt dd{grid-column:1/-1;grid-row:2}.nt .box{grid-column:2;grid-row:1;min-height:40px;padding:0 12px;font-size:15px}.nt>div:not(:has(.box)) dt{grid-column:1/-1}.tabs{gap:6px}.tabs a,.tabs a:first-child{padding:0 14px}}
 /* videos: a picture with a play button */
 .vid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px 20px;margin-top:20px}.vid li{border:0}
 .vid a{display:block;min-height:0;padding:0}.vid a:hover b{text-decoration:none;color:var(--c)}.vid b{display:block;margin-top:10px}
@@ -231,6 +237,13 @@ footer{padding-top:40px;font-size:15px;color:var(--mut)}
 @media(hover:hover){.vid a:hover .th>img{transform:scale(1.04)}.vid a:hover .th i{transform:scale(1.12)}}.vid a:active .th i{transform:scale(.94);transition-duration:.07s}
 @media(prefers-reduced-motion:reduce){.pt1:hover,.pt1:hover svg,:is(.go,.btn,.box,.plain,.tabs a,.lv button,.op button,.keys button,.kn,.back,.num,.ar,.strip button,summary,#top a):is(:hover,:active),.vid a:hover :is(.th>img,.th i){transform:none!important}}
 .btn.on,.lv button[aria-pressed=true],.go{--lit:#fff}@media(hover:hover){.btn.on:hover,.lv button[aria-pressed=true]:hover,.go:hover{--g:16%}}
+/* the lecture slide in every row of the notes: a small picture that opens to full width */
+.nt>div:has(.pvw){grid-template-columns:128px minmax(0,1fr) 208px;column-gap:24px;min-height:148px}.nt .sim{order:9}
+.pvw{display:block;width:100%;padding:0;aspect-ratio:16/9;border:1.5px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;cursor:zoom-in;transition:transform .32s var(--spring),border-color .18s,box-shadow .2s}.pvw:empty{background:var(--t)}.pvw img{display:block;width:100%;height:auto;animation:in .28s var(--soft) backwards}
+.pvw[aria-expanded=true]{border-color:var(--c);box-shadow:0 0 0 2px var(--c);cursor:zoom-out}
+@media(hover:hover){.pvw:hover{border-color:var(--c);transform:scale(1.04);box-shadow:0 10px 22px -10px color-mix(in srgb,var(--c) 70%,transparent)}.pvw[aria-expanded=true]:hover{box-shadow:0 0 0 2px var(--c)}}.pvw:active{transform:scale(.97);transition-duration:.07s}
+@media(max-width:700px){.nt>div:has(.pvw){grid-template-columns:minmax(0,1fr);min-height:0;row-gap:8px}.nt>div:has(.pvw) dd,.nt>div:has(.pvw) dt{grid-column:1;grid-row:auto}.pvw{max-width:260px}}
+@media(prefers-reduced-motion:reduce){.pvw:hover,.pvw:active{transform:none}}
 </style>
 </head>
 <body>
@@ -273,7 +286,7 @@ l14:{"n":14,"t":"Linearization","g":"mv","pr":"§13.3: 13, 15, 16, 19, 21, 23, 2
 };
 const NOTE={
 pre:{"k":[["Growth order","$$\\ln n\\ll n^p\\ll a^n\\ll n!\\ll n^n$$"],["Improper integral","$$\\int_1^\\infty\\frac{dx}{x^p}=\\frac1{p-1}\\quad(p>1),\\qquad\\text{diverges for }p\\le1$$"],["By parts","$$\\int u\\,dv=uv-\\int v\\,du$$"],["Complex roots","$$r=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}=\\alpha\\pm i\\beta$$"],["Shift an index","$$\\sum_{n=1}^\\infty a_nx^{n-1}=\\sum_{n=0}^\\infty a_{n+1}x^n$$"]],"w":["$1^\\infty$, $\\infty-\\infty$ and $\\frac00$ are not answers: rewrite first."]},
-l1:{"k":[["Method","For $ay''+by'+cy=0$, solve $ar^2+br+c=0$. The roots give the solution."],["Two real roots","$$y=c_1e^{r_1x}+c_2e^{r_2x}$$"],["Double root","$$y=(c_1+c_2x)e^{rx}$$"],["Roots $\\alpha\\pm i\\beta$","$$y=e^{\\alpha x}(c_1\\cos\\beta x+c_2\\sin\\beta x)$$"],["Damping","Critical at $\\gamma=2\\sqrt{mk}$. Larger: overdamped. Smaller: it oscillates."]],"w":["A double root needs the extra $x$.","Dependent means one is a constant <b>times</b> the other: $e^{x+1}$ and $e^x$ are, $\\ln x$ and $\\ln5x$ are not."]},
+l1:{"k":[["Method","For $ay''+by'+cy=0$, solve $ar^2+br+c=0$ and use its roots."],["Two real roots","$$y=c_1e^{r_1x}+c_2e^{r_2x}$$"],["Double root","$$y=(c_1+c_2x)e^{rx}$$"],["Roots $\\alpha\\pm i\\beta$","$$y=e^{\\alpha x}(c_1\\cos\\beta x+c_2\\sin\\beta x)$$"],["Damping","Critical at $\\gamma=2\\sqrt{mk}$. Larger: overdamped. Smaller: it oscillates."]],"w":["A double root needs the extra $x$.","Dependent means one is a constant <b>times</b> the other: $e^{x+1}$ and $e^x$ are, $\\ln x$ and $\\ln5x$ are not."]},
 l2:{"k":[["Structure","$$y=y_c+y_p$$"],["What to try","<div class=\"scroll\"><table><tr><th>Right side</th><th>Try</th></tr><tr><td>$x^2$</td><td>$Ax^2+Bx+C$</td></tr><tr><td>$e^{rx}$</td><td>$Ae^{rx}$</td></tr><tr><td>$\\cos rx$ or $\\sin rx$</td><td>$A\\cos rx+B\\sin rx$</td></tr><tr><td>a product</td><td>the product of the trials</td></tr></table></div>"],["Clash with $y_c$","Multiply the trial by $x$. For a double root, by $x^2$."],["Resonance","Forcing at $\\omega_0=\\sqrt{k/m}$ makes the solution grow like $t$."]],"w":["Use the initial conditions last, on $y_c+y_p$.","Always take both sine and cosine when there is a $y'$."]},
 l3:{"k":[["Sum of a series","$$\\sum_{n=1}^\\infty a_n=\\lim_{N\\to\\infty}S_N$$"],["Geometric","$$\\sum_{n=0}^\\infty ar^n=\\frac a{1-r}\\quad(|r|\\lt1)$$"],["Telescoping","Split into a difference, write out $S_N$, cancel, let $N\\to\\infty$."],["Sequences","Monotone and bounded means convergent."]],"w":["$a$ is the first term you really add, so check where $n$ starts.","$a_n\\to0$ does not make $\\sum a_n$ converge."]},
 l4:{"k":[["$n$th-term test","If $a_n\\not\\to0$, the series diverges. If $a_n\\to0$, you know nothing yet."],["$p$-series","$$\\sum\\frac1{n^p}\\ \\text{converges only for }p>1$$"],["Integral test","For $f$ positive, continuous and decreasing, $\\sum f(n)$ and $\\int^\\infty f\\,dx$ do the same."],["Error bounds","$$\\int_{N+1}^\\infty f\\,dx\\le S-S_N\\le\\int_N^\\infty f\\,dx$$"],["Better estimate","Add the middle of those bounds to $S_N$. The error is at most half their distance."]],"w":["The integral is not the sum.","No integral test if $f$ isn’t decreasing."]},
@@ -1028,14 +1041,35 @@ const YT='https://i.ytimg.com/vi/';
 const PLAY='<i aria-hidden="true"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M3 2l17 10L3 22z" fill="currentColor"/></svg></i>';
 // `order`: the videos to watch one after another, numbered along a line
 const vids=(a,order)=>`<${order?'ol':'ul'} class="vid${order?' tl':''}">${a.map(([t,c,id])=>`<li><a href="${Y(id)}" target="_blank" rel="noopener" data-yt="${id}"><span class="th${YT?'':' dr'}">${YT?'':`<b>${esc(t)}</b>`}${fig(T[cur].g)}${YT?`<img src="${YT+id}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${PLAY}</span>${YT?`<b>${esc(t)}</b>`:''}<small>${esc(c||'YouTube')}</small></a></li>`).join('')}</${order?'ol':'ul'}>`;
+// Lecture slides are not ours to share, so none are in the repository. SLIDES: on a developer's own computer the notes
+// show those in s/ (ignored by git); anywhere else, and without the files, there are none.
+const SLIDES=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+// the lecture slides: SLIDE has the slide that explains each row of the notes, s/l1.json and so on every slide of a lecture: [page, title, picture]
+const SLIDE={"l1":[25,29,30,31,34],"l2":[11,18,35,48],"l3":[21,31,37,13],"l4":[8,22,14,27,33],"l5":[4,11,18,32,43],"l6":[6,24],"l7":[24,25,38,37],"l8":[4,8,35,40],"l9":[25,14,32,33,40],"l10":[35,41,49,18,11],"l11":[5,4,24,34],"l12":[28,24,41,8],"l13":[7,4,5,22],"l14":[13,9,22,25]};
+const simg=([p,t,s])=>`<button type="button" class="sim" aria-label="Enlarge this slide"><img src="${s}" width="1200" height="675" alt="Lecture slide: ${esc(t)}"></button>`;
+const SL={},spos={};
+const slides=k=>SL[k]||(SL[k]=fetch('s/'+k+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete SL[k];return null}));
+async function deck(){
+ const k=cur,L=await slides(k),E=$('deck');if(!E||cur!==k)return;
+ // the preview of the slide in every row of the notes
+ document.querySelectorAll('.nt .pvw').forEach(b=>{const s=L?.find(x=>x[0]===+b.dataset.row);if(s)b.innerHTML=`<img src="${s[2]}" width="1200" height="675" alt="">`;else b.remove()});
+ if(!L){E.previousElementSibling.remove();E.remove();return}
+ E.innerHTML=`<div id="big"></div><div class="sbar"><button type="button" class="ar" data-sl="-1" aria-label="Previous slide">${AR[0]}</button><b id="sn" aria-live="polite"></b><button type="button" class="ar" data-sl="1" aria-label="Next slide">${AR[1]}</button></div><ol class="strip">${L.map(([p,t,s],i)=>`<li><button type="button" data-n="${i}" aria-label="Slide ${i+1}: ${esc(t)}"><img src="${s}" width="1200" height="675" alt=""></button></li>`).join('')}</ol>`;
+ slide(spos[k]||0)}
+const AR=['M11 3 5 9l6 6','M7 3l6 6-6 6'].map(d=>`<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`);
+async function slide(i){
+ const k=cur,L=await slides(k);if(!L||cur!==k||!$('big'))return;
+ i=spos[k]=Math.max(0,Math.min(L.length-1,i));$('big').innerHTML=simg(L[i]);$('sn').textContent=i+1+' of '+L.length;
+ $('deck').querySelectorAll('[data-sl]').forEach(b=>b.disabled=b.dataset.sl<0?!i:i===L.length-1);
+ const o=$('deck').querySelector('ol');o.querySelectorAll('button').forEach((b,n)=>{if(n===i){b.setAttribute('aria-current','true');o.scrollTo({left:b.parentNode.offsetLeft-o.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})}else b.removeAttribute('aria-current')})}
 const TAB={
- notes:()=>`<dl class="nt">${NOTE[cur].k.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><div class="wo"><b class="h">Watch out</b>${NOTE[cur].w.map(x=>`<p>${x}</p>`).join('')}</div><p class="nx"><a class="go" href="#${cur}-practise">Practise</a></p>`,
+ notes:()=>`<dl class="nt">${NOTE[cur].k.map(([a,b],i)=>`<div><dt>${a}</dt><dd>${b}</dd>${SLIDES&&SLIDE[cur]?`<button type="button" class="pvw" data-row="${SLIDE[cur][i]}" aria-expanded="false" aria-label="Lecture slide for ${esc(a.replace(/<[^>]+>|\$/g,''))}"></button>`:''}</div>`).join('')}</dl><div class="wo"><b class="h">Watch out</b>${NOTE[cur].w.map(x=>`<p>${x}</p>`).join('')}</div><p class="nx"><a class="go" href="#${cur}-practise">Practise</a></p>${SLIDES&&SLIDE[cur]?'<h2 class="sub">Lecture slides</h2><div id="deck"></div>':''}`,
  videos:()=>vids(VID[cur][0],1)+(VID[cur][1].length?`<details class="fold"><summary>Longer lectures</summary>${vids(VID[cur][1])}</details>`:''),
  practise:()=>`<div class="lv" role="group" aria-label="Level">${LEV.map(([l])=>`<button data-f="${l}" aria-pressed="false">${lvl(l)[1]}<small>&nbsp;</small></button>`).join('')}</div><p class="mut" id="lvd"></p><div id="quiz" class="pl1"></div>${cur==='pre'?'':`<details class="fold"><summary>Exercises in Adams</summary><p>${esc(T[cur].pr)}</p></details>`}`};
 function topic(){
  const n=T[cur],A=$('art');A.className=n.g;
  A.innerHTML=`<div class="hd"><div>${n.n?`<p>Lecture ${n.n}</p>`:''}<h1 tabindex="-1">${esc(n.t)}</h1></div><button class="kn" id="sb"></button></div><nav class="tabs" aria-label="Parts of this topic">${[['notes','Notes'],['videos','Videos'],['practise','Practise']].map(([k,t])=>`<a href="#${cur}${k==='notes'?'':'-'+k}" ${k===tab?'aria-current="page"':''}>${t}</a>`).join('')}</nav>${TAB[tab]()}`;
- mark();tex(A);if(tab==='practise')openQuiz();}
+ mark();tex(A);if(tab==='practise')openQuiz();if(tab==='notes'&&SLIDES&&SLIDE[cur])deck()}
 const mark=()=>{const b=$('sb');if(b){const on=solid.has(cur);b.innerHTML=on?tick+'Known':'Mark as known';b.setAttribute('aria-pressed',on)}};
 
 // the exam pages: the list of question types, one type, the list of papers, one paper
@@ -1092,8 +1126,11 @@ function route(first){
  const fin=()=>{scrollTo(0,0);if(first!==true)$('v-'+v).querySelector('h1')?.focus({preventScroll:true})};
  if(v==='exam')openExam(h.slice(5)).then(fin);else fin()}
 document.addEventListener('click',e=>{
- const vd=e.target.closest('[data-yt]');
+ const row=e.target.closest('[data-row]'),sm=e.target.closest('.sim'),go=e.target.closest('[data-sl]'),nn=e.target.closest('[data-n]'),vd=e.target.closest('[data-yt]');
+ if(row){const d=row.parentNode,on=d.querySelector('.sim');if(on)on.remove();else slides(cur).then(L=>{const s=L?.find(x=>x[0]===+row.dataset.row);if(s&&row.getAttribute('aria-expanded')==='true'&&!d.querySelector('.sim'))row.insertAdjacentHTML('afterend',simg(s))});row.setAttribute('aria-expanded',!on)}
+ if(sm){const b=sm.classList.toggle('zoom');sm.setAttribute('aria-label',b?'Make this slide smaller':'Enlarge this slide')}
  if(vd&&YT&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();const li=vd.parentNode,id=vd.dataset.yt,t=vd.querySelector('b').textContent;li.className='on';li.innerHTML=`<div class="th"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${esc(t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="vo"><b>${esc(t)}</b><a class="box" href="${Y(id)}" target="_blank" rel="noopener">Open on YouTube</a></p>`}
+ if(go)slide((spos[cur]||0)+ +go.dataset.sl);if(nn)slide(+nn.dataset.n);
  if(e.target.closest('#sb')){solid.has(cur)?solid.delete(cur):solid.add(cur);save('calcmap-solid',JSON.stringify([...solid]));nav();mark()}
  if(e.target.id==='go'){left=7201;e.target.remove();clockTick();clock=setInterval(clockTick,1000)}
  const cb=e.target.closest('[data-clear]');
