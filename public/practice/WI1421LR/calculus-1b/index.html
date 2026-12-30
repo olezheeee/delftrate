@@ -1059,7 +1059,7 @@ function draw(p){
  <div class="ask">${p.msg?`<p class="mut" style="font-size:16px;margin-bottom:10px">${p.msg}</p>`:''}${q.s?`<span class="src">${q.s}</span>`:''}${q.q}</div>
  ${q.F?`<div data-s="q">${fields(q.F,q.id,p.v,p.r,p.open)}</div>${p.open?'':keys(q.F)}`:''}
  <div aria-live="polite">${p.res?`<p class="res${p.res[0]?' y':''}">${p.res[1]}</p>`:''}${p.hint?`<div class="hint"><b>Hint.</b> ${q.h||hint(q.q,q.a)}</div>`:''}${p.open?`<div class="ans">${q.a}${q.t?box(q.t):trap(q.q,q.a)}</div>`:''}</div>
- <div class="go2">${p.open?`<label><input type="checkbox" data-a="ok" ${done.has(q.id)?'checked':''}>${q.F?'Count it as right':'I got it right'}</label><button class="btn on" data-a="next">Next</button>`:`${q.F?'<button class="btn on" data-a="check">Check</button>':''}<button class="${q.F?'plain':'btn on'}" data-a="open">Solution</button><button class="plain" data-a="hint" ${p.hint?'disabled':''}>Hint</button><button class="plain" data-a="skip">Skip</button>`}</div></div>`;
+ <div class="go2">${p.open?`<label><input type="checkbox" data-a="ok" ${done.has(q.id)?'checked':''}>${q.F?'Count it as right':'I got it right'}</label><button class="plain" data-a="hide">Hide solution</button><button class="btn on" data-a="next">Next</button>`:`${q.F?'<button class="btn on" data-a="check">Check</button>':''}<button class="${q.F?'plain':'btn on'}" data-a="open">Solution</button><button class="plain" data-a="hint" ${p.hint?'disabled':''}>Hint</button><button class="plain" data-a="skip">Skip</button>`}</div></div>`;
  if(p.seen!==q.id+cur){p.seen=q.id+cur;E.querySelectorAll('.ask,.ask~[data-s]').forEach(e=>e.classList.add('new'))}
  SPEC.q=q.F;
  strip(p);count(p);tex(E);E.querySelectorAll('[data-t]').forEach(prev)}
@@ -1086,7 +1086,8 @@ function act(e){
  if(k==='left'||k==='right'){const o=r.querySelector('.nums ol');o.scrollBy({left:(k==='left'?-.8:.8)*o.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
  if(k==='all'){keep();p.all=!p.all;draw(p);r.querySelector('[data-a=all]').focus({preventScroll:true});return}
  if(k==='open'||k==='hint')keep();
- if(k==='open'){if(q.F){p.r=judge(q.F,q.id,p.v);p.res=null}p.open=1;p.msg='';skip[p.key].delete(q.id);draw(p);r.querySelector('[data-a=next]').focus({preventScroll:true})}
+ if(k==='open'){if(q.F){p.r=judge(q.F,q.id,p.v);p.res=null}p.open=1;p.msg='';p.sk=skip[p.key].delete(q.id);draw(p);r.querySelector('[data-a=next]').focus({preventScroll:true})}
+ if(k==='hide'){p.open=0;p.r=[];p.res=null;if(p.sk&&!done.has(q.id))skip[p.key].add(q.id);p.sk=0;draw(p);r.querySelector('[data-a=open]').focus({preventScroll:true})}
  if(k==='hint'&&!p.hint){p.hint=1;draw(p);r.querySelector('[data-a=check],[data-a=open]').focus({preventScroll:true})}
  if(k==='skip'){skip[p.key].add(q.id);forward(p)}
  if(k==='next')forward(p);if(k==='prev')go(p,p.i-1);if(k==='again')go(p,0)}
