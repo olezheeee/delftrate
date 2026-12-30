@@ -9,7 +9,7 @@
 <style>
 /* One colour per part of the course, used everywhere that part appears. Nothing else is coloured. */
 @font-face{font-family:Geist;src:url(../../vendor/geist/geist-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
-:root{color-scheme:dark;--bg:#000;--ink:#fff;--mut:#a7adb3;--line:rgb(255 255 255/.16);--on:#06090c;--c:#7fd0f7;--t:color-mix(in srgb,var(--c) 11%,#0b0d0f);--d:Geist,system-ui,sans-serif}
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--mut:#a7adb3;--line:rgb(255 255 255/.16);--on:#06090c;--c:#7fd0f7;--ok:#7ddc9a;--no:#ff9d94;--t:color-mix(in srgb,var(--c) 11%,#0b0d0f);--d:Geist,system-ui,sans-serif}
 .de,.cv,.ps,.br,.mv{--t:color-mix(in srgb,var(--c) 11%,#0b0d0f)}
 .de{--c:#86b8f7}.cv{--c:#f49ac6}.ps{--c:#b9a7ff}.br{--c:#6ed3cd}.mv{--c:#ffb079}
 *{box-sizing:border-box;min-width:0}
@@ -147,6 +147,23 @@ summary::-webkit-details-marker{display:none}summary::before{content:"Show answe
 .act{position:relative}.act details{margin:0}.act label{position:absolute;right:0;top:0;display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px;cursor:pointer}
 .act input{width:20px;height:20px;accent-color:var(--c);margin:0}
 
+
+/* answering: options to click, boxes to type in */
+.fs{display:grid;gap:16px;margin-top:18px}.f>p{font-weight:600;font-size:16px;margin-bottom:6px}.f>p .katex{font-weight:400}
+.f>p,.f .v,.pv,.op button>span{position:relative}.f>p,.f .v{overflow:clip}
+.op{display:grid;gap:8px}.op.s{display:flex;flex-wrap:wrap}
+.op button{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 14px;text-align:left;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);max-width:100%}
+.op button>span{overflow-x:auto;overflow-y:hidden;padding-block:3px}
+.op i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);font-style:normal;font-size:14px;font-weight:600}
+.op button:hover{border-color:var(--c)}.op button[aria-checked=true]{border-color:var(--c);background:var(--t)}.op button[aria-checked=true] i{background:var(--c);border-color:var(--c);color:var(--on)}
+.ti{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}.ti input{flex:1 1 220px;max-width:420px;height:48px;padding:0 14px;font:inherit;font-size:17px;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:6px}
+.ti input:focus{outline:none;border-color:var(--c);box-shadow:0 0 0 1px var(--c)}.pv{min-height:30px;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;color:var(--mut);max-width:100%}
+.f.yes input,.op button.yes{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}.f.no input,.op button.no{border-color:var(--no);box-shadow:0 0 0 1px var(--no)}
+.op button.yes i{background:var(--ok);border-color:var(--ok);color:var(--on)}.op button.no i{background:var(--no);border-color:var(--no);color:var(--on)}
+.f .v{margin-top:6px;font-weight:600;font-size:16px}.f.yes .v{color:var(--ok)}.f.no .v{color:var(--no)}.f .v .katex{font-weight:400;color:var(--ink)}
+.res{margin-block:16px;padding:10px 14px;border-left:4px solid var(--no);font-weight:600}.res.y{border-color:var(--ok)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}.keys button{min-width:44px;min-height:40px;padding:0 10px;border:1.5px solid var(--line);border-radius:6px;background:none;font-size:16px}.keys button:hover{border-color:var(--c)}
+.keys small{flex-basis:100%;color:var(--mut);font-size:15px}.keys code{font:inherit;color:var(--ink);background:var(--t);padding:1px 5px;border-radius:4px}
 .btn{min-height:46px;padding:8px 18px;border-radius:6px;border:2px solid var(--c);background:none;font-weight:600;color:var(--c)}
 .btn.on{background:var(--c);color:var(--on)}
 .row{display:flex;flex-wrap:wrap;gap:8px}
@@ -194,6 +211,7 @@ footer{padding-top:24px;font-size:15px;color:var(--mut)}
 .ty button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;height:100%;padding:10px 14px;text-align:left;border:1.5px solid var(--line);border-left:5px solid var(--c);border-radius:6px;background:none}
 .ty b{line-height:1.3}.ty small{font-size:15px;color:var(--mut)}.ty small:last-child{grid-column:1/-1}
 .ty button[aria-pressed=true],.mk button[aria-pressed=true]{background:var(--t);border-color:var(--c)}
+.chk{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:14px 0 6px}.chk .pr{font-weight:600}
 .how{margin-top:10px}.mk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .mk button{display:grid;gap:2px;padding:12px 14px;text-align:left;border:1.5px solid var(--line);border-radius:6px;background:none;font-weight:600}.mk small{font-weight:400;font-size:15px;color:var(--mut)}
 .mq{list-style:none;padding:0}.mq>li{position:relative;padding:18px 0 18px 34px;border-top:1px solid var(--line)}.mq>li>b:first-child{position:absolute;left:0;font-family:var(--d);font-size:20px;line-height:1.3;color:var(--c)}
@@ -208,7 +226,7 @@ footer{padding-top:24px;font-size:15px;color:var(--mut)}
  <div class="loc"><button data-to="x-type">Question types</button><button data-to="x-drill">Practise</button><button data-to="x-mock">Full exams</button></div>
  <section class="sec" id="x-type"><header><h2>Question types</h2><p>Everything the exams ask, by part. Start with the types that come up most.</p></header><div id="xt"></div></section>
  <section class="sec" id="x-drill"><header><h2>Practise</h2><p>New questions, written in the style of the exam. Every solution explains the trap.</p></header><div id="xd"></div></section>
- <section class="sec" id="x-mock"><header><h2>Full exams</h2><p>On paper, in one sitting. Open the solutions afterwards.</p></header><div id="xm"></div></section>
+ <section class="sec" id="x-mock"><header><h2>Full exams</h2><p>In one sitting, with paper next to you. Check your answers and open the solutions afterwards.</p></header><div id="xm"></div></section>
 </main>
 
 <script src="../../vendor/katex/katex.min.js"></script>
@@ -985,6 +1003,138 @@ let solid=new Set();try{solid=new Set(JSON.parse(load('calcmap-solid','[]')))}ca
 let cur=load('calcmap-cur','');if(!T[cur])cur='';
 const tex=el=>window.renderMathInElement&&renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
 
+/* reads an answer, typed (1/2 e^(2x)) or in TeX, and compares two of them by calculating both */
+const CK=(()=>{
+const FN={sin:Math.sin,cos:Math.cos,tan:Math.tan,arcsin:Math.asin,arccos:Math.acos,arctan:Math.atan,ln:Math.log,log:Math.log,exp:Math.exp,sinh:Math.sinh,cosh:Math.cosh,sqrt:Math.sqrt,cbrt:Math.cbrt,abs:Math.abs};
+const NM={asin:'arcsin',acos:'arccos',atan:'arctan'},GR=['alpha','beta','gamma','omega','theta','rho','epsilon','varepsilon','delta','lambda'];
+const fact=v=>{if(Math.abs(v-Math.round(v))>1e-9||v<0||v>150)return NaN;let r=1;for(let i=2;i<=Math.round(v);i++)r*=i;return r};
+const binom=(a,k)=>{let r=1;for(let i=0;i<Math.round(k);i++)r*=(a-i)/(i+1);return r};
+function lex(s){
+ s=s.replace(/\\(left|right|displaystyle|quad|qquad|,|;|!|:| )/g,' ').replace(/\\[dt]frac/g,'\\frac').replace(/\\(cdot|times)/g,'*').replace(/\\infty|∞|\binfinity\b|\binf\b/g,' Infinity ')
+  .replace(/[−–]/g,'-').replace(/[·×]/g,'*').replace(/÷/g,'/').replace(/π/g,' pi ').replace(/√/g,' sqrt ').replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4').replace(/γ/g,' gamma ').replace(/ω/g,' omega ').replace(/\*\*/g,'^').replace(/,(?=\d{3}\b)/g,'');
+ const t=[];let i=0,m;
+ while(i<s.length){const r=s.slice(i);
+  if(m=/^\s+/.exec(r)){i+=m[0].length;continue}
+  if(m=/^(\d+(\.\d+)?|\.\d+)/.exec(r)){t.push({k:'n',v:+m[0],s:m[0]});i+=m[0].length;continue}
+  if(m=/^Infinity/.exec(r)){t.push({k:'n',v:Infinity,s:'∞'});i+=8;continue}
+  if(m=/^\\?([yY])_?\{?([12])\}?(\s*\((t|x)\))?/.exec(r)){t.push({k:'v',v:'y'+m[2]});i+=m[0].length;continue}
+  if(m=/^([cCaA])_?\{?(\d)\}?/.exec(r)){t.push({k:'v',v:m[1].toLowerCase()+m[2]});i+=m[0].length;continue}
+  if(m=/^S_\{?([N\d])\}?/.exec(r)){t.push({k:'v',v:'S'});i+=m[0].length;continue}
+  if(m=/^\\?([a-zA-Z]+)/.exec(r)){let w=m[1],b=r[0]==='\\',f=0;
+   const names=['varepsilon','epsilon','arcsin','arccos','arctan','binom','lambda','alpha','gamma','omega','theta','delta','frac','sqrt','cbrt','asin','acos','atan','sinh','cosh','beta','sin','cos','tan','exp','log','abs','rho','ln','pi'];
+   const n=names.find(n=>b?w===n||w.startsWith(n):w.toLowerCase().startsWith(n));
+   if(n){f=n.length;i+=(b?1:0)+f;const q=NM[n]||n;t.push(q==='pi'?{k:'n',v:Math.PI,s:'π'}:GR.includes(q)?{k:'v',v:q==='varepsilon'?'epsilon':q}:{k:'f',v:q});continue}
+   if(b)throw 'cmd '+w;
+   const c=w[0];i++;t.push(c==='e'?{k:'n',v:Math.E,s:'e'}:{k:'v',v:c});continue}
+  if('+-*/^()[]{}|!,'.includes(r[0])){t.push({k:r[0]});i++;continue}
+  throw 'char '+r[0]}
+ return t}
+function parse(s){
+ const t=lex(s);let p=0,bar=0;const pk=()=>t[p]?.k,eat=k=>{if(pk()!==k)throw 'need '+k;p++};
+ const O={')':'(',']':'[','}':'{'},C={'(':')','[':']','{':'}'};
+ const sum=()=>{let a=term();while(pk()==='+'||pk()==='-'){const o=t[p++].k;a=[o,a,term()]}return a};
+ const term=()=>{if(pk()==='-'){p++;return ['neg',term()]}if(pk()==='+'){p++;return term()}
+  let a=fac();for(;;){const k=pk();if(k==='*'||k==='/'){p++;const g=pk()==='-'?(p++,1):0;let b=fac();if(g)b=['neg',b];a=[k,a,b]}else if(starts())a=['*',a,fac(),1];else return a}};
+ const starts=()=>{const k=pk();return k==='n'||k==='v'||k==='f'||k==='('||k==='['||k==='{'||k==='|'&&!bar};
+ const post=a=>{for(;;){if(pk()==='!'){p++;a=['!',a]}else if(pk()==='^'){p++;a=['^',a,expo()]}else return a}};
+ const expo=()=>{if(pk()==='-'){p++;return ['neg',expo()]}if(pk()==='+')p++;const tok=t[p];
+  if(tok?.k==='f')return fac();const a=prim();return pk()==='^'?(p++,['^',a,expo()]):pk()==='!'?(p++,['!',a]):a};
+ const grp=()=>{const o=pk();p++;const sb=bar;bar=0;const a=sum();bar=sb;eat(C[o]);return a};
+ const one=()=>pk()==='{'?grp():tokDigit();
+ const tokDigit=()=>{const q=t[p];if(q?.k==='n'&&/^\d{2,}$/.test(q.s)){const d=q.s[0];t[p]={k:'n',v:+q.s.slice(1),s:q.s.slice(1)};return ['n',+d,d]}return prim()};
+ const prim=()=>{const q=t[p];if(!q)throw 'end';
+  if(q.k==='n'){p++;return ['n',q.v,q.s]}if(q.k==='v'){p++;return ['v',q.v]}
+  if('([{'.includes(q.k))return grp();
+  if(q.k==='|'){p++;bar++;const a=sum();bar--;eat('|');return ['f','abs',a]}
+  if(q.k==='f')return fun();throw 'tok '+q.k};
+ const fun=()=>{const f=t[p++].v;
+  if(f==='frac'){const a=one(),b=one();return ['/',a,b,2]}
+  if(f==='binom'){if(pk()==='('){p++;const a=sum();eat(',');const b=sum();eat(')');return ['b',a,b]}const a=one(),b=one();return ['b',a,b]}
+  if(f==='sqrt'){if(pk()==='['){p++;const n=sum();eat(']');return ['r',one(),n]}return ['f','sqrt',pk()==='('||pk()==='{'?grp():tokDigit()]}
+  let e=null;if(pk()==='^'){p++;e=expo()}
+  let a;if(pk()==='('||pk()==='{')a=grp();else if(pk()==='|'&&!bar)a=prim();else{a=pk()==='f'?fun():pw();while(pk()==='n'||pk()==='v'||pk()==='f'&&['frac','sqrt'].includes(t[p].v))a=['*',a,pw(),1]}
+  if(e&&e[0]==='neg'&&e[1][1]===1&&f==='sin')return ['f','arcsin',a];
+  const r=['f',f,a];return e?['^',r,e]:r};
+ const pw=()=>post(prim());const fac=()=>post(prim());
+ const a=sum();if(p<t.length)throw 'rest';return a}
+function ev(a,V){switch(a[0]){case 'n':return a[1];case 'v':return a[1] in V?V[a[1]]:NaN;case '+':return ev(a[1],V)+ev(a[2],V);case '-':return ev(a[1],V)-ev(a[2],V);case '*':return ev(a[1],V)*ev(a[2],V);case '/':return ev(a[1],V)/ev(a[2],V);case 'neg':return -ev(a[1],V);
+ case '^':{const b=ev(a[1],V),e=ev(a[2],V);if(b<0&&Math.abs(e-Math.round(e))>1e-9){for(const d of [3,5,7]){const n=e*d;if(Math.abs(n-Math.round(n))<1e-9)return Math.pow(-b,e)*(Math.round(n)%2?-1:1)}}return Math.pow(b,e)}
+ case '!':return fact(ev(a[1],V));case 'b':return binom(ev(a[1],V),ev(a[2],V));case 'r':{const v=ev(a[1],V),n=ev(a[2],V);return n%2&&v<0?-Math.pow(-v,1/n):Math.pow(v,1/n)}case 'f':return FN[a[1]](ev(a[2],V))}}
+const vars=(a,S=new Set())=>{if(a[0]==='v')S.add(a[1]);else a.slice(1).forEach(x=>Array.isArray(x)&&vars(x,S));return S};
+let sd=1;const rnd=()=>(sd=(sd*48271)%2147483647)/2147483647;
+const INT=['n','N','k'],PAR=v=>/^(c\d?|C\d?|a[01]|[ABDEFKC])$/.test(v);
+const near=(a,b,t=1e-7)=>a===b||isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=t*Math.max(1e-3,Math.abs(a),Math.abs(b));
+function pts(vs,n=26){sd=7;return Array.from({length:n},(_,i)=>{const o={};for(const v of vs)o[v]=INT.includes(v)?1+i%9:v==='S'?rnd()*3:(.15+1.7*rnd())*(i%3===2?-1:1);return o})}
+/* same value everywhere (dec: a rounded decimal is accepted for a number) */
+function same(A,B,o={}){const vs=new Set([...vars(A),...vars(B)]);if(o.C){vs.delete('C')}
+ const P=pts(vs);if(o.C)P.forEach(p=>p.C=0);
+ if(!vs.size){const a=ev(A,{C:0}),b=ev(B,{C:0});return near(a,b)||typeof o.dec==='number'&&o.dec<1&&Math.abs(a-b)<=o.dec||!!o.dec&&!(o.dec<1)&&isFinite(b)&&Math.abs(a-b)<=1.01e-3*Math.abs(b)}
+ let ok=0,d=null;for(const p of P){const a=ev(A,p),b=ev(B,p);if(!isFinite(b)||o.C&&!isFinite(a))continue;if(!isFinite(a))return false;
+  if(o.C){if(d===null){d=a-b;ok++;continue}if(!near(a-b,d,1e-6)&&Math.abs(a-b-d)>1e-7*Math.abs(b))return false}else if(!near(a,b))return false;ok++}
+ return ok>2}
+/* same family of functions: the constants may have other names or another order */
+function span(A,B){const go=X=>{const vs=[...vars(X)],pr=vs.filter(PAR),fr=vs.filter(v=>!PAR(v));return {pr,fr,X}},a=go(A),b=go(B),P=pts(new Set([...a.fr,...b.fr]),40).map(p=>{for(const k in p)if(!INT.includes(k))p[k]=Math.abs(p[k]);return p});
+ const col=g=>{const z={};g.pr.forEach(k=>z[k]=0);const at=o=>P.map(p=>ev(g.X,{...p,...z,...o})),q=at({}),F=g.pr.map(k=>at({[k]:1}).map((v,i)=>v-q[i]));
+  const t=at(Object.fromEntries(g.pr.map((k,i)=>[k,i+2])));if(t.some((v,i)=>!near(v,q[i]+F.reduce((s,f,j)=>s+(j+2)*f[i],0),1e-6)))return null;return {q,F}};
+ const x=col(a),y=col(b);if(!x||!y||[x,y].some(g=>[g.q,...g.F].flat().some(v=>!isFinite(v))))return false;
+ const orth=()=>{const Q=[];const res=v=>{let w=v.slice();for(let r=0;r<2;r++)for(const q of Q){const c=q.reduce((s,z,i)=>s+z*w[i],0);w=w.map((z,i)=>z-c*q[i])}return w},nr=v=>Math.hypot(...v);return {add(v){const w=res(v),n=nr(w);if(n>1e-7*nr(v)&&n>1e-9){Q.push(w.map(z=>z/n));return 1}return 0},has(v){return nr(res(v))<=1e-6*Math.max(nr(v),1)}, get n(){return Q.length}}};
+ const s=orth(),u=orth();x.F.forEach(f=>s.add(f));y.F.forEach(f=>u.add(f));
+ return s.n===u.n&&y.F.every(f=>s.has(f))&&x.F.length===s.n&&u.has(x.q.map((v,i)=>v-y.q[i]))}
+/* interval: (-1, 3], (-inf, 2) */
+function ival(s){const m=/^\s*(\\left)?\s*([([])(.+),(.+?)(\\right)?\s*([)\]])\s*$/.exec(s.replace(/≤/g,''));if(!m)throw 'interval';return [m[2],ev(parse(m[3]),{}),ev(parse(m[4]),{}),m[6]]}
+const list=s=>s.replace(/\band\b|;/g,',').replace(/[{}]/g,m=>m).split(',').map(x=>x.replace(/^\s*\$?\s*[a-z](_\d)?\s*=/i,'')).flatMap(x=>/±|\\pm|\+-|\+\/-/.test(x)?[x.replace(/±|\\pm|\+\/?-/,'+'),x.replace(/±|\\pm|\+\/?-/,'-')]:[x]).map(parse);
+const strip=s=>s.replace(/^\s*[a-zA-Z](_?\w)?('*|_\w+)?(\([a-z](,[a-z])?\))?\s*(=|≈)/,'').replace(/=\s*$/,'');
+/* 1 right, 0 wrong, -1 can't be read */
+function check(f,s){const [k,,v]=f;try{
+ if(k==='i'){let a;try{a=ival(s)}catch(e){return -1}const b=ival(v);if(isNaN(a[1])||isNaN(a[2]))return -1;return +(a[0]===b[0]&&a[3]===b[3]&&near(a[1],b[1])&&near(a[2],b[2]))}
+ if(k==='s'){const a=list(s),b=list(v);return +(b.every(x=>a.some(y=>same(y,x)))&&a.every(x=>b.some(y=>same(x,y))))}
+ const A=parse(strip(s)),B=parse(v);
+ if(k==='g')return +span(A,B);if(k==='p')return +span(['+',parse(f[3]),A],['+',parse(f[3]),B]);if(k==='C')return +same(A,B,{C:1});
+ return +same(A,B,{dec:f[3]<1?f[3]:/\d?\.\d/.test(s)||f[3]})}catch(e){return -1}}
+/* shows how the typed answer was read */
+const P2={'+':1,'-':1,neg:1,'*':2,'/':2,'^':3};
+function tx(a,p=0){const w=(s,q)=>q<p?'\\left('+s+'\\right)':s;switch(a[0]){
+ case 'n':return a[2]==='e'?'e':a[2]==='π'?'\\pi ':a[2]==='∞'?'\\infty ':a[2]??String(a[1]);
+ case 'v':return a[1].length===2&&/\d/.test(a[1])?a[1][0]+'_'+a[1][1]:GR.includes(a[1])?'\\'+a[1]+' ':a[1]==='S'?'S_N':a[1];
+ case '+':return w(tx(a[1],1)+'+'+tx(a[2],1.5),1);case '-':return w(tx(a[1],1)+'-'+tx(a[2],1.5),1);case 'neg':return w('-'+tx(a[1],1.5),1);
+ case '*':{const l=tx(a[1],2),r=tx(a[2],2.2);return w(l+(/^[\d]/.test(r)||!a[3]&&/\d$/.test(l)&&/^\\frac/.test(r)?'\\cdot ':' ')+r,2)}
+ case '/':return '\\frac{'+tx(a[1])+'}{'+tx(a[2])+'}';
+ case '^':{const b=a[1][0]==='f'&&a[1][1]!=='abs'||'/r'.includes(a[1][0])?'\\left('+tx(a[1])+'\\right)':tx(a[1],3.5);return b+'^{'+tx(a[2])+'}'}
+ case '!':return tx(a[1],4)+'!';case 'b':return '\\binom{'+tx(a[1])+'}{'+tx(a[2])+'}';case 'r':return '\\sqrt['+tx(a[2])+']{'+tx(a[1])+'}';
+ case 'f':return a[1]==='sqrt'?'\\sqrt{'+tx(a[2])+'}':a[1]==='cbrt'?'\\sqrt[3]{'+tx(a[2])+'}':a[1]==='abs'?'\\left|'+tx(a[2])+'\\right|':'\\'+a[1]+'\\left('+tx(a[2])+'\\right)'}}
+function show(f,s){try{if(f[0]==='i'){const m=/^\s*([([])(.+),(.+)([)\]])\s*$/.exec(s);return m[1]+tx(parse(m[2]))+',\\,'+tx(parse(m[3]))+m[4]}if(f[0]==='s')return list(s).map(x=>tx(x)).join(',\\;');return tx(parse(strip(s)))}catch(e){return ''}}
+return {parse,ev,vars,same,span,check,show,tx,ival,list}})();
+
+/* answer fields. CHKS holds the right answers: per topic (and for the exam questions) by the hash of the question */
+let CHKS=null;const chks=fetch('q/chk.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>CHKS=d).catch(()=>null);
+const KIND={2:['Convergent','Divergent'],3:['Absolutely convergent','Conditionally convergent','Divergent'],y:['Yes','No'],t:['True','False']};
+const shuf=(n,s)=>{let x=parseInt(s.replace(/[^0-9a-z]/g,'').slice(-6),36)%2147483646+1;const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){x=x*48271%2147483647;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const optsOf=(f,s)=>f[0]==='m'?shuf(f[2].length,s).map(i=>[f[2][i],i===0]):(KIND[f[0]]||f[2]).map((o,i)=>[o,i===(KIND[f[0]]?f[2]:f[3])]);
+const isT=f=>'egCisp'.includes(f[0]),WORD=/^(DIV|DNE|NONE)$/;
+const EGS={i:'[-2, 3)  or  (-inf, inf)',g:'c1 e^(2x) + c2 e^(-x)',s:'-2, 3',C:'x^2/2 + C',e:'3/4  or  2x e^(-x)',p:'3/2 x e^(2x)'};
+const eg=f=>f[0]==='g'&&/A/.test(f[2])?'A x^2 + B x + C':f[0]==='e'&&/^-?(\d+|\\frac\{?\d+\}?\{?\d+\}?)$/.test(f[2])?'a number, such as -3/4':f[0]==='e'&&/n/.test(f[2])&&!/\\sin|\\ln/.test(f[2])?'(n+1)/(n+2)':EGS[f[0]];
+/* v: what was filled in, r: 1 right, 0 wrong, -1 can't be read, null not checked */
+const fields=(F,s,v=[],r=[],open)=>`<div class="fs">${F.map((f,i)=>{const R=r[i],c=R===1?' yes':R===0||R===-1?' no':'',L=f[1]?`<p id="${s}l${i}">${f[1]}</p>`:'';
+ if(!isT(f)){const o=optsOf(f,s+i),sm=o.every(x=>x[0].length<26&&!x[0].includes('$'));return `<div class="f${c}">${L}<div class="op${sm?' s':''}" role="radiogroup" ${f[1]?`aria-labelledby="${s}l${i}"`:'aria-label="Your answer"'}>${o.map((x,j)=>`<button type="button" role="radio" aria-checked="${v[i]===j}" data-o="${i}-${j}" class="${v[i]===j&&R===0?'no':(open||R===1)&&x[1]?'yes':''}"><i>${v[i]===j&&R===0?'✗':(open||R===1)&&x[1]?'✓':'ABCDEF'[j]}</i><span>${x[0]}</span></button>`).join('')}</div></div>`}
+ const V=R===1?'✓ Right':R===-1?'I can’t read this. Check the brackets, and use the keys below.':R===0?(open?'✗ Right answer: ':'✗ Not right yet'):open?'Answer: ':'';
+ return `<div class="f${c}">${L}<div class="ti"><input type="text" data-t="${i}" ${f[1]?`aria-labelledby="${s}l${i}"`:'aria-label="Your answer"'} placeholder="${eg(f)}" value="${esc(v[i]||'').replace(/"/g,'&quot;')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><span class="pv"></span></div>${V?`<p class="v">${V}${open&&R!==1?(WORD.test(f[2])?f[2]:'$'+(f[0]==='s'?f[2].replace(/,/g,',\\ '):f[2])+'$'):''}</p>`:''}</div>`}).join('')}</div>`;
+const KEYS=[['π','pi'],['√','sqrt('],['xⁿ','^('],['eˣ','e^('],['ln','ln('],['∞','inf'],['( )','()'],['a/b','/']];
+const keys=F=>F.some(isT)?`<div class="keys" role="group" aria-label="Symbols">${KEYS.map(k=>`<button type="button" data-k="${k[1]}" aria-label="Insert ${k[1]}">${k[0]}</button>`).join('')}<small>Any equal form is right. Type <code>x^2</code>, <code>1/2</code>, <code>sqrt(3)</code>, <code>e^(-2x)</code>, <code>c1</code>.</small></div>`:'';
+const judge=(F,s,v)=>F.map((f,i)=>{const x=v[i];if(x==null||x==='')return null;if(!isT(f))return +optsOf(f,s+i)[x][1];
+ const w=/^\s*(div|diverges|divergent|dne|none|does not exist|no solution)\s*\.?\s*$/i.exec(x);if(WORD.test(f[2]))return w?1:CK.check(['e','','1'],x)<0?-1:0;return w?0:CK.check(f,x)});
+const grab=el=>{const v=[];el.querySelectorAll('[data-t]').forEach(i=>v[i.dataset.t]=i.value.trim());el.querySelectorAll('[aria-checked=true]').forEach(b=>{const [i,j]=b.dataset.o.split('-');v[i]=+j});return v};
+const prev=i=>{const p=i.nextElementSibling,s=i.value.trim(),F=specOf(i);if(!p)return;if(!s||!F||/^(div|dne|none)/i.test(s)){p.textContent='';return}const t=CK.show(F[i.dataset.t],s);if(t&&window.katex)katex.render(t,p,{throwOnError:false});else p.textContent='…'};
+const specOf=i=>{const c=i.closest('[data-s]');return c&&SPEC[c.dataset.s]},SPEC={};
+let lastIn=null;
+document.addEventListener('focusin',e=>{if(e.target.matches?.('[data-t]'))lastIn=e.target});
+document.addEventListener('input',e=>{if(e.target.matches?.('[data-t]'))prev(e.target)});
+document.addEventListener('mousedown',e=>{if(e.target.closest?.('[data-k]'))e.preventDefault()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('[data-t]')){e.preventDefault();(e.target.closest('.card')?.querySelector('[data-a=check]')||e.target.closest('li')?.querySelector('[data-pc]'))?.click()}
+ const o=e.target.closest?.('.op button');if(o&&/^Arrow/.test(e.key)){const a=[...o.parentNode.children],n=a[(a.indexOf(o)+(/Down|Right/.test(e.key)?1:a.length-1))%a.length];e.preventDefault();n.focus()}});
+document.addEventListener('click',e=>{const k=e.target.closest('[data-k]'),o=e.target.closest('[data-o]');
+ if(k){const box=k.closest('.card,li'),i=lastIn&&box.contains(lastIn)?lastIn:box.querySelector('[data-t]'),t=k.dataset.k,a=i.selectionStart??i.value.length,z=i.selectionEnd??a;i.value=i.value.slice(0,a)+t+i.value.slice(z);i.focus();const p=a+t.length-(t==='()'?1:0);i.setSelectionRange(p,p);prev(i)}
+ if(o)o.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b===o))});
+
 const G=[
  ['pre','Before you start','Skills the lectures assume.','The area under 1/x² from 1 onwards'],
  ['de','Differential equations','Linear, second order, constant coefficients.','A damped oscillation inside its envelope'],
@@ -1028,17 +1178,17 @@ const bank={};let lev='e';
 const xOf=c=>EXD?EXD.types.filter(t=>t[2]===c||t[3].includes(c)).map(t=>t[0]):[];
 const ty=k=>EXD.types.find(t=>t[0]===k);
 // one exam question as the player wants it: [question, solution, trap, hint?]
-const xi=(k,z,s)=>({q:z[0],a:z[1],t:z[2],h:z[3]||ty(k)[7],s:s||'',y:ty(k)[1],id:'x'+hid(z[0])});
+const xi=(k,z,s)=>({q:z[0],a:z[1],t:z[2],h:z[3]||ty(k)[7],s:s||'',y:ty(k)[1],id:'x'+hid(z[0]),F:CHKS?.exam[hid(z[0])]});
 const num=a=>a.map((z,i)=>({...z,n:i+1}));
 // exam style: the types of this lecture in turn, those for this lecture first.
 const QH=()=>{const a=xOf(cur).map(k=>EXD.drill[k].map(z=>xi(k,z))),r=[];for(let i=0;a.some(l=>l[i]);i++)a.forEach(l=>l[i]&&r.push(l[i]));return num(r)};
-const Q=l=>l==='h'&&cur!=='pre'?QH():[...X[cur].q.filter((q,i)=>LV[cur][i]===l),...N[cur][l],...(bank[cur]||[]).filter(q=>q[0]===l).map(q=>q.slice(1))].map(([q,a],i)=>({q,a,n:i+1,id:cur+hid(q)}));
+const Q=l=>l==='h'&&cur!=='pre'?QH():[...X[cur].q.filter((q,i)=>LV[cur][i]===l),...N[cur][l],...(bank[cur]||[]).filter(q=>q[0]===l).map(q=>q.slice(1))].map(([q,a],i)=>({q,a,n:i+1,id:cur+hid(q),F:CHKS?.[cur]?.[hid(q)]}));
 const right=a=>a.filter(q=>done.has(q.id)).length;
 /* one question at a time. A player shows list() in el; pos remembers where you were in each list */
 let pos={},skip={};try{pos=JSON.parse(load('calcmap-pos','{}'))}catch(e){}
 const PL={};
 function play(el,key,list,o={}){
- const p=PL[el.id]={el,key,list,o,open:0,hint:0,i:0,msg:'',end:0};skip[key]=skip[key]||new Set();
+ const p=PL[el.id]={el,key,list,o,open:0,hint:0,i:0,msg:'',end:0,v:[],r:[]};skip[key]=skip[key]||new Set();
  const a=list(),k=a.findIndex(q=>q.id===pos[key]);p.i=k<0?Math.max(0,a.findIndex(q=>!done.has(q.id))):k;
  if(a.length&&right(a)===a.length)p.end=1;draw(p)}
 function draw(p){
@@ -1047,11 +1197,13 @@ function draw(p){
  if(p.end){E.innerHTML=`<div class="card" tabindex="-1">${bar}<div class="ask"><b>You got all ${a.length} right.</b></div><div class="go2">${p.o.next||''}<button class="btn" data-a="again">Go through them again</button></div></div>`;return}
  E.innerHTML=`<div class="card" tabindex="-1"><div class="top"><label>Question<select data-a="jump" aria-label="Go to question">${a.map((q,i)=>`<option value="${i}" ${i===p.i?'selected':''}>${i+1}${done.has(q.id)?' ✓':''}</option>`).join('')}</select>of ${a.length}</label>${p.i?'<button class="plain" data-a="prev">Previous</button>':''}<span class="sc"></span></div>${bar}
  <div class="ask">${p.msg?`<p class="mut" style="font-size:16px;margin-bottom:10px">${p.msg}</p>`:''}${q.y||q.s?`<span class="src">${q.s||q.y}</span>`:''}${q.q}</div>
- <div aria-live="polite">${p.hint?`<div class="hint"><b>Hint.</b> ${q.h||hint(q.q,q.a)}</div>`:''}${p.open?`<div class="ans">${q.a}${q.t?box(q.t):trap(q.q,q.a)}</div>`:''}</div>
- <div class="go2">${p.open?`<label><input type="checkbox" data-a="ok" ${done.has(q.id)?'checked':''}>I got it right</label><button class="btn on" data-a="next">Next</button>`:`<button class="btn on" data-a="open">Show answer</button><button class="btn" data-a="hint" aria-disabled="${!!p.hint}">Hint</button><button class="btn" data-a="skip">Skip</button>`}</div></div>`;
- count(p);tex(E)}
+ ${q.F?`<div data-s="q">${fields(q.F,q.id,p.v,p.r,p.open)}</div>${p.open?'':keys(q.F)}`:''}
+ <div aria-live="polite">${p.res?`<p class="res${p.res[0]?' y':''}">${p.res[1]}</p>`:''}${p.hint?`<div class="hint"><b>Hint.</b> ${q.h||hint(q.q,q.a)}</div>`:''}${p.open?`<div class="ans">${q.a}${q.t?box(q.t):trap(q.q,q.a)}</div>`:''}</div>
+ <div class="go2">${p.open?`<label><input type="checkbox" data-a="ok" ${done.has(q.id)?'checked':''}>${q.F?'Count it as right':'I got it right'}</label><button class="btn on" data-a="next">Next</button>`:`${q.F?'<button class="btn on" data-a="check">Check</button>':''}<button class="btn${q.F?'':' on'}" data-a="open">Show solution</button><button class="btn" data-a="hint" aria-disabled="${!!p.hint}">Hint</button><button class="btn" data-a="skip">Skip</button>`}</div></div>`;
+ SPEC.q=q.F;
+ count(p);tex(E);E.querySelectorAll('[data-t]').forEach(prev)}
 function count(p){const a=p.list(),s=a.filter(q=>skip[p.key].has(q.id)&&!done.has(q.id)).length,e=p.el.querySelector('.sc');if(e)e.textContent=right(a)+' right'+(s?', '+s+' skipped':'')}
-function go(p,i,msg=''){p.i=i;p.open=p.hint=p.end=0;p.msg=msg;const q=p.list()[i];if(q){pos[p.key]=q.id;save('calcmap-pos',JSON.stringify(pos))}draw(p);land(p)}
+function go(p,i,msg=''){p.i=i;p.open=p.hint=p.end=0;p.v=[];p.r=[];p.res=null;p.msg=msg;const q=p.list()[i];if(q){pos[p.key]=q.id;save('calcmap-pos',JSON.stringify(pos))}draw(p);land(p)}
 function land(p){const c=p.el.querySelector('.card');c.focus({preventScroll:true});const t=c.getBoundingClientRect().top;if(t<110||t>innerHeight*.6)c.scrollIntoView()}
 function forward(p){
  const a=p.list(),n=a.findIndex((q,i)=>i>p.i&&!done.has(q.id));if(n>=0)return go(p,n);
@@ -1061,8 +1213,15 @@ function act(e){
  const b=e.target.closest('[data-a]'),r=b&&b.closest('.pl1');if(!r)return;const p=PL[r.id],q=p.list()[p.i],k=b.dataset.a;
  if(e.type==='change'){if(k==='jump')go(p,+b.value);
   if(k==='ok'){done[b.checked?'add':'delete'](q.id);save('calcmap-q',JSON.stringify([...done]));count(p);r.querySelectorAll('.bar i')[p.i].classList.toggle('r',b.checked);p.o.tick?.()}return}
- if(k==='open'){p.open=1;p.msg='';skip[p.key].delete(q.id);draw(p);r.querySelector('[data-a=next]').focus({preventScroll:true})}
- if(k==='hint'&&!p.hint){p.hint=1;draw(p);r.querySelector('[data-a=open]').focus({preventScroll:true})}
+ const keep=()=>{if(q.F)p.v=grab(r)};
+ if(k==='check'){keep();p.r=judge(q.F,q.id,p.v);const n=q.F.length,g=p.r.filter(x=>x===1).length;p.msg='';
+  if(p.v.every(x=>x==null||x===''))p.res=[0,'Fill in or choose an answer first.'];
+  else if(g===n){p.res=[1,'Right!'];p.open=1;done.add(q.id);skip[p.key].delete(q.id);save('calcmap-q',JSON.stringify([...done]));p.o.tick?.()}
+  else p.res=[0,p.r.includes(-1)?'One of your answers can’t be read.':n>1?g+' of '+n+' right.'+(p.r.includes(null)?' Not everything is filled in yet.':' Change the ones marked ✗ and check again.'):'Not right. Try again, or look at the hint.'];
+  draw(p);r.querySelector(p.open?'[data-a=next]':'[data-a=check]').focus({preventScroll:true});return}
+ if(k==='open'||k==='hint')keep();
+ if(k==='open'){if(q.F){p.r=judge(q.F,q.id,p.v);p.res=null}p.open=1;p.msg='';skip[p.key].delete(q.id);draw(p);r.querySelector('[data-a=next]').focus({preventScroll:true})}
+ if(k==='hint'&&!p.hint){p.hint=1;draw(p);r.querySelector('[data-a=check],[data-a=open]').focus({preventScroll:true})}
  if(k==='skip'){skip[p.key].add(q.id);forward(p)}
  if(k==='next')forward(p);if(k==='prev')go(p,p.i-1);if(k==='again')go(p,0)}
 document.addEventListener('click',act);document.addEventListener('change',act);
@@ -1071,7 +1230,8 @@ function quiz(){
  const k=LEV.findIndex(x=>x[0]===lev),l=lev;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===lev));
  $('lvd').innerHTML=lvl(l)[2]+(l==='h'&&cur!=='pre'&&EXD===null&&!EX?' <b>These questions didn’t load. Reload the page to try again.</b>':'')+(bank[cur]===null?' <b>The rest of the questions didn’t load. Reload the page to try again.</b>':'');
  play($('quiz'),cur+lev,()=>Q(l),{tick:tally,next:k<2?`<button class="btn on" data-f2="${LEV[k+1][0]}">Go to ${lvl(LEV[k+1][0])[1].toLowerCase()}</button>`:''});tally()}
-function openQuiz(){
+async function openQuiz(){
+ const t0=cur;await chks;if(cur!==t0||!$('quiz'))return;
  lev=load('calcmap-lev','e');if(!LEV.some(x=>x[0]===lev)||!Q(lev).length)lev='e';quiz();
  if(!bank[cur]){const t=cur;fetch('q/'+t+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>null).then(d=>{bank[t]=d;if(cur===t&&$('quiz')&&!PL.quiz.open)quiz()})}}
 const li=a=>a.map(x=>`<li>${x}</li>`).join('');
@@ -1082,7 +1242,7 @@ function topic(){
   ['s-vid','Watch','Short videos, in this order.',`<ol class="vid">${x.v.map(v).join('')}</ol>`+(x.more.length?`<h3 class="sub">Longer lectures, if it doesn’t click</h3><ul class="vid x">${x.more.map(v).join('')}</ul>`:'')+(x.gap?`<p class="box"><b>Not in the videos.</b> ${esc(x.gap)}</p>`:'')],
   ['s-key','Key ideas','The theory and formulas from the slides.',`<ul class="idea">${li(n.core)}</ul>`],
   ['s-trap','Traps','Mistakes the lecture questions are built to catch.',`<ul class="trap">${li(n.traps)}</ul>`],
-  ['s-prac','Practise','One question at a time, on paper first. Skipped questions come back at the end.',`<div class="lv" role="group" aria-label="Level">${LEV.map(([l])=>`<button data-f="${l}" aria-pressed="false">${dots(l)}${lvl(l)[1]}<small></small></button>`).join('')}</div><p class="ld" id="lvd"></p><div id="quiz" class="pl1"></div><div id="xl"></div><h3 class="sub">${cur==='pre'?'More practice':'Exercises in Adams'}</h3><p>${esc(n.pr)}</p>`],
+  ['s-prac','Practise','Work it out, choose or type your answer, then press Check. Skipped questions come back at the end.',`<div class="lv" role="group" aria-label="Level">${LEV.map(([l])=>`<button data-f="${l}" aria-pressed="false">${dots(l)}${lvl(l)[1]}<small></small></button>`).join('')}</div><p class="ld" id="lvd"></p><div id="quiz" class="pl1"></div><div id="xl"></div><h3 class="sub">${cur==='pre'?'More practice':'Exercises in Adams'}</h3><p>${esc(n.pr)}</p>`],
   ['s-done','Finish','Can you do every goal without notes?',`<button class="btn" id="sb"></button>`+(n.feeds.length?`<h3 class="sub">This topic leads to</h3><div class="row">${n.feeds.map(chip).join('')}</div>`:'')]];
  const A=$('art');A.className=n.g;
  A.innerHTML=`<div class="hd"><div><p class="k">${esc(n.sec.replace(' · ',', '))}</p><h1 tabindex="-1">${esc(n.t)}</h1></div>${fig(n.g)}<p class="in">${x.intro}</p></div><div class="loc">${S.map(s=>`<button data-to="${s[0]}">${s[1]}</button>`).join('')}</div>${S.map(s=>sec(...s)).join('')}<nav class="pn" aria-label="Previous and next">${a?`<a class="${T[a].g}" href="#${a}"><small>Previous</small>${esc(T[a].t)}</a>`:''}${b?`<a class="${T[b].g}" href="#${b}"><small>Next</small>${esc(T[b].t)}</a>`:`<a href="#plan"><small>Next</small>Study plan</a>`}</nav>`;
@@ -1112,7 +1272,7 @@ tex($('memo'));
 
 // the exam view: every question type and the prediction exams
 let EX,xk='osc',mk='',score={};try{score=JSON.parse(load('calcmap-mock2','{}'))}catch(e){}
-const exam=()=>EX||(EX=fetch('q/exam.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>EXD=d).catch(()=>{EX=null;return null}));
+const exam=()=>EX||(EX=chks.then(()=>fetch('q/exam.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>EXD=d).catch(()=>{EX=null;return null}));
 const show=a=>`<details><summary></summary><div class="ans">${a[1]}${box(a[2])}</div></details>`;
 const xAll=(E,k)=>E.drill[k].map(z=>xi(k,z));
 const SHARE={de:38,cv:73,ps:85,br:19,mv:55};
@@ -1128,11 +1288,17 @@ const tot=i=>Object.entries(score).filter(([k])=>k.startsWith(i+'-')).reduce((a,
 const grade=i=>tot(i)+' of 45 points, grade '+(tot(i)/5+1).toFixed(1);
 const papers=E=>E.mock.map((m,i)=>['p'+i,'Prediction exam '+(i+1),...m]);
 let left=0,clock;
+// the answer fields of one part of an exam question
+const pf=(n,a)=>{const F=CHKS?.exam[hid(a[0])];if(!F)return '';const s='m'+hid(a[0]);SPEC[s]=F;return `<div data-s="${s}">${fields(F,s)}</div>`+keys(F)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b)return;const li=b.closest('li');let g=0,n=0,any=0;
+ li.querySelectorAll('[data-s]').forEach(d=>{const s=d.dataset.s,F=SPEC[s],v=grab(d),r=judge(F,s,v);if(v.some(x=>x!=null&&x!==''))any=1;g+=r.filter(x=>x===1).length;n+=F.length;d.innerHTML=fields(F,s,v,r);tex(d);d.querySelectorAll('[data-t]').forEach(prev)});
+ const o=li.querySelector('.pr');if(!any){o.textContent='Fill in or choose an answer first.';return}
+ const S=li.querySelector('[data-p]'),mx=S.options.length-2,pt=Math.floor(mx*g/n+1e-9);S.value=pt;S.dispatchEvent(new Event('change',{bubbles:true}));o.textContent=g+' of '+n+' right: '+pt+' of '+mx+' points';b.focus()});
 function clockTick(){const e=$('clk');if(!e){clearInterval(clock);left=0;return}left--;e.textContent=left>0?Math.floor(left/3600)+':'+String(Math.floor(left/60)%60).padStart(2,'0')+':'+String(left%60).padStart(2,'0'):'Time’s up';if(left<=0)clearInterval(clock)}
 function xMock(E){
  const B=$('xm'),P=papers(E),m=P.find(p=>p[0]===mk);clearInterval(clock);
  const btn=(p,d)=>`<button data-m="${p[0]}" aria-pressed="${p[0]===mk}">${p[1]}<small>${d}</small><small class="st">${Object.keys(score).some(k=>k.startsWith(p[0]+'-'))?grade(p[0]):'Not started'}</small></button>`;
- B.innerHTML=`<h3>Predictions</h3><p class="how">What the next exam could look like: 45 points, with the topics and point values of the six recent papers. All five together roughly match how many points each part gets. No one knows the real questions, so use them as a test, not as a list of what to learn.</p><div class="mk">${P.filter(p=>p[0][0]==='p').map(p=>btn(p,p[3].length+' questions')).join('')}</div>`+(m?`<div class="sum" id="paper"><span>${m[1]}</span><span id="ms"></span></div><p class="how">2 hours, no calculator, no formula sheet. <button class="plain" id="go">Start the clock</button><b id="clk"></b></p><ol class="mq">${m[3].map(([n,p,k,z])=>{const t=ty(k);return (n===1?'<li class="hh"><h3>Short answer questions</h3><p class="mut">Only the final answer counts.</p></li>':n===m[2]?'<li class="hh"><h3>Open questions</h3><p class="mut">Write out and justify every step.</p></li>':'')+`<li class="${t[4]}"><b>${n}</b><span class="pt">${p} points</span>${z.map(a=>`<div class="part">${a[0]}<div class="act">${show(a)}</div></div>`).join('')}<label class="pt">My points <select data-p="${mk}-${n}" aria-label="My points for question ${n}">${['–',...Array(p+1).keys()].map(v=>`<option ${v===(score[mk+'-'+n]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}</ol><div class="end"><button class="btn" data-clear="${mk}">Clear my points</button></div>`:'');
+ B.innerHTML=`<h3>Predictions</h3><p class="how">What the next exam could look like: 45 points, with the topics and point values of the six recent papers. All five together roughly match how many points each part gets. No one knows the real questions, so use them as a test, not as a list of what to learn. Check fills in your points; change them if your working earns more or less.</p><div class="mk">${P.filter(p=>p[0][0]==='p').map(p=>btn(p,p[3].length+' questions')).join('')}</div>`+(m?`<div class="sum" id="paper"><span>${m[1]}</span><span id="ms"></span></div><p class="how">2 hours, no calculator, no formula sheet. <button class="plain" id="go">Start the clock</button><b id="clk"></b></p><ol class="mq">${m[3].map(([n,p,k,z])=>{const t=ty(k);return (n===1?'<li class="hh"><h3>Short answer questions</h3><p class="mut">Only the final answer counts.</p></li>':n===m[2]?'<li class="hh"><h3>Open questions</h3><p class="mut">Write out and justify every step.</p></li>':'')+`<li class="${t[4]}"><b>${n}</b><span class="pt">${p} points</span>${z.map(a=>`<div class="part">${a[0]}${pf(n,a)}<div class="act">${show(a)}</div></div>`).join('')}<div class="chk">${CHKS?`<button class="btn on" data-pc="${n}">Check</button><span class="pr" aria-live="polite"></span>`:''}</div><label class="pt">My points <select data-p="${mk}-${n}" aria-label="My points for question ${n}">${['–',...Array(p+1).keys()].map(v=>`<option ${v===(score[mk+'-'+n]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}</ol><div class="end"><button class="btn" data-clear="${mk}">Clear my points</button></div>`:'');
  tex(B);if(m)$('ms').textContent=grade(mk)}
 async function openExam(){const E=await exam();if(!E){$('xt').innerHTML='<p>The exam questions didn’t load. Reload the page to try again.</p>';return}xTypes(E);xDrill(E);xMock(E)}
 async function xLinks(){const c=cur,E=await exam();if(!E||cur!==c||!$('xl'))return;const w=load('calcmap-lev','e');if(w!==lev&&!PL.quiz.open&&LEV.some(x=>x[0]===w)&&Q(w).length)lev=w,quiz();else if(!PL.quiz.open&&!$('quiz').innerHTML)quiz();else tally();const k=xOf(c);if(!k.length)return;

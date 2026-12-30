@@ -46,3 +46,22 @@ it("loads nothing from another site", () => {
   const page = readFileSync(join(FOLDER, "index.html"), "utf8");
   expect(page).not.toMatch(/<(?:script|link|img)[^>]+(?:src|href)="https?:/);
 });
+
+// The page finds the answer of a question by this hash of its text (the same function is in index.html).
+const hash = (text: string) => {
+  let h = 5381;
+  for (const c of text) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
+  return h.toString(36);
+};
+
+it("has an answer to check for every exam question", () => {
+  const read = (file: string) => JSON.parse(readFileSync(join(FOLDER, file), "utf8"));
+  const exam = read("q/exam.json");
+  const keys = read("q/chk.json").exam;
+  const drill = Object.values(exam.drill as Record<string, string[][]>).flat();
+  const mock = (exam.mock as [number, [number, number, string, string[][]][]][]).flatMap(([, questions]) =>
+    questions.flatMap(([, , , parts]) => parts),
+  );
+  for (const [question] of [...drill, ...mock]) expect(keys[hash(question)]?.length, question).toBeGreaterThan(0);
+  expect(Object.keys(keys).length).toBeLessThanOrEqual(drill.length + mock.length);
+});
