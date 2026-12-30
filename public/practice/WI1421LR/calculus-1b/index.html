@@ -25,88 +25,68 @@ p,ul,ol{margin:0}a{color:var(--c)}button,select{font:inherit;color:inherit}butto
 #top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 #top .w{display:flex;align-items:center;gap:8px;height:56px}
 #top a{display:flex;align-items:center;height:56px;padding-inline:12px;text-decoration:none;color:var(--mut);font-weight:600;border-block:3px solid transparent}
-#top a:first-child{padding-left:0}
+#top a:first-child{margin-left:-12px}
 #top a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
 #site{border-bottom:1px solid var(--line)}#site .w{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px}
 #site a{display:flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;font-size:15px}#site a:hover{color:#7fd0f7}#site .brand{font-size:18px;letter-spacing:-.02em}#site em{font-family:"Instrument Serif","Times New Roman",serif;color:#7fd0f7}
 #cnt{margin-left:auto;font-size:15px;color:var(--mut);white-space:nowrap}
-</style>
-</head>
-<body>
-<header id="site"><div class="w"><a class="brand" href="/"><span>Delft<em>Rate</em></span></a><a href="/courses/WI1421LR/part/calculus-1b">← Calculus 1B</a></div></header>
-<nav id="top" aria-label="Main"><div class="w"><a href="#map" data-v="map">Map</a><a href="#l1" data-v="topic">Topics</a><a href="#exam" data-v="exam">Exam</a><a href="#plan" data-v="plan">Plan</a><span id="cnt"></span></div></nav>
-
-<style>
-#v-map{padding-block:clamp(24px,4vw,48px) 64px}
-.lead{max-width:64ch;margin-top:10px;font-size:18px;color:var(--mut)}
-.go{display:inline-flex;align-items:center;min-height:48px;padding:8px 20px;margin-top:18px;border-radius:6px;background:var(--ink);color:var(--on);font-weight:600;text-decoration:none}
-/* the tree: a trunk on the left, one branch per part */
-#tree{list-style:none;padding:0;margin:34px 0 0;position:relative}
-#tree>li{position:relative;padding:0 0 22px 30px}
-#tree>li::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:3px solid var(--ink)}
-#tree>li:first-child::before{top:36px}
-#tree>li:last-child::before{bottom:auto;height:36px}
-#tree>li::after{content:"";position:absolute;left:0;top:36px;width:30px;border-top:3px solid var(--c)}
-.branch{display:grid;grid-template-columns:230px minmax(0,1fr);background:var(--t);border-radius:0 10px 10px 0;border-left:6px solid var(--c)}
-.bh{padding:16px 18px}
-.bh h2{font-size:21px;color:var(--c)}.bh p{font-size:15px;line-height:1.4;margin-top:4px}
-.bh svg{display:block;width:100%;max-width:190px;height:auto;margin-top:10px;color:var(--c)}
-.tp{list-style:none;padding:12px 12px 12px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:12px}
-.tp a{position:relative;display:block;height:100%;padding:12px 14px;background:var(--bg);color:var(--ink);text-decoration:none;border-radius:6px;border:1.5px solid transparent}
-.tp a:hover{border-color:var(--c)}
-.tp b{display:block;font-family:var(--d);font-weight:600;font-size:18px;line-height:1.2;padding-right:22px}
-.tp .l{font-size:14px;font-weight:600;color:var(--c)}
-.tp ul{list-style:none;padding:0;margin-top:6px;font-size:15px;line-height:1.4;color:var(--mut)}
-.tp ul li+li{margin-top:2px}
-.from{margin-top:8px;font-size:15px;font-weight:600;color:var(--c)}
-.ok{position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:50%;background:var(--c)}
+/* start: the topics, part by part */
+#v-map,#v-exam{padding-block:clamp(24px,4vw,44px) 72px}
+.mh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:8px 20px;border-radius:8px;background:var(--ink);color:var(--on);font-weight:600;text-decoration:none}
+#tree{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.pt1{border-radius:12px;background:var(--t);padding:16px 18px 10px}
+.pt1>header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px}.pt1 h2{font-size:20px;color:var(--c)}.pt1 svg{width:120px;height:auto;flex:none;color:var(--c)}
+.rows{list-style:none;margin:8px 0 0;padding:0}.rows li+li{border-top:1px solid var(--line)}
+.rows a{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 0;color:var(--ink);text-decoration:none;font-weight:600}.rows a:hover b{text-decoration:underline;text-underline-offset:3px}
+.rows .l{flex:none;width:22px;color:var(--mut);font-weight:400;font-variant-numeric:tabular-nums}.rows b{flex:1;font-weight:600}
+.rows .p{flex:none;font-size:15px;font-weight:400;color:var(--mut);font-variant-numeric:tabular-nums}
+.ok{flex:none;position:relative;width:22px;height:22px;border-radius:50%;background:var(--c)}
 .ok::after{content:"";position:absolute;left:8px;top:4px;width:6px;height:11px;border:solid var(--on);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
-@media(max-width:760px){.branch{grid-template-columns:minmax(0,1fr)}.tp{padding:0 12px 12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}.bh svg{display:none}#tree>li{padding-left:16px}#tree>li::after{width:16px}}
-</style>
-<main id="v-map" class="w">
- <h1 tabindex="-1">Calculus, lectures 1 to 14</h1>
- <p class="lead">Five parts, one colour each. Read down the trunk for the order to study in, and across a branch for the lectures in it.</p>
- <a class="go" id="cont" href="#l1"></a>
- <ol id="tree"></ol>
-</main>
+/* a topic */
+.two{display:grid;gap:0 48px;grid-template-columns:minmax(0,1fr)}
+#side{display:none}#pickw{padding-top:14px}
+#pick{width:100%;height:48px;padding-inline:12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+@media(min-width:1000px){.two{grid-template-columns:240px minmax(0,1fr)}#pickw{display:none}
+ #side{display:block;position:sticky;top:57px;align-self:start;max-height:calc(100vh - 57px);overflow:auto;padding-block:20px 28px;border-right:1px solid var(--line)}}
+#side div+div{margin-top:14px}
+#side a{display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 10px;margin-right:14px;color:var(--mut);text-decoration:none;font-size:16px;line-height:1.3;border-radius:8px}
+#side a:hover{color:var(--ink)}#side a[aria-current]{background:var(--t);color:var(--c);font-weight:600}
+#side a span:first-child{flex:none;width:22px}#side .ok{margin-left:auto;transform:scale(.8)}
+#art{max-width:800px;padding-bottom:72px}
+.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:28px}.hd p{font-weight:600;color:var(--c);margin-bottom:4px}.hd h1{font-size:clamp(28px,4vw,38px)}
+.kn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:22px;background:none;font-weight:600;font-size:16px}.kn:hover{border-color:var(--c)}.kn[aria-pressed=true]{border-color:var(--c);color:var(--c)}
+.tabs{display:flex;gap:4px;margin:20px 0 0;border-bottom:1px solid var(--line)}
+.tabs a{display:flex;align-items:center;min-height:48px;padding:0 14px;margin-bottom:-1px;border-bottom:3px solid transparent;color:var(--mut);font-weight:600;text-decoration:none}.tabs a:first-child{padding-left:0}.tabs a:hover{color:var(--ink)}.tabs a[aria-current]{color:var(--c);border-color:var(--c)}
+/* notes: a name on the left, the formula on the right */
+.nt{margin:0}.nt>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 28px;align-items:center;min-height:76px;padding:14px 0;border-bottom:1px solid var(--line)}
+.nt dt{font-weight:600}.nt dd{margin:0;min-width:0;font-size:18px}.nt .katex-display{margin:0;text-align:left}.nt .katex-display>.katex{text-align:left}
+.wo{margin-top:24px;padding:16px 20px;border-radius:12px;background:var(--t)}.wo b.h{display:block;color:var(--c);margin-bottom:4px}.wo p+p{margin-top:6px}
+.nx{margin-top:28px}
+@media(max-width:600px){.nt>div{grid-template-columns:minmax(0,1fr);min-height:0}.nt dt{color:var(--mut);font-size:15px}}
+.vid{list-style:none;padding:0;margin:0}.vid li{border-bottom:1px solid var(--line)}
+.vid a{display:flex;align-items:center;gap:16px;min-height:68px;padding:10px 0;color:var(--ink);text-decoration:none;font-weight:600;line-height:1.35}.vid a:hover b{text-decoration:underline;text-underline-offset:3px}.vid b{font-weight:600}
+.vid i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--t);color:var(--c)}.vid small{display:block;font-size:15px;font-weight:400;color:var(--mut)}
+/* folded away until asked for */
+summary{display:inline-flex;align-items:center;min-height:44px;color:var(--c);font-weight:600;font-size:16px;list-style:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px}summary::-webkit-details-marker{display:none}
+.act summary::before{content:"Show answer"}.act [open]>summary::before{content:"Hide answer"}
+.fold{margin-top:16px}
+.lv{display:flex;gap:4px;margin-top:20px;padding:4px;border-radius:12px;background:var(--t)}
+.lv button{flex:1;min-height:48px;padding:4px 8px;border:0;border-radius:9px;background:none;font-weight:600;font-size:16px;line-height:1.2;color:var(--mut)}.lv button:hover{color:var(--ink)}
+.lv button[aria-pressed=true]{background:var(--c);color:var(--on)}.lv small{display:block;font-size:14px;font-weight:400}
+.msg{margin-top:20px}
+/* exam */
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:-12px;color:var(--mut);font-weight:600;text-decoration:none}.back:hover{color:var(--ink)}
+.acc{margin-top:16px;border-radius:12px;background:var(--t);padding:4px 18px}.acc>summary{display:flex;width:100%;min-height:60px;gap:14px;text-decoration:none;font-size:19px}.acc>summary span{margin-left:auto;font-size:15px;font-weight:400;color:var(--mut)}
+.acc>summary::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border:solid var(--c);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px)}.acc[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+.acc .rows{margin:0 0 8px;border-top:1px solid var(--line)}
+@media(min-width:900px){.acc .rows{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}.acc .rows li+li{border-top:0}.acc .rows li{border-bottom:1px solid var(--line)}}
+.tag{flex:none;padding:2px 9px;border-radius:20px;border:1px solid var(--c);color:var(--c);font-size:14px;font-weight:600}
+.plist{margin-top:8px}.plist .rows a{min-height:60px}
+#v-exam .one{max-width:800px;margin-inline:auto}#v-exam .one h1{font-size:clamp(26px,4vw,36px);margin-top:4px}
+.sub{margin:28px 0 0}
+.acc>summary .wd{margin:0}@media(max-width:560px){.wd{display:none}}
 
-<style>
-.two{display:grid;gap:0 40px;grid-template-columns:minmax(0,1fr)}
-#side{display:none}
-#pickw{padding-top:14px}
-#pick{width:100%;height:48px;padding-inline:12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px}
-@media(min-width:1000px){.two{grid-template-columns:232px minmax(0,1fr)}#pickw{display:none}
- #side{display:block;position:sticky;top:56px;align-self:start;max-height:calc(100vh - 56px);overflow:auto;padding-block:24px;border-right:1px solid var(--line)}}
-#side p{font-weight:600;font-size:15px;color:var(--c);margin:20px 0 4px;padding-left:10px}
-#side a{display:flex;gap:8px;padding:6px 10px;color:var(--ink);text-decoration:none;font-size:16px;line-height:1.3;border-left:4px solid transparent}
-#side a:hover{background:var(--t)}
-#side a[aria-current]{background:var(--t);border-color:var(--c);font-weight:600}
-#side a span{flex:none;width:24px;color:var(--mut);font-weight:400}
-#side a i{margin-left:auto;flex:none;position:relative;width:20px;height:20px}#side a i .ok{right:0;top:0;width:20px;height:20px}#side a i .ok::after{left:7px;top:3px}
-.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;align-items:center;margin-top:20px;padding:24px;background:var(--t);border-left:6px solid var(--c);border-radius:0 10px 10px 0}
-.hd .k{font-weight:600;color:var(--c)}
-.hd svg{width:210px;height:auto;color:var(--c)}
-.hd .in{grid-column:1/-1;max-width:72ch;font-size:18px}
-.loc{position:sticky;top:56px;z-index:4;display:flex;gap:4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);margin-top:10px}
-.loc button{flex:none;min-height:46px;padding:0 12px;border:0;border-bottom:3px solid transparent;background:none;font-weight:600;font-size:16px;color:var(--mut)}
-.loc button[aria-current]{color:var(--c);border-color:var(--c)}
-/* every section, in topics and in the plan: name on the left, content on the right */
-.sec{display:grid;grid-template-columns:minmax(0,1fr);gap:12px 32px;padding-block:32px;border-bottom:1px solid var(--line);scroll-margin-top:103px}
-@media(min-width:860px){.sec{grid-template-columns:180px minmax(0,1fr)}}
-.sec>header p{font-size:15px;line-height:1.4;color:var(--mut);margin-top:6px}
-.sec>div{max-width:760px}
-.pl{padding-left:20px}.pl li+li{margin-top:7px}.pl li::marker{color:var(--c)}
-.vid{list-style:none;padding:0;counter-reset:v}
-.vid li{display:grid;grid-template-columns:30px minmax(0,1fr);padding:11px 0;border-top:1px solid var(--line)}
-.vid li:first-child{border-top:0;padding-top:0}
-.vid li::before{counter-increment:v;content:counter(v);font-family:var(--d);font-weight:600;font-size:20px;line-height:1.25;color:var(--c)}
-.vid.x li{grid-template-columns:minmax(0,1fr)}.vid.x li::before{content:none}
-.vid a{font-weight:600}.vid span{display:block;font-size:16px}.vid .ch{font-size:15px;color:var(--mut)}
-.sub{margin:22px 0 10px}
-.box{margin-top:18px;padding:12px 16px;background:var(--t);border-radius:6px;font-size:16px}
-.idea{list-style:none;padding:0}.idea li{padding:13px 0;border-top:1px solid var(--line)}.idea li:first-child{border:0;padding-top:0}
-.trap{list-style:none;padding:0}.trap li{padding:12px 16px 12px 44px;background:var(--t);border-radius:6px;position:relative}.trap li+li{margin-top:8px}
-.trap li::before{content:"!";position:absolute;left:14px;top:14px;width:20px;height:20px;border-radius:50%;background:var(--c);color:var(--on);font:600 15px/20px "Source Sans 3",sans-serif;text-align:center}
 .card{margin-top:18px;border:1.5px solid var(--line);border-radius:10px;padding:18px 20px 20px;scroll-margin-top:120px}
 .card:focus{outline:none}
 .top{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:16px;color:var(--mut)}
@@ -129,17 +109,8 @@ p,ul,ol{margin:0}a{color:var(--c)}button,select{font:inherit;color:inherit}butto
 .go2 input{width:22px;height:22px;accent-color:var(--c);margin:0}
 .plain{min-height:44px;padding:0 4px;border:0;background:none;color:var(--c);font-weight:600;font-size:16px;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:560px){.card{padding:14px 14px 16px}.ask{font-size:18px}.go2 .btn{flex:1 1 40%}.go2 .btn.on{flex:1 1 100%}.go2 label{flex:1 1 100%}.top .sc{margin-left:0;flex:1 1 100%}}
-summary{display:inline-flex;align-items:center;min-height:44px;color:var(--c);font-weight:600;font-size:16px;list-style:none;text-decoration:underline;text-underline-offset:3px}
-summary::-webkit-details-marker{display:none}summary::before{content:"Show answer"}[open]>summary::before{content:"Hide answer"}
 .ans{padding:12px 16px;background:var(--t);border-radius:6px} 
 .src{display:block;font-size:15px;font-weight:600;color:var(--c);margin-bottom:2px}
-.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.lv button{display:grid;gap:4px;justify-items:start;padding:12px 14px;border-radius:6px;border:1.5px solid var(--line);background:none;text-align:left;font-weight:600;font-size:18px;line-height:1.25}
-.lv button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--on)}
-.lv small{font-weight:400;font-size:15px}
-.dots{width:40px;height:12px;flex:none}
-.ld{margin-top:16px;color:var(--mut)}
-.now{margin-top:20px;font-weight:600}
 .tr{margin-top:12px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--c) 35%,transparent)}.tr b:first-child{color:var(--c)}
 .ans img,.four img{display:block;max-width:100%;height:auto;background:#fff;border-radius:6px}.ans img{margin-top:10px}
 .four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;font-size:15px;font-weight:600;text-align:center}
@@ -147,7 +118,6 @@ summary::-webkit-details-marker{display:none}summary::before{content:"Show answe
 .ask,.ans,.part{overflow-x:auto;overflow-y:hidden}.four.tri{grid-template-columns:repeat(3,1fr)}#clk{font-variant-numeric:tabular-nums}#paper{scroll-margin-top:104px}#v-exam .mk{margin-top:12px}
 .end{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .ans,.part{overflow-wrap:anywhere}
-@media(max-width:560px){.lv button{padding:10px;font-size:16px}.lv small{font-size:14px}}
 .act{position:relative}.act details{margin:0}.act label{position:absolute;right:0;top:0;display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px;cursor:pointer}
 .act input{width:20px;height:20px;accent-color:var(--c);margin:0}
 
@@ -170,391 +140,118 @@ summary::-webkit-details-marker{display:none}summary::before{content:"Show answe
 .keys small{flex-basis:100%;color:var(--mut);font-size:15px}.keys code{font:inherit;color:var(--ink);background:var(--t);padding:1px 5px;border-radius:4px}
 .btn{min-height:46px;padding:8px 18px;border-radius:6px;border:2px solid var(--c);background:none;font-weight:600;color:var(--c)}
 .btn.on{background:var(--c);color:var(--on)}
-.row{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:6px;background:var(--t);border-left:4px solid var(--c);color:var(--ink);text-decoration:none;font-size:16px;font-weight:600}
-.chip:hover{text-decoration:underline}
-.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-block:24px 64px}
-.pn a{padding:14px 18px;border:1.5px solid var(--line);border-radius:6px;text-decoration:none;color:var(--ink);font-family:var(--d);font-weight:600;font-size:18px;line-height:1.25}
-.pn a:hover{border-color:var(--c)}.pn small{display:block;font:15px "Source Sans 3",sans-serif;color:var(--mut)}.pn a:last-child{text-align:right;grid-column:2}
 .katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;padding-block:2px}
 table{border-collapse:collapse;width:100%}td,th{padding:7px 10px 7px 0;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-@media(max-width:600px){.hd{padding:18px}.hd svg{display:none}}
-</style>
-<main id="v-topic" class="w" hidden>
- <div id="pickw"><select id="pick" aria-label="Go to topic"></select></div>
- <div class="two"><nav id="side" aria-label="Topics"></nav><article id="art"></article></div>
-</main>
 
-<style>
-#v-plan{padding-block:clamp(24px,4vw,48px) 64px}
-#v-plan .loc{margin-top:22px}
-#v-plan .sec>div{max-width:900px}
-.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;padding:18px;background:var(--t);border-left:6px solid var(--c);border-radius:0 8px 8px 0}
-.ph+.ph{margin-top:12px}.ph h3{color:var(--c)}.ph .h{font-weight:600}.ph p,.ph .bar,.ph .row{grid-column:1/-1}
-.ph .bar{height:6px;border-radius:3px;background:var(--c);margin-block:4px 6px}
-.ph .row{margin-top:8px}.ph .chip{background:var(--bg)}
-.me{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 32px}.me h3{margin-bottom:4px}
-.cd+.cd{margin-top:20px}.cd h3{color:var(--c);margin-bottom:6px}
-footer{padding-top:24px;font-size:15px;color:var(--mut)}
-</style>
-<main id="v-plan" class="w" hidden>
- <h1 tabindex="-1">Learn it from scratch in about 50 hours</h1>
- <p class="lead">Two hours a day gets you through in three to four weeks.</p>
- <div class="loc"><button data-to="s-sch">Schedule</button><button data-to="s-met">Method</button><button data-to="s-mem">Memorise</button></div>
- <section class="sec" id="s-sch"><header><h2>Schedule</h2><p>Seven phases, in order. The bar shows how long each one takes.</p></header><div><p style="margin-bottom:18px">The differential equations stand alone and give quick wins. The convergence tests are the hard core, and lecture 10 needs both. The two-variable part barely uses series, so start it early if your lectures are there now.</p><div id="phases"></div></div></section>
- <section class="sec" id="s-met"><header><h2>Method</h2><p>How to work through each lecture.</p></header><div class="me" id="cards"></div></section>
- <section class="sec" id="s-mem"><header><h2>Memorise</h2><p>Know these without looking. Make a flashcard for each.</p></header><div id="memo"></div></section>
- <footer>Built from the slides of lectures 1–14 (Adams, chapters 3, 4, 9, 10, 13, 19 and 20). Made by students, not an official TU Delft source.</footer>
-</main>
-
-<style>
-#v-exam{padding-block:clamp(24px,4vw,48px) 64px}#v-exam .loc{margin-top:22px}#v-exam .sec>div{max-width:860px}
-.pts{display:flex;height:40px;border-radius:6px;overflow:hidden;gap:2px}.pts span{display:grid;place-items:center;background:var(--c);color:var(--on);font-weight:600;font-size:15px}
-.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 26px;font-size:16px}.key span{color:var(--c);font-weight:600}
-.ty{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px}
-.ty button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;height:100%;padding:10px 14px;text-align:left;border:1.5px solid var(--line);border-left:5px solid var(--c);border-radius:6px;background:none}
-.ty b{line-height:1.3}.ty small{font-size:15px;color:var(--mut)}.ty small:last-child{grid-column:1/-1}
-.ty button[aria-pressed=true],.mk button[aria-pressed=true]{background:var(--t);border-color:var(--c)}
-.sum{flex-wrap:wrap}.sum .nums{flex:1 1 100%;margin:0}.sum .nums ol{padding:4px;gap:4px;flex-wrap:nowrap}.sum .nums li{flex:0 1 44px;min-width:0}.sum .num{width:100%;max-width:40px;height:auto;aspect-ratio:1}.ask{min-height:0!important}.mq>li{scroll-margin-top:var(--st,220px)}
 .chk{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:14px 0 6px}.chk .pr{font-weight:600}
-.how{margin-top:10px}.mk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
-.mk button{display:grid;gap:2px;padding:12px 14px;text-align:left;border:1.5px solid var(--line);border-radius:6px;background:none;font-weight:600}.mk small{font-weight:400;font-size:15px;color:var(--mut)}
 .mq{list-style:none;padding:0}.mq>li{position:relative;padding:18px 0 18px 34px;border-top:1px solid var(--line)}.mq>li>b:first-child{position:absolute;left:0;font-family:var(--d);font-size:20px;line-height:1.3;color:var(--c)}
 .mq .pt{color:var(--mut);font-size:15px}.mq .part{margin-top:10px}.mq .act label{gap:8px}.mq select{min-height:40px;padding:4px 8px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg)}
 .mq h3{margin:0}.mq>li.hh{padding:22px 0 10px;border:0}.mq .act{margin-top:4px}
 .sum{position:sticky;top:103px;z-index:3;display:flex;justify-content:space-between;gap:12px;padding:10px 0;margin-top:18px;background:var(--bg);border-bottom:1px solid var(--line);font-weight:600}
 @media(max-width:520px){#cnt{display:none}#top a{padding-inline:11px}.mq>li{padding-left:28px}}
+
+.sum{top:56px;flex-wrap:wrap;align-items:center;margin-top:12px}.sum>span .plain{min-height:32px}#clk{min-height:32px}.mq h2{font-size:21px}.mq>li.hh{padding-top:28px}.nt td,.nt th{padding-right:28px}.mq>li{scroll-margin-top:180px}
+.card{border-width:1px;border-radius:12px}.go2{gap:8px 18px}.go2 .btn{min-width:120px}.go2 .plain{text-decoration:none}.go2 .plain:hover{text-decoration:underline}.go2 .plain[disabled]{opacity:.4;cursor:default;text-decoration:none}
+.keys .how2{flex-basis:auto;margin-left:6px}.keys .how2 summary{min-height:40px;font-size:15px;font-weight:400;color:var(--mut)}.keys .how2[open]{flex-basis:100%;margin-left:0}.keys .how2 p{color:var(--mut);font-size:15px}.keys code{margin-right:4px}
+.ans,.op button,.ti input,.btn,.keys button{border-radius:8px}
+footer{padding-top:40px;font-size:15px;color:var(--mut)}
+@media(max-width:560px){.go2 .btn{flex:1 1 100%!important}.top .sc{flex:0 0 auto;margin-left:auto}.tabs a{padding:0 12px}}
+@media(max-width:520px){#cnt{display:block}}
+@media(max-width:560px){.lv{padding:3px;gap:2px}.lv button{font-size:14.5px;padding:4px 2px}.lv small{font-size:13px}.acc{padding-inline:14px}.acc>summary{font-size:17px}.pt1 svg{width:96px}.kn{min-height:40px}.hd{padding-top:20px}}
+.ask{min-height:0;padding-bottom:4px}.go2{margin-top:20px}.keys{margin-bottom:0}.hint,.card .ans{margin-block:18px 0}.res{margin-bottom:0}
+.sum .nums{flex:1 1 100%;margin:0}.sum .nums ol{padding:4px;gap:4px;flex-wrap:nowrap}.sum .nums li{flex:0 1 44px;min-width:0}.sum .num{width:100%;max-width:40px;height:auto;aspect-ratio:1}
+@media(max-width:560px){.nt td,.nt th{padding-right:10px}.nt td:last-child,.nt th:last-child{padding-right:0}}
 </style>
-<main id="v-exam" class="w" hidden>
- <h1 tabindex="-1">Prepare for Calculus I, Part B</h1>
- <p class="lead">The question types and points follow 24 part B papers from 2013 to 2024. The questions themselves are new. The six most recent papers all have 45 points and 9 or 10 questions: first short answers, then open questions. Your grade is your points divided by 5, plus 1.</p>
- <div class="loc"><button data-to="x-type">Question types</button><button data-to="x-drill">Practise</button><button data-to="x-mock">Full exams</button></div>
- <section class="sec" id="x-type"><header><h2>Question types</h2><p>Everything the exams ask, by part. Start with the types that come up most.</p></header><div id="xt"></div></section>
- <section class="sec" id="x-drill"><header><h2>Practise</h2><p>New questions, written in the style of the exam. Every solution explains the trap.</p></header><div id="xd"></div></section>
- <section class="sec" id="x-mock"><header><h2>Full exams</h2><p>In one sitting, with paper next to you. Check your answers and open the solutions afterwards.</p></header><div id="xm"></div></section>
+</head>
+<body>
+<header id="site"><div class="w"><a class="brand" href="/"><span>Delft<em>Rate</em></span></a><a href="/courses/WI1421LR/part/calculus-1b">← Calculus 1B</a></div></header>
+<nav id="top" aria-label="Main"><div class="w"><a href="#map" data-v="map topic">Topics</a><a href="#exam" data-v="exam">Exam</a><span id="cnt"></span></div></nav>
+<main id="v-map" class="w">
+ <div class="mh"><h1 tabindex="-1">Calculus 1B</h1><a class="go" id="cont" href="#l1"></a></div>
+ <div id="tree"></div>
+ <footer>Made by students, not an official TU Delft source. The questions are new, modelled on past exams.</footer>
 </main>
+<main id="v-topic" class="w" hidden>
+ <div id="pickw"><select id="pick" aria-label="Go to topic"></select></div>
+ <div class="two"><nav id="side" aria-label="Topics"></nav><article id="art"></article></div>
+</main>
+<main id="v-exam" class="w" hidden></main>
 
 <script src="../../vendor/katex/katex.min.js"></script>
 <script src="../../vendor/katex/auto-render.min.js"></script>
 <script>
 {
 const R=String.raw;
+// topics, notes (k: what to know, w: watch out), videos (short ones, long ones) and the hand-written questions
 const T={
-pre:{n:'',t:'The basics',g:'pre',leaves:['Integration, improper integrals','Limits & L\'Hôpital','Complex numbers, Σ notation'],
- sec:'Prerequisites, not a lecture',
- core:[R`Integration by parts and partial fractions, plus improper integrals $\int_1^\infty f(x)\,dx$, which the integral test runs on.`,
-  R`Limits as $n\to\infty$, L'Hôpital's rule and growth order: $\ln n \ll n^p \ll a^n \ll n! \ll n^n$.`,
-  R`Complex numbers: roots of $ar^2+br+c=0$ when $b^2-4ac<0$, written as $\alpha\pm i\beta$.`,
-  R`Sigma notation and shifting an index: $\sum_{n=1}^\infty a_n x^{n-1}=\sum_{n=0}^\infty a_{n+1}x^{n}$.`],
- can:['Integrate and differentiate without hesitation','Rank growth rates of n-dependent terms at a glance','Solve any quadratic, including complex roots'],
- traps:['Most lost marks in series are really algebra or limit mistakes, so patch these first.'],
- uses:[],feeds:['l1','l3','l4'],pr:'No set exercises. If any line above feels shaky, spend an evening on it before lecture 1.'},
-l1:{n:1,t:'Homogeneous DEs',g:'de',leaves:['Char. eq. ar²+br+c = 0','3 root cases → general sol.','Independence · damping'],
- sec:'Lecture 1 · Adams §3.7',
- core:[R`Linear homogeneous: $p(x)y''+q(x)y'+r(x)y=0$. Superposition: if $y_1,y_2$ solve it, so does $c_1y_1+c_2y_2$.`,
-  R`If $y_1,y_2$ are independent (not constant multiples of each other), $y=c_1y_1+c_2y_2$ is the general solution.`,
-  R`Constant coefficients $ay''+by'+cy=0$: try $y=e^{rx}$, which gives the characteristic equation $ar^2+br+c=0$.`,
-  R`$$\begin{aligned}D>0&:\ y=c_1e^{r_1x}+c_2e^{r_2x}\\ D=0&:\ y=(c_1+c_2x)e^{rx}\\ D<0,\ r=\alpha\pm i\beta&:\ y=e^{\alpha x}(c_1\cos\beta x+c_2\sin\beta x)\end{aligned}$$`,
-  R`Mass–spring $mu''+\gamma u'+ku=0$: overdamped if $\gamma>2\sqrt{mk}$, critically damped if $\gamma=2\sqrt{mk}$, underdamped (oscillates) if $\gamma<2\sqrt{mk}$.`],
- can:['Check whether two functions are independent','Solve the characteristic equation and write the general solution for each case','Model a mass–spring system and classify its damping'],
- traps:[R`$\ln x$ and $\ln(5x)$ are independent: $\ln 5x=\ln5+\ln x$ is a shift, not a multiple.`,R`$e^{x+1}$ and $e^{x-1}$ are dependent (ratio $e^2$). Any pair containing $0$ is dependent.`,R`A repeated root needs the extra factor $x$: $e^{rx}$ and $e^{rx}$ are the same solution.`,R`Coefficients that depend on $x$ don't break linearity, but a right-hand side like $x\sin x$ makes it nonhomogeneous.`],
- uses:['pre','l9'],feeds:['l2','l10'],pr:'§3.7: 1, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 17, 19, 20, 21, 22, 23, 24, 26, 29, 30'},
-l2:{n:2,t:'Nonhomogeneous DEs',g:'de',leaves:['y = y_c + y_p','Trial solutions (×x if fails)','IVP last · resonance'],
- sec:'Lecture 2 · Adams §19.6',
- core:[R`General solution of $ay''+by'+cy=g(x)$ is $y=y_c+y_p$: the homogeneous solution plus any one particular solution.`,
-  R`Trial solutions (undetermined coefficients): polynomial of degree $n$ → full polynomial $Ax^n+\dots+D$; $ke^{rx}\to Ae^{rx}$; $k_1\cos rx+k_2\sin rx\to A\cos rx+B\sin rx$ (always both).`,
-  R`Sums of terms → sum of trials. Products → product of trials, e.g. $(x^2+x)e^x\cos3x\to(Ax^2+Bx+C)e^x\cos3x+(Dx^2+Ex+F)e^x\sin3x$.`,
-  R`If a trial term already solves the homogeneous equation, multiply by $x$ (again if needed): $y''-y=xe^x\to(Ax^2+Bx)e^x$; $y''+9y=2\cos3t\to t(A\cos3t+B\sin3t)$; $y''=-g\to At^2$.`,
-  R`Steps: $y_c$ → form of $y_p$ → substitute, solve $A,B,\dots$ → $y=y_c+y_p$ → only now apply initial conditions.`,
-  R`Resonance: $mu''+ku=\sin\omega t$, natural frequency $\omega_0=\sqrt{k/m}$. For $\omega\ne\omega_0$, $u_p=\dfrac{\sin\omega t}{m(\omega_0^2-\omega^2)}$ stays bounded; for $\omega=\omega_0$, $u_p=-\dfrac{t\cos\omega_0t}{2m\omega_0}$ grows without bound.`],
- can:['Pick the right trial form, including the multiply-by-x fix','Find the general solution and solve initial value problems','Use linearity: combine solutions for g₁ and g₂ to solve for αg₁+βg₂','Describe forced oscillation and resonance'],
- traps:['Applying initial conditions to y_c alone instead of to y_c + y_p.',R`Trying only $A\cos 2x$ for $\cos 2x$ when $y'$ appears: you need $A\cos2x+B\sin2x$.`,R`The difference of two solutions of the nonhomogeneous equation solves the homogeneous one.`],
- uses:['l1'],feeds:['l10'],pr:'§19.6: 1–12 · Chapter 19 review: 25, 26'},
-l3:{n:3,t:'Sequences & series',g:'cv',leaves:['Limits, monotone + bounded','Geometric: a/(1−r)','Telescoping, partial sums'],
- sec:'Lecture 3 · Adams §9.1–9.2',
- core:[R`If $a_n=f(n)$ and $\lim_{x\to\infty}f(x)=L$ then $a_n\to L$. The converse fails: $\sin(\pi n)=0$ converges, $\sin(\pi x)$ doesn't.`,
-  R`Monotone and bounded ⇒ convergent.`,
-  R`$\sum a_n$ converges exactly when the partial sums $S_N=\sum_{n=1}^N a_n$ converge; the sum is $\lim S_N$.`,
-  R`Geometric: $$\sum_{n=0}^{\infty}ar^n=\frac{a}{1-r}\quad(|r|<1),\qquad\text{divergent for }|r|\ge1.$$ $a$ is the first term, whatever the starting index.`,
-  R`Telescoping: write out $S_N$, cancel, then let $N\to\infty$. Typical forms are partial fractions and $\ln\frac{n}{n+1}$.`],
- can:['Decide convergence of a sequence via a limit of a function','Use partial sums to decide convergence of a series','Test and sum a geometric series','Evaluate a telescoping series'],
- traps:[R`Two divergent series can add to a convergent one: $\sum 1+\sum(-1)$.`,'Dropping finitely many terms never changes convergence, only the sum.',R`$0.999\ldots=1$ exactly: it's a geometric series.`,'Starting at n = 3 changes the first term a in a/(1 − r).'],
- uses:['pre'],feeds:['l4','l5','l6','l7'],pr:'§9.1: 14, 15, 16, 17, 19, 23, 25, 30, 34, 35 · §9.2: 1, 2, 3, 4, 5, 7, 8, 9, 11, 12, 13, 14, 19, 20, 26, 29'},
-l4:{n:4,t:'Integral test',g:'cv',leaves:['nth-term test (divergence only)','p-series: p > 1','Remainder bounds'],
- sec:'Lecture 4 · Adams §9.2–9.3',
- core:[R`nth-term test: if $\lim a_n\ne0$ (or doesn't exist), $\sum a_n$ diverges. If $a_n\to0$ you learn nothing.`,
-  R`Integral test: $a_n=f(n)$ with $f$ positive, continuous, nonincreasing on $[N,\infty)$ ⇒ $\sum a_n$ and $\int_N^\infty f\,dx$ converge or diverge together. The integral is not the sum.`,
-  R`$p$-series $\sum\frac1{n^p}$ converges iff $p>1$; the harmonic series ($p=1$) diverges.`,
-  R`Remainder $R_N=S-S_N$: $$\int_{N+1}^{\infty}f\,dx\le R_N\le\int_N^{\infty}f\,dx$$`,
-  R`Midpoint estimate: $s_N^*=S_N+\tfrac12\left(\int_{N+1}^\infty f+\int_N^\infty f\right)$, error at most $\tfrac12\left(\int_N^\infty f-\int_{N+1}^\infty f\right)$.`],
- can:['Use the nth-term test to show divergence','Check the integral test conditions before using it','Classify any p-series','Bound a sum, and find N for a required accuracy'],
- traps:[R`"$a_n\to0$ so it converges" is false (harmonic series).`,R`No integral test when $f$ isn't decreasing, e.g. terms with $\cos^2(\pi x)$.`,R`A known convergent series gives a free limit: its terms must tend to $0$.`],
- uses:['l3','pre'],feeds:['l5','l6'],pr:'§9.2: 15, 16, 18, 30, 31 · §9.3: 1, 3, 10, 13, 14, 27, 28, 29, 30, 35, 36'},
-l5:{n:5,t:'Comparison, alternating',g:'cv',leaves:['Direct / limit comparison','AST, error < next term','Absolute vs conditional'],
- sec:'Lecture 5 · Adams §9.3–9.4',
- core:[R`Comparison, $0\le a_n\le b_n$: $\sum b_n$ converges ⇒ $\sum a_n$ converges; $\sum a_n$ diverges ⇒ $\sum b_n$ diverges.`,
-  R`Limit comparison: if $\lim\frac{a_n}{b_n}=c$ with $0\lt c\lt\infty$, both converge or both diverge. Take $b_n$ = the dominant powers.`,
-  R`Alternating series test: signs alternate, $|a_{n+1}|\le|a_n|$ eventually, $a_n\to0$ ⇒ converges.`,
-  R`Error: $|S-S_N|\le|a_{N+1}|$, the first omitted term.`,
-  R`Absolutely convergent ($\sum|a_n|$ converges) ⇒ convergent. Conditionally convergent: converges but $\sum|a_n|$ diverges (e.g. $\sum\frac{(-1)^{n}}{n}$); its terms can be rearranged to any sum.`],
- can:['Choose a comparison series and the right direction','Apply the AST, checking all three conditions','Find how many terms give a required accuracy','Classify: absolute, conditional, divergent'],
- traps:['Comparing the wrong way (bigger than convergent, or smaller than divergent) proves nothing.',R`$\sum a_n$ converges ⇒ $\sum a_n^2$ converges (for $a_n\ge0$); the converse fails ($\frac1n$).`,'The AST can never prove divergence. If terms don\'t go to 0, use the nth-term test.',R`Alternating but not decreasing, like $\frac{1}{\sqrt2-1}-\frac{1}{\sqrt2+1}+\dots$, can diverge.`,'Two conditionally convergent series add to a convergent one (conditional or absolute), never a divergent one.'],
- uses:['l3','l4'],feeds:['l6','l7','l9'],pr:'The slide lists §9.5: 2, 3, 4, 7 … 31, the same list as lecture 7, which looks like a copy slip. For these topics use the comparison and alternating exercises in §9.3–9.4 and check with your lecturer.'},
-l6:{n:6,t:'Ratio test & strategy',g:'cv',leaves:['ρ = lim |aₙ₊₁ / aₙ|','ρ = 1 tells you nothing','Which-test flow chart'],
- sec:'Lecture 6 · Adams §9.3 + chapter 9 review',
- core:[R`$$\rho=\lim_{n\to\infty}\left|\frac{a_{n+1}}{a_n}\right|:\quad\rho<1\Rightarrow\text{absolutely convergent},\ \rho>1\Rightarrow\text{divergent},\ \rho=1\Rightarrow\text{inconclusive}.$$`,
-  R`Use it for factorials, exponentials and $n^n$. It is inconclusive for every $p$-series, so for any rational function of $n$.`,
-  R`Strategy: (1) nth-term test. (2) Recognise geometric, $p$-series, telescoping. (3) Factorials or powers → ratio. (4) Algebraic fractions → (limit) comparison with a $p$-series. (5) Easy-to-integrate $f(n)$ → integral test. (6) Alternating: test $\sum|a_n|$ first for absolute convergence, then the AST.`],
- can:['Apply the ratio test','Classify a series as absolutely convergent, conditionally convergent or divergent','Pick a test quickly for any series'],
- traps:[R`If the ratio test gives convergence of $\sum a_n$, then $\sum n^k a_n$ also converges (same $\rho$), but $\sum 2^n a_n$ may not ($\rho$ doubles).`,'If a series converges by some other test, you can say nothing about Σ n²aₙ.','A series can converge while the ratio has no limit (e.g. different rules for even and odd n).',R`Bounding $0\lt a_n\lt 1.1^n$ proves nothing.`],
- uses:['l3','l4','l5'],feeds:['l7'],pr:'§9.3: 17–24, 26, 40, 41 · §9.4: 6, 11, 14, 16 · Chapter 9 review: 7–20 · Challenging problems: 1'},
-l7:{n:7,t:'Power series',g:'ps',leaves:['Centre, radius, interval','Check endpoints by hand','Differentiate / integrate'],
- sec:'Lecture 7 · Adams §9.5',
- core:[R`$\sum a_n(x-c)^n$ converges absolutely for $|x-c|\lt R$ and diverges for $|x-c|>R$, or everywhere ($R=\infty$), or only at $x=c$ ($R=0$).`,
-  R`Interval of convergence: ratio test for the open interval, then test each endpoint separately (often AST or a $p$-series). Example: $\sum\frac{(x-2)^n}{n}$ converges on $[1,3)$.`,
-  R`Find the centre by factoring: $(1+2x)^n=2^n\left(x+\tfrac12\right)^n$ ⇒ $c=-\tfrac12$.`,
-  R`Sum or product of series with radii $R_a,R_b$: valid for $|x|<\min(R_a,R_b)$. Substitutions like $f(cx^k)$ and $x^kf(x)$ just rescale the domain.`,
-  R`Differentiate and integrate term by term; $R$ is unchanged (endpoints may change).`,
-  R`From $\frac{1}{1-x}=\sum x^n$: $\frac1{(1-x)^2}=\sum (n+1)x^n$, $\ln(1+x)=\sum_{n\ge1}\frac{(-1)^{n-1}x^n}{n}$, $\arctan x=\sum\frac{(-1)^nx^{2n+1}}{2n+1}$, all with $R=1$.`],
- can:['Find the centre and radius of convergence','Find the interval, endpoints included','Give R for sums and products','Build series for new functions from the geometric series','Sum numeric series by plugging x into a known one'],
- traps:[R`Converges at $x=4$ with centre $0$ ⇒ converges at $x=3$. Centre $1$ and converges at $4$ ⇒ $x=-2$ sits on the boundary: unknown.`,R`If $\sum(-1)^na_n$ ($a_n>0$) converges conditionally, $\sum a_nx^n$ has interval $[-1,1)$.`,R`Radii 2 and 3 ⇒ the sum has $R=2$ exactly.`],
- uses:['l3','l5','l6'],feeds:['l8','l10'],pr:'§9.5: 2, 3, 4, 7, 9, 10, 12, 13, 15, 16, 17, 18, 20, 21, 22, 23, 24, 27, 30, 31'},
-l8:{n:8,t:'Taylor series',g:'ps',leaves:['aₙ = f⁽ⁿ⁾(c) / n!','6 series by heart','Lagrange remainder'],
- sec:'Lecture 8 · Adams §9.6–9.7',
- core:[R`If $f(x)=\sum a_n(x-c)^n$ near $c$, then $a_n=\dfrac{f^{(n)}(c)}{n!}$. Centre $0$ gives a Maclaurin series.`,
-  R`<div class="scroll"><table><tr><th>$f(x)$</th><th>series</th><th>valid on</th></tr><tr><td>$\frac1{1-x}$</td><td>$1+x+x^2+\dots$</td><td>$(-1,1)$</td></tr><tr><td>$e^x$</td><td>$\sum\frac{x^n}{n!}$</td><td>$\mathbb R$</td></tr><tr><td>$\cos x$</td><td>$\sum\frac{(-1)^nx^{2n}}{(2n)!}$</td><td>$\mathbb R$</td></tr><tr><td>$\sin x$</td><td>$\sum\frac{(-1)^nx^{2n+1}}{(2n+1)!}$</td><td>$\mathbb R$</td></tr><tr><td>$\arctan x$</td><td>$\sum\frac{(-1)^nx^{2n+1}}{2n+1}$</td><td>$[-1,1]$</td></tr><tr><td>$\ln(1+x)$</td><td>$\sum_{n\ge1}\frac{(-1)^{n-1}x^n}{n}$</td><td>$(-1,1]$</td></tr></table></div>`,
-  R`Read derivatives off a series: $f^{(n)}(0)=n!\times$ (coefficient of $x^n$). For $\arctan$, the $x^5$ coefficient is $\frac15$, so $\arctan^{(5)}(0)=\frac{5!}{5}=24$.`,
-  R`Taylor polynomial $T_N$ = partial sum up to degree $N$; it's the best polynomial approximation near $c$. About $\pi$: $\sin x\approx-(x-\pi)+\frac{(x-\pi)^3}{6}$.`,
-  R`Lagrange remainder: $R_N(x)=\dfrac{f^{(N+1)}(s)}{(N+1)!}(x-c)^{N+1}$ for some $s$ between $c$ and $x$. If $|f^{(N+1)}|\le K$ there, then $|R_N|\le\dfrac{K}{(N+1)!}|x-c|^{N+1}$.`,
-  R`$f$ equals its Taylor series where $R_N(x)\to0$ (analytic). For $\sin x$: $|R_N|\le\frac{|x|^{N+1}}{(N+1)!}\to0$, by the squeeze theorem.`],
- can:['Compute Taylor polynomials of functions','Know the six standard series and their intervals','Find nth derivatives from a known series','Approximate with T_N and bound the error','Prove a function equals its Taylor series'],
- traps:['Substituting into a known series is usually faster than differentiating n times.',R`$T_4$ for $\sin x$ equals $T_3$: the $x^4$ term is $0$.`,'Taylor\'s inequality needs the bound K on the (N+1)th derivative over the whole interval between c and x.'],
- uses:['l7'],feeds:['l9','l10'],pr:'§9.6: 1, 2, 5, 6, 9, 10, 12, 17, 24, 25, 26, 29, 30, 31, 33, 34 · §9.7: 1, 2, 3, 4, 6, 7, 8, 12'},
-l9:{n:9,t:'Binomial & applications',g:'ps',leaves:['(1+x)^α, R = 1','Integrals & limits via series','Euler\'s formula'],
- sec:'Lecture 9 · Adams §4.3, 9.7–9.8',
- core:[R`Generalised binomial coefficient: $\binom{\alpha}{k}=\dfrac{\alpha(\alpha-1)\cdots(\alpha-k+1)}{k!}$ ($k$ factors on top). For an integer $\alpha\lt k$ it is $0$, e.g. $\binom23=0$.`,
-  R`$$(1+x)^\alpha=\sum_{k=0}^\infty\binom{\alpha}{k}x^k,\qquad R=\infty\text{ if }\alpha\in\{0,1,2,\dots\},\ R=1\text{ otherwise.}$$`,
-  R`$\sqrt{1+x}=1+\frac x2-\frac{x^2}{8}+\frac{x^3}{16}-\frac{5x^4}{128}+\dots$`,
-  R`Relativistic energy: $E=mc^2\left(1-\frac{v^2}{c^2}\right)^{-1/2}=mc^2+\frac12mv^2+\frac38m\frac{v^4}{c^2}+\dots$, valid for $|v|\lt c$.`,
-  R`Integrals: $\int_0^1e^{-x^2}dx=\sum\frac{(-1)^n}{n!(2n+1)}=1-\frac13+\frac1{10}-\frac1{42}+\dots$; the AST bound tells you when to stop.`,
-  R`Limits of type $\frac00$: replace numerator and denominator by series and cancel the lowest power, e.g. $\lim\frac{\sin x}{x}=1$.`,
-  R`Euler: $e^{i\theta}=\cos\theta+i\sin\theta$, which is why complex roots in lecture 1 give cosines and sines.`],
- can:['Calculate (generalised) binomial coefficients','Write binomial series and their radius','Evaluate f/g limits with Taylor polynomials','Approximate integrals to a given accuracy'],
- traps:['The radius is 1 for every non-integer α, whatever α is.','Expand far enough: keep terms until the lowest powers stop cancelling.'],
- uses:['l5','l8'],feeds:['l1'],pr:'§4.3: 1, 2, 3, 8, 11, 12, 19, 32 · §9.7: 15, 16, 18, 20, 21 · §9.8: 1, 2, 4, 5, 7, 9 · Challenging problems: 7'},
-l10:{n:10,t:'Series solutions of DEs',g:'br',leaves:['Ordinary vs singular points','Substitute Σaₙxⁿ, shift index','Recurrence → y₁ and y₂'],
- sec:'Lecture 10 · Adams §20.2',
- core:[R`Quick Taylor polynomial of a solution: use the DE itself for higher derivatives. $y''=xy,\ y(2)=3,\ y'(2)=2$ ⇒ $y''(2)=6$, $y'''=y+xy'$ ⇒ $y'''(2)=7$, so $T_3=3+2(x-2)+3(x-2)^2+\frac76(x-2)^3$.`,
-  R`Write the DE as $y''+p(x)y'+q(x)y=0$ (divide by the leading coefficient). $x=c$ is ordinary if $p,q$ are analytic there, otherwise singular. $(x^2-1)y''+\dots$ is singular at $x=\pm1$.`,
-  R`At an ordinary point there are two independent power series solutions, with $R\ge$ the distance from $c$ to the nearest singular point, measured in $\mathbb C$.`,
-  R`Steps: (1) substitute $y=\sum a_n(x-c)^n$; (2) shift indices so every sum has $x^n$, then combine; (3) set each coefficient to 0 → recurrence; (4) express $a_2,a_3,\dots$ via $a_0,a_1$ and split into $y_1,y_2$; (5) initial conditions give $a_0=y(c),\ a_1=y'(c)$.`,
-  R`Example $y''-2xy'+4y=0$: $a_{n+2}=\dfrac{2n-4}{(n+2)(n+1)}a_n$, so $y_1=1-2x^2$ (a polynomial) and $y_2=x-\frac{x^3}{3}-\frac{x^5}{30}-\frac{x^7}{210}-\dots$, with $R=\infty$.`],
- can:['Find Taylor polynomials of solutions by differentiating the DE','Identify ordinary and singular points','Give the minimum radius of convergence','Shift indices and add power series','Solve DEs and IVPs with power series about ordinary points'],
- traps:[R`Index shifting: $x\sum na_nx^{n-1}=\sum na_nx^n$, and the $n=0$ term vanishes, so the sum may start at $0$ or $1$.`,R`Peel off low-order terms (like $a_0$) before combining sums that start at different $n$.`,R`Airy's $y''=xy$ has no singular points, so its series converge everywhere.`],
- uses:['l1','l7','l8'],feeds:[],pr:'§20.2: 1, 2, 3, 4, 5, 6'},
-l11:{n:11,t:'Several variables',g:'mv',leaves:['Maximal domain and range','Graph z = f(x, y), cross sections','Level curves, contour maps'],
- sec:'Lecture 11 · Adams §13.1',
- core:[R`$f(x,y)$ assigns one number to each point of its domain. If no domain is given, take the maximal domain: every point where the formula exists.`,
-  R`Range: all values $f$ takes. Example: $f=\ln(e-x^2-y^2)$ has domain $x^2+y^2\lt e$ (an open disk) and range $(-\infty,1]$.`,
-  R`The graph is the surface $z=f(x,y)$ in $\mathbb R^3$. A plane is $Ax+By+Cz=D$, with intercepts $\frac DA,\frac DB,\frac DC$ where these exist.`,
-  R`Cross section: cut the graph with a plane. Fix $x=k$ or $y=k$ and read off a curve. For $f=1+y^2$: $x=k$ gives parabolas, $y=k$ gives horizontal lines.`,
-  R`Level curve: $f(x,y)=k$, drawn in the domain. Several of them make a contour map. Close together means steep.`],
- can:['Determine the maximal domain and range','Visualise a graph using cross sections','Match a function to its contour map, and the other way round'],
- traps:[R`Different level curves of one function never intersect: a point can't have two values.`,R`$z=\sqrt{2x-x^2-y^2}$ is a half sphere, not a full one, because the root is never negative. Complete the square to see it.`,R`$x^2+y^2-2x=k$ gives circles with the common centre $(1,0)$, not circles touching the $y$-axis.`,R`Evenly spaced levels with curves getting further apart means $f$ is flattening out, as for $\sqrt y$.`],
- uses:['pre'],feeds:['l12','l13'],pr:'§13.1: 1, 2, 5, 7, 9, 12, 14, 15, 18, 19, 20, 24, 25, 27, 28, 33, 35, 36, 38, 39'},
-l12:{n:12,t:'Limits & continuity',g:'mv',leaves:['Open, closed, boundary','Two paths → no limit','Squeeze theorem → limit'],
- sec:'Lecture 12 · Adams §10.1, 13.2',
- core:[R`Around an interior point some small disk lies fully in $D$. Around a boundary point every disk contains points in $D$ and points outside it. An exterior point has a disk that misses $D$.`,
-  R`Open: contains none of its boundary points. Closed: contains all of them. A set can be neither, or both ($\mathbb R^2$).`,
-  R`$\lim_{(x,y)\to(a,b)}f=L$: for every $\varepsilon>0$ there is a $\delta>0$ with $|f(x,y)-L|\lt\varepsilon$ whenever $0\lt\sqrt{(x-a)^2+(y-b)^2}\lt\delta$.`,
-  R`No limit: find two paths that give different values.`,
-  R`Limit exists: trap $|f-L|$ below something that goes to $0$. Example: $\left|\frac{x^2y}{x^2+y^2}\right|\le|y|\to0$, using $x^2\le x^2+y^2$.`,
-  R`Continuous at $(a,b)$: the limit exists and equals $f(a,b)$.`],
- can:['Classify points as interior, exterior or boundary','Decide whether a set is open or closed','Prove that a limit exists, or that it does not','Calculate a limit along a given curve','Show whether a function is continuous'],
- traps:[R`Checking paths can never prove that a limit exists, however many you try.`,R`$\frac{x^2y}{x^4+y^2}$ tends to $0$ along every straight line but to $\frac12$ along $y=x^2$: no limit.`,R`"Closed" is not the opposite of "open": $\{1\le x^2+y^2\lt4\}$ is neither.`,R`$\frac{\sin(x^2+y^2)}{x^2+y^2}$ is continuous on its maximal domain. Extended with $f(0,0)=0$ it isn't continuous on $\mathbb R^2$; with $f(0,0)=1$ it is.`],
- uses:['l11','l3'],feeds:['l13','l14'],pr:'§10.1: 33, 34, 36, 37, 40 · §13.2: 1, 2, 3, 6, 8, 12, 13, 15, 16, 17'},
-l13:{n:13,t:'Partial derivatives',g:'mv',leaves:['Keep the other variable fixed','Limit definition at bad points','Clairaut: f_xy = f_yx · PDEs'],
- sec:'Lecture 13 · Adams §13.3–13.4',
- core:[R`$$f_x(x,y)=\lim_{h\to0}\frac{f(x+h,y)-f(x,y)}h,\qquad f_y(x,y)=\lim_{h\to0}\frac{f(x,y+h)-f(x,y)}h$$`,
-  R`In practice: treat the other variable as a constant and use the normal rules. For $f=x^y$: $f_x=yx^{y-1}$ and $f_y=x^y\ln x$.`,
-  R`Meaning: $f_x(a,b)$ is the slope of the graph in the plane $y=b$.`,
-  R`Order of differentiation: $f_{xy}=(f_x)_y=\dfrac{\partial^2f}{\partial y\,\partial x}$. Subscripts read left to right, $\partial$ notation right to left.`,
-  R`Clairaut: if $f_{xy}$ and $f_{yx}$ are both continuous near $(a,b)$, then $f_{xy}(a,b)=f_{yx}(a,b)$.`,
-  R`PDEs: heat $\alpha^2u_{xx}=u_t$, wave $a^2u_{xx}=u_{tt}$, Laplace $u_{xx}+u_{yy}=0$. To check a solution, differentiate and substitute.`],
- can:['Calculate partial derivatives with the standard rules','Calculate them with the limit definition','Read higher-order notation in the right order','State Clairaut\'s theorem with its conditions','Check that a function solves a PDE'],
- traps:[R`At the special point of a piecewise function you must use the limit definition.`,R`$f=|xy^2|$: $f_x(0,2)$ doesn't exist, since $\frac{4|h|}h$ has different limits from left and right.`,R`$f=\frac{x^3y-xy^3}{x^2+y^2}$ with $f(0,0)=0$ has $f_{xy}(0,0)=-1$ but $f_{yx}(0,0)=1$. Clairaut isn't wrong: the mixed partials aren't continuous there.`,R`Both partials can exist at a point where $f$ isn't even continuous.`],
- uses:['l11','l12'],feeds:['l14'],pr:'§13.3: 2, 3, 5, 7, 8, 9, 11, 12, 25, 27, 30, 36, 39 · §13.4: 2, 5, 6, 17'},
-l14:{n:14,t:'Linearization',g:'mv',leaves:['Tangent plane = graph of L','Approximate with L(x, y)','Differentiable: error / dist → 0'],
- sec:'Lecture 14 · Adams §13.3, 13.6',
- core:[R`Linearization at $(a,b)$: $$L(x,y)=f(a,b)+f_x(a,b)(x-a)+f_y(a,b)(y-b)$$`,
-  R`If the tangent plane exists, it is $z=L(x,y)$. Continuous partials at $(a,b)$ guarantee that it does.`,
-  R`Differentiable at $(a,b)$: $$\lim_{(x,y)\to(a,b)}\frac{f(x,y)-L(x,y)}{\sqrt{(x-a)^2+(y-b)^2}}=0$$`,
-  R`Differentiable $\iff$ there is a tangent plane. Differentiable $\Rightarrow$ continuous.`,
-  R`Quick yes: $f_x,f_y$ exist near $(a,b)$ and are continuous at $(a,b)$ ⇒ differentiable. Quick no: $f$ not continuous ⇒ not differentiable.`,
-  R`Sums, products, quotients (denominator $\ne0$) and compositions $h(f(x,y))$ of differentiable functions are differentiable.`],
- can:['Find the tangent plane and the linearization at a point','Approximate values with L, and say whether that is justified','Decide whether a function is differentiable at a point','Explain how differentiability, continuity and linearization relate','Derive a plane from two vectors in it'],
- traps:[R`$L$ existing doesn't make it a tangent plane. $\frac{xy}{x^2+y^2}$ with $f(0,0)=0$ has $L=0$, yet $f(0.1,0.1)=\frac12$.`,R`Continuous does not imply differentiable: $\frac{x^2y}{x^2+y^2}$ with $f(0,0)=0$.`,R`"Not differentiable" does not imply "not continuous". The implications go one way only.`,R`Evaluate $f_x,f_y$ at $(a,b)$ before putting them in $L$; otherwise it isn't a plane.`],
- uses:['l8','l12','l13'],feeds:[],pr:'§13.3: 13, 15, 16, 19, 21, 23, 24, 33, 34 · §13.6: 1, 2, 3, 5, 6'}
+pre:{"n":"","t":"The basics","g":"pre","pr":"No set exercises. If any line above feels shaky, spend an evening on it before lecture 1."},
+l1:{"n":1,"t":"Homogeneous DEs","g":"de","pr":"§3.7: 1, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 17, 19, 20, 21, 22, 23, 24, 26, 29, 30"},
+l2:{"n":2,"t":"Nonhomogeneous DEs","g":"de","pr":"§19.6: 1–12 · Chapter 19 review: 25, 26"},
+l3:{"n":3,"t":"Sequences & series","g":"cv","pr":"§9.1: 14, 15, 16, 17, 19, 23, 25, 30, 34, 35 · §9.2: 1, 2, 3, 4, 5, 7, 8, 9, 11, 12, 13, 14, 19, 20, 26, 29"},
+l4:{"n":4,"t":"Integral test","g":"cv","pr":"§9.2: 15, 16, 18, 30, 31 · §9.3: 1, 3, 10, 13, 14, 27, 28, 29, 30, 35, 36"},
+l5:{"n":5,"t":"Comparison, alternating","g":"cv","pr":"§9.3–9.4: the comparison and alternating series exercises"},
+l6:{"n":6,"t":"Ratio test & strategy","g":"cv","pr":"§9.3: 17–24, 26, 40, 41 · §9.4: 6, 11, 14, 16 · Chapter 9 review: 7–20 · Challenging problems: 1"},
+l7:{"n":7,"t":"Power series","g":"ps","pr":"§9.5: 2, 3, 4, 7, 9, 10, 12, 13, 15, 16, 17, 18, 20, 21, 22, 23, 24, 27, 30, 31"},
+l8:{"n":8,"t":"Taylor series","g":"ps","pr":"§9.6: 1, 2, 5, 6, 9, 10, 12, 17, 24, 25, 26, 29, 30, 31, 33, 34 · §9.7: 1, 2, 3, 4, 6, 7, 8, 12"},
+l9:{"n":9,"t":"Binomial & applications","g":"ps","pr":"§4.3: 1, 2, 3, 8, 11, 12, 19, 32 · §9.7: 15, 16, 18, 20, 21 · §9.8: 1, 2, 4, 5, 7, 9 · Challenging problems: 7"},
+l10:{"n":10,"t":"Series solutions of DEs","g":"br","pr":"§20.2: 1, 2, 3, 4, 5, 6"},
+l11:{"n":11,"t":"Several variables","g":"mv","pr":"§13.1: 1, 2, 5, 7, 9, 12, 14, 15, 18, 19, 20, 24, 25, 27, 28, 33, 35, 36, 38, 39"},
+l12:{"n":12,"t":"Limits & continuity","g":"mv","pr":"§10.1: 33, 34, 36, 37, 40 · §13.2: 1, 2, 3, 6, 8, 12, 13, 15, 16, 17"},
+l13:{"n":13,"t":"Partial derivatives","g":"mv","pr":"§13.3: 2, 3, 5, 7, 8, 9, 11, 12, 25, 27, 30, 36, 39 · §13.4: 2, 5, 6, 17"},
+l14:{"n":14,"t":"Linearization","g":"mv","pr":"§13.3: 13, 15, 16, 19, 21, 23, 24, 33, 34 · §13.6: 1, 2, 3, 5, 6"}
+};
+const NOTE={
+pre:{"k":[["Growth order","$$\\ln n\\ll n^p\\ll a^n\\ll n!\\ll n^n$$"],["Improper integral","$$\\int_1^\\infty\\frac{dx}{x^p}=\\frac1{p-1}\\quad(p>1),\\qquad\\text{diverges for }p\\le1$$"],["By parts","$$\\int u\\,dv=uv-\\int v\\,du$$"],["Complex roots","$$r=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}=\\alpha\\pm i\\beta$$"],["Shift an index","$$\\sum_{n=1}^\\infty a_nx^{n-1}=\\sum_{n=0}^\\infty a_{n+1}x^n$$"]],"w":["$1^\\infty$, $\\infty-\\infty$ and $\\frac00$ are not answers: rewrite first."]},
+l1:{"k":[["Method","For $ay''+by'+cy=0$, solve $ar^2+br+c=0$. The roots give the solution."],["Two real roots","$$y=c_1e^{r_1x}+c_2e^{r_2x}$$"],["Double root","$$y=(c_1+c_2x)e^{rx}$$"],["Roots $\\alpha\\pm i\\beta$","$$y=e^{\\alpha x}(c_1\\cos\\beta x+c_2\\sin\\beta x)$$"],["Damping","Critical at $\\gamma=2\\sqrt{mk}$. Larger: overdamped. Smaller: it oscillates."]],"w":["A double root needs the extra $x$.","Dependent means one is a constant <b>times</b> the other: $e^{x+1}$ and $e^x$ are, $\\ln x$ and $\\ln5x$ are not."]},
+l2:{"k":[["Structure","$$y=y_c+y_p$$"],["What to try","<div class=\"scroll\"><table><tr><th>Right side</th><th>Try</th></tr><tr><td>$x^2$</td><td>$Ax^2+Bx+C$</td></tr><tr><td>$e^{rx}$</td><td>$Ae^{rx}$</td></tr><tr><td>$\\cos rx$ or $\\sin rx$</td><td>$A\\cos rx+B\\sin rx$</td></tr><tr><td>a product</td><td>the product of the trials</td></tr></table></div>"],["Clash with $y_c$","Multiply the trial by $x$. For a double root, by $x^2$."],["Resonance","Forcing at $\\omega_0=\\sqrt{k/m}$ makes the solution grow like $t$."]],"w":["Use the initial conditions last, on $y_c+y_p$.","Always take both sine and cosine when there is a $y'$."]},
+l3:{"k":[["Sum of a series","$$\\sum_{n=1}^\\infty a_n=\\lim_{N\\to\\infty}S_N$$"],["Geometric","$$\\sum_{n=0}^\\infty ar^n=\\frac a{1-r}\\quad(|r|\\lt1)$$"],["Telescoping","Split into a difference, write out $S_N$, cancel, let $N\\to\\infty$."],["Sequences","Monotone and bounded means convergent."]],"w":["$a$ is the first term you really add, so check where $n$ starts.","$a_n\\to0$ does not make $\\sum a_n$ converge."]},
+l4:{"k":[["$n$th-term test","If $a_n\\not\\to0$, the series diverges. If $a_n\\to0$, you know nothing yet."],["$p$-series","$$\\sum\\frac1{n^p}\\ \\text{converges only for }p>1$$"],["Integral test","For $f$ positive, continuous and decreasing, $\\sum f(n)$ and $\\int^\\infty f\\,dx$ do the same."],["Error bounds","$$\\int_{N+1}^\\infty f\\,dx\\le S-S_N\\le\\int_N^\\infty f\\,dx$$"],["Better estimate","Add the middle of those bounds to $S_N$. The error is at most half their distance."]],"w":["The integral is not the sum.","No integral test if $f$ isn’t decreasing."]},
+l5:{"k":[["Comparison","Smaller than a convergent series: converges. Larger than a divergent one: diverges."],["Limit comparison","$$\\lim\\frac{a_n}{b_n}=c,\\ 0\\lt c\\lt\\infty\\ \\Rightarrow\\ \\text{both do the same}$$"],["Alternating series","Signs alternate and the sizes decrease to $0$: converges."],["Its error","$$|S-S_N|\\le|a_{N+1}|$$"],["Absolute or conditional","Absolute: $\\sum|a_n|$ converges too. Conditional: only $\\sum a_n$ does."]],"w":["Smaller than divergent, or larger than convergent, proves nothing.","The alternating series test can never prove divergence."]},
+l6:{"k":[["Ratio test","$$\\rho=\\lim\\left|\\frac{a_{n+1}}{a_n}\\right|\\qquad\\begin{aligned}\\rho\\lt1&:\\text{ converges absolutely}\\\\\\rho>1&:\\text{ diverges}\\\\\\rho=1&:\\text{ no conclusion}\\end{aligned}$$"],["Which test?","<div class=\"scroll\"><table><tr><th>You see</th><th>Use</th></tr><tr><td>terms not going to $0$</td><td>$n$th-term test</td></tr><tr><td>$n!$ or $a^n$</td><td>ratio test</td></tr><tr><td>powers of $n$</td><td>limit comparison with $\\frac1{n^p}$</td></tr><tr><td>$(-1)^n$</td><td>$\\sum|a_n|$ first, then alternating</td></tr><tr><td>easy to integrate</td><td>integral test</td></tr></table></div>"]],"w":["With only powers of $n$, the ratio test always gives $1$.","$\\left(\\frac n{n+1}\\right)^n\\to\\frac1e$, not $1$."]},
+l7:{"k":[["Radius","$\\sum a_n(x-c)^n$ converges for $|x-c|\\lt R$. Find $R$ with the ratio test."],["Interval","Test both endpoints separately."],["Starting point","$$\\frac1{1-x}=\\sum_{n=0}^\\infty x^n\\quad(|x|\\lt1)$$"],["Build new ones","Substitute, multiply, differentiate or integrate term by term. $R$ stays the same when you differentiate or integrate."]],"w":["Take out the factor first: $(2x-6)^n=2^n(x-3)^n$.","After integrating, find the constant."]},
+l8:{"k":[["Coefficients","$$a_n=\\frac{f^{(n)}(c)}{n!}$$"],["Know by heart","<div class=\"scroll\"><table><tr><td>$e^x$</td><td>$\\sum\\frac{x^n}{n!}$</td><td>all $x$</td></tr><tr><td>$\\cos x$</td><td>$\\sum\\frac{(-1)^nx^{2n}}{(2n)!}$</td><td>all $x$</td></tr><tr><td>$\\sin x$</td><td>$\\sum\\frac{(-1)^nx^{2n+1}}{(2n+1)!}$</td><td>all $x$</td></tr><tr><td>$\\arctan x$</td><td>$\\sum\\frac{(-1)^nx^{2n+1}}{2n+1}$</td><td>$[-1,1]$</td></tr><tr><td>$\\ln(1+x)$</td><td>$\\sum_{n\\ge1}\\frac{(-1)^{n-1}x^n}n$</td><td>$(-1,1]$</td></tr></table></div>"],["Lagrange error","$$|R_N(x)|\\le\\frac K{(N+1)!}|x-c|^{N+1},\\qquad|f^{(N+1)}|\\le K$$"],["$f$ equals its series","Show that $R_N(x)\\to0$."]],"w":["$f^{(n)}(0)=n!\\times$ the coefficient of $x^n$. Don’t differentiate $n$ times.","$K$ is the maximum over the whole interval from $c$ to $x$."]},
+l9:{"k":[["Binomial series","$$(1+x)^\\alpha=\\sum_{k=0}^\\infty\\binom\\alpha kx^k\\quad(|x|\\lt1)$$"],["Coefficient","$$\\binom\\alpha k=\\frac{\\alpha(\\alpha-1)\\cdots(\\alpha-k+1)}{k!}$$"],["Integrals","Write the integrand as a series and integrate term by term."],["Limits $\\frac00$","Replace everything by its series and cancel the lowest power."],["Euler","$$e^{i\\theta}=\\cos\\theta+i\\sin\\theta$$"]],"w":["Take the constant out first: $\\sqrt{4+x}=2\\sqrt{1+\\frac x4}$.","Expand until the lowest powers no longer cancel."]},
+l10:{"k":[["Method","Fill in $y=\\sum a_nx^n$, give every sum $x^n$, set each coefficient to $0$."],["Second derivative","$$y''=\\sum_{n=0}^\\infty(n+2)(n+1)a_{n+2}x^n$$"],["Start values","$$a_0=y(0),\\qquad a_1=y'(0)$$"],["Radius","At least the distance to the nearest singular point, complex ones included."],["Only a few terms?","Differentiate the equation itself to get $y''(0)$, $y'''(0)$, …"]],"w":["$a_2=\\frac{y''(0)}2$ and $a_3=\\frac{y'''(0)}6$: don’t forget the factorials.","Take out the terms that don’t occur in every sum."]},
+l11:{"k":[["Domain","Every $(x,y)$ where the formula works: roots $\\ge0$, logarithms $>0$, denominators $\\ne0$."],["Range","All values that $f$ takes."],["Cross section","Fix $x=k$ or $y=k$ and look at the curve."],["Level curve","$$f(x,y)=k$$ Close together means steep."]],"w":["$x^2+y^2=k$ has radius $\\sqrt k$, not $k$.","$z=\\sqrt{\\dots}$ is only the upper half."]},
+l12:{"k":[["No limit","Find two paths with different values."],["Limit exists","$$|f-L|\\le\\text{something}\\to0$$ Useful: $x^2\\le x^2+y^2$ and $|x|\\le\\sqrt{x^2+y^2}$."],["Continuous","The limit exists and equals $f(a,b)$."],["Open or closed","Open: no boundary points in it. Closed: all of them."]],"w":["Checking paths can never prove that a limit exists.","If all straight lines agree, try a curve such as $y=x^2$."]},
+l13:{"k":[["Normally","Treat the other variable as a constant."],["By definition","$$f_x(a,b)=\\lim_{h\\to0}\\frac{f(a+h,b)-f(a,b)}h$$"],["Meaning","$f_x(a,b)$ is the slope in the plane $y=b$."],["Order","$f_{xy}$: first $x$, then $y$. If both are continuous, $f_{xy}=f_{yx}$."]],"w":["At the special point of a piecewise function, use the definition.","Both partials can exist where $f$ isn’t even continuous."]},
+l14:{"k":[["Linearization","$$L=f(a,b)+f_x(a,b)(x-a)+f_y(a,b)(y-b)$$"],["Tangent plane","$z=L(x,y)$, if $f$ is differentiable there."],["Differentiable","$$\\lim_{(x,y)\\to(a,b)}\\frac{f-L}{\\sqrt{(x-a)^2+(y-b)^2}}=0$$"],["Order of strength","Continuous partials $\\Rightarrow$ differentiable $\\Rightarrow$ continuous."]],"w":["That $L$ exists isn’t enough for a tangent plane.","The arrows never go the other way."]}
+};
+const VID={
+pre:[[["L'Hôpital's Rule, Indeterminate Forms, Limits at Infinity","Organic Chemistry Tutor","thEnl_gCjXA"]],[["Improper Integrals (Lecture 7.6)","Professor Leonard","g-M8FHslgdk"]]],
+l1:[[["Second Order Linear Differential Equations","Organic Chemistry Tutor","uI2xt8nTOlQ"],["Second Order Linear ODEs: Superposition of Solutions","","PmHdHKCllvc"],["Damped Mechanical Vibrations","Trefor Bazett","SMHC3Khm6cg"]],[]],
+l2:[[["Method of Undetermined Coefficients – Nonhomogeneous 2nd Order DEs","Organic Chemistry Tutor","P3fc6v191mA"],["Undetermined Coefficients (Multiplying by x for Linear Independence)","","6zmn137sI7I"],["Forced oscillations and resonance, part 1: Undamped forced motion","Notes on Diffy Qs","atLPGHqJbts"]],[]],
+l3:[[["Converging and Diverging Sequences Using Limits","Organic Chemistry Tutor","XdkoTb8PEG0"],["Monotonic Sequences and Bounded Sequences","","tHy3TXmZpF0"],["Geometric Series & Sequences","Organic Chemistry Tutor","zRKZ0-kOUZM"],["Telescoping Series","Organic Chemistry Tutor","XVkdhU6nJbo"]],[["Convergence and Divergence of Sequences (Lecture 9.1)","Professor Leonard","FoNLQvf4NUs"],["Series, Geometric Series, Harmonic Series, Divergence Test (Lecture 9.2)","Professor Leonard","DGcWMdW-72M"]]],
+l4:[[["Divergence Test For Series","Organic Chemistry Tutor","nC_IU1IzzS4"],["Integral Test For Convergence and Divergence","Organic Chemistry Tutor","f9SJz4-UaQQ"],["P-Series","Organic Chemistry Tutor","x621rtIwb_4"],["Remainder Estimate – Integral Test","Organic Chemistry Tutor","vaU5DDcTfZk"]],[["Integral Test, P-Series (Lecture 9.3)","Professor Leonard","8jPpNK4GIVs"]]],
+l5:[[["Direct Comparison Test","Organic Chemistry Tutor","oZtAgihok5s"],["Limit Comparison Test","Organic Chemistry Tutor","LBxYQ0TJxYM"],["Alternating Series Test","Organic Chemistry Tutor","DRO1kPT4iS8"],["Alternating Series Estimation Theorem","Organic Chemistry Tutor","FkUrAgBzAZo"],["Absolute & Conditional Convergence","Organic Chemistry Tutor","FPK6LO1iiXc"]],[["Comparison Test and Limit Comparison Test (Lecture 9.4)","Professor Leonard","ei8WKMAHky0"],["Alternating Series Test, Error of Sums (Lecture 9.5)","Professor Leonard","BhYPrQHDrjk"]]],
+l6:[[["Ratio Test","Organic Chemistry Tutor","kkfILYpkJS8"],["Series Test Strategy","Professor V","b4u5gXUDN6I"],["Geometric, P-Series, Ratio, Root, Alternating, Integral Test: practice","","0YeON4p0ogw"]],[["Absolute Convergence, Ratio Test and Root Test (Lecture 9.6)","Professor Leonard","g4iZJOwMkjU"]]],
+l7:[[["Power Series – Radius & Interval of Convergence","Organic Chemistry Tutor","EGni2-m5yxM"],["Power Series Representation Problems","","gYhRSQwjGYA"],["Power Series – Derivatives & Integrals","Organic Chemistry Tutor","nD6hai32ykQ"]],[["Power Series, Calculus of Power Series, Interval of Convergence (Lecture 9.7)","Professor Leonard","TGD-TP1c7i4"]]],
+l8:[[["Taylor Series and Maclaurin Series","Organic Chemistry Tutor","LDBnS4c7YbA"],["Taylor & Maclaurin Polynomials","Organic Chemistry Tutor","urPIxvNBXF0"],["Taylor's Remainder Theorem","Organic Chemistry Tutor","lY0LzJXTgeo"],["The Proof of y = sin(x) Equaling its Maclaurin Series","","8RnLdDaKkHc"]],[["Taylor Series and Maclaurin Series (Lecture 9.8)","Professor Leonard","3VHol7eosLA"],["Approximation of Functions by Taylor Polynomials (Lecture 9.9)","Professor Leonard","RbreIk02B3c"]]],
+l9:[[["Binomial Series","","V1AKAkGJlN8"],["Evaluating a Limit with a Taylor Series","","wI-o-9lVgM8"],["Approximating a definite integral using series and an estimation theorem","","J2GGCwXdcS8"]],[]],
+l10:[[["Taylor Series Solutions to Initial Value Problems – 2nd Order","Mathispower4u","Wb7c60GLXPk"],["Theory of series solutions: ordinary and singular points","","nCT3P8EsoPw"],["Radius of Convergence for Series Solution, Including Complex Singular Points","","8lHAMZWDQHI"],["How to use series to solve differential equations: Airy's Equation","Trefor Bazett","R5A1VaaIGZE"],["y'' − xy' + 2y = 0: Power Series Solution about an Ordinary Point","Jonathan Walters","rHzoqkmuWkA"]],[]],
+l11:[[["(Calculus 3) Functions of several variables: domain, range, contours, traces and sketching in 3D","","TNCkceNwYfc"],["Level Curves and Contour Maps","Houston Math Prep","Id-EziWyZMQ"]],[["Intro to Multivariable Functions: Domain, Sketching, Level Curves (Lecture 13.1)","Professor Leonard","nIJQPX5kxp4"]]],
+l12:[[["Lecture 01: Functions of several variables","","XzaeYnZdK5o"],["Limits of Multivariable Functions","","E1lMMBpz8YM"],["How to show the limit of a multi-variable function doesn't exist","","yGPsofTdtQw"],["Squeeze Theorem in Single and Multivariable Functions","","yVAPZmCxWtk"]],[["Limits and Continuity of Multivariable Functions, with Squeeze Theorem (Lecture 13.2)","Professor Leonard","MFF4mvyhAyA"]]],
+l13:[[["Partial Derivatives – Multivariable Calculus","","JAf_aSIJryg"],["A discontinuous function which has partial derivatives","","LAWq6042KiA"],["Higher Order Partial Derivatives (14.3 part 3)","","JjAkv9fPH0o"],["When mixed partial derivatives are unequal","","q3WVl5Wy-jo"],["Showing a Function Satisfies the Wave Equation","","QtH8n5QmjQU"]],[["Partial Derivatives (Lecture 13.3)","Professor Leonard","EkZGBdY0vlg"]]],
+l14:[[["Tangent Planes (Calculus 3)","","B1LEsM5mxWM"],["Linear Approximation for a Function Value (Function of Two Variables)","Mathispower4u","hH-4ctOaFxQ"],["How should we define differentiability of multivariable functions?","","9n0cRmmxkJw"],["Continuity vs Partial Derivatives vs Differentiability","","6Wi1kT9kR1M"],["An example checking differentiability of f(x,y)","","1vzciYra5W0"]],[]]
+};
+const XQ={
+pre:[["Evaluate $\\int_1^\\infty \\frac{dx}{x^2}$ and $\\int_1^\\infty\\frac{dx}{x}$.","$\\left[-\\frac1x\\right]_1^\\infty=1$, so the first converges to $1$. $[\\ln x]_1^\\infty=\\infty$, so the second diverges."],["$\\displaystyle\\lim_{x\\to\\infty}\\frac{\\ln x}{\\sqrt x}$","L'Hôpital: $\\dfrac{1/x}{1/(2\\sqrt x)}=\\dfrac{2}{\\sqrt x}\\to0$. Logs lose to any power."],["$\\displaystyle\\lim_{n\\to\\infty}\\left(1+\\frac2n\\right)^n$","$e^2$ (take $\\ln$: $n\\ln(1+2/n)\\to2$)."],["Solve $r^2+2r+5=0$.","$r=\\frac{-2\\pm\\sqrt{4-20}}{2}=-1\\pm2i$."],["Rewrite $\\sum_{n=2}^\\infty n\\,a_n x^{n-1}$ so the power is $x^k$.","Put $k=n-1$: $\\sum_{k=1}^\\infty (k+1)a_{k+1}x^{k}$."],["$\\int_0^\\infty x e^{-x}\\,dx$","By parts: $[-xe^{-x}-e^{-x}]_0^\\infty=0-(-1)=1$."]],
+l1:[["Solve $y''-5y'+6y=0$.","$r^2-5r+6=(r-2)(r-3)$, so $y=c_1e^{2x}+c_2e^{3x}$."],["Solve $y''+4y'+4y=0$.","$(r+2)^2=0$, repeated root: $y=(c_1+c_2x)e^{-2x}$."],["Solve $y''+2y'+5y=0$.","$r=-1\\pm2i$: $y=e^{-x}(c_1\\cos2x+c_2\\sin2x)$."],["Solve $y''-y=0$ with $y(0)=2,\\ y'(0)=0$.","$y=c_1e^x+c_2e^{-x}$; $c_1+c_2=2$, $c_1-c_2=0$, so $y=e^x+e^{-x}$."],["Independent or not: (a) $e^{2x}$, $e^{2x+3}$; (b) $\\sin2x$, $\\sin x\\cos x$; (c) $x$, $x^2$.","(a) dependent, ratio $e^3$. (b) dependent, $\\sin2x=2\\sin x\\cos x$. (c) independent, the ratio $x$ is not constant."],["A spring has $m=1$, $\\gamma=4$, $k=3$. What kind of damping?","$2\\sqrt{mk}=2\\sqrt3\\approx3.46<4$: overdamped. Check: $r^2+4r+3=0$ gives real roots $-1,-3$."],["Which equation $ay''+by'+cy=0$ has general solution $e^{3x}(c_1\\cos x+c_2\\sin x)$?","Roots $3\\pm i$: $(r-3)^2+1=r^2-6r+10$, so $y''-6y'+10y=0$."]],
+l2:[["Solve $y''+y=x^2$.","Try $Ax^2+Bx+C$: $2A+Ax^2+Bx+C=x^2$, so $A=1,B=0,C=-2$. $y=c_1\\cos x+c_2\\sin x+x^2-2$."],["Solve $y''-3y'+2y=e^{3x}$.","$y_p=Ae^{3x}$: $(9-9+2)A=1$, so $A=\\frac12$. $y=c_1e^x+c_2e^{2x}+\\frac12e^{3x}$."],["Find $y_p$ for $y''-3y'+2y=e^{x}$.","$e^x$ solves the homogeneous equation, so try $Axe^x$. Substituting gives $-Ae^x=e^x$, so $y_p=-xe^x$."],["Trial forms only: (a) $y''+4y=3\\cos2x$; (b) $y''+4y=xe^x$; (c) $y''+y'=4$.","(a) $x(A\\cos2x+B\\sin2x)$, because $\\cos2x$ solves the homogeneous equation. (b) $(Ax+B)e^x$. (c) Root $r=0$ makes constants homogeneous solutions, so try $Ax$; this gives $y_p=4x$."],["Solve $y''-y=2$, $y(0)=0$, $y'(0)=1$.","$y_p=-2$, so $y=c_1e^x+c_2e^{-x}-2$. Then $c_1+c_2=2$ and $c_1-c_2=1$, so $y=\\frac32e^x+\\frac12e^{-x}-2$."],["For $u''+9u=\\cos\\omega t$, which $\\omega$ gives an unbounded response?","$\\omega=\\omega_0=3$ (resonance): $u_p=\\frac{t}{6}\\sin3t$ grows without bound."]],
+l3:[["Does $a_n=\\frac{n}{2n+1}$ converge? Does $a_n=(-1)^n$?","First: $\\to\\frac12$, converges. Second: oscillates between $\\pm1$, diverges."],["$\\sum_{n=0}^\\infty 3\\left(\\frac25\\right)^n$","$\\frac{3}{1-2/5}=5$."],["$\\sum_{n=1}^\\infty \\frac{2^n}{3^{n+1}}$","First term ($n=1$) is $\\frac29$ and $r=\\frac23$: $\\frac{2/9}{1/3}=\\frac23$."],["$\\sum_{n=1}^\\infty \\frac{1}{n(n+1)}$","$\\frac1n-\\frac1{n+1}$ telescopes: $S_N=1-\\frac1{N+1}\\to1$."],["$\\sum_{n=1}^\\infty \\ln\\frac{n}{n+1}$","$S_N=\\ln1-\\ln(N+1)=-\\ln(N+1)\\to-\\infty$: diverges, even though the terms $\\to0$."],["Write $0.454545\\ldots$ as a fraction.","$\\frac{45}{100}\\cdot\\frac{1}{1-1/100}=\\frac{45}{99}=\\frac5{11}$."]],
+l4:[["$\\sum\\frac{n}{n+1}$ and $\\sum\\cos\\frac1n$","Both diverge by the nth-term test: the terms $\\to1$."],["$\\sum\\frac{1}{n^{1.01}}$ and $\\sum\\frac{1}{\\sqrt n}$","$p=1.01>1$ converges. $p=\\frac12\\le1$ diverges."],["$\\sum_{n=2}^\\infty\\frac{1}{n\\ln n}$","$\\int_2^\\infty\\frac{dx}{x\\ln x}=[\\ln\\ln x]_2^\\infty=\\infty$: diverges. Check first that $f$ is positive and decreasing."],["$\\sum_{n=1}^\\infty n e^{-n^2}$","$\\int_1^\\infty xe^{-x^2}dx=\\frac{1}{2e}$, which is finite, so the series converges."],["For $\\sum\\frac1{n^2}$, bound the remainder $R_{10}$.","$\\int_{11}^\\infty x^{-2}dx\\le R_{10}\\le\\int_{10}^\\infty x^{-2}dx$, so $\\frac1{11}\\le R_{10}\\le\\frac1{10}$."],["How many terms of $\\sum\\frac1{n^3}$ guarantee an error below $0.0005$?","$R_N\\le\\int_N^\\infty x^{-3}dx=\\frac1{2N^2}<0.0005$ needs $N^2>1000$, so $N=32$."]],
+l5:[["$\\sum\\frac{1}{n^2+3}$","$\\frac{1}{n^2+3}<\\frac1{n^2}$ and $\\sum\\frac1{n^2}$ converges, so it converges."],["$\\sum\\frac{n+1}{n^3+2}$","Limit comparison with $\\frac1{n^2}$: the ratio $\\to1$, so it converges."],["$\\sum\\frac{1}{2n-1}$","Limit comparison with $\\frac1n$: the ratio $\\to\\frac12$, so it diverges."],["$\\sum\\frac{\\sin^2 n}{n^2}$","$0\\le\\frac{\\sin^2n}{n^2}\\le\\frac1{n^2}$: converges."],["Classify $\\sum\\frac{(-1)^{n+1}}{\\sqrt n}$, $\\sum\\frac{(-1)^n}{n^2}$, $\\sum\\frac{(-1)^n n}{n+1}$.","First: conditionally convergent (AST works, $\\sum\\frac1{\\sqrt n}$ diverges). Second: absolutely convergent. Third: divergent, the terms $\\to\\pm1$."],["How many terms of $\\sum\\frac{(-1)^{n+1}}{n^3}$ give an error below $0.001$?","Need $\\frac1{(N+1)^3}<0.001$, so $N+1>10$: $N=10$ terms."]],
+l6:[["$\\sum\\frac{n}{2^n}$","$\\rho=\\lim\\frac{n+1}{2n}=\\frac12<1$: converges."],["$\\sum\\frac{n!}{10^n}$ and $\\sum\\frac{3^n}{n!}$","First: $\\rho=\\lim\\frac{n+1}{10}=\\infty$, diverges. Second: $\\rho=\\lim\\frac3{n+1}=0$, converges."],["$\\sum\\frac{n^n}{n!}$","$\\rho=\\lim\\left(1+\\frac1n\\right)^n=e>1$: diverges."],["$\\sum\\frac{(2n)!}{(n!)^2}$","$\\rho=\\lim\\frac{(2n+2)(2n+1)}{(n+1)^2}=4$: diverges."],["What does the ratio test say about $\\sum\\frac1{n^2}$?","$\\rho=1$: nothing. Use the $p$-series rule: converges."],["Pick a test and decide: $\\sum\\frac{(-1)^n}{\\ln n}$ ($n\\ge2$).","AST: $\\frac1{\\ln n}$ decreases to $0$, so it converges. But $\\frac1{\\ln n}>\\frac1n$, so $\\sum\\frac1{\\ln n}$ diverges: conditionally convergent."],["Pick a test and decide: $\\sum\\frac{n^2+1}{n^4-n+5}$.","Rational in $n$, so the ratio test is useless. Limit comparison with $\\frac1{n^2}$: converges."]],
+l7:[["Interval of convergence of $\\sum\\frac{x^n}{3^n}$.","$R=3$. At $x=\\pm3$ the terms are $(\\pm1)^n$, which diverge. Interval $(-3,3)$."],["Interval of convergence of $\\sum\\frac{x^n}{n^2}$.","$R=1$; both endpoints converge ($p=2$). Interval $[-1,1]$."],["Interval of convergence of $\\sum\\frac{(x-2)^n}{n\\,2^n}$.","Centre $2$, $R=2$. $x=4$: $\\sum\\frac1n$ diverges. $x=0$: $\\sum\\frac{(-1)^n}{n}$ converges. Interval $[0,4)$."],["Radius of $\\sum n!\\,x^n$?","$\\rho=\\lim(n+1)|x|=\\infty$ unless $x=0$: $R=0$."],["Power series for $\\frac1{1+x^2}$ and $\\frac{x}{1-2x}$.","$\\sum(-1)^nx^{2n}$ for $|x|<1$. $\\sum2^nx^{n+1}$ for $|x|<\\frac12$."],["Use $\\frac1{(1-x)^2}=\\sum_{n\\ge1}nx^{n-1}$ to find $\\sum_{n\\ge1}\\frac{n}{2^n}$.","$\\sum nx^n=\\frac{x}{(1-x)^2}$; at $x=\\frac12$: $\\frac{1/2}{1/4}=2$."]],
+l8:[["Maclaurin series of $e^{-x^2}$ and $x\\cos x$.","$\\sum\\frac{(-1)^nx^{2n}}{n!}$ and $\\sum\\frac{(-1)^nx^{2n+1}}{(2n)!}$."],["Taylor series of $e^x$ about $x=1$.","$e^x=e\\cdot e^{x-1}=e\\sum\\frac{(x-1)^n}{n!}$."],["$T_3$ of $\\ln x$ about $x=1$.","$(x-1)-\\frac{(x-1)^2}{2}+\\frac{(x-1)^3}{3}$."],["$f(x)=x^2e^x$. Find $f^{(5)}(0)$ without differentiating.","$x^2e^x=\\sum\\frac{x^{n+2}}{n!}$; the $x^5$ coefficient is $\\frac1{3!}$, so $f^{(5)}(0)=\\frac{5!}{3!}=20$."],["Approximate $\\cos0.2$ with $T_2$ and bound the error.","$1-\\frac{0.04}{2}=0.98$. Since $T_2=T_3$, $|R_3|\\le\\frac{0.2^4}{4!}\\approx6.7\\times10^{-5}$."],["$\\sum_{n=0}^\\infty\\frac{(-1)^n\\pi^{2n}}{4^n(2n)!}$","That's $\\cos x$ at $x=\\frac\\pi2$: the sum is $0$."]],
+l9:[["Compute $\\binom{-1/2}{3}$.","$\\frac{(-\\frac12)(-\\frac32)(-\\frac52)}{3!}=\\frac{-15/8}{6}=-\\frac5{16}$."],["First four terms of $\\frac{1}{\\sqrt{1+x}}$.","$1-\\frac x2+\\frac{3x^2}8-\\frac{5x^3}{16}$, valid for $|x|<1$."],["First three terms of $\\sqrt{4+x}$ and its radius.","$2\\left(1+\\frac x4\\right)^{1/2}=2+\\frac x4-\\frac{x^2}{64}+\\dots$, valid for $|x|<4$."],["$\\displaystyle\\lim_{x\\to0}\\frac{1-\\cos x}{x^2}$, $\\lim_{x\\to0}\\frac{e^x-1-x}{x^2}$, $\\lim_{x\\to0}\\frac{\\sin x-x}{x^3}$","$\\frac12$, $\\frac12$ and $-\\frac16$: replace each function by its series and keep the lowest surviving power."],["Approximate $\\int_0^{0.5}\\sin(x^2)\\,dx$.","$\\int(x^2-\\frac{x^6}{6})dx=\\frac{x^3}{3}-\\frac{x^7}{42}$; at $0.5$: $0.041667-0.000186\\approx0.04148$. The next term is under $10^{-6}$."],["Evaluate $e^{i\\pi}$.","$\\cos\\pi+i\\sin\\pi=-1$."]],
+l10:[["Find the singular points of $(x^2-4)y''+xy'+y=0$ and the minimum radius about $0$.","Singular at $x=\\pm2$, so $R\\ge2$."],["$(x^2+1)y''+y=0$: minimum radius about $x=0$ and about $x=1$.","Singular points $\\pm i$. Distance from $0$ is $1$, so $R\\ge1$. From $1$ it is $|1-i|=\\sqrt2$, so $R\\ge\\sqrt2$."],["Rewrite $\\sum_{n=2}^\\infty n(n-1)a_nx^{n-2}$ with $x^n$.","$\\sum_{n=0}^\\infty(n+2)(n+1)a_{n+2}x^n$."],["Solve $y''+y=0$ by power series.","$a_{n+2}=-\\frac{a_n}{(n+2)(n+1)}$ gives $y=a_0\\left(1-\\frac{x^2}{2!}+\\dots\\right)+a_1\\left(x-\\frac{x^3}{3!}+\\dots\\right)=a_0\\cos x+a_1\\sin x$."],["Airy's equation $y''=xy$: find the recurrence and the first terms of $y_1,y_2$.","$a_2=0$, $a_{n+2}=\\frac{a_{n-1}}{(n+2)(n+1)}$. $y_1=1+\\frac{x^3}{6}+\\frac{x^6}{180}+\\dots$, $y_2=x+\\frac{x^4}{12}+\\dots$"],["$y''+xy'+y=0$, $y(0)=1$, $y'(0)=0$.","$a_{n+2}=-\\frac{a_n}{n+2}$: $y=1-\\frac{x^2}{2}+\\frac{x^4}{8}-\\dots=e^{-x^2/2}$."],["$T_3$ for $y''=x+y$, $y(0)=1$, $y'(0)=0$.","$y''(0)=1$; $y'''=1+y'$ so $y'''(0)=1$. $T_3=1+\\frac{x^2}{2}+\\frac{x^3}{6}$."]],
+l11:[["Domain and range of $f=\\sqrt{4-x^2-y^2}$.","Domain: $x^2+y^2\\le4$, a disk with its edge. Range: $[0,2]$."],["Maximal domain of $\\ln(x-y)$.","$x>y$: the half plane below the line $y=x$, without the line."],["Describe the level curves of $x^2+4y^2$ and of $xy$.","First: ellipses for $k>0$, a single point for $k=0$. Second: hyperbolas for $k\\ne0$, the two axes for $k=0$."],["Which surface is $z=\\sqrt{2x-x^2-y^2}$?","Square and complete the square: $(x-1)^2+y^2+z^2=1$ with $z\\ge0$. The upper half of a sphere with radius $1$ and centre $(1,0,0)$."],["Cross sections of $z=x^2-y^2$ with $y=1$ and with $x=0$?","$z=x^2-1$ opens upward, $z=-y^2$ opens downward: a saddle."],["$x^2+y^2$ and $\\sqrt{x^2+y^2}$ both have circles as level curves. How do their contour maps differ for equally spaced levels?","$\\sqrt{x^2+y^2}$ (a cone) has evenly spaced circles. For $x^2+y^2$ the radii are $\\sqrt k$, so the circles get closer together outwards."]],
+l12:[["Is $\\{(x,y):1\\le x^2+y^2\\lt4\\}$ open, closed or neither? What is its boundary?","Neither. The boundary is the circles $x^2+y^2=1$ (included) and $x^2+y^2=4$ (not included)."],["$\\displaystyle\\lim_{(x,y)\\to(0,0)}\\frac{xy}{x^2+y^2}$","Along $y=mx$ you get $\\frac m{1+m^2}$, which depends on $m$: the limit does not exist."],["$\\displaystyle\\lim_{(x,y)\\to(0,0)}\\frac{x^2y}{x^4+y^2}$","Lines $y=mx$ give $0$, but $y=x^2$ gives $\\frac{x^4}{2x^4}=\\frac12$: the limit does not exist."],["$\\displaystyle\\lim_{(x,y)\\to(0,0)}\\frac{3xy^2}{x^2+y^2}$","$\\left|\\frac{3xy^2}{x^2+y^2}\\right|\\le3|x|\\to0$, so the limit is $0$ by the squeeze theorem."],["$\\displaystyle\\lim_{(x,y)\\to(0,0)}\\frac{x^4-y^4}{x^2+y^2}$","Factor: it equals $x^2-y^2\\to0$."],["Can $f=\\frac{x-y}{x+y}$ be made continuous at $(0,0)$ by choosing $f(0,0)$?","No. Along the $x$-axis $f=1$ and along the $y$-axis $f=-1$, so there is no limit to match."]],
+l13:[["$f_x$ and $f_y$ of $f=x^3y^2+e^{xy}$.","$f_x=3x^2y^2+ye^{xy}$, $f_y=2x^3y+xe^{xy}$."],["Check Clairaut for the same $f$.","Both orders give $6x^2y+e^{xy}+xye^{xy}$."],["$f=x^y$: find $f_x(2,3)$ and $f_y(2,3)$.","$f_x=yx^{y-1}=12$. $f_y=x^y\\ln x=8\\ln2$."],["$f=\\frac{xy}{x^2+y^2}$, $f(0,0)=0$. Find $f_x(0,0)$.","$\\lim_{h\\to0}\\frac{f(h,0)-f(0,0)}h=\\lim\\frac{0-0}h=0$. It exists although $f$ isn't continuous at $(0,0)$."],["$f=\\frac{x^3y-xy^3}{x^2+y^2}$, $f(0,0)=0$. Show that $f_{xy}(0,0)=-1$.","$f_x(0,k)=\\lim_{h\\to0}\\frac{f(h,k)}h=\\lim\\frac{h^2k-k^3}{h^2+k^2}=-k$, and $f_x(0,0)=0$. So $f_{xy}(0,0)=\\lim_{k\\to0}\\frac{-k-0}k=-1$."],["For which $a$ does $u=f(x-at)$ solve $u_{tt}=2u_{xx}$ for every twice differentiable $f$?","$u_{tt}=a^2f''$ and $u_{xx}=f''$, so $a^2=2$: $a=\\pm\\sqrt2$."],["How many second-order partial derivatives does $f(x,y,z)$ have?","$3\\times3=9$. If Clairaut applies, at most $6$ are different."]],
+l14:[["Tangent plane to $z=x^2+3y^2$ at $(1,1)$.","$f=4$, $f_x=2$, $f_y=6$: $z=4+2(x-1)+6(y-1)$."],["Linearize $f=x^2y-x-y^2$ at $(2,0)$ and approximate $f(2.1,-0.1)$.","$f=-2$, $f_x=2xy-1=-1$, $f_y=x^2-2y=4$. $L=-2-(x-2)+4y$, so $L(2.1,-0.1)=-2.5$. The exact value is $-2.551$."],["Approximate $\\sqrt{3.02^2+3.99^2}$.","$f=\\sqrt{x^2+y^2}$ at $(3,4)$: $5+\\frac35(0.02)+\\frac45(-0.01)=5.004$."],["Show that $f=\\frac{x^2y}{x^2+y^2}$, $f(0,0)=0$, is not differentiable at $(0,0)$.","Both partials are $0$, so $L=0$. The quotient is $\\frac{x^2y}{(x^2+y^2)^{3/2}}$, which equals $\\frac1{2\\sqrt2}$ along $y=x>0$. That isn't $0$, so $f$ is not differentiable."],["Is $f=\\frac{x^2-y^2}{x^2+y^2}$, $f(0,0)=1$, differentiable at $(0,0)$?","No. Along $y=x$ it tends to $0\\ne1$, so it isn't continuous and can't be differentiable."],["Is $f=\\frac1{x^2+y^2+1}$ differentiable at $(0,0)$?","Yes. $f_x=\\frac{-2x}{(x^2+y^2+1)^2}$ and $f_y=\\frac{-2y}{(x^2+y^2+1)^2}$ are continuous everywhere. The tangent plane is $z=1$."]]
 };
 const Y=id=>'https://www.youtube.com/watch?v='+id;
-const X={
-pre:{intro:R`Most series questions are limit and integral questions in disguise. The integral test needs improper integrals, the sequence questions need L'Hôpital and growth rates, and lecture 1's complex case needs $\alpha\pm i\beta$ roots. Patch these first and everything later gets easier.`,
- v:[["L'Hôpital's Rule, Indeterminate Forms, Limits at Infinity", "Organic Chemistry Tutor", "thEnl_gCjXA", "Limits for sequences, and later the ratio test"]],
- more:[["Improper Integrals (Lecture 7.6)", "Professor Leonard", "g-M8FHslgdk", "Everything the integral test relies on"]],
- gap:"Complex roots and shifting Σ indices: use the practice questions below.",
- q:[[R`Evaluate $\int_1^\infty \frac{dx}{x^2}$ and $\int_1^\infty\frac{dx}{x}$.`,R`$\left[-\frac1x\right]_1^\infty=1$, so the first converges to $1$. $[\ln x]_1^\infty=\infty$, so the second diverges.`],
-  [R`$\displaystyle\lim_{x\to\infty}\frac{\ln x}{\sqrt x}$`,R`L'Hôpital: $\dfrac{1/x}{1/(2\sqrt x)}=\dfrac{2}{\sqrt x}\to0$. Logs lose to any power.`],
-  [R`$\displaystyle\lim_{n\to\infty}\left(1+\frac2n\right)^n$`,R`$e^2$ (take $\ln$: $n\ln(1+2/n)\to2$).`],
-  [R`Solve $r^2+2r+5=0$.`,R`$r=\frac{-2\pm\sqrt{4-20}}{2}=-1\pm2i$.`],
-  [R`Rewrite $\sum_{n=2}^\infty n\,a_n x^{n-1}$ so the power is $x^k$.`,R`Put $k=n-1$: $\sum_{k=1}^\infty (k+1)a_{k+1}x^{k}$.`],
-  [R`$\int_0^\infty x e^{-x}\,dx$`,R`By parts: $[-xe^{-x}-e^{-x}]_0^\infty=0-(-1)=1$.`]]},
-l1:{intro:R`A linear homogeneous DE is balanced at zero, so any combination $c_1y_1+c_2y_2$ of solutions is again a solution: you only need two independent ones. With constant coefficients, guessing $y=e^{rx}$ turns the DE into a quadratic. Its roots decide the shape: two exponentials, an exponential times $(c_1+c_2x)$, or an oscillation inside an exponential envelope. A damped spring is exactly this equation.`,
- v:[["Second Order Linear Differential Equations", "Organic Chemistry Tutor", "uI2xt8nTOlQ", "Characteristic equation, the three root cases, initial values"], ["Second Order Linear ODEs: Superposition of Solutions", "", "PmHdHKCllvc", "Why two independent solutions give the general solution"], ["Damped Mechanical Vibrations", "Trefor Bazett", "SMHC3Khm6cg", "Over-, critical and underdamping. Read his c as your γ"]],
- more:[],
- gap:"Checking independence: your slides only ask whether one function is a constant multiple of the other. Many videos use the Wronskian instead, which your slides never do, so skip those.",
- q:[[R`Solve $y''-5y'+6y=0$.`,R`$r^2-5r+6=(r-2)(r-3)$, so $y=c_1e^{2x}+c_2e^{3x}$.`],
-  [R`Solve $y''+4y'+4y=0$.`,R`$(r+2)^2=0$, repeated root: $y=(c_1+c_2x)e^{-2x}$.`],
-  [R`Solve $y''+2y'+5y=0$.`,R`$r=-1\pm2i$: $y=e^{-x}(c_1\cos2x+c_2\sin2x)$.`],
-  [R`Solve $y''-y=0$ with $y(0)=2,\ y'(0)=0$.`,R`$y=c_1e^x+c_2e^{-x}$; $c_1+c_2=2$, $c_1-c_2=0$, so $y=e^x+e^{-x}$.`],
-  [R`Independent or not: (a) $e^{2x}$, $e^{2x+3}$; (b) $\sin2x$, $\sin x\cos x$; (c) $x$, $x^2$.`,R`(a) dependent, ratio $e^3$. (b) dependent, $\sin2x=2\sin x\cos x$. (c) independent, the ratio $x$ is not constant.`],
-  [R`A spring has $m=1$, $\gamma=4$, $k=3$. What kind of damping?`,R`$2\sqrt{mk}=2\sqrt3\approx3.46<4$: overdamped. Check: $r^2+4r+3=0$ gives real roots $-1,-3$.`],
-  [R`Which equation $ay''+by'+cy=0$ has general solution $e^{3x}(c_1\cos x+c_2\sin x)$?`,R`Roots $3\pm i$: $(r-3)^2+1=r^2-6r+10$, so $y''-6y'+10y=0$.`]]},
-l2:{intro:R`Solve the homogeneous part first (lecture 1). Then find any one particular solution that produces the right-hand side: guess its shape with unknown coefficients, substitute, and match terms. Add the two, and only then apply initial conditions. If your guess already solves the homogeneous equation it produces 0 on the left, so multiply it by $x$. Forcing a spring at its own frequency is exactly that case, which is why resonance grows like $t$.`,
- v:[["Method of Undetermined Coefficients – Nonhomogeneous 2nd Order DEs", "Organic Chemistry Tutor", "P3fc6v191mA", "y = y_c + y_p and choosing trial solutions"], ["Undetermined Coefficients (Multiplying by x for Linear Independence)", "", "6zmn137sI7I", "What to do when the trial solution fails"], ["Forced oscillations and resonance, part 1: Undamped forced motion", "Notes on Diffy Qs", "atLPGHqJbts", "Forced spring without friction, and resonance"]],
- more:[],
- gap:"Combining solutions for different right-hand sides (linearity): use the lecture 2 questions on αg₁ + βg₂.",
- q:[[R`Solve $y''+y=x^2$.`,R`Try $Ax^2+Bx+C$: $2A+Ax^2+Bx+C=x^2$, so $A=1,B=0,C=-2$. $y=c_1\cos x+c_2\sin x+x^2-2$.`],
-  [R`Solve $y''-3y'+2y=e^{3x}$.`,R`$y_p=Ae^{3x}$: $(9-9+2)A=1$, so $A=\frac12$. $y=c_1e^x+c_2e^{2x}+\frac12e^{3x}$.`],
-  [R`Find $y_p$ for $y''-3y'+2y=e^{x}$.`,R`$e^x$ solves the homogeneous equation, so try $Axe^x$. Substituting gives $-Ae^x=e^x$, so $y_p=-xe^x$.`],
-  [R`Trial forms only: (a) $y''+4y=3\cos2x$; (b) $y''+4y=xe^x$; (c) $y''+y'=4$.`,R`(a) $x(A\cos2x+B\sin2x)$, because $\cos2x$ solves the homogeneous equation. (b) $(Ax+B)e^x$. (c) Root $r=0$ makes constants homogeneous solutions, so try $Ax$; this gives $y_p=4x$.`],
-  [R`Solve $y''-y=2$, $y(0)=0$, $y'(0)=1$.`,R`$y_p=-2$, so $y=c_1e^x+c_2e^{-x}-2$. Then $c_1+c_2=2$ and $c_1-c_2=1$, so $y=\frac32e^x+\frac12e^{-x}-2$.`],
-  [R`For $u''+9u=\cos\omega t$, which $\omega$ gives an unbounded response?`,R`$\omega=\omega_0=3$ (resonance): $u_p=\frac{t}{6}\sin3t$ grows without bound.`]]},
-l3:{intro:R`A series is the limit of its running totals $S_N$: if the totals settle on a number, that number is the sum. You can sum only two kinds exactly. Geometric series multiply by the same $r$ each step, and telescoping series cancel everything except the ends. Everything else in lectures 4–6 is about deciding whether a sum exists at all.`,
- v:[["Converging and Diverging Sequences Using Limits", "Organic Chemistry Tutor", "XdkoTb8PEG0", "Does a sequence converge?"], ["Monotonic Sequences and Bounded Sequences", "", "tHy3TXmZpF0", "The idea behind the monotone convergence theorem"], ["Geometric Series & Sequences", "Organic Chemistry Tutor", "zRKZ0-kOUZM", "Testing and summing geometric series"], ["Telescoping Series", "Organic Chemistry Tutor", "XVkdhU6nJbo", "Partial sums that cancel"]],
- more:[["Convergence and Divergence of Sequences (Lecture 9.1)", "Professor Leonard", "FoNLQvf4NUs", "Sequences in depth, about 2.5 h"], ["Series, Geometric Series, Harmonic Series, Divergence Test (Lecture 9.2)", "Professor Leonard", "DGcWMdW-72M", "Also covers the start of L4"]],
- gap:"",
- q:[[R`Does $a_n=\frac{n}{2n+1}$ converge? Does $a_n=(-1)^n$?`,R`First: $\to\frac12$, converges. Second: oscillates between $\pm1$, diverges.`],
-  [R`$\sum_{n=0}^\infty 3\left(\frac25\right)^n$`,R`$\frac{3}{1-2/5}=5$.`],
-  [R`$\sum_{n=1}^\infty \frac{2^n}{3^{n+1}}$`,R`First term ($n=1$) is $\frac29$ and $r=\frac23$: $\frac{2/9}{1/3}=\frac23$.`],
-  [R`$\sum_{n=1}^\infty \frac{1}{n(n+1)}$`,R`$\frac1n-\frac1{n+1}$ telescopes: $S_N=1-\frac1{N+1}\to1$.`],
-  [R`$\sum_{n=1}^\infty \ln\frac{n}{n+1}$`,R`$S_N=\ln1-\ln(N+1)=-\ln(N+1)\to-\infty$: diverges, even though the terms $\to0$.`],
-  [R`Write $0.454545\ldots$ as a fraction.`,R`$\frac{45}{100}\cdot\frac{1}{1-1/100}=\frac{45}{99}=\frac5{11}$.`]]},
-l4:{intro:R`If the terms don't shrink to zero, the series can't converge: that's the nth-term test, and it can only ever prove divergence. If they do shrink, compare the sum with the area under a decreasing curve through the terms. The sum and the integral then share the same fate. That gives the $p$-series rule and also squeezes the leftover tail between two integrals.`,
- v:[["Divergence Test For Series", "Organic Chemistry Tutor", "nC_IU1IzzS4", "The nth-term test"], ["Integral Test For Convergence and Divergence", "Organic Chemistry Tutor", "f9SJz4-UaQQ", "When you may use it, and how"], ["P-Series", "Organic Chemistry Tutor", "x621rtIwb_4", "Converges only for p > 1"], ["Remainder Estimate – Integral Test", "Organic Chemistry Tutor", "vaU5DDcTfZk", "Approximating a sum and bounding the error"]],
- more:[["Integral Test, P-Series (Lecture 9.3)", "Professor Leonard", "8jPpNK4GIVs", "The full story behind the test"]],
- gap:"The improved (midpoint) approximation: use the lecture 4 slides.",
- q:[[R`$\sum\frac{n}{n+1}$ and $\sum\cos\frac1n$`,R`Both diverge by the nth-term test: the terms $\to1$.`],
-  [R`$\sum\frac{1}{n^{1.01}}$ and $\sum\frac{1}{\sqrt n}$`,R`$p=1.01>1$ converges. $p=\frac12\le1$ diverges.`],
-  [R`$\sum_{n=2}^\infty\frac{1}{n\ln n}$`,R`$\int_2^\infty\frac{dx}{x\ln x}=[\ln\ln x]_2^\infty=\infty$: diverges. Check first that $f$ is positive and decreasing.`],
-  [R`$\sum_{n=1}^\infty n e^{-n^2}$`,R`$\int_1^\infty xe^{-x^2}dx=\frac{1}{2e}$, which is finite, so the series converges.`],
-  [R`For $\sum\frac1{n^2}$, bound the remainder $R_{10}$.`,R`$\int_{11}^\infty x^{-2}dx\le R_{10}\le\int_{10}^\infty x^{-2}dx$, so $\frac1{11}\le R_{10}\le\frac1{10}$.`],
-  [R`How many terms of $\sum\frac1{n^3}$ guarantee an error below $0.0005$?`,R`$R_N\le\int_N^\infty x^{-3}dx=\frac1{2N^2}<0.0005$ needs $N^2>1000$, so $N=32$.`]]},
-l5:{intro:R`When you can't sum or integrate a series, compare it with one you know, usually a $p$-series or a geometric series, by keeping only the dominant terms. An alternating series converges as long as its terms shrink steadily to zero, and the error after stopping is at most the first term you left out. Absolute convergence (the series still converges with all signs made positive) is the stronger, safer kind.`,
- v:[["Direct Comparison Test", "Organic Chemistry Tutor", "oZtAgihok5s", "Bounding by a known series"], ["Limit Comparison Test", "Organic Chemistry Tutor", "LBxYQ0TJxYM", "When the inequality points the wrong way"], ["Alternating Series Test", "Organic Chemistry Tutor", "DRO1kPT4iS8", "Conditions and use"], ["Alternating Series Estimation Theorem", "Organic Chemistry Tutor", "FkUrAgBzAZo", "Error at most the first omitted term"], ["Absolute & Conditional Convergence", "Organic Chemistry Tutor", "FPK6LO1iiXc", "Classifying convergent series"]],
- more:[["Comparison Test and Limit Comparison Test (Lecture 9.4)", "Professor Leonard", "ei8WKMAHky0", "Choosing the comparison series"], ["Alternating Series Test, Error of Sums (Lecture 9.5)", "Professor Leonard", "BhYPrQHDrjk", "The test and its error bound"]],
- gap:"",
- q:[[R`$\sum\frac{1}{n^2+3}$`,R`$\frac{1}{n^2+3}<\frac1{n^2}$ and $\sum\frac1{n^2}$ converges, so it converges.`],
-  [R`$\sum\frac{n+1}{n^3+2}$`,R`Limit comparison with $\frac1{n^2}$: the ratio $\to1$, so it converges.`],
-  [R`$\sum\frac{1}{2n-1}$`,R`Limit comparison with $\frac1n$: the ratio $\to\frac12$, so it diverges.`],
-  [R`$\sum\frac{\sin^2 n}{n^2}$`,R`$0\le\frac{\sin^2n}{n^2}\le\frac1{n^2}$: converges.`],
-  [R`Classify $\sum\frac{(-1)^{n+1}}{\sqrt n}$, $\sum\frac{(-1)^n}{n^2}$, $\sum\frac{(-1)^n n}{n+1}$.`,R`First: conditionally convergent (AST works, $\sum\frac1{\sqrt n}$ diverges). Second: absolutely convergent. Third: divergent, the terms $\to\pm1$.`],
-  [R`How many terms of $\sum\frac{(-1)^{n+1}}{n^3}$ give an error below $0.001$?`,R`Need $\frac1{(N+1)^3}<0.001$, so $N+1>10$: $N=10$ terms.`]]},
-l6:{intro:R`The ratio test asks: in the long run, what does each term get multiplied by to make the next one? Below 1, the series behaves like a convergent geometric series; above 1, the terms grow. It is the tool for factorials and powers $a^n$, and it always gives the useless $\rho=1$ for anything built from powers of $n$. Exams test choosing the right test, so practise the strategy, not just the tests.`,
- v:[["Ratio Test", "Organic Chemistry Tutor", "kkfILYpkJS8", "Factorials and powers"], ["Series Test Strategy", "Professor V", "b4u5gXUDN6I", "Which test to use, like your flow chart"], ["Geometric, P-Series, Ratio, Root, Alternating, Integral Test: practice", "", "0YeON4p0ogw", "Mixed problems. Pause and choose the test yourself"]],
- more:[["Absolute Convergence, Ratio Test and Root Test (Lecture 9.6)", "Professor Leonard", "g4iZJOwMkjU", "Skip the root test part"]],
- gap:"The root test shows up in some of these videos but not in your slides, so you can skip it.",
- q:[[R`$\sum\frac{n}{2^n}$`,R`$\rho=\lim\frac{n+1}{2n}=\frac12<1$: converges.`],
-  [R`$\sum\frac{n!}{10^n}$ and $\sum\frac{3^n}{n!}$`,R`First: $\rho=\lim\frac{n+1}{10}=\infty$, diverges. Second: $\rho=\lim\frac3{n+1}=0$, converges.`],
-  [R`$\sum\frac{n^n}{n!}$`,R`$\rho=\lim\left(1+\frac1n\right)^n=e>1$: diverges.`],
-  [R`$\sum\frac{(2n)!}{(n!)^2}$`,R`$\rho=\lim\frac{(2n+2)(2n+1)}{(n+1)^2}=4$: diverges.`],
-  [R`What does the ratio test say about $\sum\frac1{n^2}$?`,R`$\rho=1$: nothing. Use the $p$-series rule: converges.`],
-  [R`Pick a test and decide: $\sum\frac{(-1)^n}{\ln n}$ ($n\ge2$).`,R`AST: $\frac1{\ln n}$ decreases to $0$, so it converges. But $\frac1{\ln n}>\frac1n$, so $\sum\frac1{\ln n}$ diverges: conditionally convergent.`],
-  [R`Pick a test and decide: $\sum\frac{n^2+1}{n^4-n+5}$.`,R`Rational in $n$, so the ratio test is useless. Limit comparison with $\frac1{n^2}$: converges.`]]},
-l7:{intro:R`A power series is a polynomial that never ends. It converges on an interval centred at $c$, with radius $R$ from the ratio test, and each of the two endpoints must be checked by hand with the lecture 4–6 tests. Inside the interval you can add, multiply, differentiate and integrate term by term, which is how you build new series from $\frac1{1-x}$.`,
- v:[["Power Series – Radius & Interval of Convergence", "Organic Chemistry Tutor", "EGni2-m5yxM", "Centre, radius, and checking the endpoints"], ["Power Series Representation Problems", "", "gYhRSQwjGYA", "Building series from the geometric series"], ["Power Series – Derivatives & Integrals", "Organic Chemistry Tutor", "nD6hai32ykQ", "Term-by-term differentiation and integration"]],
- more:[["Power Series, Calculus of Power Series, Interval of Convergence (Lecture 9.7)", "Professor Leonard", "TGD-TP1c7i4", "All of the above in one lecture"]],
- gap:"Radius of a sum or product of two power series: I found no good video, so use the lecture 7 slides.",
- q:[[R`Interval of convergence of $\sum\frac{x^n}{3^n}$.`,R`$R=3$. At $x=\pm3$ the terms are $(\pm1)^n$, which diverge. Interval $(-3,3)$.`],
-  [R`Interval of convergence of $\sum\frac{x^n}{n^2}$.`,R`$R=1$; both endpoints converge ($p=2$). Interval $[-1,1]$.`],
-  [R`Interval of convergence of $\sum\frac{(x-2)^n}{n\,2^n}$.`,R`Centre $2$, $R=2$. $x=4$: $\sum\frac1n$ diverges. $x=0$: $\sum\frac{(-1)^n}{n}$ converges. Interval $[0,4)$.`],
-  [R`Radius of $\sum n!\,x^n$?`,R`$\rho=\lim(n+1)|x|=\infty$ unless $x=0$: $R=0$.`],
-  [R`Power series for $\frac1{1+x^2}$ and $\frac{x}{1-2x}$.`,R`$\sum(-1)^nx^{2n}$ for $|x|<1$. $\sum2^nx^{n+1}$ for $|x|<\frac12$.`],
-  [R`Use $\frac1{(1-x)^2}=\sum_{n\ge1}nx^{n-1}$ to find $\sum_{n\ge1}\frac{n}{2^n}$.`,R`$\sum nx^n=\frac{x}{(1-x)^2}$; at $x=\frac12$: $\frac{1/2}{1/4}=2$.`]]},
-l8:{intro:R`A Taylor series rebuilds a function from its derivatives at one point: match the value, the slope, the curvature, and so on. Learn the six standard series by heart and get new ones by substituting, multiplying, differentiating or integrating; it's much faster than differentiating ten times. The Lagrange remainder tells you how far a Taylor polynomial can be off, which is what "approximate to 4 decimals" questions want.`,
- v:[["Taylor Series and Maclaurin Series", "Organic Chemistry Tutor", "LDBnS4c7YbA", "Deriving the standard series"], ["Taylor & Maclaurin Polynomials", "Organic Chemistry Tutor", "urPIxvNBXF0", "Finding the Nth Taylor polynomial"], ["Taylor's Remainder Theorem", "Organic Chemistry Tutor", "lY0LzJXTgeo", "Bounding the approximation error"], ["The Proof of y = sin(x) Equaling its Maclaurin Series", "", "8RnLdDaKkHc", "The proof with Taylor's inequality, as in your slides"]],
- more:[["Taylor Series and Maclaurin Series (Lecture 9.8)", "Professor Leonard", "3VHol7eosLA", "Taylor series in depth"], ["Approximation of Functions by Taylor Polynomials (Lecture 9.9)", "Professor Leonard", "RbreIk02B3c", "Approximation in depth"]],
- gap:"Reading the nth derivative off a known series: use the practice questions below.",
- q:[[R`Maclaurin series of $e^{-x^2}$ and $x\cos x$.`,R`$\sum\frac{(-1)^nx^{2n}}{n!}$ and $\sum\frac{(-1)^nx^{2n+1}}{(2n)!}$.`],
-  [R`Taylor series of $e^x$ about $x=1$.`,R`$e^x=e\cdot e^{x-1}=e\sum\frac{(x-1)^n}{n!}$.`],
-  [R`$T_3$ of $\ln x$ about $x=1$.`,R`$(x-1)-\frac{(x-1)^2}{2}+\frac{(x-1)^3}{3}$.`],
-  [R`$f(x)=x^2e^x$. Find $f^{(5)}(0)$ without differentiating.`,R`$x^2e^x=\sum\frac{x^{n+2}}{n!}$; the $x^5$ coefficient is $\frac1{3!}$, so $f^{(5)}(0)=\frac{5!}{3!}=20$.`],
-  [R`Approximate $\cos0.2$ with $T_2$ and bound the error.`,R`$1-\frac{0.04}{2}=0.98$. Since $T_2=T_3$, $|R_3|\le\frac{0.2^4}{4!}\approx6.7\times10^{-5}$.`],
-  [R`$\sum_{n=0}^\infty\frac{(-1)^n\pi^{2n}}{4^n(2n)!}$`,R`That's $\cos x$ at $x=\frac\pi2$: the sum is $0$.`]]},
-l9:{intro:R`The binomial series extends $(1+x)^n$ to any exponent $\alpha$, at the price of an infinite series that only holds for $|x|<1$. Once functions are series you can do things that were impossible before: integrate $e^{-x^2}$, settle 0/0 limits by comparing lowest powers, and see why $e^{i\theta}=\cos\theta+i\sin\theta$, which is the reason lecture 1's complex roots give sines and cosines.`,
- v:[["Binomial Series", "", "V1AKAkGJlN8", "Writing (1 + x)^α as a series"], ["Evaluating a Limit with a Taylor Series", "", "wI-o-9lVgM8", "Works out (eˣ − 1 − x)/x², also in the practice questions"], ["Approximating a definite integral using series and an estimation theorem", "", "J2GGCwXdcS8", "Integrating a series, and when to stop"]],
- more:[],
- gap:"Euler's formula and the relativistic energy example: use the lecture 9 slides.",
- q:[[R`Compute $\binom{-1/2}{3}$.`,R`$\frac{(-\frac12)(-\frac32)(-\frac52)}{3!}=\frac{-15/8}{6}=-\frac5{16}$.`],
-  [R`First four terms of $\frac{1}{\sqrt{1+x}}$.`,R`$1-\frac x2+\frac{3x^2}8-\frac{5x^3}{16}$, valid for $|x|<1$.`],
-  [R`First three terms of $\sqrt{4+x}$ and its radius.`,R`$2\left(1+\frac x4\right)^{1/2}=2+\frac x4-\frac{x^2}{64}+\dots$, valid for $|x|<4$.`],
-  [R`$\displaystyle\lim_{x\to0}\frac{1-\cos x}{x^2}$, $\lim_{x\to0}\frac{e^x-1-x}{x^2}$, $\lim_{x\to0}\frac{\sin x-x}{x^3}$`,R`$\frac12$, $\frac12$ and $-\frac16$: replace each function by its series and keep the lowest surviving power.`],
-  [R`Approximate $\int_0^{0.5}\sin(x^2)\,dx$.`,R`$\int(x^2-\frac{x^6}{6})dx=\frac{x^3}{3}-\frac{x^7}{42}$; at $0.5$: $0.041667-0.000186\approx0.04148$. The next term is under $10^{-6}$.`],
-  [R`Evaluate $e^{i\pi}$.`,R`$\cos\pi+i\sin\pi=-1$.`]]},
-l10:{intro:R`When the coefficients depend on $x$, the lecture 1 trick fails, so guess that $y$ itself is a power series. Substituting turns the DE into a recurrence: a rule giving each coefficient from earlier ones. $a_0$ and $a_1$ stay free and become your two constants. The series is guaranteed to converge at least as far as the nearest point where the DE breaks down, which may be a complex number.`,
- v:[["Taylor Series Solutions to Initial Value Problems – 2nd Order", "Mathispower4u", "Wb7c60GLXPk", "Taylor polynomial of a solution by differentiating the DE"], ["Theory of series solutions: ordinary and singular points", "", "nCT3P8EsoPw", "Ordinary vs singular points, and why R reaches the nearest one"], ["Radius of Convergence for Series Solution, Including Complex Singular Points", "", "8lHAMZWDQHI", "Finding the minimum radius"], ["How to use series to solve differential equations: Airy's Equation", "Trefor Bazett", "R5A1VaaIGZE", "Substitute, shift indices, find the recurrence"], ["y'' − xy' + 2y = 0: Power Series Solution about an Ordinary Point", "Jonathan Walters", "rHzoqkmuWkA", "Two solutions; very close to your slides' y'' − 2xy' + 4y = 0"]],
- more:[],
- gap:"",
- q:[[R`Find the singular points of $(x^2-4)y''+xy'+y=0$ and the minimum radius about $0$.`,R`Singular at $x=\pm2$, so $R\ge2$.`],
-  [R`$(x^2+1)y''+y=0$: minimum radius about $x=0$ and about $x=1$.`,R`Singular points $\pm i$. Distance from $0$ is $1$, so $R\ge1$. From $1$ it is $|1-i|=\sqrt2$, so $R\ge\sqrt2$.`],
-  [R`Rewrite $\sum_{n=2}^\infty n(n-1)a_nx^{n-2}$ with $x^n$.`,R`$\sum_{n=0}^\infty(n+2)(n+1)a_{n+2}x^n$.`],
-  [R`Solve $y''+y=0$ by power series.`,R`$a_{n+2}=-\frac{a_n}{(n+2)(n+1)}$ gives $y=a_0\left(1-\frac{x^2}{2!}+\dots\right)+a_1\left(x-\frac{x^3}{3!}+\dots\right)=a_0\cos x+a_1\sin x$.`],
-  [R`Airy's equation $y''=xy$: find the recurrence and the first terms of $y_1,y_2$.`,R`$a_2=0$, $a_{n+2}=\frac{a_{n-1}}{(n+2)(n+1)}$. $y_1=1+\frac{x^3}{6}+\frac{x^6}{180}+\dots$, $y_2=x+\frac{x^4}{12}+\dots$`],
-  [R`$y''+xy'+y=0$, $y(0)=1$, $y'(0)=0$.`,R`$a_{n+2}=-\frac{a_n}{n+2}$: $y=1-\frac{x^2}{2}+\frac{x^4}{8}-\dots=e^{-x^2/2}$.`],
-  [R`$T_3$ for $y''=x+y$, $y(0)=1$, $y'(0)=0$.`,R`$y''(0)=1$; $y'''=1+y'$ so $y'''(0)=1$. $T_3=1+\frac{x^2}{2}+\frac{x^3}{6}$.`]]},
-l11:{intro:R`A function of two variables is a landscape: $(x,y)$ is the place on the map and $z=f(x,y)$ is the height. You study it in two ways. Slice it vertically to get cross sections, or draw lines of equal height to get a contour map, exactly like a hiking map.`,
- v:[["(Calculus 3) Functions of several variables: domain, range, contours, traces and sketching in 3D","","TNCkceNwYfc","Almost the whole lecture on two example surfaces"],["Level Curves and Contour Maps","Houston Math Prep","Id-EziWyZMQ","Half sphere, paraboloids and a plane as contour maps"]],
- more:[["Intro to Multivariable Functions: Domain, Sketching, Level Curves (Lecture 13.1)","Professor Leonard","nIJQPX5kxp4","The same topics in depth"]],
- gap:"Matching functions to contour plots and reading topographic maps: use the lecture 11 clicker questions.",
- q:[[R`Domain and range of $f=\sqrt{4-x^2-y^2}$.`,R`Domain: $x^2+y^2\le4$, a disk with its edge. Range: $[0,2]$.`],
-  [R`Maximal domain of $\ln(x-y)$.`,R`$x>y$: the half plane below the line $y=x$, without the line.`],
-  [R`Describe the level curves of $x^2+4y^2$ and of $xy$.`,R`First: ellipses for $k>0$, a single point for $k=0$. Second: hyperbolas for $k\ne0$, the two axes for $k=0$.`],
-  [R`Which surface is $z=\sqrt{2x-x^2-y^2}$?`,R`Square and complete the square: $(x-1)^2+y^2+z^2=1$ with $z\ge0$. The upper half of a sphere with radius $1$ and centre $(1,0,0)$.`],
-  [R`Cross sections of $z=x^2-y^2$ with $y=1$ and with $x=0$?`,R`$z=x^2-1$ opens upward, $z=-y^2$ opens downward: a saddle.`],
-  [R`$x^2+y^2$ and $\sqrt{x^2+y^2}$ both have circles as level curves. How do their contour maps differ for equally spaced levels?`,R`$\sqrt{x^2+y^2}$ (a cone) has evenly spaced circles. For $x^2+y^2$ the radii are $\sqrt k$, so the circles get closer together outwards.`]]},
-l12:{intro:R`On a line you can approach a point from two sides. In the plane you can come in along infinitely many paths, and a limit must give the same answer for all of them. So the two jobs need different tools: two disagreeing paths prove there is no limit, and an inequality (squeeze) proves there is one.`,
- v:[["Lecture 01: Functions of several variables","","XzaeYnZdK5o","Interior points, open and closed regions"],["Limits of Multivariable Functions","","E1lMMBpz8YM","Evaluating limits, and showing one doesn't exist"],["How to show the limit of a multi-variable function doesn't exist","","yGPsofTdtQw","Eight examples of the two-path method"],["Squeeze Theorem in Single and Multivariable Functions","","yVAPZmCxWtk","Proving that a limit does exist"]],
- more:[["Limits and Continuity of Multivariable Functions, with Squeeze Theorem (Lecture 13.2)","Professor Leonard","MFF4mvyhAyA","The same topics in depth"]],
- gap:"The formal ε–δ proof: work through the x²y/(x² + y²) example in the lecture 12 slides.",
- q:[[R`Is $\{(x,y):1\le x^2+y^2\lt4\}$ open, closed or neither? What is its boundary?`,R`Neither. The boundary is the circles $x^2+y^2=1$ (included) and $x^2+y^2=4$ (not included).`],
-  [R`$\displaystyle\lim_{(x,y)\to(0,0)}\frac{xy}{x^2+y^2}$`,R`Along $y=mx$ you get $\frac m{1+m^2}$, which depends on $m$: the limit does not exist.`],
-  [R`$\displaystyle\lim_{(x,y)\to(0,0)}\frac{x^2y}{x^4+y^2}$`,R`Lines $y=mx$ give $0$, but $y=x^2$ gives $\frac{x^4}{2x^4}=\frac12$: the limit does not exist.`],
-  [R`$\displaystyle\lim_{(x,y)\to(0,0)}\frac{3xy^2}{x^2+y^2}$`,R`$\left|\frac{3xy^2}{x^2+y^2}\right|\le3|x|\to0$, so the limit is $0$ by the squeeze theorem.`],
-  [R`$\displaystyle\lim_{(x,y)\to(0,0)}\frac{x^4-y^4}{x^2+y^2}$`,R`Factor: it equals $x^2-y^2\to0$.`],
-  [R`Can $f=\frac{x-y}{x+y}$ be made continuous at $(0,0)$ by choosing $f(0,0)$?`,R`No. Along the $x$-axis $f=1$ and along the $y$-axis $f=-1$, so there is no limit to match.`]]},
-l13:{intro:R`Walk across the landscape in the $x$-direction only: how steep is it? That's $f_x$, and you get it by pretending $y$ is a constant. Same for $f_y$. The rules are the ones you already know. The new parts are the limit definition at awkward points, the notation for repeated derivatives, and when you may swap their order.`,
- v:[["Partial Derivatives – Multivariable Calculus","","JAf_aSIJryg","First partial derivatives with two and three variables"],["A discontinuous function which has partial derivatives","","LAWq6042KiA","The limit definition on xy/(x² + y²), the exercise in your slides"],["Higher Order Partial Derivatives (14.3 part 3)","","JjAkv9fPH0o","Second-order and mixed partials, Clairaut's theorem"],["When mixed partial derivatives are unequal","","q3WVl5Wy-jo","The classic case where Clairaut doesn't apply"],["Showing a Function Satisfies the Wave Equation","","QtH8n5QmjQU","Checking a PDE solution"]],
- more:[["Partial Derivatives (Lecture 13.3)","Professor Leonard","EkZGBdY0vlg","The same topics in depth"]],
- gap:"",
- q:[[R`$f_x$ and $f_y$ of $f=x^3y^2+e^{xy}$.`,R`$f_x=3x^2y^2+ye^{xy}$, $f_y=2x^3y+xe^{xy}$.`],
-  [R`Check Clairaut for the same $f$.`,R`Both orders give $6x^2y+e^{xy}+xye^{xy}$.`],
-  [R`$f=x^y$: find $f_x(2,3)$ and $f_y(2,3)$.`,R`$f_x=yx^{y-1}=12$. $f_y=x^y\ln x=8\ln2$.`],
-  [R`$f=\frac{xy}{x^2+y^2}$, $f(0,0)=0$. Find $f_x(0,0)$.`,R`$\lim_{h\to0}\frac{f(h,0)-f(0,0)}h=\lim\frac{0-0}h=0$. It exists although $f$ isn't continuous at $(0,0)$.`],
-  [R`$f=\frac{x^3y-xy^3}{x^2+y^2}$, $f(0,0)=0$. Show that $f_{xy}(0,0)=-1$.`,R`$f_x(0,k)=\lim_{h\to0}\frac{f(h,k)}h=\lim\frac{h^2k-k^3}{h^2+k^2}=-k$, and $f_x(0,0)=0$. So $f_{xy}(0,0)=\lim_{k\to0}\frac{-k-0}k=-1$.`],
-  [R`For which $a$ does $u=f(x-at)$ solve $u_{tt}=2u_{xx}$ for every twice differentiable $f$?`,R`$u_{tt}=a^2f''$ and $u_{xx}=f''$, so $a^2=2$: $a=\pm\sqrt2$.`],
-  [R`How many second-order partial derivatives does $f(x,y,z)$ have?`,R`$3\times3=9$. If Clairaut applies, at most $6$ are different.`]]},
-l14:{intro:R`Zoom in on a smooth surface and it looks flat. The tangent plane is that flat version, and $L(x,y)$ is its formula: the two-variable version of the tangent line, or of the Taylor polynomial $T_1$ from lecture 8. Differentiable means the plane really fits: the error shrinks faster than the distance to the point. Having $f_x$ and $f_y$ alone is not enough.`,
- v:[["Tangent Planes (Calculus 3)","","B1LEsM5mxWM","Finding the tangent plane at a point"],["Linear Approximation for a Function Value (Function of Two Variables)","Mathispower4u","hH-4ctOaFxQ","Using L to approximate a value"],["How should we define differentiability of multivariable functions?","","9n0cRmmxkJw","The error-based definition, as in your slides"],["Continuity vs Partial Derivatives vs Differentiability","","6Wi1kT9kR1M","Which property implies which"],["An example checking differentiability of f(x,y)","","1vzciYra5W0","A piecewise function at the origin. Skip the Jacobian and polar parts"]],
- more:[],
- gap:"Deriving a plane from two vectors in it, and the differentiability rules for sums, products and compositions: use the lecture 14 slides and Adams.",
- q:[[R`Tangent plane to $z=x^2+3y^2$ at $(1,1)$.`,R`$f=4$, $f_x=2$, $f_y=6$: $z=4+2(x-1)+6(y-1)$.`],
-  [R`Linearize $f=x^2y-x-y^2$ at $(2,0)$ and approximate $f(2.1,-0.1)$.`,R`$f=-2$, $f_x=2xy-1=-1$, $f_y=x^2-2y=4$. $L=-2-(x-2)+4y$, so $L(2.1,-0.1)=-2.5$. The exact value is $-2.551$.`],
-  [R`Approximate $\sqrt{3.02^2+3.99^2}$.`,R`$f=\sqrt{x^2+y^2}$ at $(3,4)$: $5+\frac35(0.02)+\frac45(-0.01)=5.004$.`],
-  [R`Show that $f=\frac{x^2y}{x^2+y^2}$, $f(0,0)=0$, is not differentiable at $(0,0)$.`,R`Both partials are $0$, so $L=0$. The quotient is $\frac{x^2y}{(x^2+y^2)^{3/2}}$, which equals $\frac1{2\sqrt2}$ along $y=x>0$. That isn't $0$, so $f$ is not differentiable.`],
-  [R`Is $f=\frac{x^2-y^2}{x^2+y^2}$, $f(0,0)=1$, differentiable at $(0,0)$?`,R`No. Along $y=x$ it tends to $0\ne1$, so it isn't continuous and can't be differentiable.`],
-  [R`Is $f=\frac1{x^2+y^2+1}$ differentiable at $(0,0)$?`,R`Yes. $f_x=\frac{-2x}{(x^2+y^2+1)^2}$ and $f_y=\frac{-2y}{(x^2+y^2+1)^2}$ are continuous everywhere. The tangent plane is $z=1$.`]]}
-};
-
-const M=[R`Three characteristic-equation cases and their general solutions`,R`Trial forms: polynomial, $e^{rx}$, $\cos/\sin$, and the multiply-by-$x$ rule`,R`Geometric series sum $\frac{a}{1-r}$ and when it converges`,R`$p$-series: converges iff $p>1$`,R`Conditions for the integral, comparison, limit comparison, alternating and ratio tests`,R`Error bounds: integral remainder, AST $|a_{N+1}|$, Lagrange remainder`,R`The six Maclaurin series with their intervals`,R`$a_n=f^{(n)}(c)/n!$ and the binomial series $(1+x)^\alpha$`,R`Five-step power series method for DEs`,R`$R\ge$ distance to the nearest singular point`,R`Two paths disprove a limit; the squeeze theorem proves one`,R`Limit definitions of $f_x$ and $f_y$, and Clairaut's conditions`,R`$L(x,y)$ and the limit definition of differentiability`,R`Continuous partials ⇒ differentiable ⇒ continuous, never the reverse`];
 // extra practice, by level; LV gives the level of each question already in X
 const LV={pre:'emmemm',l1:'eeemmmm',l2:'memmme',l3:'eemmme',l4:'eemmmm',l5:'emmmmm',l6:'eemmemm',l7:'emmemh',l8:'emehmh',l9:'emmmme',l10:'ememhhm',l11:'eemmmm',l12:'emhmem',l13:'eemmhme',l14:'emmhmm'};
 const N={
@@ -1124,7 +821,7 @@ const fields=(F,s,v=[],r=[],open)=>`<div class="fs">${F.map((f,i)=>{const R=r[i]
  const V=R===1?'✓ Right':R===-1?'I can’t read this. Check the brackets, and use the keys below.':R===0?(open?'✗ Right answer: ':'✗ Not right yet'):open?'Answer: ':'';
  return `<div class="f${c}">${L}<div class="ti"><input type="text" data-t="${i}" ${f[1]?`aria-labelledby="${s}l${i}"`:'aria-label="Your answer"'} placeholder="${eg(f)}" value="${esc(v[i]||'').replace(/"/g,'&quot;')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><span class="pv"></span></div>${V?`<p class="v">${V}${open&&R!==1?(WORD.test(f[2])?f[2]:'$'+(f[0]==='s'?f[2].replace(/,/g,',\\ '):f[2])+'$'):''}</p>`:''}</div>`}).join('')}</div>`;
 const KEYS=[['π','pi'],['√','sqrt('],['xⁿ','^('],['eˣ','e^('],['ln','ln('],['∞','inf'],['( )','()'],['a/b','/']];
-const keys=F=>F.some(isT)?`<div class="keys" role="group" aria-label="Symbols">${KEYS.map(k=>`<button type="button" data-k="${k[1]}" aria-label="Insert ${k[1]}">${k[0]}</button>`).join('')}<small>Any equal form is right. Type <code>x^2</code>, <code>1/2</code>, <code>sqrt(3)</code>, <code>e^(-2x)</code>, <code>c1</code>.</small></div>`:'';
+const keys=F=>F.some(isT)?`<div class="keys" role="group" aria-label="Symbols">${KEYS.map(k=>`<button type="button" data-k="${k[1]}" aria-label="Insert ${k[1]}">${k[0]}</button>`).join('')}<details class="how2"><summary>How to type</summary><p>Any equal form is right. <code>x^2</code> <code>1/2</code> <code>sqrt(3)</code> <code>e^(-2x)</code> <code>c1</code></p></details></div>`:'';
 const judge=(F,s,v)=>F.map((f,i)=>{const x=v[i];if(x==null||x==='')return null;if(!isT(f))return +optsOf(f,s+i)[x][1];
  const w=/^\s*(div|diverges|divergent|dne|none|does not exist|no solution)\s*\.?\s*$/i.exec(x);if(WORD.test(f[2]))return w?1:CK.check(['e','','1'],x)<0?-1:0;return w?0:CK.check(f,x)});
 const grab=el=>{const v=[];el.querySelectorAll('[data-t]').forEach(i=>v[i.dataset.t]=i.value.trim());el.querySelectorAll('[aria-checked=true]').forEach(b=>{const [i,j]=b.dataset.o.split('-');v[i]=+j});return v};
@@ -1141,12 +838,12 @@ document.addEventListener('click',e=>{const k=e.target.closest('[data-k]'),o=e.t
  if(o)o.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b===o))});
 
 const G=[
- ['pre','Before you start','Skills the lectures assume.','The area under 1/x² from 1 onwards'],
- ['de','Differential equations','Linear, second order, constant coefficients.','A damped oscillation inside its envelope'],
- ['cv','Does it converge?','Which infinite sums have a finite answer.','Partial sums of an alternating series closing in on the sum'],
- ['ps','Functions as series','Writing a function as an endless polynomial.','Taylor polynomials hugging the sine curve'],
- ['br','Where they meet','Power series solve the equations that lecture 1 cannot.','A solution of Airy’s equation, built from its power series'],
- ['mv','Two variables','Surfaces instead of curves.','Level curves of a surface']];
+ ['pre','Before you start','','The area under 1/x² from 1 onwards'],
+ ['de','Differential equations','','A damped oscillation inside its envelope'],
+ ['cv','Does it converge?','','Partial sums of an alternating series closing in on the sum'],
+ ['ps','Functions as series','','Taylor polynomials hugging the sine curve'],
+ ['br','Series solutions','','A solution of Airy’s equation, built from its power series'],
+ ['mv','Two variables','','Level curves of a surface']];
 // each part's figure is plotted from its own mathematics
 const path=(f,a,b,lo,hi,n=90)=>{let d='',pen=0;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=f(x);if(y<lo||y>hi){pen=0;continue}d+=(pen?'L':'M')+(200*i/n).toFixed(1)+','+(4+72*(hi-y)/(hi-lo)).toFixed(1);pen=1}return d};
 const airy=x=>{let t=1,s=1;for(let n=3;n<60;n+=3){t*=x**3/(n*(n-1));s+=t}return s};
@@ -1161,24 +858,23 @@ function fig(g){
  return `<svg viewBox="0 0 200 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" role="img" aria-label="${G.find(x=>x[0]===g)[3]}">${s}</svg>`}
 
 const inG=g=>ids.filter(k=>T[k].g===g),full=k=>(T[k].n?'Lecture '+T[k].n+': ':'')+T[k].t;
-const chip=k=>`<a class="chip ${T[k].g}" href="#${k}">${esc((T[k].n?T[k].n+'  ':'')+T[k].t)}</a>`;
 const tick='<span class="ok" role="img" aria-label="Known"></span>';
+// questions right per topic, remembered so that the start page can show it without loading every question
+let prog={};try{prog=JSON.parse(load('calcmap-prog','{}'))}catch(e){}
 function nav(){
- const n=[...solid].filter(k=>T[k]&&k!=='pre').length;$('cnt').textContent=n+' of 14 known';
- $('cont').textContent=cur?'Continue with '+full(cur):'Start with '+full('l1');$('cont').href='#'+(cur||'l1');
- $('top').querySelector('[data-v=topic]').href='#'+(cur||'l1');
- $('tree').innerHTML=G.map(([g,t,d])=>`<li class="${g}"><div class="branch"><div class="bh"><h2>${t}</h2><p>${d}</p>${fig(g)}</div><ul class="tp">${inG(g).map(k=>`<li><a href="#${k}">${T[k].n?`<span class="l">Lecture ${T[k].n}</span>`:''}<b>${esc(T[k].t)}</b>${solid.has(k)?tick:''}<ul>${T[k].leaves.map(x=>`<li>${lf(x)}</li>`).join('')}</ul>${k==='l10'?'<p class="from">Builds on lectures 1, 7 and 8</p>':''}</a></li>`).join('')}</ul></div></li>`).join('');
- $('side').innerHTML=G.map(([g,t])=>`<div class="${g}">${g==='pre'?'':`<p>${t}</p>`}${inG(g).map(k=>`<a href="#${k}" ${k===cur?'aria-current="page"':''}><span>${T[k].n}</span>${esc(T[k].t)}<i>${solid.has(k)?tick:''}</i></a>`).join('')}</div>`).join('');
+ const n=[...solid].filter(k=>T[k]&&k!=='pre').length;$('cnt').textContent=n?n+' of 14 known':'';
+ $('cont').textContent=cur?'Continue: '+T[cur].t:'Start';$('cont').href='#'+(cur||'l1');
+ $('tree').innerHTML=G.map(([g,t])=>`<section class="pt1 ${g}"><header><h2>${t}</h2>${fig(g)}</header><ul class="rows">${inG(g).map(k=>`<li><a href="#${k}"><span class="l">${T[k].n}</span><b>${esc(T[k].t)}</b>${prog[k]?.[0]?`<span class="p">${prog[k][0]} / ${prog[k][1]}</span>`:''}${solid.has(k)?tick:''}</a></li>`).join('')}</ul></section>`).join('');
+ $('side').innerHTML=G.map(([g])=>`<div class="${g}">${inG(g).map(k=>`<a href="#${k}${tab==='notes'?'':'-'+tab}" ${k===cur?'aria-current="page"':''}><span>${T[k].n}</span>${esc(T[k].t)}${solid.has(k)?tick:''}</a>`).join('')}</div>`).join('');
  $('pick').innerHTML=G.map(([g,t])=>`<optgroup label="${t}">${inG(g).map(k=>`<option value="${k}" ${k===cur?'selected':''}>${esc(full(k))}${solid.has(k)?' ✓':''}</option>`).join('')}</optgroup>`).join('');
 }
-const sec=(id,h,p,b)=>`<section class="sec" id="${id}"><header><h2>${h}</h2><p>${p}</p></header><div>${b}</div></section>`;
-const LEV=[['e','Easy','One step. Do these right after the videos.'],['m','Medium','The standard type. You should manage these without notes.'],['h','Exam style','New questions, built like the ones on the 2023 and 2024 exams.']];
-const dots=l=>{const k='emh'.indexOf(l);return `<svg class="dots" viewBox="0 0 40 12" aria-hidden="true">${[0,1,2].map(i=>`<circle cx="${6+i*14}" cy="6" r="4.5" fill="${i<=k?'currentColor':'none'}" stroke="currentColor" stroke-width="1.5"/>`).join('')}</svg>`};
+let tab='notes';
+const LEV=[['e','Easy'],['m','Medium'],['h','Exam style']];
 const hid=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
 let done=new Set();try{done=new Set(JSON.parse(load('calcmap-q','[]')))}catch(e){}
 // 50 questions per level: the hand-written ones first, then the rest from q/<topic>.json. Shown ten at a time.
 let EXD=null;
-const lvl=l=>l==='h'&&cur==='pre'?['h','Hard','Several steps or a twist.']:LEV.find(x=>x[0]===l);
+const lvl=l=>l==='h'&&cur==='pre'?['h','Hard']:LEV.find(x=>x[0]===l);
 const bank={};let lev='e';
 const xOf=c=>EXD?EXD.types.filter(t=>t[2]===c||t[3].includes(c)).map(t=>t[0]):[];
 const ty=k=>EXD.types.find(t=>t[0]===k);
@@ -1187,7 +883,7 @@ const xi=(k,z,s)=>({q:z[0],a:z[1],t:z[2],h:z[3]||ty(k)[7],s:s||'',y:ty(k)[1],id:
 const num=a=>a.map((z,i)=>({...z,n:i+1}));
 // exam style: the types of this lecture in turn, those for this lecture first.
 const QH=()=>{const a=xOf(cur).map(k=>EXD.drill[k].map(z=>xi(k,z))),r=[];for(let i=0;a.some(l=>l[i]);i++)a.forEach(l=>l[i]&&r.push(l[i]));return num(r)};
-const Q=l=>l==='h'&&cur!=='pre'?QH():[...X[cur].q.filter((q,i)=>LV[cur][i]===l),...N[cur][l],...(bank[cur]||[]).filter(q=>q[0]===l).map(q=>q.slice(1))].map(([q,a],i)=>({q,a,n:i+1,id:cur+hid(q),F:CHKS?.[cur]?.[hid(q)]}));
+const Q=l=>l==='h'&&cur!=='pre'?QH():[...XQ[cur].filter((q,i)=>LV[cur][i]===l),...N[cur][l],...(bank[cur]||[]).filter(q=>q[0]===l).map(q=>q.slice(1))].map(([q,a],i)=>({q,a,n:i+1,id:cur+hid(q),F:CHKS?.[cur]?.[hid(q)]}));
 const right=a=>a.filter(q=>done.has(q.id)).length;
 /* one question at a time. A player shows list() in el; pos remembers where you were in each list */
 let pos={},skip={},miss=new Set();try{miss=new Set(JSON.parse(load('calcmap-miss','[]')))}catch(e){}
@@ -1202,16 +898,16 @@ function draw(p){
  const st=q=>done.has(q.id)?'r':miss.has(q.id)?'w':sk.has(q.id)?'s':'',SN={r:', right',w:', not right yet',s:', skipped','':''},ar=(d,l,x)=>`<button type="button" class="ar" data-a="${d}" aria-label="${l}"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${x}"/></svg></button>`;
  const bar=`<nav class="nums${p.all?' all':''}" aria-label="Questions">${ar('left','Earlier questions','M11 3 5 9l6 6')}<ol>${a.map((q,i)=>`<li><button type="button" class="num ${st(q)}" data-a="jump" data-i="${i}" aria-label="Question ${i+1}${SN[st(q)]}" ${i===p.i&&!p.end?'aria-current="true"':''}>${i+1}</button></li>`).join('')}</ol>${ar('right','Later questions','M7 3l6 6-6 6')}</nav>`;
  if(p.end){E.innerHTML=`<div class="card" tabindex="-1">${bar}<div class="ask"><b>You got all ${a.length} right.</b></div><div class="go2">${p.o.next||''}<button class="btn" data-a="again">Go through them again</button></div></div>`;strip(p);return}
- E.innerHTML=`<div class="card" tabindex="-1"><div class="top"><b>Question ${p.i+1} of ${a.length}</b><button class="plain" data-a="all" aria-expanded="${!!p.all}">${p.all?'Show one row':'Show all'}</button><span class="sc"></span></div>${bar}
- <div class="ask">${p.msg?`<p class="mut" style="font-size:16px;margin-bottom:10px">${p.msg}</p>`:''}${q.y||q.s?`<span class="src">${q.s||q.y}</span>`:''}${q.q}</div>
+ E.innerHTML=`<div class="card" tabindex="-1"><div class="top"><b>${p.i+1} of ${a.length}</b><button class="plain" data-a="all" aria-expanded="${!!p.all}">${p.all?'Show one row':'Show all'}</button><span class="sc"></span></div>${bar}
+ <div class="ask">${p.msg?`<p class="mut" style="font-size:16px;margin-bottom:10px">${p.msg}</p>`:''}${q.s?`<span class="src">${q.s}</span>`:''}${q.q}</div>
  ${q.F?`<div data-s="q">${fields(q.F,q.id,p.v,p.r,p.open)}</div>${p.open?'':keys(q.F)}`:''}
  <div aria-live="polite">${p.res?`<p class="res${p.res[0]?' y':''}">${p.res[1]}</p>`:''}${p.hint?`<div class="hint"><b>Hint.</b> ${q.h||hint(q.q,q.a)}</div>`:''}${p.open?`<div class="ans">${q.a}${q.t?box(q.t):trap(q.q,q.a)}</div>`:''}</div>
- <div class="go2">${p.open?`<label><input type="checkbox" data-a="ok" ${done.has(q.id)?'checked':''}>${q.F?'Count it as right':'I got it right'}</label><button class="btn on" data-a="next">Next</button>`:`${q.F?'<button class="btn on" data-a="check">Check</button>':''}<button class="btn${q.F?'':' on'}" data-a="open">Show solution</button><button class="btn" data-a="hint" aria-disabled="${!!p.hint}">Hint</button><button class="btn" data-a="skip">Skip</button>`}</div></div>`;
+ <div class="go2">${p.open?`<label><input type="checkbox" data-a="ok" ${done.has(q.id)?'checked':''}>${q.F?'Count it as right':'I got it right'}</label><button class="btn on" data-a="next">Next</button>`:`${q.F?'<button class="btn on" data-a="check">Check</button>':''}<button class="${q.F?'plain':'btn on'}" data-a="open">Solution</button><button class="plain" data-a="hint" ${p.hint?'disabled':''}>Hint</button><button class="plain" data-a="skip">Skip</button>`}</div></div>`;
  SPEC.q=q.F;
  strip(p);count(p);tex(E);E.querySelectorAll('[data-t]').forEach(prev)}
 /* keeps the current circle in the middle of the row, and switches the arrows off at the ends */
 function strip(p){const o=p.el.querySelector('.nums ol'),c=o.querySelector('[aria-current]'),[L,R]=p.el.querySelectorAll('.ar'),at=()=>{L.disabled=o.scrollLeft<2;R.disabled=o.scrollLeft+o.clientWidth>o.scrollWidth-2};if(c&&!p.all)o.scrollLeft=c.offsetLeft-(o.clientWidth-c.offsetWidth)/2;at();o.addEventListener('scroll',at,{passive:true});p.el.querySelector('.nums').classList.toggle('fit',!p.all&&L.disabled&&R.disabled)}
-function count(p){const a=p.list(),s=a.filter(q=>skip[p.key].has(q.id)&&!done.has(q.id)&&!miss.has(q.id)).length,w=a.filter(q=>miss.has(q.id)&&!done.has(q.id)).length,e=p.el.querySelector('.sc');if(e)e.textContent=right(a)+' right'+(w?', '+w+' wrong':'')+(s?', '+s+' skipped':'')}
+function count(p){const a=p.list(),s=a.filter(q=>skip[p.key].has(q.id)&&!done.has(q.id)&&!miss.has(q.id)).length,w=a.filter(q=>miss.has(q.id)&&!done.has(q.id)).length,e=p.el.querySelector('.sc');if(e)e.textContent=right(a)+' right'}
 function go(p,i,msg=''){p.i=i;p.open=p.hint=p.end=0;p.v=[];p.r=[];p.res=null;p.msg=msg;const q=p.list()[i];if(q){pos[p.key]=q.id;save('calcmap-pos',JSON.stringify(pos))}draw(p);land(p)}
 function land(p){const c=p.el.querySelector('.card');c.focus({preventScroll:true});const t=c.getBoundingClientRect().top;if(t<110||t>innerHeight*.6)c.scrollIntoView()}
 function forward(p){
@@ -1237,69 +933,50 @@ function act(e){
  if(k==='skip'){skip[p.key].add(q.id);forward(p)}
  if(k==='next')forward(p);if(k==='prev')go(p,p.i-1);if(k==='again')go(p,0)}
 document.addEventListener('click',act);document.addEventListener('change',act);
-function tally(){document.querySelectorAll('[data-f]').forEach(b=>{const k=Q(b.dataset.f);b.querySelector('small').textContent=right(k)+' of '+k.length+' right'})}
+function tally(){let a=0,b=0;document.querySelectorAll('[data-f]').forEach(e=>{const k=Q(e.dataset.f),n=right(k);a+=n;b+=k.length;e.querySelector('small').textContent=n+' / '+k.length});prog[cur]=[a,b];save('calcmap-prog',JSON.stringify(prog))}
 function quiz(){
  const k=LEV.findIndex(x=>x[0]===lev),l=lev;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===lev));
- $('lvd').innerHTML=lvl(l)[2]+(l==='h'&&cur!=='pre'&&EXD===null&&!EX?' <b>These questions didn’t load. Reload the page to try again.</b>':'')+(bank[cur]===null?' <b>The rest of the questions didn’t load. Reload the page to try again.</b>':'');
+ $('lvd').textContent=bank[cur]===null||!CHKS||cur!=='pre'&&!EXD?'Some questions didn’t load. Reload the page to try again.':'';
  play($('quiz'),cur+lev,()=>Q(l),{tick:tally,next:k<2?`<button class="btn on" data-f2="${LEV[k+1][0]}">Go to ${lvl(LEV[k+1][0])[1].toLowerCase()}</button>`:''});tally()}
 async function openQuiz(){
- const t0=cur;await chks;if(cur!==t0||!$('quiz'))return;
- lev=load('calcmap-lev','e');if(!LEV.some(x=>x[0]===lev)||!Q(lev).length)lev='e';quiz();
- if(!bank[cur]){const t=cur;fetch('q/'+t+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>null).then(d=>{bank[t]=d;if(cur===t&&$('quiz')&&!PL.quiz.open)quiz()})}}
-const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+ const t=cur;if(!bank[t])bank[t]=await fetch('q/'+t+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>null);
+ await chks;await exam();if(cur!==t||tab!=='practise'||!$('quiz'))return;
+ lev=load('calcmap-lev','e');if(!LEV.some(x=>x[0]===lev)||!Q(lev).length)lev='e';quiz()}
+const PLAY='<i aria-hidden="true"><svg width="14" height="16" viewBox="0 0 14 16"><path d="M1 1l12 7-12 7z" fill="currentColor"/></svg></i>';
+const vids=a=>`<ul class="vid">${a.map(([t,c,id])=>`<li><a href="${Y(id)}" target="_blank" rel="noopener">${PLAY}<span><b>${esc(t)}</b>${c?`<small>${esc(c)}</small>`:''}</span></a></li>`).join('')}</ul>`;
+const TAB={
+ notes:()=>`<dl class="nt">${NOTE[cur].k.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><div class="wo"><b class="h">Watch out</b>${NOTE[cur].w.map(x=>`<p>${x}</p>`).join('')}</div><p class="nx"><a class="go" href="#${cur}-practise">Practise</a></p>`,
+ videos:()=>vids(VID[cur][0])+(VID[cur][1].length?`<details class="fold"><summary>Longer lectures</summary>${vids(VID[cur][1])}</details>`:''),
+ practise:()=>`<div class="lv" role="group" aria-label="Level">${LEV.map(([l])=>`<button data-f="${l}" aria-pressed="false">${lvl(l)[1]}<small>&nbsp;</small></button>`).join('')}</div><p class="mut" id="lvd"></p><div id="quiz" class="pl1"></div>${cur==='pre'?'':`<details class="fold"><summary>Exercises in Adams</summary><p>${esc(T[cur].pr)}</p></details>`}`};
 function topic(){
- const n=T[cur],x=X[cur],i=ids.indexOf(cur),a=ids[i-1],b=ids[i+1];
- const v=([t,c,id,nt])=>`<li><div><a href="${Y(id)}" target="_blank" rel="noopener">${esc(t)}</a><span>${esc(nt)}</span>${c?`<span class="ch">${esc(c)}</span>`:''}</div></li>`;
- const S=[['s-goal','Goals','What you should be able to do afterwards.',`<ul class="pl">${li(n.can.map(esc))}</ul>`+(n.uses.length?`<h3 class="sub">Know these first</h3><div class="row">${n.uses.map(chip).join('')}</div>`:'')],
-  ['s-vid','Watch','Short videos, in this order.',`<ol class="vid">${x.v.map(v).join('')}</ol>`+(x.more.length?`<h3 class="sub">Longer lectures, if it doesn’t click</h3><ul class="vid x">${x.more.map(v).join('')}</ul>`:'')+(x.gap?`<p class="box"><b>Not in the videos.</b> ${esc(x.gap)}</p>`:'')],
-  ['s-key','Key ideas','The theory and formulas from the slides.',`<ul class="idea">${li(n.core)}</ul>`],
-  ['s-trap','Traps','Mistakes the lecture questions are built to catch.',`<ul class="trap">${li(n.traps)}</ul>`],
-  ['s-prac','Practise','Work it out, choose or type your answer, then press Check. Skipped questions come back at the end.',`<div class="lv" role="group" aria-label="Level">${LEV.map(([l])=>`<button data-f="${l}" aria-pressed="false">${dots(l)}${lvl(l)[1]}<small></small></button>`).join('')}</div><p class="ld" id="lvd"></p><div id="quiz" class="pl1"></div><div id="xl"></div><h3 class="sub">${cur==='pre'?'More practice':'Exercises in Adams'}</h3><p>${esc(n.pr)}</p>`],
-  ['s-done','Finish','Can you do every goal without notes?',`<button class="btn" id="sb"></button>`+(n.feeds.length?`<h3 class="sub">This topic leads to</h3><div class="row">${n.feeds.map(chip).join('')}</div>`:'')]];
- const A=$('art');A.className=n.g;
- A.innerHTML=`<div class="hd"><div><p class="k">${esc(n.sec.replace(' · ',', '))}</p><h1 tabindex="-1">${esc(n.t)}</h1></div>${fig(n.g)}<p class="in">${x.intro}</p></div><div class="loc">${S.map(s=>`<button data-to="${s[0]}">${s[1]}</button>`).join('')}</div>${S.map(s=>sec(...s)).join('')}<nav class="pn" aria-label="Previous and next">${a?`<a class="${T[a].g}" href="#${a}"><small>Previous</small>${esc(T[a].t)}</a>`:''}${b?`<a class="${T[b].g}" href="#${b}"><small>Next</small>${esc(T[b].t)}</a>`:`<a href="#plan"><small>Next</small>Study plan</a>`}</nav>`;
- mark();tex(A);openQuiz()}
-const mark=()=>{const b=$('sb');if(b){const on=solid.has(cur);b.textContent=on?'You know this topic. Undo':'I know this topic';b.classList.toggle('on',on)}};
+ const n=T[cur],A=$('art');A.className=n.g;
+ A.innerHTML=`<div class="hd"><div>${n.n?`<p>Lecture ${n.n}</p>`:''}<h1 tabindex="-1">${esc(n.t)}</h1></div><button class="kn" id="sb"></button></div><nav class="tabs" aria-label="Parts of this topic">${[['notes','Notes'],['videos','Videos'],['practise','Practise']].map(([k,t])=>`<a href="#${cur}${k==='notes'?'':'-'+k}" ${k===tab?'aria-current="page"':''}>${t}</a>`).join('')}</nav>${TAB[tab]()}`;
+ mark();tex(A);if(tab==='practise')openQuiz()}
+const mark=()=>{const b=$('sb');if(b){const on=solid.has(cur);b.innerHTML=on?tick+'Known':'Mark as known';b.setAttribute('aria-pressed',on)}};
 
-const P=[
- ['pre','Patch the basics',4,['pre'],'Integration by parts, improper integrals, L’Hôpital, complex roots and Σ notation.'],
- ['de','Differential equations',6,['l1','l2'],'Procedural and quick to master. Drill until the three root cases and the trial solutions are automatic, then do full initial value problems end to end.'],
- ['cv','Convergence',10,['l3','l4','l5','l6'],'The conceptual core. Learn each test with its exact conditions, then finish with “which test?” drills on mixed series until you can choose in under a minute.'],
- ['ps','Power and Taylor series',9,['l7','l8','l9'],'Memorise the six Maclaurin series and derive everything else from them by substitution, differentiation and integration. Endpoint checks reuse the convergence tests.'],
- ['br','Series solutions',4,['l10'],'Do the five-step method slowly on two examples, then on the §20.2 exercises, watching every index shift.'],
- ['mv','Two variables',9,['l11','l12','l13','l14'],'Work in lecture order, because each one uses the last. Practise two proofs most: whether a limit exists, and whether a function is differentiable. Keep a list of the standard counterexamples.'],
- ['','Mixed exam practice',8,[],'Timed old exams if your course page has them, otherwise Chapter 9 review exercises mixed with §19.6, §20.2 and §13.1–13.6. Log every mistake and redo those questions two days later.']];
-$('phases').innerHTML=P.map(([g,h,t,k,d])=>`<div class="ph ${g}"><h3>${h}</h3><span class="h">${t} hours</span><div class="bar" style="width:${t*10}%"></div><p>${d}</p>${k.length?`<div class="row">${k.map(chip).join('')}</div>`:''}</div>`).join('');
-const C=[
- ['Answer the lecture questions cold','Cover the answer slide, commit to an answer, then check. The lecture 13 and 14 files have no answers, so check those in class or with the practice questions here.'],
- ['Write it down from memory','Before opening the slides, write everything you remember about the topic: definitions, theorems, conditions. Compare with Key ideas and fill the gaps in another colour.'],
- ['Do the Adams exercises','They are listed at the end of each topic’s Practise section. Work on paper without notes and check at the back of the book.'],
- ['Drill choosing a test','Take 20–30 mixed series and write only the test and the verdict, 60 seconds each, no full working.'],
- ['Mix in old topics','Start each session with two or three problems from earlier topics. It feels harder than blocking but sticks better.'],
- ['Explain it out loud','If you can’t say why the ratio test fails for p-series, or why a repeated root needs an extra x, you don’t own it yet.']];
-$('cards').innerHTML=C.map(([h,d])=>`<div><h3>${h}</h3><p>${d}</p></div>`).join('');
-const cut={de:[0,2],cv:[2,6],ps:[6,8],br:[8,10],mv:[10,14]};
-$('memo').innerHTML=G.filter(g=>cut[g[0]]).map(([g,t])=>`<div class="cd ${g}"><h3>${t}</h3><ul class="pl">${li(M.slice(...cut[g]))}</ul></div>`).join('');
-tex($('memo'));
-
-// the exam view: every question type and the prediction exams
-let EX,xk='osc',mk='',score={};try{score=JSON.parse(load('calcmap-mock2','{}'))}catch(e){}
+// the exam pages: the list of question types, one type, the list of papers, one paper
+let EX,mk='',score={};try{score=JSON.parse(load('calcmap-mock2','{}'))}catch(e){}
 const exam=()=>EX||(EX=chks.then(()=>fetch('q/exam.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>EXD=d).catch(()=>{EX=null;return null}));
 const show=a=>`<details><summary></summary><div class="ans">${a[1]}${box(a[2])}</div></details>`;
 const xAll=(E,k)=>E.drill[k].map(z=>xi(k,z));
 const SHARE={de:38,cv:73,ps:85,br:19,mv:55};
-const often=t=>{const s=t[6];return s==='all'?'In all 6 recent papers':s==='old'?'Only in exams before 2020':s==='new'?'Not in these papers, but close':'In '+s.split(' ').length+' of 6 recent papers'};
+const often=t=>t[6]==='all'||t[6].split(' ').length>1;
+const xTabs=p=>`<h1 tabindex="-1">Exam practice</h1><nav class="tabs" aria-label="Exam practice"><a href="#exam" ${p?'':'aria-current="page"'}>Question types</a><a href="#exam-papers" ${p?'aria-current="page"':''}>Full exams</a></nav>`;
+const back=(h,t)=>`<a class="back" href="#${h}"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>${t}</a>`;
+let openG=null;
 function xTypes(E){
- const g=G.filter(g=>SHARE[g[0]]);
- $('xt').innerHTML=`<p style="margin-bottom:10px">Where the 270 points were in the six most recent papers:</p><div class="pts" aria-hidden="true">${g.map(g=>`<span class="${g[0]}" style="flex:${SHARE[g[0]]}">${Math.round(SHARE[g[0]]/2.7)}%</span>`).join('')}</div>${g.map(g=>`<h3 class="sub ${g[0]}" style="color:var(--c)">${g[1]}</h3><ul class="ty">${E.types.filter(t=>t[4]===g[0]).map(t=>{const d=xAll(E,t[0]);return `<li><button class="${t[4]}" data-x="${t[0]}" aria-pressed="${t[0]===xk}"><b>${t[1]}</b><small>${t[5]} points</small><small>${often(t)}<br>${right(d)} of ${d.length} right</small></button></li>`}).join('')}</ul>`).join('')}`}
-function xDrill(E){
- const i=E.types.findIndex(t=>t[0]===xk),t=E.types[i],B=$('xd'),nx=E.types[i+1];B.className=t[4];
- B.innerHTML=`<h3 style="color:var(--c)">${t[1]}</h3><p class="how">${t[7]}</p><p style="margin-top:10px">Theory and videos: <a href="#${t[2]}">${esc(T[t[2]].t)}</a></p><div id="xq" class="pl1"></div>`;
- tex(B);play($('xq'),'x-'+xk,()=>xAll(E,t[0]),{tick:()=>xTypes(E),next:nx?`<button class="btn on" data-x="${nx[0]}">Next type</button>`:''})}
+ const V=$('v-exam');openG=openG||new Set(['de']);
+ V.innerHTML=xTabs(0)+G.filter(g=>SHARE[g[0]]).map(([g,t])=>`<details class="acc ${g}" data-g="${g}" ${openG.has(g)?'open':''}><summary>${t}<span>${Math.round(SHARE[g]/2.7)}%<span class="wd"> of the points</span></span></summary><ul class="rows">${E.types.filter(t=>t[4]===g).map(t=>{const d=xAll(E,t[0]),n=right(d);return `<li><a href="#exam-${t[0]}"><b>${t[1]}</b>${often(t)?'<span class="tag">Often</span>':''}<span class="p">${n} / ${d.length}</span></a></li>`}).join('')}</ul></details>`).join('');
+ V.querySelectorAll('.acc').forEach(d=>d.addEventListener('toggle',()=>openG[d.open?'add':'delete'](d.dataset.g)))}
+function xDrill(E,k){
+ const i=E.types.findIndex(t=>t[0]===k),t=E.types[i],nx=E.types[i+1],V=$('v-exam');openG=openG||new Set();openG.add(t[4]);
+ V.innerHTML=`<div class="one ${t[4]}">${back('exam','Question types')}<h1 tabindex="-1">${t[1]}</h1><div id="xq" class="pl1"></div><p class="fold"><a href="#${t[2]}">Notes: ${esc(T[t[2]].t)}</a></p></div>`;
+ play($('xq'),'x-'+k,()=>xAll(E,k),{next:nx?`<a class="btn on" href="#exam-${nx[0]}">Next type</a>`:''})}
 const tot=i=>Object.entries(score).filter(([k])=>k.startsWith(i+'-')).reduce((a,[,v])=>a+v,0);
 const grade=i=>tot(i)+' of 45 points, grade '+(tot(i)/5+1).toFixed(1);
 const papers=E=>E.mock.map((m,i)=>['p'+i,'Prediction exam '+(i+1),...m]);
 let left=0,clock;
+function clockTick(){const e=$('clk');if(!e){clearInterval(clock);left=0;return}left--;e.textContent=left>0?Math.floor(left/3600)+':'+String(Math.floor(left/60)%60).padStart(2,'0')+':'+String(left%60).padStart(2,'0'):'Time’s up';if(left<=0)clearInterval(clock)}
 // the answer fields of one part of an exam question
 const pf=(n,a)=>{const F=CHKS?.exam[hid(a[0])];if(!F)return '';const s='m'+hid(a[0]);SPEC[s]=F;return `<div data-s="${s}">${fields(F,s)}</div>`+keys(F)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b)return;const li=b.closest('li');let g=0,n=0,any=0;
@@ -1307,45 +984,40 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!
  const o=li.querySelector('.pr');if(!any){o.textContent='Fill in or choose an answer first.';return}
  const S=li.querySelector('[data-p]'),mx=S.options.length-2,pt=Math.floor(mx*g/n+1e-9);S.value=pt;S.dispatchEvent(new Event('change',{bubbles:true}));o.textContent=g+' of '+n+' right: '+pt+' of '+mx+' points';b.focus()});
 function clockTick(){const e=$('clk');if(!e){clearInterval(clock);left=0;return}left--;e.textContent=left>0?Math.floor(left/3600)+':'+String(Math.floor(left/60)%60).padStart(2,'0')+':'+String(left%60).padStart(2,'0'):'Time’s up';if(left<=0)clearInterval(clock)}
+const started=i=>Object.keys(score).some(k=>k.startsWith(i+'-'));
+function xPapers(E){
+ const P=papers(E),li=c=>`<div class="plist"><ul class="rows">${P.filter(p=>p[0][0]===c).map(p=>`<li><a href="#exam-${p[0]}"><b>${p[1]}</b><span class="p">${started(p[0])?grade(p[0]):p[3].length+' questions'}</span></a></li>`).join('')}</ul></div>`;
+ $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">2 hours, 45 points, no calculator.</p>`+li('p')}
 function xMock(E){
- const B=$('xm'),P=papers(E),m=P.find(p=>p[0]===mk);clearInterval(clock);
- const btn=(p,d)=>`<button data-m="${p[0]}" aria-pressed="${p[0]===mk}">${p[1]}<small>${d}</small><small class="st">${Object.keys(score).some(k=>k.startsWith(p[0]+'-'))?grade(p[0]):'Not started'}</small></button>`;
- B.innerHTML=`<h3>Predictions</h3><p class="how">What the next exam could look like: 45 points, with the topics and point values of the six recent papers. All five together roughly match how many points each part gets. No one knows the real questions, so use them as a test, not as a list of what to learn. Check fills in your points; change them if your working earns more or less.</p><div class="mk">${P.filter(p=>p[0][0]==='p').map(p=>btn(p,p[3].length+' questions')).join('')}</div>`+(m?`<div class="sum" id="paper"><span>${m[1]}</span><span id="ms"></span><nav class="nums all" aria-label="Questions of this exam"><ol>${m[3].map(([n])=>`<li><button type="button" class="num" data-go="${n}">${n}</button></li>`).join('')}</ol></nav></div><p class="how">2 hours, no calculator, no formula sheet. <button class="plain" id="go">Start the clock</button><b id="clk"></b></p><ol class="mq">${m[3].map(([n,p,k,z])=>{const t=ty(k);return (n===1?'<li class="hh"><h3>Short answer questions</h3><p class="mut">Only the final answer counts.</p></li>':n===m[2]?'<li class="hh"><h3>Open questions</h3><p class="mut">Write out and justify every step.</p></li>':'')+`<li class="${t[4]}" id="mq${n}"><b>${n}</b><span class="pt">${p} points</span>${z.map(a=>`<div class="part">${a[0]}${pf(n,a)}<div class="act">${show(a)}</div></div>`).join('')}<div class="chk">${CHKS?`<button class="btn on" data-pc="${n}">Check</button><span class="pr" aria-live="polite"></span>`:''}</div><label class="pt">My points <select data-p="${mk}-${n}" aria-label="My points for question ${n}">${['–',...Array(p+1).keys()].map(v=>`<option ${v===(score[mk+'-'+n]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}</ol><div class="end"><button class="btn" data-clear="${mk}">Clear my points</button></div>`:'');
- tex(B);if(m){$('ms').textContent=grade(mk);circles()}}
+ const V=$('v-exam'),m=papers(E).find(p=>p[0]===mk);clearInterval(clock);
+ V.innerHTML=`<div class="one">${back('exam-papers','Full exams')}<h1 tabindex="-1">${m[1]}</h1><div class="sum" id="paper"><span id="ms"></span><span><button class="plain" id="go">Start 2-hour clock</button><b id="clk"></b></span><nav class="nums all" aria-label="Questions of this exam"><ol>${m[3].map(([n])=>`<li><button type="button" class="num" data-go="${n}">${n}</button></li>`).join('')}</ol></nav></div><ol class="mq">${m[3].map(([n,p,k,z])=>{const t=ty(k);return (n===1?'<li class="hh"><h2>Short answers</h2></li>':n===m[2]?'<li class="hh"><h2>Open questions</h2></li>':'')+`<li class="${t[4]}" id="mq${n}"><b>${n}</b><span class="pt">${p} points</span>${z.map(a=>`<div class="part">${a[0]}${pf(n,a)}<div class="act">${show(a)}</div></div>`).join('')}<div class="chk">${CHKS?`<button class="btn on" data-pc="${n}">Check</button><span class="pr" aria-live="polite"></span>`:''}</div><label class="pt">My points <select data-p="${mk}-${n}" aria-label="My points for question ${n}">${['–',...Array(p+1).keys()].map(v=>`<option ${v===(score[mk+'-'+n]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}</ol><div class="end"><button class="plain" data-clear="${mk}">Clear my points</button></div></div>`;
+ tex(V);$('ms').textContent=grade(mk);circles()}
 // green: full points, red: some or none, no colour: not marked yet
 const circles=()=>document.querySelectorAll('[data-go]').forEach(b=>{const n=b.dataset.go,s=score[mk+'-'+n],f=papers(EXD).find(p=>p[0]===mk)[3].find(q=>q[0]==n)[1];b.className='num '+(s==null?'':s===f?'r':'w');b.setAttribute('aria-label','Question '+n+(s==null?'':', '+s+' of '+f+' points'))});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)$('mq'+b.dataset.go).scrollIntoView()});
-async function openExam(){const E=await exam();if(!E){$('xt').innerHTML='<p>The exam questions didn’t load. Reload the page to try again.</p>';return}xTypes(E);xDrill(E);xMock(E)}
-async function xLinks(){const c=cur,E=await exam();if(!E||cur!==c||!$('xl'))return;const w=load('calcmap-lev','e');if(w!==lev&&!PL.quiz.open&&LEV.some(x=>x[0]===w)&&Q(w).length)lev=w,quiz();else if(!PL.quiz.open&&!$('quiz').innerHTML)quiz();else tally();const k=xOf(c);if(!k.length)return;
- $('xl').innerHTML=`<h3 class="sub">Practise one exam question type</h3><div class="row">${k.map(k=>`<a class="chip ${ty(k)[4]}" href="#exam-${k}">${ty(k)[1]}</a>`).join('')}</div>`;tally()}
+async function openExam(k){const E=await exam(),V=$('v-exam');if(location.hash.slice(1)!==(k?'exam-'+k:'exam'))return;
+ if(!E){V.innerHTML='<h1 tabindex="-1">Exam practice</h1><p class="msg">The questions didn’t load. Reload the page to try again.</p>';return}
+ if(k==='papers')xPapers(E);else if(papers(E).some(p=>p[0]===k)){mk=k;xMock(E)}else if(E.drill[k])xDrill(E,k);else xTypes(E)}
 
-let spy,topOf=()=>{};addEventListener('scroll',()=>{if(scrollY<120)topOf()},{passive:true});
 function route(first){
- const h=location.hash.slice(1),v=T[h]?'topic':h==='plan'?'plan':/^exam/.test(h)?'exam':'map';
- if(v==='topic'){cur=h;save('calcmap-cur',h)}
- nav();if(v==='topic'){topic();xLinks()}
- if(v==='exam'){const k=h.slice(5);exam().then(E=>{if(E&&k&&E.drill[k])xk=k;openExam().then(()=>k&&$('x-drill').scrollIntoView())})}
- for(const k of ['map','topic','exam','plan'])$('v-'+k).hidden=k!==v;
- $('top').querySelectorAll('a').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- scrollTo(0,0);if(first!==true)$('v-'+v).querySelector('h1').focus({preventScroll:true});
- spy?.disconnect();const bs=[...$('v-'+v).querySelectorAll('.loc button')];
- const at=b=>bs.forEach(o=>o===b?o.setAttribute('aria-current','true'):o.removeAttribute('aria-current'));
- topOf=()=>bs[0]&&at(bs[0]);if(bs.length){at(bs[0]);spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const b=bs.find(b=>b.dataset.to===e.target.id);at(b);const L=b.parentNode;L.scrollLeft=b.offsetLeft-L.offsetLeft-40}}),{rootMargin:'-120px 0px -70% 0px'});bs.forEach(b=>spy.observe($(b.dataset.to)))}
-}
+ const h=location.hash.slice(1),m=/^(pre|l\d+)(?:-(videos|practise))?$/.exec(h),v=m&&T[m[1]]?'topic':/^exam/.test(h)?'exam':'map';
+ if(v==='topic'){cur=m[1];tab=m[2]||'notes';save('calcmap-cur',cur)}
+ nav();if(v==='topic')topic();
+ for(const k of ['map','topic','exam'])$('v-'+k).hidden=k!==v;
+ $('top').querySelectorAll('a').forEach(a=>a.dataset.v.split(' ').includes(v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ const fin=()=>{scrollTo(0,0);if(first!==true)$('v-'+v).querySelector('h1')?.focus({preventScroll:true})};
+ if(v==='exam')openExam(h.slice(5)).then(fin);else fin()}
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-to]');if(t)$(t.dataset.to).scrollIntoView();
- if(e.target.id==='sb'){solid.has(cur)?solid.delete(cur):solid.add(cur);save('calcmap-solid',JSON.stringify([...solid]));nav();mark()}
+ if(e.target.closest('#sb')){solid.has(cur)?solid.delete(cur):solid.add(cur);save('calcmap-solid',JSON.stringify([...solid]));nav();mark()}
  if(e.target.id==='go'){left=7201;e.target.remove();clockTick();clock=setInterval(clockTick,1000)}
- const k=e.target.closest('[data-x]'),mb=e.target.closest('[data-m]'),cb=e.target.closest('[data-clear]');
- if(k)exam().then(E=>{xk=k.dataset.x;xTypes(E);xDrill(E);$('x-drill').scrollIntoView()});
- if(mb)exam().then(E=>{mk=mb.dataset.m;xMock(E);document.querySelector(`[data-m="${mk}"]`).focus({preventScroll:true});$('paper').scrollIntoView()});
- if(cb)exam().then(E=>{for(const k in score)if(k.startsWith(cb.dataset.clear+'-'))delete score[k];save('calcmap-mock2',JSON.stringify(score));xMock(E);$('x-mock').scrollIntoView()});
+ const cb=e.target.closest('[data-clear]');
+ if(cb)exam().then(E=>{for(const k in score)if(k.startsWith(cb.dataset.clear+'-'))delete score[k];save('calcmap-mock2',JSON.stringify(score));xMock(E);scrollTo(0,0)});
  const f=e.target.closest('[data-f],[data-f2]');
  if(f){lev=f.dataset.f||f.dataset.f2;save('calcmap-lev',lev);quiz();if(f.dataset.f2)land(PL.quiz)}
 });
 $('v-exam').addEventListener('change',e=>{const p=e.target.dataset.p;
- if(p){const v=e.target.value;v==='–'?delete score[p]:score[p]=+v;save('calcmap-mock2',JSON.stringify(score));const i=p.split('-')[0];$('ms').textContent=grade(i);circles();document.querySelector(`[data-m="${i}"] .st`).textContent=grade(i)}});
-$('pick').addEventListener('change',e=>{location.hash=e.target.value});
+ if(p){const v=e.target.value;v==='–'?delete score[p]:score[p]=+v;save('calcmap-mock2',JSON.stringify(score));$('ms').textContent=grade(mk);circles()}});
+$('pick').addEventListener('change',e=>{location.hash=e.target.value+(tab==='notes'?'':'-'+tab)});
 addEventListener('hashchange',route);route(true);
 }
 </script>
