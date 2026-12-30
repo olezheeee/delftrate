@@ -194,6 +194,43 @@ footer{padding-top:40px;font-size:15px;color:var(--mut)}
 @media(min-width:701px){.vid.tl a:not(.box){display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);column-gap:20px;align-content:start}.vid.tl a:not(.box) .th{grid-row:1/3}.vid.tl a:not(.box)>b{margin-top:4px;font-size:18px;align-self:end}.vid.tl a:not(.box)>small{align-self:start;margin-top:4px}.vid.tl a:not(.box):has(.dr)>small{grid-row:1/3;align-self:center}}
 @media(max-width:700px){.vid.tl li{padding-left:44px}.vid.tl li::before{width:30px;height:30px;font-size:15px}.vid.tl li:not(:last-child)::after{left:13.5px;top:30px}}
 .vid.tl+.fold{margin-top:28px}
+/* ---- motion. Press: at once. Hover: 0.2 s. Let go: a small spring */
+@property --g{syntax:'<percentage>';inherits:false;initial-value:0%}
+:root{--spring:cubic-bezier(.34,1.7,.5,1);--soft:cubic-bezier(.22,1,.36,1)}
+.go,.btn,.box,.plain,.tabs a,.lv button,.op button,.keys button,.kn,.back,.num,.ar,.strip button,.fold>summary,.act summary,#top a{transition:transform .32s var(--spring),--g .25s,background-color .18s,border-color .18s,color .18s,box-shadow .2s,opacity .18s}
+.go,.btn,.box,.plain,.tabs a,.lv button,.op button,.keys button,.kn,.back,.fold>summary,.act summary,.acc>summary,.pt1{background-image:radial-gradient(130px circle at var(--x,50%) var(--y,50%),color-mix(in srgb,var(--lit,var(--c)) var(--g),transparent),transparent)!important}
+.go{--lit:var(--on)}.btn.on,.lv button[aria-pressed=true]{--lit:var(--on)}
+@media(hover:hover){
+ .go:hover,.btn:hover,.box:hover,.plain:hover,.tabs a:hover,.lv button:hover,.op button:hover,.keys button:hover,.kn:hover,.back:hover,.fold>summary:hover,.act summary:hover,.acc>summary:hover{--g:26%}
+ .go:hover,.btn:hover:not([aria-disabled=true]),.box:hover,.plain:hover:not([disabled]),.kn:hover,.keys button:hover,.fold>summary:hover,.act summary:hover{transform:translateY(-2px)}
+ .go:hover,.btn.on:hover:not([aria-disabled=true]){box-shadow:0 6px 16px -6px color-mix(in srgb,var(--c,var(--ink)) 60%,transparent)}
+ .tabs a:hover:not([aria-current]){transform:translateY(-2px)}.op button:hover{transform:translateX(4px)}.op.s button:hover{transform:translateY(-2px)}
+ .num:hover{transform:scale(1.1)}.ar:hover:not([disabled]){transform:scale(1.1)}.strip button:hover{transform:translateY(-3px)}
+ .back:hover{transform:translateX(-3px)}
+}
+.go:active,.btn:active:not([aria-disabled=true]),.box:active,.plain:active:not([disabled]),.tabs a:active,.lv button:active,.op button:active,.op.s button:active,.keys button:active,.kn:active,.back:active,.num:active,.ar:active:not([disabled]),.strip button:active,.fold>summary:active,.act summary:active,#top a:active{transform:scale(.95)!important;transition-duration:.07s}
+.op:not(.s) button:active{transform:scale(.985)!important}
+/* a block of the start page */
+.pt1{position:relative;border:1.5px solid transparent;transition:transform .4s var(--soft),--g .3s,background-color .3s,border-color .25s,box-shadow .3s}
+.pt1{background-image:radial-gradient(340px circle at var(--x,50%) var(--y,50%),color-mix(in srgb,var(--c) var(--g),transparent),transparent)!important}
+.pt1 h2 a{color:inherit;text-decoration:none}.pt1>header{position:relative}.pt1 h2 a::after{content:"";position:absolute;inset:-14px -16px -4px}
+.pt1 svg{overflow:visible;transition:transform .5s var(--soft)}
+.pt1:focus-within:has(:focus-visible){border-color:var(--c)}
+@media(hover:hover){.pt1:hover{--g:20%;transform:translateY(-4px);border-color:var(--c);box-shadow:0 16px 32px -18px color-mix(in srgb,var(--c) 75%,transparent)}.pt1:hover svg{transform:scale(1.08)}}
+.rows a{position:relative;transition:background-color .18s,padding .3s var(--soft)}.rows a:active{background:color-mix(in srgb,var(--c) 22%,transparent)}
+.rows a::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 0 -12px;border:solid var(--c);border-width:2.5px 2.5px 0 0;transform:translateX(-8px) rotate(45deg);opacity:0;transition:transform .3s var(--soft),opacity .18s}
+@media(hover:hover){.rows a:hover{padding-left:16px}.rows a:hover::after{opacity:1;transform:rotate(45deg)}}
+#side a{transition:background-color .18s,color .18s,padding .25s var(--soft)}@media(hover:hover){#side a:hover{padding-left:14px}}
+/* what opens or arrives comes in, once */
+@keyframes in{from{opacity:0;transform:translateY(8px)}}@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}}@keyframes yes{40%{transform:scale(1.025)}}@keyframes no{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.acc>summary::after{transition:transform .3s var(--soft)}.acc[open] .rows li,.fold[open]>:not(summary),.nt .sim,.hint,.res,.card .ans{animation:in .28s var(--soft) backwards}
+.acc[open] .rows li:nth-child(n+3){animation-delay:30ms}.acc[open] .rows li:nth-child(n+6){animation-delay:60ms}
+.card .new{animation:in .24s var(--soft) backwards}.kn[aria-pressed=true] .ok{animation:pop .4s var(--spring)}.num.r[aria-current]{animation:pop .4s var(--spring)}
+.op button.yes,.f.yes input{animation:yes .35s var(--soft)}.op button.no,.f.no input{animation:no .32s ease-out}
+.th>img{transition:transform .5s var(--soft)}.vid .th i{transition:transform .35s var(--spring),background-color .18s}
+@media(hover:hover){.vid a:hover .th>img{transform:scale(1.04)}.vid a:hover .th i{transform:scale(1.12)}}.vid a:active .th i{transform:scale(.94);transition-duration:.07s}
+@media(prefers-reduced-motion:reduce){.pt1:hover,.pt1:hover svg,:is(.go,.btn,.box,.plain,.tabs a,.lv button,.op button,.keys button,.kn,.back,.num,.ar,.strip button,summary,#top a):is(:hover,:active),.vid a:hover :is(.th>img,.th i){transform:none!important}}
+.btn.on,.lv button[aria-pressed=true],.go{--lit:#fff}@media(hover:hover){.btn.on:hover,.lv button[aria-pressed=true]:hover,.go:hover{--g:16%}}
 </style>
 </head>
 <body>
@@ -881,15 +918,24 @@ const G=[
 // each part's figure is plotted from its own mathematics
 const path=(f,a,b,lo,hi,n=90)=>{let d='',pen=0;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=f(x);if(y<lo||y>hi){pen=0;continue}d+=(pen?'L':'M')+(200*i/n).toFixed(1)+','+(4+72*(hi-y)/(hi-lo)).toFixed(1);pen=1}return d};
 const airy=x=>{let t=1,s=1;for(let n=3;n<60;n+=3){t*=x**3/(n*(n-1));s+=t}return s};
-function fig(g){
- const l=(d,o='')=>`<path d="${d}" ${o}/>`,dim='opacity=".45" stroke-width="1.5"',dash='stroke-dasharray="4 4" '+dim;let s='';
- if(g==='pre'){const d=path(x=>1/x**2,1,5,0,1);s=`<path d="${d}L200,76L0,76Z" fill="currentColor" stroke="none" opacity=".2"/>`+l(d)+l('M0,76H200',dim)}
- if(g==='de')s=l(path(x=>Math.exp(-x/6),0,16,-1,1),dash)+l(path(x=>-Math.exp(-x/6),0,16,-1,1),dash)+l(path(x=>Math.exp(-x/6)*Math.cos(2*x),0,16,-1,1,200));
- if(g==='cv'){let S=0,d='',c='';for(let n=1;n<=14;n++){S+=(n%2?1:-1)/n;const x=n*14-6,y=76-(S-.45)/.6*72;d+=(n>1?'L':'M')+x+','+y.toFixed(1);c+=`<circle cx="${x}" cy="${y.toFixed(1)}" r="3.2" fill="currentColor" stroke="none"/>`}s=l(`M0,${(76-(Math.LN2-.45)/.6*72).toFixed(1)}H200`,dash)+l(d,dim)+c}
- if(g==='ps')s=l(path(x=>x,-6,6,-1.7,1.7),dim)+l(path(x=>x-x**3/6,-6,6,-1.7,1.7),dim)+l(path(x=>x-x**3/6+x**5/120,-6,6,-1.7,1.7),dim)+l(path(Math.sin,-6,6,-1.7,1.7));
- if(g==='br')s=l(`M0,${4+72*1.6/2.4}H200`,dim)+l(path(airy,-7,1.2,-.8,1.6,160));
- if(g==='mv')s=[1,2,3,4,5].map(k=>`<ellipse cx="100" cy="40" rx="${40*Math.sqrt(k)}" ry="${16*Math.sqrt(k)}" transform="rotate(-6 100 40)" ${k===3?'':dim}/>`).join('');
- return `<svg viewBox="0 0 200 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" role="img" aria-label="${G.find(x=>x[0]===g)[3]}">${s}</svg>`}
+// the figure as it is at moment p of its motion: a whole number is the picture at rest. a: how much it is moving, 0 to 1
+function shape(g,p=0,a=0){
+ const l=(d,o='')=>`<path d="${d}" ${o}/>`,dim='opacity=".45" stroke-width="1.5"',dash='stroke-dasharray="4 4" '+dim,w=2*Math.PI*p;let s='';
+ const dot=(x,y,o=a)=>o>.01?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(4.5*o).toFixed(2)}" fill="currentColor" stroke="none"/>`:'';
+ // the area under 1/x² shrinks and grows with the point on the curve
+ if(g==='pre'){const e=1+4*(.52+.48*Math.cos(w)),X=50*(e-1);s=`<path d="${path(x=>x>e?9:1/x**2,1,5,0,1)}L${X.toFixed(1)},${(4+72*(1-1/e**2)).toFixed(1)}V76H0Z" fill="currentColor" stroke="none" opacity=".2"/>`+l(path(x=>1/x**2,1,5,0,1))+l('M0,76H200',dim)+dot(X,4+72*(1-1/e**2))}
+ // the damped oscillation runs along inside its envelope
+ if(g==='de')s=l(path(x=>Math.exp(-x/6),0,16,-1,1),dash)+l(path(x=>-Math.exp(-x/6),0,16,-1,1),dash)+l(path(x=>Math.exp(-x/6)*Math.cos(2*x-w),0,16,-1,1,200))+dot(0,40-36*Math.cos(w));
+ // the partial sums light up one after another
+ if(g==='cv'){let S=0,d='',c='';const at=(p-Math.floor(p))*20-3;for(let n=1;n<=14;n++){S+=(n%2?1:-1)/n;const x=n*14-6,y=76-(S-.45)/.6*72,b=Math.exp(-((n-at)**2)/2);d+=(n>1?'L':'M')+x+','+y.toFixed(1);c+=`<circle cx="${x}" cy="${y.toFixed(1)}" r="${(3.2+3.2*b).toFixed(2)}" fill="currentColor" stroke="none"/>`}s=l(`M0,${(76-(Math.LN2-.45)/.6*72).toFixed(1)}H200`,dash)+l(d,dim)+c}
+ // the Taylor polynomials of degree 1, 3 and 5 slide along the sine, always around the point they are made at
+ if(g==='ps'){const m=3.6*Math.sin(w),D=[Math.sin(m),Math.cos(m),-Math.sin(m),-Math.cos(m),Math.sin(m),Math.cos(m)],P=n=>x=>{let t=1,r=0;for(let k=0;k<=n;k++){r+=D[k]*t;t*=(x-m)/(k+1)}return r};s=[1,3,5].map(n=>l(path(P(n),-6,6,-1.7,1.7),dim)).join('')+l(path(Math.sin,-6,6,-1.7,1.7))+dot(200*(m+6)/12,4+72*(1.7-D[0])/3.4)}
+ // the power series reaches further with every term
+ if(g==='br'){const N=1+11*(.5+.5*Math.cos(w)),q=x=>{let t=1,r=1;for(let k=1;k<=Math.ceil(N);k++){t*=x**3/(3*k*(3*k-1));r+=t*Math.min(1,N-k+1)}return r};s=l(`M0,${4+72*1.6/2.4}H200`,dim)+l(path(airy,-7,1.2,-.8,1.6,160),a>.01?`opacity="${(1-.55*a).toFixed(2)}"`:'')+(a>.01?l(path(q,-7,1.2,-.8,1.6,160),`opacity="${a.toFixed(2)}"`):'')}
+ // the level curves spread like rings on water
+ if(g==='mv'){const f=p-Math.floor(p);s=[0,1,2,3,4,5].map(i=>{const k=i+f,z=Math.max(0,1-Math.abs(k-3)),o=(.45+.55*z)*Math.min(1,k,6-k);return k>.02?`<ellipse cx="100" cy="40" rx="${(40*Math.sqrt(k)).toFixed(1)}" ry="${(16*Math.sqrt(k)).toFixed(1)}" transform="rotate(-6 100 40)" opacity="${o.toFixed(2)}" stroke-width="${(1.5+z).toFixed(2)}"/>`:''}).join('')}
+ return s}
+const fig=g=>`<svg viewBox="0 0 200 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" role="img" aria-label="${G.find(x=>x[0]===g)[3]}">${shape(g)}</svg>`;
 
 const inG=g=>ids.filter(k=>T[k].g===g),full=k=>(T[k].n?'Lecture '+T[k].n+': ':'')+T[k].t;
 const tick='<span class="ok" role="img" aria-label="Known"></span>';
@@ -898,7 +944,7 @@ let prog={};try{prog=JSON.parse(load('calcmap-prog','{}'))}catch(e){}
 function nav(){
  const n=[...solid].filter(k=>T[k]&&k!=='pre').length;$('cnt').textContent=n?n+' of 14 known':'';
  $('cont').textContent=cur?'Continue: '+T[cur].t:'Start';$('cont').href='#'+(cur||'l1');
- $('tree').innerHTML=G.map(([g,t])=>`<section class="pt1 ${g}"><header><h2>${t}</h2>${fig(g)}</header><ul class="rows">${inG(g).map(k=>`<li><a href="#${k}"><span class="l">${T[k].n}</span><b>${esc(T[k].t)}</b>${prog[k]?.[0]?`<span class="p">${prog[k][0]} / ${prog[k][1]}</span>`:''}${solid.has(k)?tick:''}</a></li>`).join('')}</ul></section>`).join('');
+ $('tree').innerHTML=G.map(([g,t])=>`<section class="pt1 ${g}" data-g="${g}"><header><h2><a href="#${inG(g).find(k=>!solid.has(k))||inG(g)[0]}">${t}</a></h2>${fig(g)}</header><ul class="rows">${inG(g).map(k=>`<li><a href="#${k}"><span class="l">${T[k].n}</span><b>${esc(T[k].t)}</b>${prog[k]?.[0]?`<span class="p">${prog[k][0]} / ${prog[k][1]}</span>`:''}${solid.has(k)?tick:''}</a></li>`).join('')}</ul></section>`).join('');
  $('side').innerHTML=G.map(([g])=>`<div class="${g}">${inG(g).map(k=>`<a href="#${k}${tab==='notes'?'':'-'+tab}" ${k===cur?'aria-current="page"':''}><span>${T[k].n}</span>${esc(T[k].t)}${solid.has(k)?tick:''}</a>`).join('')}</div>`).join('');
  $('pick').innerHTML=G.map(([g,t])=>`<optgroup label="${t}">${inG(g).map(k=>`<option value="${k}" ${k===cur?'selected':''}>${esc(full(k))}${solid.has(k)?' ✓':''}</option>`).join('')}</optgroup>`).join('');
 }
@@ -937,6 +983,7 @@ function draw(p){
  ${q.F?`<div data-s="q">${fields(q.F,q.id,p.v,p.r,p.open)}</div>${p.open?'':keys(q.F)}`:''}
  <div aria-live="polite">${p.res?`<p class="res${p.res[0]?' y':''}">${p.res[1]}</p>`:''}${p.hint?`<div class="hint"><b>Hint.</b> ${q.h||hint(q.q,q.a)}</div>`:''}${p.open?`<div class="ans">${q.a}${q.t?box(q.t):trap(q.q,q.a)}</div>`:''}</div>
  <div class="go2">${p.open?`<label><input type="checkbox" data-a="ok" ${done.has(q.id)?'checked':''}>${q.F?'Count it as right':'I got it right'}</label><button class="btn on" data-a="next">Next</button>`:`${q.F?'<button class="btn on" data-a="check">Check</button>':''}<button class="${q.F?'plain':'btn on'}" data-a="open">Solution</button><button class="plain" data-a="hint" ${p.hint?'disabled':''}>Hint</button><button class="plain" data-a="skip">Skip</button>`}</div></div>`;
+ if(p.seen!==q.id+cur){p.seen=q.id+cur;E.querySelectorAll('.ask,.ask~[data-s]').forEach(e=>e.classList.add('new'))}
  SPEC.q=q.F;
  strip(p);count(p);tex(E);E.querySelectorAll('[data-t]').forEach(prev)}
 /* keeps the current circle in the middle of the row, and switches the arrows off at the ends */
@@ -1059,6 +1106,33 @@ $('v-exam').addEventListener('change',e=>{const p=e.target.dataset.p;
 $('pick').addEventListener('change',e=>{location.hash=e.target.value+(tab==='notes'?'':'-'+tab)});
 addEventListener('hashchange',route);route(true);
 }
+
+// ---- motion: always an answer to the pointer, the keyboard or a tap, never by itself
+{const still=matchMedia('(prefers-reduced-motion:reduce)'),touch=matchMedia('(hover:none)'),run=new Map(),SEC={pre:4.5,de:2.2,cv:2.6,ps:6.5,br:5.5,mv:1.8};
+ let on=null,focus=null,last=0,raf=0;
+ // p: where in its motion a figure is, a: how much it moves. Left alone it glides back to rest
+ function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  for(const [s,m] of run){
+   if(!s.isConnected){run.delete(s);continue}
+   const go=s===on||s===focus||m.once>m.p;
+   m.a+=((go?1:0)-m.a)*(1-Math.exp(-dt*(go?6:5)));
+   if(go)m.p+=dt/m.t*m.a;else m.p+=(Math.round(m.p)-m.p)*(1-Math.exp(-dt*5));
+   if(!go&&m.a<.01&&Math.abs(Math.round(m.p)-m.p)<.002){m.f.innerHTML=shape(m.g);run.delete(s);continue}
+   m.f.innerHTML=shape(m.g,m.p,m.a)}
+  raf=run.size?requestAnimationFrame(tick):0}
+ function start(s,once){if(!s||still.matches)return;
+  if(!run.has(s))run.set(s,{f:s.querySelector('svg'),g:s.dataset.g,t:SEC[s.dataset.g],p:0,a:0,once:once?1:0});
+  if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}
+ const block=e=>e.target.closest?.('.pt1')||null;
+ document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const s=block(e);if(s!==on){on=s;start(s)}});
+ document.documentElement.addEventListener('pointerleave',()=>on=null);
+ document.addEventListener('focusin',e=>{focus=e.target.matches(':focus-visible')?block(e):null;start(focus)});
+ document.addEventListener('focusout',()=>focus=null);
+ // no pointer to hover with: a figure moves once when its block is tapped
+ document.addEventListener('pointerdown',e=>{if(touch.matches)start(block(e),1)});
+ // the light on a button or block follows the pointer
+ const LIT='.pt1,.go,.btn,.box,.plain,.tabs a,.lv button,.op button,.keys button,.kn,.back,.fold>summary,.act summary,.acc>summary';
+ document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;for(let t=e.target.closest?.(LIT);t;t=t.parentElement?.closest(LIT)){const r=t.getBoundingClientRect();t.style.setProperty('--x',e.clientX-r.left+'px');t.style.setProperty('--y',e.clientY-r.top+'px')}},{passive:true})}
 </script>
 </body>
 </html>

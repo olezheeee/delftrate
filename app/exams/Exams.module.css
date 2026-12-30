@@ -101,11 +101,16 @@
   background: color-mix(in srgb, var(--exam) 13%, hsl(210 12% 8% / 0.74));
   transition:
     background 0.2s var(--ease),
-    transform 0.2s var(--ease);
+    transform 0.32s cubic-bezier(0.34, 1.7, 0.5, 1);
 }
 a.row:hover {
   background: color-mix(in srgb, var(--exam) 24%, hsl(210 12% 8% / 0.74));
   transform: translateY(-2px);
+}
+/* A press answers at once; letting go springs back. */
+a.row:active {
+  transform: scale(0.985);
+  transition-duration: 0.07s;
 }
 /* No preparation page yet: the same row, without the red and without a click. */
 .row[data-empty] {
@@ -206,7 +211,8 @@ a.row:hover {
   .row {
     transition: none;
   }
-  a.row:hover {
+  a.row:hover,
+  a.row:active {
     transform: none;
   }
 }
