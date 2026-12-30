@@ -244,6 +244,28 @@ footer{padding-top:40px;font-size:15px;color:var(--mut)}
 @media(hover:hover){.pvw:hover{border-color:var(--c);transform:scale(1.04);box-shadow:0 10px 22px -10px color-mix(in srgb,var(--c) 70%,transparent)}.pvw[aria-expanded=true]:hover{box-shadow:0 0 0 2px var(--c)}}.pvw:active{transform:scale(.97);transition-duration:.07s}
 @media(max-width:700px){.nt>div:has(.pvw){grid-template-columns:minmax(0,1fr);min-height:0;row-gap:8px}.nt>div:has(.pvw) dd,.nt>div:has(.pvw) dt{grid-column:1;grid-row:auto}.pvw{max-width:260px}}
 @media(prefers-reduced-motion:reduce){.pvw:hover,.pvw:active{transform:none}}
+/* "Cooked attention span": the button, its menu and the videos beside the questions */
+.tr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:22px}.tr .tabs{margin-top:0}.tr .back{margin-bottom:0}.tr:has(.back){margin:0 0 14px}
+.ckbtn{min-height:46px;padding:0 16px;border:1.5px solid var(--c);border-radius:10px;background:var(--t);color:var(--c);font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:transform .32s var(--spring),background-color .18s,color .18s}
+.ckbtn:active{transform:scale(.95);transition-duration:.07s}
+@media(hover:hover){.ckbtn:hover{background:var(--c);color:var(--on);transform:translateY(-2px) rotate(-1deg)}}
+#ckp{position:absolute;inset:auto;margin:0;padding:16px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 24px 60px -16px rgb(0 0 0/.55)}#ckp:popover-open{animation:in .22s var(--soft)}
+.cks{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--t)}.cks button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;color:var(--mut);font:inherit;font-weight:600;cursor:pointer}.cks button[aria-pressed=true]{background:var(--c);color:var(--on)}.cks button:disabled{opacity:.5;cursor:default}
+.ckl{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;margin-top:14px}.ckl button{flex:9 1 60px;min-width:0;max-width:86px;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}.ckl .wide{flex:28.4 1 180px;max-width:none}
+.ckl span{display:grid;place-items:center;height:134px;border:2px solid var(--line);border-radius:10px;background:var(--t);color:var(--mut);overflow:hidden;transition:transform .32s var(--spring),border-color .18s,box-shadow .2s}.ckl img{display:block;width:100%;height:100%;object-fit:cover}.ckl b{display:block;margin-top:6px;font-weight:600;line-height:1.3}.ckl small{display:block;color:var(--mut);font-size:14px;line-height:1.3}.ckl .wide svg{width:44px;height:44px}
+.ckl button:disabled{cursor:default}.ckl button:disabled span{border-style:dashed}.ckl [aria-pressed=true] span{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+@media(hover:hover){.ckl button:not(:disabled):hover span{border-color:var(--c);transform:translateY(-3px)}}.ckl button:not(:disabled):active span{transform:scale(.96);transition-duration:.07s}
+#ckp .plain{margin-top:14px}
+#ckd{position:fixed;z-index:6;inset:0 0 0 auto;width:var(--ck);padding:12px;display:grid;grid-template-columns:repeat(var(--n,1),var(--w));gap:10px;place-content:center;background:var(--bg);border-left:1px solid var(--line)}#ckd[hidden]{display:none}
+.ckv{position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:var(--t);animation:ckin .42s var(--spring)}.ckv.wide{grid-column:1/-1;aspect-ratio:16/9}#ckd[data-odd=true] .ckv:not(.wide):nth-child(3 of .ckv:not(.wide)){grid-column:1/-1;width:var(--w);justify-self:center}
+@keyframes ckin{from{opacity:0;transform:scale(.6) rotate(-4deg)}}
+.ckv video{display:block;width:100%;height:100%;object-fit:cover}
+.ckv p{position:absolute;inset:6px 6px auto;display:flex;justify-content:space-between;margin:0}.ckv button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgb(0 0 0/.6);color:#fff;cursor:pointer}.ckv button:hover{background:#000}.ckv button:focus-visible{outline:3px solid #fff;outline-offset:-1px}
+html.ck:not(.ckb) body{padding-right:var(--ck)}html.ck.ckb body{padding-bottom:var(--ck)}
+html.ckn .two{grid-template-columns:minmax(0,1fr)}html.ckn #side{display:none}html.ckn #pickw{display:block}
+html.ckb #ckd{inset:auto 0 0;width:auto;padding:8px;display:flex;justify-content:center;border:0;border-top:1px solid var(--line)}html.ckb #ckd[hidden]{display:none}html.ckb .ckv{flex:none;width:auto!important;height:var(--h)}html.ckb .ckv button{width:32px;height:32px}html.ckb .ckv p{inset:3px 3px auto}
+@media(max-width:560px){.ckbtn{flex:1 1 auto}.ckl button{flex:1 1 60px;max-width:none}.ckl .wide{order:1;flex:1 1 100%}.ckl .wide span{height:96px}}
+@media(prefers-reduced-motion:reduce){.ckv,#ckp:popover-open{animation:none}.ckbtn:hover,.ckl button:hover span{transform:none!important}}
 </style>
 </head>
 <body>
@@ -260,6 +282,8 @@ footer{padding-top:40px;font-size:15px;color:var(--mut)}
  <div class="two"><nav id="side" aria-label="Topics"></nav><article id="art"></article></div>
 </main>
 <main id="v-exam" class="w" hidden></main>
+<div id="ckp" popover aria-label="Cooked attention span"></div>
+<aside id="ckd" aria-label="Gameplay videos" hidden></aside>
 
 <script src="../../vendor/katex/katex.min.js"></script>
 <script src="../../vendor/katex/auto-render.min.js"></script>
@@ -962,6 +986,7 @@ function nav(){
  $('pick').innerHTML=G.map(([g,t])=>`<optgroup label="${t}">${inG(g).map(k=>`<option value="${k}" ${k===cur?'selected':''}>${esc(full(k))}${solid.has(k)?' ✓':''}</option>`).join('')}</optgroup>`).join('');
 }
 let tab='notes';
+const CKB='<button type="button" class="ckbtn" popovertarget="ckp">COOKED ATTENTION SPAN</button>';
 const LEV=[['e','Easy'],['m','Medium'],['h','Exam style']];
 const hid=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
 let done=new Set();try{done=new Set(JSON.parse(load('calcmap-q','[]')))}catch(e){}
@@ -1068,7 +1093,7 @@ const TAB={
  practise:()=>`<div class="lv" role="group" aria-label="Level">${LEV.map(([l])=>`<button data-f="${l}" aria-pressed="false">${lvl(l)[1]}<small>&nbsp;</small></button>`).join('')}</div><p class="mut" id="lvd"></p><div id="quiz" class="pl1"></div>${cur==='pre'?'':`<details class="fold"><summary>Exercises in Adams</summary><p>${esc(T[cur].pr)}</p></details>`}`};
 function topic(){
  const n=T[cur],A=$('art');A.className=n.g;
- A.innerHTML=`<div class="hd"><div>${n.n?`<p>Lecture ${n.n}</p>`:''}<h1 tabindex="-1">${esc(n.t)}</h1></div><button class="kn" id="sb"></button></div><nav class="tabs" aria-label="Parts of this topic">${[['notes','Notes'],['videos','Videos'],['practise','Practise']].map(([k,t])=>`<a href="#${cur}${k==='notes'?'':'-'+k}" ${k===tab?'aria-current="page"':''}>${t}</a>`).join('')}</nav>${TAB[tab]()}`;
+ A.innerHTML=`<div class="hd"><div>${n.n?`<p>Lecture ${n.n}</p>`:''}<h1 tabindex="-1">${esc(n.t)}</h1></div><button class="kn" id="sb"></button></div><div class="tr"><nav class="tabs" aria-label="Parts of this topic">${[['notes','Notes'],['videos','Videos'],['practise','Practise']].map(([k,t])=>`<a href="#${cur}${k==='notes'?'':'-'+k}" ${k===tab?'aria-current="page"':''}>${t}</a>`).join('')}</nav>${tab==='practise'?CKB:''}</div>${TAB[tab]()}`;
  mark();tex(A);if(tab==='practise')openQuiz();if(tab==='notes'&&SLIDES&&SLIDE[cur])deck()}
 const mark=()=>{const b=$('sb');if(b){const on=solid.has(cur);b.innerHTML=on?tick+'Known':'Mark as known';b.setAttribute('aria-pressed',on)}};
 
@@ -1079,7 +1104,7 @@ const show=a=>`<details><summary></summary><div class="ans">${a[1]}${box(a[2])}<
 const xAll=(E,k)=>E.drill[k].map(z=>xi(k,z));
 const SHARE={de:38,cv:73,ps:85,br:19,mv:55};
 const often=t=>t[6]==='all'||t[6].split(' ').length>1;
-const xTabs=p=>`<h1 tabindex="-1">Exam practice</h1><nav class="tabs" aria-label="Exam practice"><a href="#exam" ${p?'':'aria-current="page"'}>Question types</a><a href="#exam-papers" ${p?'aria-current="page"':''}>Full exams</a></nav>`;
+const xTabs=p=>`<h1 tabindex="-1">Exam practice</h1><div class="tr"><nav class="tabs" aria-label="Exam practice"><a href="#exam" ${p?'':'aria-current="page"'}>Question types</a><a href="#exam-papers" ${p?'aria-current="page"':''}>Full exams</a></nav>${CKB}</div>`;
 const back=(h,t)=>`<a class="back" href="#${h}"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>${t}</a>`;
 let openG=null;
 function xTypes(E){
@@ -1088,7 +1113,7 @@ function xTypes(E){
  V.querySelectorAll('.acc').forEach(d=>d.addEventListener('toggle',()=>openG[d.open?'add':'delete'](d.dataset.g)))}
 function xDrill(E,k){
  const i=E.types.findIndex(t=>t[0]===k),t=E.types[i],nx=E.types[i+1],V=$('v-exam');openG=openG||new Set();openG.add(t[4]);
- V.innerHTML=`<div class="one ${t[4]}">${back('exam','Question types')}<h1 tabindex="-1">${t[1]}</h1><div id="xq" class="pl1"></div><p class="fold"><a href="#${t[2]}">Notes: ${esc(T[t[2]].t)}</a></p></div>`;
+ V.innerHTML=`<div class="one ${t[4]}"><div class="tr">${back('exam','Question types')}${CKB}</div><h1 tabindex="-1">${t[1]}</h1><div id="xq" class="pl1"></div><p class="fold"><a href="#${t[2]}">Notes: ${esc(T[t[2]].t)}</a></p></div>`;
  play($('xq'),'x-'+k,()=>xAll(E,k),{next:nx?`<a class="btn on" href="#exam-${nx[0]}">Next type</a>`:''})}
 const tot=i=>Object.entries(score).filter(([k])=>k.startsWith(i+'-')).reduce((a,[,v])=>a+v,0);
 const grade=i=>tot(i)+' of 45 points, grade '+(tot(i)/5+1).toFixed(1);
@@ -1108,7 +1133,7 @@ function xPapers(E){
  $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">2 hours, 45 points, no calculator.</p>`+li('p')}
 function xMock(E){
  const V=$('v-exam'),m=papers(E).find(p=>p[0]===mk);clearInterval(clock);
- V.innerHTML=`<div class="one">${back('exam-papers','Full exams')}<h1 tabindex="-1">${m[1]}</h1><div class="sum" id="paper"><span id="ms"></span><span><button class="plain" id="go">Start 2-hour clock</button><b id="clk"></b></span><nav class="nums all" aria-label="Questions of this exam"><ol>${m[3].map(([n])=>`<li><button type="button" class="num" data-go="${n}">${n}</button></li>`).join('')}</ol></nav></div><ol class="mq">${m[3].map(([n,p,k,z])=>{const t=ty(k);return (n===1?'<li class="hh"><h2>Short answers</h2></li>':n===m[2]?'<li class="hh"><h2>Open questions</h2></li>':'')+`<li class="${t[4]}" id="mq${n}"><b>${n}</b><span class="pt">${p} points</span>${z.map(a=>`<div class="part">${a[0]}${pf(n,a)}<div class="act">${show(a)}</div></div>`).join('')}<div class="chk">${CHKS?`<button class="btn on" data-pc="${n}">Check</button><span class="pr" aria-live="polite"></span>`:''}</div><label class="pt">My points <select data-p="${mk}-${n}" aria-label="My points for question ${n}">${['–',...Array(p+1).keys()].map(v=>`<option ${v===(score[mk+'-'+n]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}</ol><div class="end"><button class="plain" data-clear="${mk}">Clear my points</button></div></div>`;
+ V.innerHTML=`<div class="one"><div class="tr">${back('exam-papers','Full exams')}${CKB}</div><h1 tabindex="-1">${m[1]}</h1><div class="sum" id="paper"><span id="ms"></span><span><button class="plain" id="go">Start 2-hour clock</button><b id="clk"></b></span><nav class="nums all" aria-label="Questions of this exam"><ol>${m[3].map(([n])=>`<li><button type="button" class="num" data-go="${n}">${n}</button></li>`).join('')}</ol></nav></div><ol class="mq">${m[3].map(([n,p,k,z])=>{const t=ty(k);return (n===1?'<li class="hh"><h2>Short answers</h2></li>':n===m[2]?'<li class="hh"><h2>Open questions</h2></li>':'')+`<li class="${t[4]}" id="mq${n}"><b>${n}</b><span class="pt">${p} points</span>${z.map(a=>`<div class="part">${a[0]}${pf(n,a)}<div class="act">${show(a)}</div></div>`).join('')}<div class="chk">${CHKS?`<button class="btn on" data-pc="${n}">Check</button><span class="pr" aria-live="polite"></span>`:''}</div><label class="pt">My points <select data-p="${mk}-${n}" aria-label="My points for question ${n}">${['–',...Array(p+1).keys()].map(v=>`<option ${v===(score[mk+'-'+n]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}</ol><div class="end"><button class="plain" data-clear="${mk}">Clear my points</button></div></div>`;
  tex(V);$('ms').textContent=grade(mk);circles()}
 // green: full points, red: some or none, no colour: not marked yet
 const circles=()=>document.querySelectorAll('[data-go]').forEach(b=>{const n=b.dataset.go,s=score[mk+'-'+n],f=papers(EXD).find(p=>p[0]===mk)[3].find(q=>q[0]==n)[1];b.className='num '+(s==null?'':s===f?'r':'w');b.setAttribute('aria-label','Question '+n+(s==null?'':', '+s+' of '+f+' points'))});
@@ -1123,6 +1148,7 @@ function route(first){
  nav();if(v==='topic')topic();
  for(const k of ['map','topic','exam'])$('v-'+k).hidden=k!==v;
  $('top').querySelectorAll('a').forEach(a=>a.dataset.v.split(' ').includes(v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ cooked(v==='exam'||v==='topic'&&tab==='practise');
  const fin=()=>{scrollTo(0,0);if(first!==true)$('v-'+v).querySelector('h1')?.focus({preventScroll:true})};
  if(v==='exam')openExam(h.slice(5)).then(fin);else fin()}
 document.addEventListener('click',e=>{
@@ -1141,6 +1167,50 @@ document.addEventListener('click',e=>{
 $('v-exam').addEventListener('change',e=>{const p=e.target.dataset.p;
  if(p){const v=e.target.value;v==='–'?delete score[p]:score[p]=+v;save('calcmap-mock2',JSON.stringify(score));$('ms').textContent=grade(mk);circles()}});
 $('pick').addEventListener('change',e=>{location.hash=e.target.value+(tab==='notes'?'':'-'+tab)});
+// ---- "Cooked attention span": gameplay videos beside the questions, up to four at once. They run on the practice and exam pages only
+const CKV='../../vendor/cooked/';
+// [file, name, wide?, there?]. To add the planes: put planes.mp4 and planes.webp in the folder and set the last value to 1
+const CKS=[['gta','GTA',0,1],['planes','Planes',1,0],['subway','Subway',0,1],['minecraft','Minecraft',0,1]];
+{const D=$('ckd'),P=$('ckp'),R=document.documentElement,on=new Map();let add=false,here=false;
+ const ic=d=>`<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+ const MUTE=ic('M3 7v4h3l4 3V4L6 7zM13 7l3 4M16 7l-3 4'),LOUD=ic('M3 7v4h3l4 3V4L6 7zM13 6.5a4 4 0 0 1 0 5'),X=ic('M5 5l8 8M13 5l-8 8'),PLANE=ic('M2 10l14-6-4 12-3-5z');
+ function menu(){
+  if(!on.size)add=false;
+  P.innerHTML=`<div class="cks" role="group" aria-label="What to do"><button type="button" data-ckm="0" aria-pressed="${!add}">Pick one</button><button type="button" data-ckm="1" aria-pressed="${add}" ${on.size?'':'disabled'}>Add one more</button></div><div class="ckl">${CKS.map(([k,n,w,ok])=>`<button type="button" data-ck="${k}" class="${w?'wide':''}" aria-pressed="${on.has(k)}" ${ok?'':'disabled'}><span>${ok?`<img src="${CKV+k}.webp" alt="">`:PLANE}</span><b>${n}</b>${ok?'':'<small>Coming soon</small>'}</button>`).join('')}</div>${on.size?'<button type="button" class="plain" data-ckx>Turn off</button>':''}`}
+ function put(k){const [,n,w]=CKS.find(s=>s[0]===k),e=document.createElement('div');e.className='ckv'+(w?' wide':'');e.dataset.vid=k;
+  e.innerHTML=`<video src="${CKV+k}.mp4" poster="${CKV+k}.webp" muted loop playsinline aria-label="${n} gameplay"></video><p><button type="button" data-cks aria-pressed="false" aria-label="Sound of ${n}">${MUTE}</button><button type="button" data-ckc aria-label="Close ${n}">${X}</button></p>`;
+  const v=e.querySelector('video');v.muted=true;
+  // start somewhere else every time, where the server can jump into a video
+  v.addEventListener('loadedmetadata',()=>{if(v.seekable.length&&v.seekable.end(0)>20)v.currentTime=Math.random()*(v.duration-20)},{once:true});
+  on.set(k,e);D.append(e)}
+ const btn=()=>[...document.querySelectorAll('.ckbtn')].find(b=>b.offsetParent);
+ const drop=k=>{const e=on.get(k),v=e.querySelector('video');v.pause();v.removeAttribute('src');v.load();e.remove();on.delete(k)};
+ // as large as fits: a column at the right, or a strip along the bottom of a phone
+ function fit(){
+  const show=here&&on.size>0,W=innerWidth,H=innerHeight,g=10,p=[...on.keys()].filter(k=>CKS.find(s=>s[0]===k)[2]).length,v=on.size-p;let space=0;
+  D.hidden=!show;R.classList.toggle('ck',show);R.classList.toggle('ckb',W<=760);
+  if(show&&W<=760){const h=Math.min(H*.26,190,(W-16-g*(on.size-1))/(v*9/16+p*16/9));D.style.setProperty('--h',h+'px');space=h+16}
+  else if(show){const c=v>2?2:1,r=Math.ceil(v/c),most=v?Math.min(290,W*.3/c+(c>1?30:0)):Math.min(420,W*.33);
+   const w=Math.min(most,(H-24-g*(r+p-1)-p*(c-1)*g*9/16)/(r*16/9+p*c*9/16));D.style.setProperty('--w',w+'px');D.style.setProperty('--n',c);space=c*w+(c-1)*g+24}
+  D.dataset.odd=v===3;R.style.setProperty('--ck',Math.round(space)+'px');R.classList.toggle('ckn',show&&W>760&&W-space<1000);
+  if(P.matches(':popover-open')&&btn())place(btn());
+  on.forEach(e=>{const m=e.querySelector('video');show?m.paused&&m.play().catch(()=>{}):m.pause()})}
+ // called on every change of page
+ window.cooked=h=>{here=h;if(P.matches(':popover-open'))P.hidePopover();fit()};
+ P.addEventListener('beforetoggle',e=>{if(e.newState!=='open')return;const b=btn();if(!b)return;
+  add=on.size>0&&CKS.some(s=>s[3]&&!on.has(s[0]));menu();place(b)});
+ const place=b=>{const r=b.getBoundingClientRect(),w=Math.min(520,innerWidth-24);
+  P.style.width=w+'px';P.style.left=Math.max(12,Math.min(r.right-w,R.clientWidth-w-12))+'px';P.style.top=r.bottom+scrollY+8+'px'};
+ P.addEventListener('click',e=>{const m=e.target.closest('[data-ckm]'),s=e.target.closest('[data-ck]');
+  if(m){add=m.dataset.ckm==='1';menu();P.querySelector(`[data-ckm="${+add}"]`).focus();return}
+  if(e.target.closest('[data-ckx]')){[...on.keys()].forEach(drop);fit();P.hidePopover();return}
+  if(!s)return;const k=s.dataset.ck;
+  if(add){on.has(k)?drop(k):put(k);fit();menu();P.querySelector(`[data-ck="${k}"]`).focus()}
+  else{[...on.keys()].filter(x=>x!==k).forEach(drop);if(!on.has(k))put(k);fit();P.hidePopover()}});
+ D.addEventListener('click',e=>{const t=e.target.closest('.ckv'),s=e.target.closest('[data-cks]');if(!t)return;
+  if(s){const v=t.querySelector('video');v.muted=!v.muted;s.setAttribute('aria-pressed',!v.muted);s.innerHTML=v.muted?MUTE:LOUD}
+  if(e.target.closest('[data-ckc]')){drop(t.dataset.vid);fit();(D.querySelector('[data-ckc]')||btn())?.focus({preventScroll:true})}});
+ addEventListener('resize',fit)}
 addEventListener('hashchange',route);route(true);
 }
 
