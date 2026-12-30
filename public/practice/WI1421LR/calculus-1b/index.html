@@ -980,7 +980,7 @@ async function openQuiz(){
 const YT='https://i.ytimg.com/vi/';
 const PLAY='<i aria-hidden="true"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M3 2l17 10L3 22z" fill="currentColor"/></svg></i>';
 // `order`: the videos to watch one after another, numbered along a line
-const vids=(a,order)=>`<${order?'ol':'ul'} class="vid${order?' tl':''}">${a.map(([t,c,id])=>`<li><a href="${Y(id)}" target="_blank" rel="noopener" data-v="${id}"><span class="th${YT?'':' dr'}">${YT?'':`<b>${esc(t)}</b>`}${fig(T[cur].g)}${YT?`<img src="${YT+id}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${PLAY}</span>${YT?`<b>${esc(t)}</b>`:''}<small>${esc(c||'YouTube')}</small></a></li>`).join('')}</${order?'ol':'ul'}>`;
+const vids=(a,order)=>`<${order?'ol':'ul'} class="vid${order?' tl':''}">${a.map(([t,c,id])=>`<li><a href="${Y(id)}" target="_blank" rel="noopener" data-yt="${id}"><span class="th${YT?'':' dr'}">${YT?'':`<b>${esc(t)}</b>`}${fig(T[cur].g)}${YT?`<img src="${YT+id}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${PLAY}</span>${YT?`<b>${esc(t)}</b>`:''}<small>${esc(c||'YouTube')}</small></a></li>`).join('')}</${order?'ol':'ul'}>`;
 const TAB={
  notes:()=>`<dl class="nt">${NOTE[cur].k.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><div class="wo"><b class="h">Watch out</b>${NOTE[cur].w.map(x=>`<p>${x}</p>`).join('')}</div><p class="nx"><a class="go" href="#${cur}-practise">Practise</a></p>`,
  videos:()=>vids(VID[cur][0],1)+(VID[cur][1].length?`<details class="fold"><summary>Longer lectures</summary>${vids(VID[cur][1])}</details>`:''),
@@ -1045,8 +1045,8 @@ function route(first){
  const fin=()=>{scrollTo(0,0);if(first!==true)$('v-'+v).querySelector('h1')?.focus({preventScroll:true})};
  if(v==='exam')openExam(h.slice(5)).then(fin);else fin()}
 document.addEventListener('click',e=>{
- const vd=e.target.closest('[data-v]');
- if(vd&&YT&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();const li=vd.parentNode,id=vd.dataset.v,t=vd.querySelector('b').textContent;li.className='on';li.innerHTML=`<div class="th"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${esc(t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="vo"><b>${esc(t)}</b><a class="box" href="${Y(id)}" target="_blank" rel="noopener">Open on YouTube</a></p>`}
+ const vd=e.target.closest('[data-yt]');
+ if(vd&&YT&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();const li=vd.parentNode,id=vd.dataset.yt,t=vd.querySelector('b').textContent;li.className='on';li.innerHTML=`<div class="th"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${esc(t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="vo"><b>${esc(t)}</b><a class="box" href="${Y(id)}" target="_blank" rel="noopener">Open on YouTube</a></p>`}
  if(e.target.closest('#sb')){solid.has(cur)?solid.delete(cur):solid.add(cur);save('calcmap-solid',JSON.stringify([...solid]));nav();mark()}
  if(e.target.id==='go'){left=7201;e.target.remove();clockTick();clock=setInterval(clockTick,1000)}
  const cb=e.target.closest('[data-clear]');
