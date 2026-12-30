@@ -126,6 +126,14 @@ content/resources/WI1421LR/
 - The folder holds `resources.json`, `parts.json` and the folders `parts.json` lists, and
   nothing else; a part's folder holds `knowledge.json` and `exams.json` only.
 
+## Practice pages
+
+A part may also have a practice page: a static page in `public/practice/<CODE>/<slug>/`, listed in
+`lib/practice.ts`, which puts a "Practice" tile under the part's booklets. Calculus 1B has one.
+The rules above hold there too: questions are written for the page, in the style of the exam, and
+no past paper, exam question or model answer is copied. Shared fonts and KaTeX are in
+`public/practice/vendor/`. Pictures there can be opened without signing in (see `proxy.ts`).
+
 ## Refreshing
 
 ```

@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
+import type { Practice } from "@/lib/practice";
 import type { CourseResources } from "@/lib/resources";
 import { Resources } from "./Resources";
 
@@ -100,4 +101,33 @@ it("shows the tile without a link for a part with no exam booklet", () => {
   expect(html).toContain("Part B · Booklet 2");
   expect(html).toContain("No exam booklet");
   expect(html).not.toContain("/booklet/exams/part-b");
+});
+
+const practised = (practice: Practice | null) =>
+  renderToStaticMarkup(
+    <Resources
+      code="X"
+      resources={null as unknown as CourseResources}
+      booklets={{
+        knowledge: null,
+        exams: null,
+        parts: [{ slug: "part-a", name: "Part A", knowledge: { topics: 5, lectures: 6 }, exams: null, practice }],
+      }}
+    />,
+  ).replace(/<!-- -->/g, "");
+
+it("shows the practice tile of a part that has a practice page", () => {
+  const html = practised({ href: "/practice/X/part-a/index.html", topics: 14, questions: 1900, exams: 5 });
+  expect(html).toContain('href="/practice/X/part-a/index.html"');
+  expect(html).toContain("Part A · Practice");
+  expect(html).toContain("Mind map and practice questions");
+  expect(html).toContain(
+    "14 topics with videos and key ideas, over 1,900 questions with worked answers, and 5 practice exams",
+  );
+});
+
+it("shows no practice tile for a part without a practice page", () => {
+  const html = practised(null);
+  expect(html).not.toContain("Practice");
+  expect(html).not.toContain("/practice/");
 });

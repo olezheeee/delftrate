@@ -122,7 +122,7 @@ async function Part({
         calendarHref={calendarBackHref(found.course.programme, found.course.year, place)}
         // One shared list: each paper holds all the parts.
         resources={material.resources}
-        booklets={partBookletSummary(material, partSlug(part.name))}
+        booklets={partBookletSummary(found.course.code, material, partSlug(part.name))}
         part={{
           name: part.name,
           quarter: part.quarter,

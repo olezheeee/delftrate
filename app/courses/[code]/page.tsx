@@ -94,7 +94,7 @@ async function Course({
           course={found.course}
           parts={found.parts}
           resources={material.resources}
-          booklets={bookletSummary(material)}
+          booklets={bookletSummary(found.course.code, material)}
           best={found.best}
           mine={mine}
           lecturers={found.sheet.professors}
@@ -175,7 +175,7 @@ async function Course({
         wholeOpen={wholeOpen}
         viewOnly={view !== null}
         resources={material.resources}
-        booklets={bookletSummary(material)}
+        booklets={bookletSummary(found.course.code, material)}
         bestTally={found.best}
         calendarHref={calendarBackHref(found.course.programme, found.course.year, place)}
       />

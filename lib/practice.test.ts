@@ -1,0 +1,48 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, it } from "vitest";
+import { practiceFor } from "./practice";
+
+it("gives the practice page of a part that has one", () => {
+  expect(practiceFor("WI1421LR", "calculus-1b")).toEqual({
+    href: "/practice/WI1421LR/calculus-1b/index.html",
+    topics: 14,
+    questions: 2200,
+    exams: 5,
+  });
+});
+
+it("gives nothing for a course or part without one", () => {
+  expect(practiceFor("WI1421LR", "calculus-1a")).toBeNull();
+  expect(practiceFor("AE1111-II", "calculus-1b")).toBeNull();
+});
+
+it("gives nothing for the names every object has", () => {
+  for (const name of ["constructor", "__proto__"]) {
+    expect(practiceFor(name, "calculus-1b")).toBeNull();
+    expect(practiceFor("WI1421LR", name)).toBeNull();
+    expect(practiceFor(name, name)).toBeNull();
+  }
+});
+
+const FOLDER = join(import.meta.dirname, "../public/practice/WI1421LR/calculus-1b");
+
+it("has the page the tile links to, and every picture its questions show", () => {
+  expect(existsSync(join(FOLDER, "index.html"))).toBe(true);
+  const exam = readFileSync(join(FOLDER, "q/exam.json"), "utf8");
+  for (const [picture] of exam.matchAll(/q\/img\/\w+\.webp/g)) {
+    expect(existsSync(join(FOLDER, picture)), picture).toBe(true);
+  }
+});
+
+// The rule of content/resources/README.md: no exam papers, exam questions or model answers here.
+it("holds only questions written for it, no past papers", () => {
+  const exam = JSON.parse(readFileSync(join(FOLDER, "q/exam.json"), "utf8"));
+  expect(Object.keys(exam).sort()).toEqual(["drill", "mock", "types"]);
+  expect(exam.mock).toHaveLength(practiceFor("WI1421LR", "calculus-1b")!.exams);
+});
+
+it("loads nothing from another site", () => {
+  const page = readFileSync(join(FOLDER, "index.html"), "utf8");
+  expect(page).not.toMatch(/<(?:script|link|img)[^>]+(?:src|href)="https?:/);
+});
