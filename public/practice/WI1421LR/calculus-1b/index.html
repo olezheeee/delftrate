@@ -300,6 +300,7 @@ html.sm #mn svg{transform:rotate(180deg)}
 /* "Scan the professor" */
 .scan{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:28px;align-items:center;margin-top:20px;padding:20px;border:1.5px solid var(--line);border-radius:14px}
 .scan .fr{position:relative;aspect-ratio:278/371;border-radius:10px;overflow:hidden;background:#14303a}.scan svg{display:block;width:100%;height:100%}.scan .fr i{position:absolute;inset:0;pointer-events:none}
+.scan .fr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.scan .fr.has svg{visibility:hidden}
 .scan h2{margin:0 0 16px;font-size:24px}.scan .go{text-align:left}
 .scan .gr{opacity:0;background:linear-gradient(rgb(127 208 247/.16) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgb(127 208 247/.16) 1px,transparent 1px) 0 0/22px 22px;transition:opacity .3s}
 .scan .co{opacity:.55;--k:linear-gradient(#7fd0f7,#7fd0f7) no-repeat;background:var(--k) 10px 10px/22px 3px,var(--k) 10px 10px/3px 22px,var(--k) calc(100% - 10px) 10px/22px 3px,var(--k) calc(100% - 10px) 10px/3px 22px,var(--k) 10px calc(100% - 10px)/22px 3px,var(--k) 10px calc(100% - 10px)/3px 22px,var(--k) calc(100% - 10px) calc(100% - 10px)/22px 3px,var(--k) calc(100% - 10px) calc(100% - 10px)/3px 22px;transition:opacity .3s}
@@ -307,12 +308,12 @@ html.sm #mn svg{transform:rotate(180deg)}
 .scan.run .gr,.scan.run .co,.scan.run .ln{opacity:1}.scan.run .ln{animation:scanln 1.6s ease-in-out infinite alternate}@keyframes scanln{from{transform:translateY(calc(-100% + 3px))}to{transform:none}}
 .scan .eye,.scan .brl,.scan .brr{transform-box:fill-box;transform-origin:center;transition:transform .35s var(--soft)}.scan.run .eye{animation:scaneye 1.6s ease-in-out infinite alternate}@keyframes scaneye{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
 .scan[data-p="2"] .brl{transform:translateY(5px) rotate(16deg)}.scan[data-p="2"] .brr{transform:translateY(5px) rotate(-16deg)}
-.scan svg{transition:transform .8s var(--soft);transform-origin:50% 44%}.scan[data-p="3"] svg{transform:scale(1.9)}
+.scan svg,.scan .fr img{transition:transform .8s var(--soft);transform-origin:50% 44%}.scan .fr img{transform-origin:48% 41%}.scan[data-p="3"] :is(svg,.fr img){transform:scale(1.9)}
 .scan .ph{margin:0 0 16px;font-family:var(--d);font-size:24px;line-height:1.25;min-height:2.5em;display:flex;align-items:end}.scan .ph:focus{outline:none}
 .scan .tk{height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 13%,transparent);overflow:hidden}.scan .tk i{display:block;height:100%;border-radius:5px;background:var(--c);transform:scaleX(0);transform-origin:left;transition:transform .1s linear}
 .fresh li{animation:in .5s var(--soft) backwards}.fresh li:nth-child(2){animation-delay:.12s}.fresh li:nth-child(3){animation-delay:.24s}.fresh li:nth-child(4){animation-delay:.36s}.fresh li:nth-child(5){animation-delay:.48s}
 @media(max-width:560px){.scan{grid-template-columns:minmax(0,1fr);gap:18px;padding:16px}.scan .fr{width:170px}.scan .ph{min-height:0;font-size:21px}}
-@media(prefers-reduced-motion:reduce){.scan.run .ln{animation:none;transform:translateY(-50%)}.scan.run .eye{animation:none}.scan svg,.scan .brl,.scan .brr{transition:none}.fresh li{animation:none}}
+@media(prefers-reduced-motion:reduce){.scan.run .ln{animation:none;transform:translateY(-50%)}.scan.run .eye{animation:none}.scan svg,.scan .fr img,.scan .brl,.scan .brr{transition:none}.fresh li{animation:none}}
 </style>
 </head>
 <body>
@@ -1223,13 +1224,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!
  const S=li.querySelector('[data-p]'),mx=S.options.length-2,pt=Math.floor(mx*g/n+1e-9);S.value=pt;S.dispatchEvent(new Event('change',{bubbles:true}));o.textContent=g+' of '+n+' right: '+pt+' of '+mx+' points';b.focus()});
 function clockTick(){const e=$('clk');if(!e){clearInterval(clock);left=0;return}left--;e.textContent=left>0?Math.floor(left/3600)+':'+String(Math.floor(left/60)%60).padStart(2,'0')+':'+String(left%60).padStart(2,'0'):'Time’s up';if(left<=0)clearInterval(clock)}
 const started=i=>Object.keys(score).some(k=>k.startsWith(i+'-'));
-// ---- "Scan the professor": the predicted exams come out of a playful scan, once per account. The professor is a drawing
-// of nobody in particular. SCAN: the address that remembers it for the account; without one, this browser does
-const SCAN='/practice/scan';
+// ---- "Scan the professor": the predicted exams come out of a playful scan, once per account. PHOTO: his picture;
+// without one, or when it doesn't load, a drawing of nobody in particular. SCAN: the address that remembers it for the account; without one, this browser does
+const SCAN='/practice/scan',PHOTO='https://filelist.tudelft.nl/Personen/u4j9r.jpg?hash=07b78386e0';
 let scanned=null;
 const SCAN_MS=10000,PHASES=['Analyzing hidden intentions','Predicting patterns','Adjusting cruelty','Looking at his eyes','Almost done...'];
 // true or false. When the account can't be asked, what this browser knows counts
-const wasScanned=async()=>{if(scanned!==null)return scanned;const own=load('calcmap-scan','')==='1';
+const wasScanned=async()=>{if(scanned!==null)return scanned;
+ // to look at it again on a developer's own computer: ?scan in the address
+ if(SLIDES&&/[?&]scan\b/.test(location.search))return scanned=false;
+ const own=load('calcmap-scan','')==='1';
  if(!SCAN)return scanned=own;
  return scanned=await fetch(SCAN,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>d.done===true).catch(()=>own)};
 const setScanned=()=>{scanned=true;save('calcmap-scan','1');if(SCAN)fetch(SCAN,{method:'POST',keepalive:true}).catch(()=>{})};
@@ -1242,7 +1246,7 @@ const PROF=`<svg viewBox="0 0 278 371" aria-hidden="true"><rect width="278" heig
 <g fill="none" stroke="#1c2a33" stroke-width="4"><rect x="90" y="145" width="44" height="36" rx="13"/><rect x="144" y="145" width="44" height="36" rx="13"/><path d="M134 159q5-5 10 0M90 157l-13-4M188 157l13-4"/></g>
 <g fill="none" stroke="#c9ced3" stroke-width="7" stroke-linecap="round"><path class="brl" d="M94 134q17-9 34-1"/><path class="brr" d="M184 134q-17-9-34-1"/></g>
 <path d="M139 170q-10 24-4 29t13 1" fill="none" stroke="#c98d67" stroke-width="4" stroke-linecap="round"/><path d="M139 206c-8-6-32-2-38 12 12 4 28 2 38-4 10 6 26 8 38 4-6-14-30-18-38-12z" fill="#dfe3e6"/><path d="M124 226q15 8 30 0" fill="none" stroke="#a9654a" stroke-width="4" stroke-linecap="round"/></svg>`;
-const scanCard=()=>`<section class="scan" aria-label="Predicted exams"><div class="fr">${PROF}<i class="gr"></i><i class="ln"></i><i class="co"></i></div><div class="sx"><h2>Predicted exams</h2><button type="button" class="go" id="scan">Scan the professor to predict the exam</button></div></section>`;
+const scanCard=()=>`<section class="scan" aria-label="Predicted exams"><div class="fr${PHOTO?' has':''}">${PROF}${PHOTO?`<img src="${PHOTO}" width="300" height="400" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('has');this.remove()">`:''}<i class="gr"></i><i class="ln"></i><i class="co"></i></div><div class="sx"><h2>Predicted exams</h2><button type="button" class="go" id="scan">Scan the professor to predict the exam</button></div></section>`;
 function scan(done){
  const C=document.querySelector('.scan'),X=C.querySelector('.sx'),t0=Date.now();
  X.innerHTML=`<p class="ph" role="status" tabindex="-1"></p><div class="tk" role="progressbar" aria-label="Scan progress" aria-valuemin="0" aria-valuemax="100"><i></i></div>`;

@@ -140,9 +140,10 @@ Lecture slides and real exam papers are never in the repository. On a developer'
 those in its `s/` folder, which git ignores (`past.json` holds the papers); the live site has none.
 The "Cooked attention span" button shows gameplay videos next to the questions. They are short, small copies in
 `public/practice/vendor/cooked/`, listed in `CKS` in the page.
-The predicted exams appear after "Scan the professor", a playful animation with a drawing of nobody in
-particular (never a photo of a real professor). It runs once per account: `app/practice/scan/route.ts`
-remembers it.
+The predicted exams appear after "Scan the professor", a playful animation with the lecturer's photo.
+He agreed to it (Oleg, Dec 2026). The photo is loaded from TU Delft's own site, never copied into the
+repository; when it doesn't load, a drawing of nobody in particular takes its place. The scan runs once per
+account: `app/practice/scan/route.ts` remembers it. On your own computer, `?scan` in the address shows it again.
 
 ## Refreshing
 

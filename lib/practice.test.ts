@@ -52,12 +52,18 @@ it("holds only questions written for it, no past papers", () => {
 });
 
 // The pictures and the player of the videos come from YouTube, on the Videos tab only. www.youtube.com is a link.
-it("loads nothing from another site but the videos", () => {
+// The photo of the professor scan comes from TU Delft's own site.
+it("loads nothing from another site but the videos and the photo of the scan", () => {
   const page = readFileSync(join(FOLDER, "index.html"), "utf8");
   expect(page).not.toMatch(/<(?:script|link|img)[^>]+(?:src|href)="https?:/);
   const sites = new Set([...page.matchAll(/https?:\/\/([\w.-]+)/g)].map(([, site]) => site));
   sites.delete("www.w3.org");
-  expect([...sites].sort()).toEqual(["i.ytimg.com", "www.youtube-nocookie.com", "www.youtube.com"]);
+  expect([...sites].sort()).toEqual([
+    "filelist.tudelft.nl",
+    "i.ytimg.com",
+    "www.youtube-nocookie.com",
+    "www.youtube.com",
+  ]);
 });
 
 // The page finds the answer of a question by this hash of its text (the same function is in index.html).
