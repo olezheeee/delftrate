@@ -264,7 +264,7 @@ footer{padding-top:40px;font-size:15px;color:var(--mut)}
 .lv button[data-f=x]{background:radial-gradient(130px circle at var(--x,50%) var(--y,50%),color-mix(in srgb,var(--lit) var(--g),transparent),transparent),linear-gradient(90deg,var(--p),var(--q) 55%)!important}
 .lv button[data-f][aria-pressed=true]{--k:100%;color:#06090c}@media(hover:hover){.lv button[data-f]:not([aria-pressed=true]):hover{--k:42%;--g:10%}}
 /* "Cooked attention span": the button, its menu and the videos beside the questions */
-.tr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:22px}.tr .tabs{margin-top:0}.tr .back{margin-bottom:0}.tr:has(.back){margin:0 0 14px}
+.ckr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:22px}.ckr .tabs{margin-top:0}.ckr .back{margin-bottom:0}.ckr:has(.back){margin:0 0 14px}
 .ckbtn{min-height:46px;padding:0 16px;border:1.5px solid var(--c);border-radius:10px;background:var(--t);color:var(--c);font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:transform .32s var(--spring),background-color .18s,color .18s}
 .ckbtn:active{transform:scale(.95);transition-duration:.07s}
 @media(hover:hover){.ckbtn:hover{background:var(--c);color:var(--on);transform:translateY(-2px) rotate(-1deg)}}
@@ -1133,7 +1133,7 @@ const TAB={
  practise:()=>`<div class="lv" role="group" aria-label="Level">${LEV.map(([l])=>`<button data-f="${l}" aria-pressed="false" ${l==='x'?'hidden':''}>${lvl(l)[1]}<small>&nbsp;</small></button>`).join('')}</div><p class="mut" id="lvd"></p><div id="quiz" class="pl1"></div>${cur==='pre'?'':`<details class="fold"><summary>Exercises in Adams</summary><p>${esc(T[cur].pr)}</p></details>`}`};
 function topic(){
  const n=T[cur],A=$('art');A.className=n.g;
- A.innerHTML=`<div class="hd"><div>${n.n?`<p>Lecture ${n.n}</p>`:''}<h1 tabindex="-1">${esc(n.t)}</h1></div><button class="kn" id="sb"></button></div><div class="tr"><nav class="tabs" aria-label="Parts of this topic">${[['notes','Notes'],['videos','Videos'],['practise','Practise']].map(([k,t])=>`<a href="#${cur}${k==='notes'?'':'-'+k}" ${k===tab?'aria-current="page"':''}>${t}</a>`).join('')}</nav>${tab==='practise'?CKB:''}</div>${TAB[tab]()}`;
+ A.innerHTML=`<div class="hd"><div>${n.n?`<p>Lecture ${n.n}</p>`:''}<h1 tabindex="-1">${esc(n.t)}</h1></div><button class="kn" id="sb"></button></div><div class="ckr"><nav class="tabs" aria-label="Parts of this topic">${[['notes','Notes'],['videos','Videos'],['practise','Practise']].map(([k,t])=>`<a href="#${cur}${k==='notes'?'':'-'+k}" ${k===tab?'aria-current="page"':''}>${t}</a>`).join('')}</nav>${tab==='practise'?CKB:''}</div>${TAB[tab]()}`;
  mark();tex(A);if(tab==='practise')openQuiz();if(tab==='notes'&&SLIDES&&SLIDE[cur])deck()}
 const mark=()=>{const b=$('sb');if(b){const on=solid.has(cur);b.innerHTML=on?tick+'Known':'Mark as known';b.setAttribute('aria-pressed',on)}};
 
@@ -1156,7 +1156,7 @@ const ranks=E=>{const L=G.map(([g,t])=>[g,t,E.types.filter(x=>x[4]===g).sort((a,
  return L.map(([g,t,A,n],i)=>{const p=pct(A.map(seen));return [g,t,P[i],A.map((x,k)=>[x,p[k]]),n]}).sort((a,b)=>b[4]-a[4])};
 // how often, not how far: the bar has no track, and its full length is the one of all the papers on top
 const bar=(p,of,on)=>`<span class="bar" aria-hidden="true"><i style="width:${p}%"></i></span><em>${on?on+' ':''}<b>${p}%</b>${of?' '+of:''}</em>`;
-const xTabs=p=>`<h1 tabindex="-1">Exam practice</h1><div class="tr"><nav class="tabs" aria-label="Exam practice"><a href="#exam" ${p?'':'aria-current="page"'}>Question types</a><a href="#exam-papers" ${p?'aria-current="page"':''}>Full exams</a></nav>${CKB}</div>`;
+const xTabs=p=>`<h1 tabindex="-1">Exam practice</h1><div class="ckr"><nav class="tabs" aria-label="Exam practice"><a href="#exam" ${p?'':'aria-current="page"'}>Question types</a><a href="#exam-papers" ${p?'aria-current="page"':''}>Full exams</a></nav>${CKB}</div>`;
 const back=(h,t)=>`<a class="back" href="#${h}"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>${t}</a>`;
 let openG=null;
 function xTypes(E){
@@ -1193,7 +1193,7 @@ function peekAt(E,R){
  L.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))show(e)});L.addEventListener('focusout',stop)}
 function xDrill(E,k){
  const O=ranks(E).flatMap(x=>x[3].map(y=>y[0])),i=O.findIndex(t=>t[0]===k),t=O[i],nx=O[i+1],V=$('v-exam');openG=openG||new Set();openG.add(t[4]);
- V.innerHTML=`<div class="one ${t[4]}"><div class="tr">${back('exam','Question types')}${CKB}</div><h1 tabindex="-1">${t[1]}</h1><div id="xq" class="pl1"></div><p class="fold"><a href="#${t[2]}">Notes: ${esc(T[t[2]].t)}</a></p></div>`;
+ V.innerHTML=`<div class="one ${t[4]}"><div class="ckr">${back('exam','Question types')}${CKB}</div><h1 tabindex="-1">${t[1]}</h1><div id="xq" class="pl1"></div><p class="fold"><a href="#${t[2]}">Notes: ${esc(T[t[2]].t)}</a></p></div>`;
  play($('xq'),'x-'+k,()=>xAll(E,k),{next:nx?`<a class="btn on" href="#exam-${nx[0]}">Next type</a>`:''})}
 const tot=i=>Object.entries(score).filter(([k])=>k.startsWith(i+'-')).reduce((a,[,v])=>a+v,0);
 const grade=i=>tot(i)+' of 45 points, grade '+(tot(i)/5+1).toFixed(1);
@@ -1213,7 +1213,7 @@ function xPapers(E){
  $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">2 hours, 45 points, no calculator.</p>`+li('p')+(E.real.length?`<h2 class="sub">Real papers</h2>`+li('r'):'')}
 function xMock(E){
  const V=$('v-exam'),m=papers(E).find(p=>p[0]===mk);clearInterval(clock);
- V.innerHTML=`<div class="one"><div class="tr">${back('exam-papers','Full exams')}${CKB}</div><h1 tabindex="-1">${m[1]}</h1><div class="sum" id="paper"><span id="ms"></span><span><button class="plain" id="go">Start 2-hour clock</button><b id="clk"></b></span><nav class="nums all" aria-label="Questions of this exam"><ol>${m[3].map(([n])=>`<li><button type="button" class="num" data-go="${n}">${n}</button></li>`).join('')}</ol></nav></div><ol class="mq">${m[3].map(([n,p,k,z])=>{const t=ty(k);return (n===1?'<li class="hh"><h2>Short answers</h2></li>':n===m[2]?'<li class="hh"><h2>Open questions</h2></li>':'')+`<li class="${t[4]}" id="mq${n}"><b>${n}</b><span class="pt">${p} points</span>${z.map(a=>`<div class="part">${a[0]}${pf(n,a)}<div class="act">${show(a)}</div></div>`).join('')}<div class="chk">${CHKS?`<button class="btn on" data-pc="${n}">Check</button><span class="pr" aria-live="polite"></span>`:''}</div><label class="pt">My points <select data-p="${mk}-${n}" aria-label="My points for question ${n}">${['–',...Array(p+1).keys()].map(v=>`<option ${v===(score[mk+'-'+n]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}</ol><div class="end"><button class="plain" data-clear="${mk}">Clear my points</button></div></div>`;
+ V.innerHTML=`<div class="one"><div class="ckr">${back('exam-papers','Full exams')}${CKB}</div><h1 tabindex="-1">${m[1]}</h1><div class="sum" id="paper"><span id="ms"></span><span><button class="plain" id="go">Start 2-hour clock</button><b id="clk"></b></span><nav class="nums all" aria-label="Questions of this exam"><ol>${m[3].map(([n])=>`<li><button type="button" class="num" data-go="${n}">${n}</button></li>`).join('')}</ol></nav></div><ol class="mq">${m[3].map(([n,p,k,z])=>{const t=ty(k);return (n===1?'<li class="hh"><h2>Short answers</h2></li>':n===m[2]?'<li class="hh"><h2>Open questions</h2></li>':'')+`<li class="${t[4]}" id="mq${n}"><b>${n}</b><span class="pt">${p} points</span>${z.map(a=>`<div class="part">${a[0]}${pf(n,a)}<div class="act">${show(a)}</div></div>`).join('')}<div class="chk">${CHKS?`<button class="btn on" data-pc="${n}">Check</button><span class="pr" aria-live="polite"></span>`:''}</div><label class="pt">My points <select data-p="${mk}-${n}" aria-label="My points for question ${n}">${['–',...Array(p+1).keys()].map(v=>`<option ${v===(score[mk+'-'+n]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}</ol><div class="end"><button class="plain" data-clear="${mk}">Clear my points</button></div></div>`;
  tex(V);$('ms').textContent=grade(mk);circles()}
 // green: full points, red: some or none, no colour: not marked yet
 const circles=()=>document.querySelectorAll('[data-go]').forEach(b=>{const n=b.dataset.go,s=score[mk+'-'+n],f=papers(EXD).find(p=>p[0]===mk)[3].find(q=>q[0]==n)[1];b.className='num '+(s==null?'':s===f?'r':'w');b.setAttribute('aria-label','Question '+n+(s==null?'':', '+s+' of '+f+' points'))});
