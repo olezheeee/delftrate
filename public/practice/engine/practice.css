@@ -323,3 +323,10 @@ html.sm #mn svg{transform:rotate(180deg)}
 .ask table,.stem table,.ans table{border-collapse:collapse;margin-top:10px;font-size:16px}.ask :is(td,th),.stem :is(td,th),.ans :is(td,th){padding:6px 14px 6px 0;border-bottom:1px solid var(--line);text-align:left;font-weight:400}.ask th,.stem th{color:var(--mut)}
 /* every question at once, for checking */
 #v-exam:has(.sheet){max-width:none}.sheet{columns:460px;column-gap:16px;padding-block:16px}.sheet .card{break-inside:avoid;margin:0 0 16px}.sheet .ask{padding-top:8px}
+/* a paper with more questions than fit in one row: the row can be scrolled and follows the page */
+#paper .nums:has(li:nth-child(19)) ol{overflow-x:auto;gap:6px;padding:4px 20px;mask-image:linear-gradient(90deg,transparent,#000 20px calc(100% - 20px),transparent)}#paper .nums:has(li:nth-child(19)) li{flex:none;width:40px}#paper .nums:has(li:nth-child(19)) .num{font-size:14px}
+#paper .num[aria-current]{outline:2px solid var(--ink);outline-offset:1px}
+/* punctuation right behind a formula, in the font of the text */
+.katex .nb{font-family:"Geist Variable","Geist",system-ui,sans-serif;font-style:normal;font-weight:inherit;font-size:.826em}
+/* question numbers of three characters or more, such as B2k */
+.mq.lg>li:not(.hh,.sec){padding-left:48px}.mq.lg>li>b:first-child{font-size:18px}
