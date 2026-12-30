@@ -257,12 +257,11 @@ footer{padding-top:40px;font-size:15px;color:var(--mut)}
 @media(hover:hover){.pvw:hover{border-color:var(--c);transform:scale(1.04);box-shadow:0 10px 22px -10px color-mix(in srgb,var(--c) 70%,transparent)}.pvw[aria-expanded=true]:hover{box-shadow:0 0 0 2px var(--c)}}.pvw:active{transform:scale(.97);transition-duration:.07s}
 @media(max-width:700px){.nt>div:has(.pvw){grid-template-columns:minmax(0,1fr);min-height:0;row-gap:8px}.nt>div:has(.pvw) dd,.nt>div:has(.pvw) dt{grid-column:1;grid-row:auto}.pvw{max-width:260px}}
 @media(prefers-reduced-motion:reduce){.pvw:hover,.pvw:active{transform:none}}
-/* the levels: one colour range from green (easy) to red (exam style), which goes on to blue for the past exams */
+/* the levels: green, orange and red for how hard, blue for the past exams */
 .lv{background:none;border:1.5px solid var(--line)}
-.lv button[data-f=e]{--a:#3ddc84;--b:#c3dc3f}.lv button[data-f=m]{--a:#c3dc3f;--b:#ffa53d}.lv button[data-f=h]{--a:#ffa53d;--b:#ff6259}.lv button[data-f=x]{--a:#ff6259;--b:#5aa9ff}
-.lv button[data-f]{--k:26%;--p:color-mix(in srgb,var(--a) var(--k),transparent);--q:color-mix(in srgb,var(--b) var(--k),transparent);--lit:#fff;color:var(--ink);background:radial-gradient(130px circle at var(--x,50%) var(--y,50%),color-mix(in srgb,var(--lit) var(--g),transparent),transparent),linear-gradient(90deg,var(--p),var(--q))!important}
-.lv button[data-f=x]{background:radial-gradient(130px circle at var(--x,50%) var(--y,50%),color-mix(in srgb,var(--lit) var(--g),transparent),transparent),linear-gradient(90deg,var(--p),var(--q) 55%)!important}
-.lv button[data-f][aria-pressed=true]{--k:100%;color:#06090c}@media(hover:hover){.lv button[data-f]:not([aria-pressed=true]):hover{--k:42%;--g:10%}}
+.lv button[data-f=e]{--l:#4ade80}.lv button[data-f=m]{--l:#ffb340}.lv button[data-f=h]{--l:#ff6b61}.lv button[data-f=x]{--l:#5aa9ff}
+.lv button[data-f]{background:color-mix(in srgb,var(--l) 22%,transparent)!important;color:var(--ink)}
+.lv button[data-f][aria-pressed=true]{background:var(--l)!important;color:#06090c}@media(hover:hover){.lv button[data-f]:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--l) 40%,transparent)!important}}
 /* "Cooked attention span": the button, its menu and the videos beside the questions */
 .ckr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:22px}.ckr .tabs{margin-top:0}.ckr .back{margin-bottom:0}.ckr:has(.back){margin:0 0 14px}
 .ckbtn{min-height:46px;padding:0 16px;border:1.5px solid var(--c);border-radius:10px;background:var(--t);color:var(--c);font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:transform .32s var(--spring),background-color .18s,color .18s}
