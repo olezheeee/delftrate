@@ -13,8 +13,8 @@ afterEach(() => {
 
 it("gives the knowledge booklet alone for a course with no exams.json", async () => {
   const { getCourseMaterial } = await import("./resources-data");
-  const material = await getCourseMaterial("AE1110-II");
-  expect(material.knowledge).toEqual(knowledge("AE1110-II"));
+  const material = await getCourseMaterial("AE1222-II");
+  expect(material.knowledge).toEqual(knowledge("AE1222-II"));
   expect(material.exams).toBeNull();
 });
 
@@ -137,7 +137,7 @@ describe("booklets per part", () => {
   it("has no parts for a course without parts.json, and logs nothing about it", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const { getCourseMaterial } = await import("./resources-data");
-    const material = await getCourseMaterial("AE1110-II");
+    const material = await getCourseMaterial("AE1222-II");
     expect(material.parts).toEqual([]);
     expect(material.knowledge).not.toBeNull();
     expect(error).not.toHaveBeenCalled();

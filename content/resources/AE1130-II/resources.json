@@ -8,40 +8,6 @@
   },
   "groups": [
     {
-      "kind": "links",
-      "items": [
-        {
-          "title": "Robot arm assignment 2017 - CATIA parts, constraints and error calculation",
-          "url": "https://drive.google.com/drive/folders/19QQIooQqL9qNRl7E6N2o2qjgch6Vp-GT"
-        }
-      ]
-    },
-    {
-      "kind": "lectures",
-      "items": [
-        {
-          "title": "Dynamics assignment 2017 - robot arm",
-          "url": "https://drive.google.com/file/d/1vuveXQcyRcd-qYLJqZ1tMijcMxSTLjzR/view",
-          "section": "Dynamics Assignment Robot Arm (2017)"
-        }
-      ]
-    },
-    {
-      "kind": "notes",
-      "items": [
-        {
-          "title": "Summary (Mechanical Engineering, Dutch, by Athena)",
-          "url": "https://drive.google.com/file/d/146nsCKWCqBK1FHi_QAasSOCYbGAn9tEi/view",
-          "size": "12 MB"
-        },
-        {
-          "title": "Problems 18-34 and 18-35 - worked solutions",
-          "url": "https://drive.google.com/file/d/1K7ubliuqSs1gxzuHcWLNVkrpCyCAcVRg/view",
-          "size": "4 MB"
-        }
-      ]
-    },
-    {
       "kind": "textbooks",
       "items": [
         {
