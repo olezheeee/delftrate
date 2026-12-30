@@ -187,10 +187,18 @@ footer{padding-top:40px;font-size:15px;color:var(--mut)}
 .lk{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 @media(max-width:560px){.mq>li{scroll-margin-top:215px}}
 .vid{grid-auto-flow:dense}
+/* the videos in the order to watch them: numbers along a line */
+.vid.tl{display:block;counter-reset:v;margin-top:24px}.vid.tl li{position:relative;counter-increment:v;padding:0 0 28px 60px}.vid.tl li:last-child{padding-bottom:0}
+.vid.tl li::before{content:counter(v);position:absolute;z-index:1;left:0;top:0;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--c);color:var(--bg);font-weight:700;font-variant-numeric:tabular-nums}
+.vid.tl li:not(:last-child)::after{content:"";position:absolute;left:17.5px;top:38px;bottom:0;width:3px;background:color-mix(in srgb,var(--c) 45%,var(--bg))}
+@media(min-width:701px){.vid.tl a:not(.box){display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);column-gap:20px;align-content:start}.vid.tl a:not(.box) .th{grid-row:1/3}.vid.tl a:not(.box)>b{margin-top:4px;font-size:18px;align-self:end}.vid.tl a:not(.box)>small{align-self:start;margin-top:4px}.vid.tl a:not(.box):has(.dr)>small{grid-row:1/3;align-self:center}}
+@media(max-width:700px){.vid.tl li{padding-left:44px}.vid.tl li::before{width:30px;height:30px;font-size:15px}.vid.tl li:not(:last-child)::after{left:13.5px;top:30px}}
+.vid.tl+.fold{margin-top:28px}
 </style>
 </head>
 <body>
-<header id="site"><div class="w"><a class="brand" href="/"><span>Delft<em>Rate</em></span></a><a href="/courses/WI1421LR/part/calculus-1b">← Calculus 1B</a></div></header>
+<header id="site"><div class="w"><a class="brand" href="/"><span>Delft<em>Rate</em></span></a><a id="bk" href="/courses/WI1421LR/part/calculus-1b">← Calculus 1B</a></div></header>
+<script>{const r=document.referrer&&new URL(document.referrer);if(r&&r.origin===location.origin&&r.pathname==="/exams"){const b=document.getElementById("bk");b.href=r.pathname+r.search;b.textContent="← Exams"}}</script>
 <nav id="top" aria-label="Main"><div class="w"><a href="#map" data-v="map topic">Topics</a><a href="#exam" data-v="exam">Exam</a><span id="cnt"></span></div></nav>
 <main id="v-map" class="w">
  <div class="mh"><h1 tabindex="-1">Calculus 1B</h1><a class="go" id="cont" href="#l1"></a></div>
@@ -971,10 +979,11 @@ async function openQuiz(){
 // a video is a picture with a play button. YT: where the pictures come from. The player loads only after a click
 const YT='https://i.ytimg.com/vi/';
 const PLAY='<i aria-hidden="true"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M3 2l17 10L3 22z" fill="currentColor"/></svg></i>';
-const vids=a=>`<ul class="vid">${a.map(([t,c,id])=>`<li><a href="${Y(id)}" target="_blank" rel="noopener" data-v="${id}"><span class="th${YT?'':' dr'}">${YT?'':`<b>${esc(t)}</b>`}${fig(T[cur].g)}${YT?`<img src="${YT+id}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${PLAY}</span>${YT?`<b>${esc(t)}</b>`:''}<small>${esc(c||'YouTube')}</small></a></li>`).join('')}</ul>`;
+// `order`: the videos to watch one after another, numbered along a line
+const vids=(a,order)=>`<${order?'ol':'ul'} class="vid${order?' tl':''}">${a.map(([t,c,id])=>`<li><a href="${Y(id)}" target="_blank" rel="noopener" data-v="${id}"><span class="th${YT?'':' dr'}">${YT?'':`<b>${esc(t)}</b>`}${fig(T[cur].g)}${YT?`<img src="${YT+id}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${PLAY}</span>${YT?`<b>${esc(t)}</b>`:''}<small>${esc(c||'YouTube')}</small></a></li>`).join('')}</${order?'ol':'ul'}>`;
 const TAB={
  notes:()=>`<dl class="nt">${NOTE[cur].k.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><div class="wo"><b class="h">Watch out</b>${NOTE[cur].w.map(x=>`<p>${x}</p>`).join('')}</div><p class="nx"><a class="go" href="#${cur}-practise">Practise</a></p>`,
- videos:()=>vids(VID[cur][0])+(VID[cur][1].length?`<details class="fold"><summary>Longer lectures</summary>${vids(VID[cur][1])}</details>`:''),
+ videos:()=>vids(VID[cur][0],1)+(VID[cur][1].length?`<details class="fold"><summary>Longer lectures</summary>${vids(VID[cur][1])}</details>`:''),
  practise:()=>`<div class="lv" role="group" aria-label="Level">${LEV.map(([l])=>`<button data-f="${l}" aria-pressed="false">${lvl(l)[1]}<small>&nbsp;</small></button>`).join('')}</div><p class="mut" id="lvd"></p><div id="quiz" class="pl1"></div>${cur==='pre'?'':`<details class="fold"><summary>Exercises in Adams</summary><p>${esc(T[cur].pr)}</p></details>`}`};
 function topic(){
  const n=T[cur],A=$('art');A.className=n.g;
