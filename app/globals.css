@@ -56,6 +56,9 @@ body {
     inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 0 20px rgb(247 164 126 / 0.2), 0 0 8px rgb(247 164 126 / 0.55),
     0 0 22px rgb(247 164 126 / 0.3);
   --glass-peach-text-glow: 0 0 14px rgb(247 164 126 / 0.9);
+  /* The exam block of the calendar and its page: the line and glow, and the fill under white text. */
+  --exam: rgb(248 82 82);
+  --exam-fill: rgb(200 30 36);
   /* The calendar's rating states: ready for your rating, and rated by you. */
   --rate-open: rgb(74 222 128);
   --rate-done: rgb(56 189 248);
