@@ -13,5 +13,5 @@ coverage/
 next-env.d.ts
 npm-debug.log*
 
-# Lecture slides are not ours to share: they stay on a developer's own computer (content/resources/README.md).
+# Lecture slides and exam papers are not ours to share: they stay on a developer's own computer (content/resources/README.md).
 /public/practice/*/*/s/

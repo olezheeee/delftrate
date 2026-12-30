@@ -288,7 +288,7 @@ html.sm #mn svg{transform:rotate(180deg)}
 <main id="v-map" class="w">
  <div class="mh"><h1 tabindex="-1">Calculus 1B</h1><a class="go" id="cont" href="#l1"></a></div>
  <div id="tree"></div>
- <footer>Made by students, not an official TU Delft source. The questions are new, modelled on past exams.</footer>
+ <footer>Made by students, not an official TU Delft source. The practice questions are new, modelled on past exams.</footer>
 </main>
 <main id="v-topic" class="w" hidden>
  <div id="pickw"><select id="pick" aria-label="Go to topic"></select></div>
@@ -1006,7 +1006,7 @@ function nav(){
 }
 let tab='notes';
 const CKB='<button type="button" class="ckbtn" popovertarget="ckp">COOKED ATTENTION SPAN</button>';
-const LEV=[['e','Easy'],['m','Medium'],['h','Exam style']];
+const LEV=[['e','Easy'],['m','Medium'],['h','Exam style'],['x','Past exams']];
 const hid=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
 let done=new Set();try{done=new Set(JSON.parse(load('calcmap-q','[]')))}catch(e){}
 // 50 questions per level: the hand-written ones first, then the rest from q/<topic>.json. Shown ten at a time.
@@ -1018,9 +1018,10 @@ const ty=k=>EXD.types.find(t=>t[0]===k);
 // one exam question as the player wants it: [question, solution, trap, hint?]
 const xi=(k,z,s)=>({q:z[0],a:z[1],t:z[2],h:z[3]||ty(k)[7],s:s||'',y:ty(k)[1],id:'x'+hid(z[0]),F:CHKS?.exam[hid(z[0])]});
 const num=a=>a.map((z,i)=>({...z,n:i+1}));
-// exam style: the types of this lecture in turn, those for this lecture first.
+// exam style: the types of this lecture in turn, those for this lecture first. past: real questions, newest first
 const QH=()=>{const a=xOf(cur).map(k=>EXD.drill[k].map(z=>xi(k,z))),r=[];for(let i=0;a.some(l=>l[i]);i++)a.forEach(l=>l[i]&&r.push(l[i]));return num(r)};
-const Q=l=>l==='h'&&cur!=='pre'?QH():[...XQ[cur].filter((q,i)=>LV[cur][i]===l),...N[cur][l],...(bank[cur]||[]).filter(q=>q[0]===l).map(q=>q.slice(1))].map(([q,a],i)=>({q,a,n:i+1,id:cur+hid(q),F:CHKS?.[cur]?.[hid(q)]}));
+const QX=()=>{const k=xOf(cur);return EXD?num(EXD.past.filter(p=>k.includes(p[0])).map(p=>xi(p[0],p.slice(2),p[1]))):[]};
+const Q=l=>l==='x'?QX():l==='h'&&cur!=='pre'?QH():[...XQ[cur].filter((q,i)=>LV[cur][i]===l),...N[cur][l],...(bank[cur]||[]).filter(q=>q[0]===l).map(q=>q.slice(1))].map(([q,a],i)=>({q,a,n:i+1,id:cur+hid(q),F:CHKS?.[cur]?.[hid(q)]}));
 const right=a=>a.filter(q=>done.has(q.id)).length;
 /* one question at a time. A player shows list() in el; pos remembers where you were in each list */
 let pos={},skip={},miss=new Set();try{miss=new Set(JSON.parse(load('calcmap-miss','[]')))}catch(e){}
@@ -1071,11 +1072,11 @@ function act(e){
  if(k==='skip'){skip[p.key].add(q.id);forward(p)}
  if(k==='next')forward(p);if(k==='prev')go(p,p.i-1);if(k==='again')go(p,0)}
 document.addEventListener('click',act);document.addEventListener('change',act);
-function tally(){let a=0,b=0;document.querySelectorAll('[data-f]').forEach(e=>{const k=Q(e.dataset.f),n=right(k);a+=n;b+=k.length;e.querySelector('small').textContent=n+' / '+k.length});prog[cur]=[a,b];save('calcmap-prog',JSON.stringify(prog))}
+function tally(){let a=0,b=0;document.querySelectorAll('[data-f]').forEach(e=>{const k=Q(e.dataset.f),n=right(k);a+=n;b+=k.length;if(e.dataset.f==='x')e.hidden=!k.length;e.querySelector('small').textContent=n+' / '+k.length});prog[cur]=[a,b];save('calcmap-prog',JSON.stringify(prog))}
 function quiz(){
  const k=LEV.findIndex(x=>x[0]===lev),l=lev;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===lev));
  $('lvd').textContent=bank[cur]===null||!CHKS||cur!=='pre'&&!EXD?'Some questions didn’t load. Reload the page to try again.':'';
- play($('quiz'),cur+lev,()=>Q(l),{tick:tally,next:k<2?`<button class="btn on" data-f2="${LEV[k+1][0]}">Go to ${lvl(LEV[k+1][0])[1].toLowerCase()}</button>`:''});tally()}
+ play($('quiz'),cur+lev,()=>Q(l),{tick:tally,next:k<2||k===2&&QX().length?`<button class="btn on" data-f2="${LEV[k+1][0]}">Go to ${lvl(LEV[k+1][0])[1].toLowerCase()}</button>`:''});tally()}
 async function openQuiz(){
  const t=cur;if(!bank[t])bank[t]=await fetch('q/'+t+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>null);
  await chks;await exam();if(cur!==t||tab!=='practise'||!$('quiz'))return;
@@ -1109,7 +1110,7 @@ async function slide(i){
 const TAB={
  notes:()=>`<dl class="nt">${NOTE[cur].k.map(([a,b],i)=>`<div><dt>${a}</dt><dd>${b}</dd>${SLIDES&&SLIDE[cur]?`<button type="button" class="pvw" data-row="${SLIDE[cur][i]}" aria-expanded="false" aria-label="Lecture slide for ${esc(a.replace(/<[^>]+>|\$/g,''))}"></button>`:''}</div>`).join('')}</dl><div class="wo"><b class="h">Watch out</b>${NOTE[cur].w.map(x=>`<p>${x}</p>`).join('')}</div><p class="nx"><a class="go" href="#${cur}-practise">Practise</a></p>${SLIDES&&SLIDE[cur]?'<h2 class="sub">Lecture slides</h2><div id="deck"></div>':''}`,
  videos:()=>vids(VID[cur][0],1)+(VID[cur][1].length?`<details class="fold"><summary>Longer lectures</summary>${vids(VID[cur][1])}</details>`:''),
- practise:()=>`<div class="lv" role="group" aria-label="Level">${LEV.map(([l])=>`<button data-f="${l}" aria-pressed="false">${lvl(l)[1]}<small>&nbsp;</small></button>`).join('')}</div><p class="mut" id="lvd"></p><div id="quiz" class="pl1"></div>${cur==='pre'?'':`<details class="fold"><summary>Exercises in Adams</summary><p>${esc(T[cur].pr)}</p></details>`}`};
+ practise:()=>`<div class="lv" role="group" aria-label="Level">${LEV.map(([l])=>`<button data-f="${l}" aria-pressed="false" ${l==='x'?'hidden':''}>${lvl(l)[1]}<small>&nbsp;</small></button>`).join('')}</div><p class="mut" id="lvd"></p><div id="quiz" class="pl1"></div>${cur==='pre'?'':`<details class="fold"><summary>Exercises in Adams</summary><p>${esc(T[cur].pr)}</p></details>`}`};
 function topic(){
  const n=T[cur],A=$('art');A.className=n.g;
  A.innerHTML=`<div class="hd"><div>${n.n?`<p>Lecture ${n.n}</p>`:''}<h1 tabindex="-1">${esc(n.t)}</h1></div><button class="kn" id="sb"></button></div><div class="tr"><nav class="tabs" aria-label="Parts of this topic">${[['notes','Notes'],['videos','Videos'],['practise','Practise']].map(([k,t])=>`<a href="#${cur}${k==='notes'?'':'-'+k}" ${k===tab?'aria-current="page"':''}>${t}</a>`).join('')}</nav>${tab==='practise'?CKB:''}</div>${TAB[tab]()}`;
@@ -1118,9 +1119,13 @@ const mark=()=>{const b=$('sb');if(b){const on=solid.has(cur);b.innerHTML=on?tic
 
 // the exam pages: the list of question types, one type, the list of papers, one paper
 let EX,mk='',score={};try{score=JSON.parse(load('calcmap-mock2','{}'))}catch(e){}
-const exam=()=>EX||(EX=chks.then(()=>fetch('q/exam.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>EXD=d).catch(()=>{EX=null;return null}));
+const exam=()=>EX||(EX=chks.then(()=>fetch('q/exam.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(async d=>{
+ // real papers, with their answers: only where the slides are too (see SLIDES)
+ const p=SLIDES&&await fetch('s/past.json').then(r=>r.ok?r.json():null).catch(()=>null);
+ if(p&&CHKS)Object.assign(CHKS.exam,p.keys);
+ return EXD={...d,past:p?p.past:[],real:p?p.real:[]}}).catch(()=>{EX=null;return null}));
 const show=a=>`<details><summary></summary><div class="ans">${a[1]}${box(a[2])}</div></details>`;
-const xAll=(E,k)=>E.drill[k].map(z=>xi(k,z));
+const xAll=(E,k)=>[...E.past.filter(p=>p[0]===k).map(p=>xi(k,p.slice(2),p[1])),...E.drill[k].map(z=>xi(k,z))];
 const SHARE={de:38,cv:73,ps:85,br:19,mv:55};
 const often=t=>t[6]==='all'||t[6].split(' ').length>1;
 const xTabs=p=>`<h1 tabindex="-1">Exam practice</h1><div class="tr"><nav class="tabs" aria-label="Exam practice"><a href="#exam" ${p?'':'aria-current="page"'}>Question types</a><a href="#exam-papers" ${p?'aria-current="page"':''}>Full exams</a></nav>${CKB}</div>`;
@@ -1136,7 +1141,7 @@ function xDrill(E,k){
  play($('xq'),'x-'+k,()=>xAll(E,k),{next:nx?`<a class="btn on" href="#exam-${nx[0]}">Next type</a>`:''})}
 const tot=i=>Object.entries(score).filter(([k])=>k.startsWith(i+'-')).reduce((a,[,v])=>a+v,0);
 const grade=i=>tot(i)+' of 45 points, grade '+(tot(i)/5+1).toFixed(1);
-const papers=E=>E.mock.map((m,i)=>['p'+i,'Prediction exam '+(i+1),...m]);
+const papers=E=>[...E.mock.map((m,i)=>['p'+i,'Prediction exam '+(i+1),...m]),...E.real.map((m,i)=>['r'+i,m[0],m[1],m[2]])];
 let left=0,clock;
 function clockTick(){const e=$('clk');if(!e){clearInterval(clock);left=0;return}left--;e.textContent=left>0?Math.floor(left/3600)+':'+String(Math.floor(left/60)%60).padStart(2,'0')+':'+String(left%60).padStart(2,'0'):'Time’s up';if(left<=0)clearInterval(clock)}
 // the answer fields of one part of an exam question
@@ -1149,7 +1154,7 @@ function clockTick(){const e=$('clk');if(!e){clearInterval(clock);left=0;return}
 const started=i=>Object.keys(score).some(k=>k.startsWith(i+'-'));
 function xPapers(E){
  const P=papers(E),li=c=>`<div class="plist"><ul class="rows">${P.filter(p=>p[0][0]===c).map(p=>`<li><a href="#exam-${p[0]}"><b>${p[1]}</b><span class="p">${started(p[0])?grade(p[0]):p[3].length+' questions'}</span></a></li>`).join('')}</ul></div>`;
- $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">2 hours, 45 points, no calculator.</p>`+li('p')}
+ $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">2 hours, 45 points, no calculator.</p>`+li('p')+(E.real.length?`<h2 class="sub">Real papers</h2>`+li('r'):'')}
 function xMock(E){
  const V=$('v-exam'),m=papers(E).find(p=>p[0]===mk);clearInterval(clock);
  V.innerHTML=`<div class="one"><div class="tr">${back('exam-papers','Full exams')}${CKB}</div><h1 tabindex="-1">${m[1]}</h1><div class="sum" id="paper"><span id="ms"></span><span><button class="plain" id="go">Start 2-hour clock</button><b id="clk"></b></span><nav class="nums all" aria-label="Questions of this exam"><ol>${m[3].map(([n])=>`<li><button type="button" class="num" data-go="${n}">${n}</button></li>`).join('')}</ol></nav></div><ol class="mq">${m[3].map(([n,p,k,z])=>{const t=ty(k);return (n===1?'<li class="hh"><h2>Short answers</h2></li>':n===m[2]?'<li class="hh"><h2>Open questions</h2></li>':'')+`<li class="${t[4]}" id="mq${n}"><b>${n}</b><span class="pt">${p} points</span>${z.map(a=>`<div class="part">${a[0]}${pf(n,a)}<div class="act">${show(a)}</div></div>`).join('')}<div class="chk">${CHKS?`<button class="btn on" data-pc="${n}">Check</button><span class="pr" aria-live="polite"></span>`:''}</div><label class="pt">My points <select data-p="${mk}-${n}" aria-label="My points for question ${n}">${['–',...Array(p+1).keys()].map(v=>`<option ${v===(score[mk+'-'+n]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}</ol><div class="end"><button class="plain" data-clear="${mk}">Clear my points</button></div></div>`;

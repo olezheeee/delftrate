@@ -136,8 +136,8 @@ no past paper, exam question or model answer is copied. Shared fonts and KaTeX a
 `public/practice/vendor/`. Pictures there can be opened without signing in (see `proxy.ts`).
 The Videos tab loads its pictures from
 YouTube, and the player only after a click.
-Lecture slides are never in the repository. On a developer's own computer the notes show those in the
-page's `s/` folder, which git ignores; the live site has none.
+Lecture slides and real exam papers are never in the repository. On a developer's own computer the page shows
+those in its `s/` folder, which git ignores (`past.json` holds the papers); the live site has none.
 The "Cooked attention span" button shows gameplay videos next to the questions. They are short, small copies in
 `public/practice/vendor/cooked/`, listed in `CKS` in the page.
 
