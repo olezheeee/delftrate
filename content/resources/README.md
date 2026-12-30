@@ -133,7 +133,7 @@ A part may also have a practice page: a static page in `public/practice/<CODE>/<
 The rules above hold there too: questions are written for the page, in the style of the exam, and
 no past paper, exam question or model answer is copied. Shared fonts and KaTeX are in
 `public/practice/vendor/`. Pictures there can be opened without signing in (see `proxy.ts`).
-Lecture slides are linked on the archive's site, never copied. The Videos tab loads its pictures from
+The Videos tab loads its pictures from
 YouTube, and the player only after a click.
 
 ## Refreshing

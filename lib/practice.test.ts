@@ -42,21 +42,13 @@ it("holds only questions written for it, no past papers", () => {
   expect(exam.mock).toHaveLength(practiceFor("WI1421LR", "calculus-1b")!.exams);
 });
 
-// The pictures and the player of the videos come from YouTube, on the Videos tab only. The other two are links.
+// The pictures and the player of the videos come from YouTube, on the Videos tab only. www.youtube.com is a link.
 it("loads nothing from another site but the videos", () => {
   const page = readFileSync(join(FOLDER, "index.html"), "utf8");
   expect(page).not.toMatch(/<(?:script|link|img)[^>]+(?:src|href)="https?:/);
   const sites = new Set([...page.matchAll(/https?:\/\/([\w.-]+)/g)].map(([, site]) => site));
   sites.delete("www.w3.org");
-  expect([...sites].sort()).toEqual(["i.ytimg.com", "lightspace.study", "www.youtube-nocookie.com", "www.youtube.com"]);
-});
-
-it("links only to lecture slides the site already lists", () => {
-  const page = readFileSync(join(FOLDER, "index.html"), "utf8");
-  const listed = readFileSync(join(import.meta.dirname, "../content/resources/CSE12A/resources.json"), "utf8");
-  const slides = [...page.matchAll(/"(https:\/\/lightspace\.study[^"]+)"/g)].map(([, url]) => url);
-  expect(slides.length).toBeGreaterThan(0);
-  for (const url of slides) expect(listed, url).toContain(url);
+  expect([...sites].sort()).toEqual(["i.ytimg.com", "www.youtube-nocookie.com", "www.youtube.com"]);
 });
 
 // The page finds the answer of a question by this hash of its text (the same function is in index.html).
