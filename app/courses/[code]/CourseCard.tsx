@@ -103,6 +103,8 @@ import { FaceSlider } from "./sliders/FaceSlider";
 import { TileRow } from "./sliders/TileRow";
 import { CriterionChart } from "./CriterionChart";
 import { RatingDialog } from "./RatingDialog";
+import { ExamScanner } from "./ExamScanner";
+import { showsExamScanner } from "./exam-scanner";
 import styles from "./CourseCard.module.css";
 import { Resources, type BookletSummary } from "./Resources";
 
@@ -909,6 +911,8 @@ export function CourseCard({
           <p role="status" className={`${styles.rateStatus} ${styles.caption}`}>
             {submitted ? "Your rating is saved." : !rateOpen && failure !== null ? failure : ""}
           </p>
+          {/* A test feature on the Calculus 1B page only (exam-scanner.ts). */}
+          {showsExamScanner(course.code, part?.name ?? null) && <ExamScanner />}
         </section>
 
         {/* When the ranks could not be read (the call to course_ranks() failed), the tiles are
