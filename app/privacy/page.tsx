@@ -50,6 +50,7 @@ export default function PrivacyPage() {
           <li>Your programme and year.</li>
           <li>Sign-in session data, so you stay signed in.</li>
           <li>The ratings you give to courses and professors.</li>
+          <li>Whether you have done the scan on the Calculus 1B practice page, so it runs only once.</li>
         </ul>
         <p>The same is stored for a member of TU Delft staff who registers.</p>
         <p>

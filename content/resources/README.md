@@ -140,6 +140,9 @@ Lecture slides and real exam papers are never in the repository. On a developer'
 those in its `s/` folder, which git ignores (`past.json` holds the papers); the live site has none.
 The "Cooked attention span" button shows gameplay videos next to the questions. They are short, small copies in
 `public/practice/vendor/cooked/`, listed in `CKS` in the page.
+The predicted exams appear after "Scan the professor", a playful animation with a drawing of nobody in
+particular (never a photo of a real professor). It runs once per account: `app/practice/scan/route.ts`
+remembers it.
 
 ## Refreshing
 

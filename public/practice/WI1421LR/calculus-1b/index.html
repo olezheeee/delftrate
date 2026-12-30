@@ -297,6 +297,22 @@ html.sm #mn svg{transform:rotate(180deg)}
 }
 @media(max-width:560px){.ckbtn{flex:1 1 auto}.ckl button{flex:1 1 60px;max-width:none}.ckl .wide{order:1;flex:1 1 100%}.ckl .wide span{height:96px}}
 @media(prefers-reduced-motion:reduce){html.cknew .ckbtn{animation:none}.ckv,#ckp:popover-open{animation:none;transition:none}.two{transition:none!important}.ckbtn:hover,.ckl button:hover span{transform:none!important}}
+/* "Scan the professor" */
+.scan{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:28px;align-items:center;margin-top:20px;padding:20px;border:1.5px solid var(--line);border-radius:14px}
+.scan .fr{position:relative;aspect-ratio:278/371;border-radius:10px;overflow:hidden;background:#14303a}.scan svg{display:block;width:100%;height:100%}.scan .fr i{position:absolute;inset:0;pointer-events:none}
+.scan h2{margin:0 0 16px;font-size:24px}.scan .go{text-align:left}
+.scan .gr{opacity:0;background:linear-gradient(rgb(127 208 247/.16) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgb(127 208 247/.16) 1px,transparent 1px) 0 0/22px 22px;transition:opacity .3s}
+.scan .co{opacity:.55;--k:linear-gradient(#7fd0f7,#7fd0f7) no-repeat;background:var(--k) 10px 10px/22px 3px,var(--k) 10px 10px/3px 22px,var(--k) calc(100% - 10px) 10px/22px 3px,var(--k) calc(100% - 10px) 10px/3px 22px,var(--k) 10px calc(100% - 10px)/22px 3px,var(--k) 10px calc(100% - 10px)/3px 22px,var(--k) calc(100% - 10px) calc(100% - 10px)/22px 3px,var(--k) calc(100% - 10px) calc(100% - 10px)/3px 22px;transition:opacity .3s}
+.scan .ln{opacity:0;transform:translateY(-100%);background:linear-gradient(to top,#7fd0f7 3px,rgb(127 208 247/.34) 3px,transparent 60px);transition:opacity .2s}
+.scan.run .gr,.scan.run .co,.scan.run .ln{opacity:1}.scan.run .ln{animation:scanln 1.6s ease-in-out infinite alternate}@keyframes scanln{from{transform:translateY(calc(-100% + 3px))}to{transform:none}}
+.scan .eye,.scan .brl,.scan .brr{transform-box:fill-box;transform-origin:center;transition:transform .35s var(--soft)}.scan.run .eye{animation:scaneye 1.6s ease-in-out infinite alternate}@keyframes scaneye{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+.scan[data-p="2"] .brl{transform:translateY(5px) rotate(16deg)}.scan[data-p="2"] .brr{transform:translateY(5px) rotate(-16deg)}
+.scan svg{transition:transform .8s var(--soft);transform-origin:50% 44%}.scan[data-p="3"] svg{transform:scale(1.9)}
+.scan .ph{margin:0 0 16px;font-family:var(--d);font-size:24px;line-height:1.25;min-height:2.5em;display:flex;align-items:end}.scan .ph:focus{outline:none}
+.scan .tk{height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 13%,transparent);overflow:hidden}.scan .tk i{display:block;height:100%;border-radius:5px;background:var(--c);transform:scaleX(0);transform-origin:left;transition:transform .1s linear}
+.fresh li{animation:in .5s var(--soft) backwards}.fresh li:nth-child(2){animation-delay:.12s}.fresh li:nth-child(3){animation-delay:.24s}.fresh li:nth-child(4){animation-delay:.36s}.fresh li:nth-child(5){animation-delay:.48s}
+@media(max-width:560px){.scan{grid-template-columns:minmax(0,1fr);gap:18px;padding:16px}.scan .fr{width:170px}.scan .ph{min-height:0;font-size:21px}}
+@media(prefers-reduced-motion:reduce){.scan.run .ln{animation:none;transform:translateY(-50%)}.scan.run .eye{animation:none}.scan svg,.scan .brl,.scan .brr{transition:none}.fresh li{animation:none}}
 </style>
 </head>
 <body>
@@ -1207,9 +1223,42 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!
  const S=li.querySelector('[data-p]'),mx=S.options.length-2,pt=Math.floor(mx*g/n+1e-9);S.value=pt;S.dispatchEvent(new Event('change',{bubbles:true}));o.textContent=g+' of '+n+' right: '+pt+' of '+mx+' points';b.focus()});
 function clockTick(){const e=$('clk');if(!e){clearInterval(clock);left=0;return}left--;e.textContent=left>0?Math.floor(left/3600)+':'+String(Math.floor(left/60)%60).padStart(2,'0')+':'+String(left%60).padStart(2,'0'):'Time’s up';if(left<=0)clearInterval(clock)}
 const started=i=>Object.keys(score).some(k=>k.startsWith(i+'-'));
-function xPapers(E){
+// ---- "Scan the professor": the predicted exams come out of a playful scan, once per account. The professor is a drawing
+// of nobody in particular. SCAN: the address that remembers it for the account; without one, this browser does
+const SCAN='/practice/scan';
+let scanned=null;
+const SCAN_MS=10000,PHASES=['Analyzing hidden intentions','Predicting patterns','Adjusting cruelty','Looking at his eyes','Almost done...'];
+// true or false. When the account can't be asked, what this browser knows counts
+const wasScanned=async()=>{if(scanned!==null)return scanned;const own=load('calcmap-scan','')==='1';
+ if(!SCAN)return scanned=own;
+ return scanned=await fetch(SCAN,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>d.done===true).catch(()=>own)};
+const setScanned=()=>{scanned=true;save('calcmap-scan','1');if(SCAN)fetch(SCAN,{method:'POST',keepalive:true}).catch(()=>{})};
+const PROF=`<svg viewBox="0 0 278 371" aria-hidden="true"><rect width="278" height="371" fill="#14303a"/><g fill="none" stroke="#bfe3ea" stroke-opacity=".32" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M48 34H22l13 15-13 15h26M62 58l6-12 6 12M226 26c-8-4-10 4-10 12v22c0 8-3 14-10 10M234 40h22M240 40v18M251 40v18M20 118c10-22 18-22 26 0s16 22 24 0M214 128h44M236 106v44M222 144c6-26 20-34 32-34"/></g>
+<path d="M14 371c2-58 32-82 88-96h74c56 14 86 38 88 96z" fill="#3b5f86"/><path d="M104 272l35 52 35-52z" fill="#f4f1ea"/><path d="M130 292h18l-4 14 10 65h-30l10-65z" fill="#d8433b"/><path d="M104 272l-20 14 36 58 19-20zM174 272l20 14-36 58-19-20z" fill="#2f4d6e"/>
+<path d="M112 232h54v36c0 20-54 20-54 0z" fill="#d9a27c"/><ellipse cx="74" cy="172" rx="12" ry="20" fill="#d9a27c"/><ellipse cx="204" cy="172" rx="12" ry="20" fill="#d9a27c"/>
+<path d="M76 150c0-60 26-86 63-86s63 26 63 86c0 62-26 104-63 104s-63-42-63-104z" fill="#eebb95"/>
+<path d="M72 158c-20-14-18-44-2-54-2-22 20-32 30-28-14 16-16 44-18 82zM206 158c20-14 18-44 2-54 2-22-20-32-30-28 14 16 16 44 18 82z" fill="#e4e7ea"/>
+<g fill="#fff"><ellipse cx="112" cy="163" rx="15" ry="11"/><ellipse cx="166" cy="163" rx="15" ry="11"/></g><g class="eye" fill="#1c2a33"><circle cx="112" cy="163" r="6"/><circle cx="166" cy="163" r="6"/></g>
+<g fill="none" stroke="#1c2a33" stroke-width="4"><rect x="90" y="145" width="44" height="36" rx="13"/><rect x="144" y="145" width="44" height="36" rx="13"/><path d="M134 159q5-5 10 0M90 157l-13-4M188 157l13-4"/></g>
+<g fill="none" stroke="#c9ced3" stroke-width="7" stroke-linecap="round"><path class="brl" d="M94 134q17-9 34-1"/><path class="brr" d="M184 134q-17-9-34-1"/></g>
+<path d="M139 170q-10 24-4 29t13 1" fill="none" stroke="#c98d67" stroke-width="4" stroke-linecap="round"/><path d="M139 206c-8-6-32-2-38 12 12 4 28 2 38-4 10 6 26 8 38 4-6-14-30-18-38-12z" fill="#dfe3e6"/><path d="M124 226q15 8 30 0" fill="none" stroke="#a9654a" stroke-width="4" stroke-linecap="round"/></svg>`;
+const scanCard=()=>`<section class="scan" aria-label="Predicted exams"><div class="fr">${PROF}<i class="gr"></i><i class="ln"></i><i class="co"></i></div><div class="sx"><h2>Predicted exams</h2><button type="button" class="go" id="scan">Scan the professor to predict the exam</button></div></section>`;
+function scan(done){
+ const C=document.querySelector('.scan'),X=C.querySelector('.sx'),t0=Date.now();
+ X.innerHTML=`<p class="ph" role="status" tabindex="-1"></p><div class="tk" role="progressbar" aria-label="Scan progress" aria-valuemin="0" aria-valuemax="100"><i></i></div>`;
+ const [p,b]=X.children;let was=-1;C.classList.add('run');
+ // the time comes from the clock, so a tab in the background is done on time too
+ const tick=()=>{if(!C.isConnected){clearInterval(id);return}
+  const t=Math.min(1,(Date.now()-t0)/SCAN_MS),k=t<1?Math.floor(t*PHASES.length):PHASES.length;
+  b.firstChild.style.transform=`scaleX(${t})`;b.setAttribute('aria-valuenow',Math.round(t*100));
+  if(k!==was){was=k;C.dataset.p=k;p.textContent=PHASES[k]||'Analysis complete'}
+  if(t===1){clearInterval(id);C.classList.remove('run');setScanned();setTimeout(()=>{if(C.isConnected)done()},900)}},id=setInterval(tick,100);
+ tick();p.focus({preventScroll:true})}
+function xPapers(E,fresh){
  const P=papers(E),li=c=>`<div class="plist"><ul class="rows">${P.filter(p=>p[0][0]===c).map(p=>`<li><a href="#exam-${p[0]}"><b>${p[1]}</b><span class="p">${started(p[0])?grade(p[0]):p[3].length+' questions'}</span></a></li>`).join('')}</ul></div>`;
- $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">2 hours, 45 points, no calculator.</p>`+li('p')+(E.real.length?`<h2 class="sub">Real papers</h2>`+li('r'):'')}
+ $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">2 hours, 45 points, no calculator.</p>`+`<div id="pred"${fresh?' class="fresh"':''}>${scanned?li('p'):scanCard()}</div>`+(E.real.length?`<h2 class="sub">Real papers</h2>`+li('r'):'');
+ if(fresh)$('pred').querySelector('a').focus({preventScroll:true});
+ if(!scanned)$('scan').onclick=()=>scan(()=>xPapers(E,1))}
 function xMock(E){
  const V=$('v-exam'),m=papers(E).find(p=>p[0]===mk);clearInterval(clock);
  V.innerHTML=`<div class="one"><div class="ckr">${back('exam-papers','Full exams')}${CKB}</div><h1 tabindex="-1">${m[1]}</h1><div class="sum" id="paper"><span id="ms"></span><span><button class="plain" id="go">Start 2-hour clock</button><b id="clk"></b></span><nav class="nums all" aria-label="Questions of this exam"><ol>${m[3].map(([n])=>`<li><button type="button" class="num" data-go="${n}">${n}</button></li>`).join('')}</ol></nav></div><ol class="mq">${m[3].map(([n,p,k,z])=>{const t=ty(k);return (n===1?'<li class="hh"><h2>Short answers</h2></li>':n===m[2]?'<li class="hh"><h2>Open questions</h2></li>':'')+`<li class="${t[4]}" id="mq${n}"><b>${n}</b><span class="pt">${p} points</span>${z.map(a=>`<div class="part">${a[0]}${pf(n,a)}<div class="act">${show(a)}</div></div>`).join('')}<div class="chk">${CHKS?`<button class="btn on" data-pc="${n}">Check</button><span class="pr" aria-live="polite"></span>`:''}</div><label class="pt">My points <select data-p="${mk}-${n}" aria-label="My points for question ${n}">${['–',...Array(p+1).keys()].map(v=>`<option ${v===(score[mk+'-'+n]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}</ol><div class="end"><button class="plain" data-clear="${mk}">Clear my points</button></div></div>`;
@@ -1219,6 +1268,8 @@ const circles=()=>document.querySelectorAll('[data-go]').forEach(b=>{const n=b.d
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)$('mq'+b.dataset.go).scrollIntoView()});
 async function openExam(k){const E=await exam(),V=$('v-exam');if(location.hash.slice(1)!==(k?'exam-'+k:'exam'))return;
  if(!E){V.innerHTML='<h1 tabindex="-1">Exam practice</h1><p class="msg">The questions didn’t load. Reload the page to try again.</p>';return}
+ // a predicted exam opens only after the scan
+ if(k==='papers'||/^p\d+$/.test(k)){await wasScanned();if(location.hash.slice(1)!=='exam-'+k)return;if(!scanned&&k!=='papers'){location.replace('#exam-papers');return}}
  if(k==='papers')xPapers(E);else if(papers(E).some(p=>p[0]===k)){mk=k;xMock(E)}else if(E.drill[k])xDrill(E,k);else xTypes(E)}
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&peek){shut();$('mn').focus()}});
