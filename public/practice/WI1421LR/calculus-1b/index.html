@@ -95,11 +95,11 @@ summary{display:inline-flex;align-items:center;min-height:44px;color:var(--c);fo
 @media(hover:hover){@container(min-width:880px){.xt{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,36%);gap:24px;align-items:start}
  #xp{position:sticky;top:76px;display:grid;min-height:340px;max-height:calc(100vh - 96px - var(--ckB,0px));padding:22px;border:1.5px solid var(--line);border-radius:12px;overflow:auto;scrollbar-width:thin}
  .xt :is(summary,.sm0,.rows a){grid-template-columns:minmax(0,1fr) minmax(70px,150px) 205px 14px}}}
-#xp>*{grid-area:1/1;min-width:0}#xp>p{place-self:center;text-align:center;max-width:22ch}
-.exq{display:flex;flex-direction:column;align-items:flex-start;animation:exin .5s ease both}.exq.out,#xp>p.out{animation:exout .45s ease both}
+#xp>*{grid-area:1/1;min-width:0}
+.exq{display:flex;flex-direction:column;align-items:flex-start;animation:exin .5s ease both}.exq.out{animation:exout .45s ease both}
 @keyframes exin{from{opacity:0}}@keyframes exout{to{opacity:0}}
 .exq h2{margin:0 0 14px;font-size:20px}.exq .qx{width:100%;font-size:17px;overflow-x:auto;overflow-y:hidden;overflow-wrap:anywhere}.exq .plain{margin-top:auto}.exq .qx{margin-bottom:20px}.exq .qx img{width:100%;height:auto}
-@media(prefers-reduced-motion:reduce){.exq,.exq.out,#xp>p.out{animation:none}.exq.out,#xp>p.out{display:none}}
+@media(prefers-reduced-motion:reduce){.exq,.exq.out{animation:none}.exq.out{display:none}}
 
 .card{margin-top:18px;border:1.5px solid var(--line);border-radius:10px;padding:18px 20px 20px;scroll-margin-top:120px}
 .card:focus{outline:none}
@@ -1154,27 +1154,34 @@ const back=(h,t)=>`<a class="back" href="#${h}"><svg width="16" height="16" view
 let openG=null;
 function xTypes(E){
  const V=$('v-exam'),R=ranks(E);openG=openG||new Set();
- V.innerHTML=xTabs(0)+`<div class="xt"><div id="xl"><div class="acc all"><div class="sm0"><span>Past paper exams</span>${bar(100,`all ${R.reduce((n,x)=>n+x[4],0)} questions`)}</div></div>`+R.map(([g,t,p,A])=>`<details class="acc ${g}" data-g="${g}" ${openG.has(g)?'open':''}><summary><span>${t}</span>${bar(p,'of questions','Pops up in')}</summary><p class="mut">How often each type pops up within these questions</p><ul class="rows">${A.map(([x,q])=>`<li><a href="#exam-${x[0]}" data-ex="${x[0]}"><b>${x[1]}</b>${bar(q)}</a></li>`).join('')}</ul></details>`).join('')+`</div><aside id="xp" aria-label="Example question"><p class="mut">Hover over a topic to see example questions.</p></aside></div>`;
+ V.innerHTML=xTabs(0)+`<div class="xt"><div id="xl"><div class="acc all"><div class="sm0"><span>Past paper exams</span>${bar(100,`all ${R.reduce((n,x)=>n+x[4],0)} questions`)}</div></div>`+R.map(([g,t,p,A])=>`<details class="acc ${g}" data-g="${g}" ${openG.has(g)?'open':''}><summary><span>${t}</span>${bar(p,'of questions','Pops up in')}</summary><p class="mut">How often each type pops up within these questions</p><ul class="rows">${A.map(([x,q])=>`<li><a href="#exam-${x[0]}" data-ex="${x[0]}"><b>${x[1]}</b>${bar(q)}</a></li>`).join('')}</ul></details>`).join('')+`</div><aside id="xp" aria-label="Example question"></aside></div>`;
  peekAt(E,R);
  V.querySelectorAll('.acc[data-g]').forEach(d=>d.addEventListener('toggle',()=>openG[d.open?'add':'delete'](d.dataset.g)))}
-// example questions beside the list: of the row under the pointer (or with the focus), another one every few seconds.
-// When the pointer leaves, the last one stays, so that it can be read
+// example questions beside the list, another one every few seconds: of the row under the pointer (or with the focus),
+// and of any type when there is none. With the pointer on the question itself it stays, so that it can be read
 let exT,exW;
 function peekAt(E,R){
- const L=$('xl'),B=$('xp'),still=matchMedia('(prefers-reduced-motion:reduce)');let now=null,pool=[],i=0;clearInterval(exT);clearTimeout(exW);
+ const L=$('xl'),B=$('xp'),still=matchMedia('(prefers-reduced-motion:reduce)');let now=null,pool=[],i=0,hold=false;clearInterval(exT);clearTimeout(exW);
  const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const of=t=>mix(xAll(E,t[0]).map(q=>[t,q]));
  // of a part: one of each type in turn, the common types first
  const all=g=>{const c=R.find(x=>x[0]===g)[3].map(x=>of(x[0])),o=[];for(let k=0;k<3;k++)c.forEach(l=>l[k]&&o.push(l[k]));return o};
+ // of everything: one of each type, in any order
+ const any=()=>mix(E.types.map(t=>of(t)[0]));
  const draw=()=>{if(!B.isConnected){clearInterval(exT);return}
+  if(!B.offsetParent||hold||document.hidden)return;
+  if(!now&&i>=pool.length){pool=any();i=0}
   const [t,q]=pool[i++%pool.length],d=document.createElement('div');d.className='exq '+t[4];
   d.innerHTML=`<span class="src">${q.s||'Example'}</span><h2>${t[1]}</h2><div class="qx">${q.q}</div><a class="plain" href="#exam-${t[0]}">Practise this type</a>`;tex(d);
   // the old one fades out over the new one, which fades in
   B.querySelectorAll('.out').forEach(e=>e.remove());[...B.children].forEach(e=>{e.classList.add('out');e.inert=true;setTimeout(()=>e.remove(),500)});B.append(d)};
  const show=e=>{const row=e.target.closest('[data-ex],summary');if(!row||row===now)return;
-  clearTimeout(exW);exW=setTimeout(()=>{now=row;clearInterval(exT);if(!B.offsetParent)return;
-   pool=row.dataset.ex?of(ty(row.dataset.ex)):all(row.parentNode.dataset.g);i=0;draw();if(!still.matches&&pool.length>1)exT=setInterval(draw,6000)},120)};
- const stop=()=>{clearTimeout(exW);clearInterval(exT);now=null};
+  clearTimeout(exW);exW=setTimeout(()=>{now=row;pool=row.dataset.ex?of(ty(row.dataset.ex)):all(row.parentNode.dataset.g);i=0;draw();turn()},120)};
+ const turn=()=>{clearInterval(exT);if(!still.matches)exT=setInterval(draw,6000)};
+ // back to any type: the one on show gets its full time first
+ const stop=()=>{clearTimeout(exW);if(now){now=null;pool=[];i=0;turn()}};
+ B.onpointerenter=()=>hold=true;B.onpointerleave=()=>{hold=false;turn()};
+ draw();turn();
  L.addEventListener('pointerover',e=>{if(e.pointerType!=='touch')show(e)});L.addEventListener('pointerleave',stop);
  L.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))show(e)});L.addEventListener('focusout',stop)}
 function xDrill(E,k){
