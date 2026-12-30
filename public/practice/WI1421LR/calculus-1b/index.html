@@ -110,11 +110,15 @@ p,ul,ol{margin:0}a{color:var(--c)}button,select{font:inherit;color:inherit}butto
 .card{margin-top:18px;border:1.5px solid var(--line);border-radius:10px;padding:18px 20px 20px;scroll-margin-top:120px}
 .card:focus{outline:none}
 .top{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:16px;color:var(--mut)}
-.top label{font-weight:600;color:var(--ink)}
-.top select{min-height:44px;margin-inline:4px;padding:4px 8px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-weight:600}
+.top b{font-weight:600;color:var(--ink)}
 .top .sc{margin-left:auto}
-.bar{display:flex;gap:2px;height:8px;margin:12px 0 0}
-.bar i{flex:1;border-radius:2px;background:var(--line)}.bar .r{background:var(--c)}.bar .s{background:color-mix(in srgb,var(--c) 40%,var(--bg))}.bar .n{outline:2px solid var(--ink);outline-offset:1px}
+/* one circle per question: a row you can scroll, or all of them */
+.nums{display:flex;align-items:center;gap:6px;margin-top:10px}.nums ol{flex:1;display:flex;gap:8px;margin:0;padding:6px 4px;list-style:none;overflow-x:auto;scrollbar-width:none;position:relative}.nums ol::-webkit-scrollbar{display:none}
+.nums.all ol{flex-wrap:wrap}.nums.all .ar{display:none}.nums li{flex:none}
+.num{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:none;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.num:hover{border-color:var(--c)}.num.s{border-style:dashed;border-color:var(--mut)}.num.w{border-color:var(--no);color:var(--no)}.num.r{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg));color:var(--ok)}
+.num[aria-current]{background:var(--c);border-color:var(--c);color:var(--on);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}.num.r[aria-current]{background:var(--ok);border-color:var(--ok);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ok)}.num.w[aria-current]{background:var(--no);border-color:var(--no);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--no)}
+.ar{flex:none;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:var(--t);color:var(--c)}.nums.fit .ar,.card:has(.nums.fit) [data-a=all]{display:none}.ar[disabled]{opacity:.35;cursor:default}
 .ask{padding:22px 0 24px;font-size:19px;min-height:120px;overflow-wrap:anywhere}
 .ask .src{font-size:15px;margin-bottom:6px}
 .hint{padding:12px 16px;border-left:4px solid var(--c);margin-bottom:16px}.hint b{color:var(--c)}
@@ -162,7 +166,7 @@ summary::-webkit-details-marker{display:none}summary::before{content:"Show answe
 .op button.yes i{background:var(--ok);border-color:var(--ok);color:var(--on)}.op button.no i{background:var(--no);border-color:var(--no);color:var(--on)}
 .f .v{margin-top:6px;font-weight:600;font-size:16px}.f.yes .v{color:var(--ok)}.f.no .v{color:var(--no)}.f .v .katex{font-weight:400;color:var(--ink)}
 .res{margin-block:16px;padding:10px 14px;border-left:4px solid var(--no);font-weight:600}.res.y{border-color:var(--ok)}
-.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center}.keys button{min-width:44px;min-height:40px;padding:0 10px;border:1.5px solid var(--line);border-radius:6px;background:none;font-size:16px}.keys button:hover{border-color:var(--c)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-block:14px 18px;align-items:center}.keys button{min-width:44px;min-height:40px;padding:0 10px;border:1.5px solid var(--line);border-radius:6px;background:none;font-size:16px}.keys button:hover{border-color:var(--c)}
 .keys small{flex-basis:100%;color:var(--mut);font-size:15px}.keys code{font:inherit;color:var(--ink);background:var(--t);padding:1px 5px;border-radius:4px}
 .btn{min-height:46px;padding:8px 18px;border-radius:6px;border:2px solid var(--c);background:none;font-weight:600;color:var(--c)}
 .btn.on{background:var(--c);color:var(--on)}
@@ -211,6 +215,7 @@ footer{padding-top:24px;font-size:15px;color:var(--mut)}
 .ty button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;height:100%;padding:10px 14px;text-align:left;border:1.5px solid var(--line);border-left:5px solid var(--c);border-radius:6px;background:none}
 .ty b{line-height:1.3}.ty small{font-size:15px;color:var(--mut)}.ty small:last-child{grid-column:1/-1}
 .ty button[aria-pressed=true],.mk button[aria-pressed=true]{background:var(--t);border-color:var(--c)}
+.sum{flex-wrap:wrap}.sum .nums{flex:1 1 100%;margin:0}.sum .nums ol{padding:4px;gap:4px;flex-wrap:nowrap}.sum .nums li{flex:0 1 44px;min-width:0}.sum .num{width:100%;max-width:40px;height:auto;aspect-ratio:1}.ask{min-height:0!important}.mq>li{scroll-margin-top:var(--st,220px)}
 .chk{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:14px 0 6px}.chk .pr{font-weight:600}
 .how{margin-top:10px}.mk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
 .mk button{display:grid;gap:2px;padding:12px 14px;text-align:left;border:1.5px solid var(--line);border-radius:6px;background:none;font-weight:600}.mk small{font-weight:400;font-size:15px;color:var(--mut)}
@@ -1115,7 +1120,7 @@ const EGS={i:'[-2, 3)  or  (-inf, inf)',g:'c1 e^(2x) + c2 e^(-x)',s:'-2, 3',C:'x
 const eg=f=>f[0]==='g'&&/A/.test(f[2])?'A x^2 + B x + C':f[0]==='e'&&/^-?(\d+|\\frac\{?\d+\}?\{?\d+\}?)$/.test(f[2])?'a number, such as -3/4':f[0]==='e'&&/n/.test(f[2])&&!/\\sin|\\ln/.test(f[2])?'(n+1)/(n+2)':EGS[f[0]];
 /* v: what was filled in, r: 1 right, 0 wrong, -1 can't be read, null not checked */
 const fields=(F,s,v=[],r=[],open)=>`<div class="fs">${F.map((f,i)=>{const R=r[i],c=R===1?' yes':R===0||R===-1?' no':'',L=f[1]?`<p id="${s}l${i}">${f[1]}</p>`:'';
- if(!isT(f)){const o=optsOf(f,s+i),sm=o.every(x=>x[0].length<26&&!x[0].includes('$'));return `<div class="f${c}">${L}<div class="op${sm?' s':''}" role="radiogroup" ${f[1]?`aria-labelledby="${s}l${i}"`:'aria-label="Your answer"'}>${o.map((x,j)=>`<button type="button" role="radio" aria-checked="${v[i]===j}" data-o="${i}-${j}" class="${v[i]===j&&R===0?'no':(open||R===1)&&x[1]?'yes':''}"><i>${v[i]===j&&R===0?'✗':(open||R===1)&&x[1]?'✓':'ABCDEF'[j]}</i><span>${x[0]}</span></button>`).join('')}</div></div>`}
+ if(!isT(f)){const o=optsOf(f,s+i),sm=o.every(x=>x[0].length<26&&!x[0].includes('$')),one=o.every(x=>x[0].length===1);return `<div class="f${c}">${L}<div class="op${sm?' s':''}" role="radiogroup" ${f[1]?`aria-labelledby="${s}l${i}"`:'aria-label="Your answer"'}>${o.map((x,j)=>`<button type="button" role="radio" aria-checked="${v[i]===j}" ${one?`aria-label="${x[0]}"`:''} data-o="${i}-${j}" class="${v[i]===j&&R===0?'no':(open||R===1)&&x[1]?'yes':''}"><i>${v[i]===j&&R===0?'✗':(open||R===1)&&x[1]?'✓':one?x[0]:'ABCDEF'[j]}</i>${one&&!(R===0&&v[i]===j||(open||R===1)&&x[1])?'':`<span>${x[0]}</span>`}</button>`).join('')}</div></div>`}
  const V=R===1?'✓ Right':R===-1?'I can’t read this. Check the brackets, and use the keys below.':R===0?(open?'✗ Right answer: ':'✗ Not right yet'):open?'Answer: ':'';
  return `<div class="f${c}">${L}<div class="ti"><input type="text" data-t="${i}" ${f[1]?`aria-labelledby="${s}l${i}"`:'aria-label="Your answer"'} placeholder="${eg(f)}" value="${esc(v[i]||'').replace(/"/g,'&quot;')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><span class="pv"></span></div>${V?`<p class="v">${V}${open&&R!==1?(WORD.test(f[2])?f[2]:'$'+(f[0]==='s'?f[2].replace(/,/g,',\\ '):f[2])+'$'):''}</p>`:''}</div>`}).join('')}</div>`;
 const KEYS=[['π','pi'],['√','sqrt('],['xⁿ','^('],['eˣ','e^('],['ln','ln('],['∞','inf'],['( )','()'],['a/b','/']];
@@ -1185,7 +1190,8 @@ const QH=()=>{const a=xOf(cur).map(k=>EXD.drill[k].map(z=>xi(k,z))),r=[];for(let
 const Q=l=>l==='h'&&cur!=='pre'?QH():[...X[cur].q.filter((q,i)=>LV[cur][i]===l),...N[cur][l],...(bank[cur]||[]).filter(q=>q[0]===l).map(q=>q.slice(1))].map(([q,a],i)=>({q,a,n:i+1,id:cur+hid(q),F:CHKS?.[cur]?.[hid(q)]}));
 const right=a=>a.filter(q=>done.has(q.id)).length;
 /* one question at a time. A player shows list() in el; pos remembers where you were in each list */
-let pos={},skip={};try{pos=JSON.parse(load('calcmap-pos','{}'))}catch(e){}
+let pos={},skip={},miss=new Set();try{miss=new Set(JSON.parse(load('calcmap-miss','[]')))}catch(e){}
+try{pos=JSON.parse(load('calcmap-pos','{}'))}catch(e){}
 const PL={};
 function play(el,key,list,o={}){
  const p=PL[el.id]={el,key,list,o,open:0,hint:0,i:0,msg:'',end:0,v:[],r:[]};skip[key]=skip[key]||new Set();
@@ -1193,16 +1199,19 @@ function play(el,key,list,o={}){
  if(a.length&&right(a)===a.length)p.end=1;draw(p)}
 function draw(p){
  const a=p.list(),q=a[p.i],sk=skip[p.key],E=p.el;if(!q){E.innerHTML='';return}
- const bar=`<div class="bar" aria-hidden="true">${a.map((q,i)=>`<i class="${done.has(q.id)?'r':sk.has(q.id)?'s':''}${i===p.i&&!p.end?' n':''}"></i>`).join('')}</div>`;
- if(p.end){E.innerHTML=`<div class="card" tabindex="-1">${bar}<div class="ask"><b>You got all ${a.length} right.</b></div><div class="go2">${p.o.next||''}<button class="btn" data-a="again">Go through them again</button></div></div>`;return}
- E.innerHTML=`<div class="card" tabindex="-1"><div class="top"><label>Question<select data-a="jump" aria-label="Go to question">${a.map((q,i)=>`<option value="${i}" ${i===p.i?'selected':''}>${i+1}${done.has(q.id)?' ✓':''}</option>`).join('')}</select>of ${a.length}</label>${p.i?'<button class="plain" data-a="prev">Previous</button>':''}<span class="sc"></span></div>${bar}
+ const st=q=>done.has(q.id)?'r':miss.has(q.id)?'w':sk.has(q.id)?'s':'',SN={r:', right',w:', not right yet',s:', skipped','':''},ar=(d,l,x)=>`<button type="button" class="ar" data-a="${d}" aria-label="${l}"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${x}"/></svg></button>`;
+ const bar=`<nav class="nums${p.all?' all':''}" aria-label="Questions">${ar('left','Earlier questions','M11 3 5 9l6 6')}<ol>${a.map((q,i)=>`<li><button type="button" class="num ${st(q)}" data-a="jump" data-i="${i}" aria-label="Question ${i+1}${SN[st(q)]}" ${i===p.i&&!p.end?'aria-current="true"':''}>${i+1}</button></li>`).join('')}</ol>${ar('right','Later questions','M7 3l6 6-6 6')}</nav>`;
+ if(p.end){E.innerHTML=`<div class="card" tabindex="-1">${bar}<div class="ask"><b>You got all ${a.length} right.</b></div><div class="go2">${p.o.next||''}<button class="btn" data-a="again">Go through them again</button></div></div>`;strip(p);return}
+ E.innerHTML=`<div class="card" tabindex="-1"><div class="top"><b>Question ${p.i+1} of ${a.length}</b><button class="plain" data-a="all" aria-expanded="${!!p.all}">${p.all?'Show one row':'Show all'}</button><span class="sc"></span></div>${bar}
  <div class="ask">${p.msg?`<p class="mut" style="font-size:16px;margin-bottom:10px">${p.msg}</p>`:''}${q.y||q.s?`<span class="src">${q.s||q.y}</span>`:''}${q.q}</div>
  ${q.F?`<div data-s="q">${fields(q.F,q.id,p.v,p.r,p.open)}</div>${p.open?'':keys(q.F)}`:''}
  <div aria-live="polite">${p.res?`<p class="res${p.res[0]?' y':''}">${p.res[1]}</p>`:''}${p.hint?`<div class="hint"><b>Hint.</b> ${q.h||hint(q.q,q.a)}</div>`:''}${p.open?`<div class="ans">${q.a}${q.t?box(q.t):trap(q.q,q.a)}</div>`:''}</div>
  <div class="go2">${p.open?`<label><input type="checkbox" data-a="ok" ${done.has(q.id)?'checked':''}>${q.F?'Count it as right':'I got it right'}</label><button class="btn on" data-a="next">Next</button>`:`${q.F?'<button class="btn on" data-a="check">Check</button>':''}<button class="btn${q.F?'':' on'}" data-a="open">Show solution</button><button class="btn" data-a="hint" aria-disabled="${!!p.hint}">Hint</button><button class="btn" data-a="skip">Skip</button>`}</div></div>`;
  SPEC.q=q.F;
- count(p);tex(E);E.querySelectorAll('[data-t]').forEach(prev)}
-function count(p){const a=p.list(),s=a.filter(q=>skip[p.key].has(q.id)&&!done.has(q.id)).length,e=p.el.querySelector('.sc');if(e)e.textContent=right(a)+' right'+(s?', '+s+' skipped':'')}
+ strip(p);count(p);tex(E);E.querySelectorAll('[data-t]').forEach(prev)}
+/* keeps the current circle in the middle of the row, and switches the arrows off at the ends */
+function strip(p){const o=p.el.querySelector('.nums ol'),c=o.querySelector('[aria-current]'),[L,R]=p.el.querySelectorAll('.ar'),at=()=>{L.disabled=o.scrollLeft<2;R.disabled=o.scrollLeft+o.clientWidth>o.scrollWidth-2};if(c&&!p.all)o.scrollLeft=c.offsetLeft-(o.clientWidth-c.offsetWidth)/2;at();o.addEventListener('scroll',at,{passive:true});p.el.querySelector('.nums').classList.toggle('fit',!p.all&&L.disabled&&R.disabled)}
+function count(p){const a=p.list(),s=a.filter(q=>skip[p.key].has(q.id)&&!done.has(q.id)&&!miss.has(q.id)).length,w=a.filter(q=>miss.has(q.id)&&!done.has(q.id)).length,e=p.el.querySelector('.sc');if(e)e.textContent=right(a)+' right'+(w?', '+w+' wrong':'')+(s?', '+s+' skipped':'')}
 function go(p,i,msg=''){p.i=i;p.open=p.hint=p.end=0;p.v=[];p.r=[];p.res=null;p.msg=msg;const q=p.list()[i];if(q){pos[p.key]=q.id;save('calcmap-pos',JSON.stringify(pos))}draw(p);land(p)}
 function land(p){const c=p.el.querySelector('.card');c.focus({preventScroll:true});const t=c.getBoundingClientRect().top;if(t<110||t>innerHeight*.6)c.scrollIntoView()}
 function forward(p){
@@ -1211,14 +1220,17 @@ function forward(p){
  go(p,f,f===p.i?'This is the last one you haven’t got right yet.':'You’ve reached the end. These are the ones you skipped or didn’t get right.')}
 function act(e){
  const b=e.target.closest('[data-a]'),r=b&&b.closest('.pl1');if(!r)return;const p=PL[r.id],q=p.list()[p.i],k=b.dataset.a;
- if(e.type==='change'){if(k==='jump')go(p,+b.value);
-  if(k==='ok'){done[b.checked?'add':'delete'](q.id);save('calcmap-q',JSON.stringify([...done]));count(p);r.querySelectorAll('.bar i')[p.i].classList.toggle('r',b.checked);p.o.tick?.()}return}
+ if(e.type==='change'){if(k==='ok'){done[b.checked?'add':'delete'](q.id);save('calcmap-q',JSON.stringify([...done]));count(p);{const c=r.querySelectorAll('.num')[p.i];if(b.checked)c.classList.remove('w','s');c.classList.toggle('r',b.checked)}p.o.tick?.()}return}
  const keep=()=>{if(q.F)p.v=grab(r)};
  if(k==='check'){keep();p.r=judge(q.F,q.id,p.v);const n=q.F.length,g=p.r.filter(x=>x===1).length;p.msg='';
   if(p.v.every(x=>x==null||x===''))p.res=[0,'Fill in or choose an answer first.'];
-  else if(g===n){p.res=[1,'Right!'];p.open=1;done.add(q.id);skip[p.key].delete(q.id);save('calcmap-q',JSON.stringify([...done]));p.o.tick?.()}
+  else if(g===n){p.res=[1,'Right!'];p.open=1;done.add(q.id);miss.delete(q.id);skip[p.key].delete(q.id);save('calcmap-q',JSON.stringify([...done]));p.o.tick?.()}
   else p.res=[0,p.r.includes(-1)?'One of your answers can’t be read.':n>1?g+' of '+n+' right.'+(p.r.includes(null)?' Not everything is filled in yet.':' Change the ones marked ✗ and check again.'):'Not right. Try again, or look at the hint.'];
+  if(p.r.includes(0)&&!done.has(q.id))miss.add(q.id);save('calcmap-miss',JSON.stringify([...miss]));
   draw(p);r.querySelector(p.open?'[data-a=next]':'[data-a=check]').focus({preventScroll:true});return}
+ if(k==='jump')return go(p,+b.dataset.i);
+ if(k==='left'||k==='right'){const o=r.querySelector('.nums ol');o.scrollBy({left:(k==='left'?-.8:.8)*o.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
+ if(k==='all'){keep();p.all=!p.all;draw(p);r.querySelector('[data-a=all]').focus({preventScroll:true});return}
  if(k==='open'||k==='hint')keep();
  if(k==='open'){if(q.F){p.r=judge(q.F,q.id,p.v);p.res=null}p.open=1;p.msg='';skip[p.key].delete(q.id);draw(p);r.querySelector('[data-a=next]').focus({preventScroll:true})}
  if(k==='hint'&&!p.hint){p.hint=1;draw(p);r.querySelector('[data-a=check],[data-a=open]').focus({preventScroll:true})}
@@ -1298,8 +1310,11 @@ function clockTick(){const e=$('clk');if(!e){clearInterval(clock);left=0;return}
 function xMock(E){
  const B=$('xm'),P=papers(E),m=P.find(p=>p[0]===mk);clearInterval(clock);
  const btn=(p,d)=>`<button data-m="${p[0]}" aria-pressed="${p[0]===mk}">${p[1]}<small>${d}</small><small class="st">${Object.keys(score).some(k=>k.startsWith(p[0]+'-'))?grade(p[0]):'Not started'}</small></button>`;
- B.innerHTML=`<h3>Predictions</h3><p class="how">What the next exam could look like: 45 points, with the topics and point values of the six recent papers. All five together roughly match how many points each part gets. No one knows the real questions, so use them as a test, not as a list of what to learn. Check fills in your points; change them if your working earns more or less.</p><div class="mk">${P.filter(p=>p[0][0]==='p').map(p=>btn(p,p[3].length+' questions')).join('')}</div>`+(m?`<div class="sum" id="paper"><span>${m[1]}</span><span id="ms"></span></div><p class="how">2 hours, no calculator, no formula sheet. <button class="plain" id="go">Start the clock</button><b id="clk"></b></p><ol class="mq">${m[3].map(([n,p,k,z])=>{const t=ty(k);return (n===1?'<li class="hh"><h3>Short answer questions</h3><p class="mut">Only the final answer counts.</p></li>':n===m[2]?'<li class="hh"><h3>Open questions</h3><p class="mut">Write out and justify every step.</p></li>':'')+`<li class="${t[4]}"><b>${n}</b><span class="pt">${p} points</span>${z.map(a=>`<div class="part">${a[0]}${pf(n,a)}<div class="act">${show(a)}</div></div>`).join('')}<div class="chk">${CHKS?`<button class="btn on" data-pc="${n}">Check</button><span class="pr" aria-live="polite"></span>`:''}</div><label class="pt">My points <select data-p="${mk}-${n}" aria-label="My points for question ${n}">${['–',...Array(p+1).keys()].map(v=>`<option ${v===(score[mk+'-'+n]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}</ol><div class="end"><button class="btn" data-clear="${mk}">Clear my points</button></div>`:'');
- tex(B);if(m)$('ms').textContent=grade(mk)}
+ B.innerHTML=`<h3>Predictions</h3><p class="how">What the next exam could look like: 45 points, with the topics and point values of the six recent papers. All five together roughly match how many points each part gets. No one knows the real questions, so use them as a test, not as a list of what to learn. Check fills in your points; change them if your working earns more or less.</p><div class="mk">${P.filter(p=>p[0][0]==='p').map(p=>btn(p,p[3].length+' questions')).join('')}</div>`+(m?`<div class="sum" id="paper"><span>${m[1]}</span><span id="ms"></span><nav class="nums all" aria-label="Questions of this exam"><ol>${m[3].map(([n])=>`<li><button type="button" class="num" data-go="${n}">${n}</button></li>`).join('')}</ol></nav></div><p class="how">2 hours, no calculator, no formula sheet. <button class="plain" id="go">Start the clock</button><b id="clk"></b></p><ol class="mq">${m[3].map(([n,p,k,z])=>{const t=ty(k);return (n===1?'<li class="hh"><h3>Short answer questions</h3><p class="mut">Only the final answer counts.</p></li>':n===m[2]?'<li class="hh"><h3>Open questions</h3><p class="mut">Write out and justify every step.</p></li>':'')+`<li class="${t[4]}" id="mq${n}"><b>${n}</b><span class="pt">${p} points</span>${z.map(a=>`<div class="part">${a[0]}${pf(n,a)}<div class="act">${show(a)}</div></div>`).join('')}<div class="chk">${CHKS?`<button class="btn on" data-pc="${n}">Check</button><span class="pr" aria-live="polite"></span>`:''}</div><label class="pt">My points <select data-p="${mk}-${n}" aria-label="My points for question ${n}">${['–',...Array(p+1).keys()].map(v=>`<option ${v===(score[mk+'-'+n]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}</ol><div class="end"><button class="btn" data-clear="${mk}">Clear my points</button></div>`:'');
+ tex(B);if(m){$('ms').textContent=grade(mk);circles()}}
+// green: full points, red: some or none, no colour: not marked yet
+const circles=()=>document.querySelectorAll('[data-go]').forEach(b=>{const n=b.dataset.go,s=score[mk+'-'+n],f=papers(EXD).find(p=>p[0]===mk)[3].find(q=>q[0]==n)[1];b.className='num '+(s==null?'':s===f?'r':'w');b.setAttribute('aria-label','Question '+n+(s==null?'':', '+s+' of '+f+' points'))});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)$('mq'+b.dataset.go).scrollIntoView()});
 async function openExam(){const E=await exam();if(!E){$('xt').innerHTML='<p>The exam questions didn’t load. Reload the page to try again.</p>';return}xTypes(E);xDrill(E);xMock(E)}
 async function xLinks(){const c=cur,E=await exam();if(!E||cur!==c||!$('xl'))return;const w=load('calcmap-lev','e');if(w!==lev&&!PL.quiz.open&&LEV.some(x=>x[0]===w)&&Q(w).length)lev=w,quiz();else if(!PL.quiz.open&&!$('quiz').innerHTML)quiz();else tally();const k=xOf(c);if(!k.length)return;
  $('xl').innerHTML=`<h3 class="sub">Practise one exam question type</h3><div class="row">${k.map(k=>`<a class="chip ${ty(k)[4]}" href="#exam-${k}">${ty(k)[1]}</a>`).join('')}</div>`;tally()}
@@ -1329,7 +1344,7 @@ document.addEventListener('click',e=>{
  if(f){lev=f.dataset.f||f.dataset.f2;save('calcmap-lev',lev);quiz();if(f.dataset.f2)land(PL.quiz)}
 });
 $('v-exam').addEventListener('change',e=>{const p=e.target.dataset.p;
- if(p){const v=e.target.value;v==='–'?delete score[p]:score[p]=+v;save('calcmap-mock2',JSON.stringify(score));const i=p.split('-')[0];$('ms').textContent=grade(i);document.querySelector(`[data-m="${i}"] .st`).textContent=grade(i)}});
+ if(p){const v=e.target.value;v==='–'?delete score[p]:score[p]=+v;save('calcmap-mock2',JSON.stringify(score));const i=p.split('-')[0];$('ms').textContent=grade(i);circles();document.querySelector(`[data-m="${i}"] .st`).textContent=grade(i)}});
 $('pick').addEventListener('change',e=>{location.hash=e.target.value});
 addEventListener('hashchange',route);route(true);
 }
