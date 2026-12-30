@@ -77,15 +77,18 @@ summary{display:inline-flex;align-items:center;min-height:44px;color:var(--c);fo
 .msg{margin-top:20px}
 /* exam */
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:-12px;color:var(--mut);font-weight:600;text-decoration:none}.back:hover{color:var(--ink)}
-.acc{margin-top:16px;border-radius:12px;background:var(--t);padding:4px 18px}.acc>summary{display:flex;width:100%;min-height:60px;gap:14px;text-decoration:none;font-size:19px}.acc>summary span{margin-left:auto;font-size:15px;font-weight:400;color:var(--mut)}
-.acc>summary::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border:solid var(--c);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px)}.acc[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}
-.acc .rows{margin:0 0 8px;border-top:1px solid var(--line)}
-@media(min-width:900px){.acc .rows{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}.acc .rows li+li{border-top:0}.acc .rows li{border-bottom:1px solid var(--line)}}
-.tag{flex:none;padding:2px 9px;border-radius:20px;border:1px solid var(--c);color:var(--c);font-size:14px;font-weight:600}
 .plist{margin-top:8px}.plist .rows a{min-height:60px}
 #v-exam .one{max-width:800px;margin-inline:auto}#v-exam .one h1{font-size:clamp(26px,4vw,36px);margin-top:4px}
 .sub{margin:28px 0 0}
-.acc>summary .wd{margin:0}@media(max-width:560px){.wd{display:none}}
+/* the question types: a bar shows how often a part or a type came up */
+.acc{margin-top:12px;border-radius:12px;background:var(--t);padding:4px 18px}
+.acc>summary,.acc .rows a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) 52px 14px;align-items:center;gap:4px 16px;text-decoration:none}
+.acc>summary{width:100%;min-height:62px;font-size:19px}.acc .rows a{min-height:50px}
+.acc>summary::after{content:"";width:9px;height:9px;border:solid var(--c);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px)}.acc[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+.acc .rows{margin:0 0 8px;border-top:1px solid var(--line)}.acc .rows a::after{margin:0}
+.bar{display:block;height:12px;border-radius:6px;background:color-mix(in srgb,var(--ink) 13%,transparent);overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;background:var(--c)}.rows .bar{height:8px}.rows .bar i{opacity:.8}
+.acc em{font-style:normal;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.acc .rows em{font-weight:400;color:var(--mut)}
+@media(max-width:600px){.acc>summary,.acc .rows a{grid-template-columns:minmax(0,1fr) 52px 14px;padding-block:10px}.acc .bar{grid-column:1/-1;grid-row:2}}
 
 .card{margin-top:18px;border:1.5px solid var(--line);border-radius:10px;padding:18px 20px 20px;scroll-margin-top:120px}
 .card:focus{outline:none}
@@ -230,7 +233,6 @@ footer{padding-top:40px;font-size:15px;color:var(--mut)}
 /* what opens or arrives comes in, once */
 @keyframes in{from{opacity:0;transform:translateY(8px)}}@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}}@keyframes yes{40%{transform:scale(1.025)}}@keyframes no{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
 .acc>summary::after{transition:transform .3s var(--soft)}.acc[open] .rows li,.fold[open]>:not(summary),.nt .sim,.hint,.res,.card .ans{animation:in .28s var(--soft) backwards}
-.acc[open] .rows li:nth-child(n+3){animation-delay:30ms}.acc[open] .rows li:nth-child(n+6){animation-delay:60ms}
 .card .new{animation:in .24s var(--soft) backwards}.kn[aria-pressed=true] .ok{animation:pop .4s var(--spring)}.num.r[aria-current]{animation:pop .4s var(--spring)}
 .op button.yes,.f.yes input{animation:yes .35s var(--soft)}.op button.no,.f.no input{animation:no .32s ease-out}
 .th>img{transition:transform .5s var(--soft)}.vid .th i{transition:transform .35s var(--spring),background-color .18s}
@@ -1126,17 +1128,24 @@ const exam=()=>EX||(EX=chks.then(()=>fetch('q/exam.json')).then(r=>{if(!r.ok)thr
  return EXD={...d,past:p?p.past:[],real:p?p.real:[]}}).catch(()=>{EX=null;return null}));
 const show=a=>`<details><summary></summary><div class="ans">${a[1]}${box(a[2])}</div></details>`;
 const xAll=(E,k)=>[...E.past.filter(p=>p[0]===k).map(p=>xi(k,p.slice(2),p[1])),...E.drill[k].map(z=>xi(k,z))];
-const SHARE={de:38,cv:73,ps:85,br:19,mv:55};
-const often=t=>t[6]==='all'||t[6].split(' ').length>1;
+// how many real exam questions there were of each type, 2013 to 2024
+const SEEN={"osc":1,"tele":5,"cd":5,"intv":9,"mac":2,"lag":2,"des":3,"dom":1,"con":1,"fxy":1,"sup":1,"dec":2,"acd":3,"rem":1,"rad":1,"sum":10,"macT":1,"prf":1,"gra":1,"lin":2,"est":2,"mix":8,"coef":4,"domo":4,"ints":7,"roo":1,"damp":1,"dif":2,"full":2,"esum":2,"pts":2,"gmap":3,"recs":1,"fn0":1,"spring":2,"rec":2,"bin":9,"bnd":1,"nc":1,"form":2,"geo":2,"cmap":1,"abr":1,"recu":1,"two":14,"poly":4,"lim":7,"tl":4,"tan":5,"apx":1,"ivp":4};
+const seen=t=>SEEN[t[0]]||0;
+// shares in whole percents
+const pct=a=>{const n=a.reduce((x,y)=>x+y,0)||1;return a.map(x=>Math.round(100*x/n))};
+// the parts and their types, most common first: [part, name, share of all, [[type, share of the part]]]
+const ranks=E=>{const L=G.map(([g,t])=>[g,t,E.types.filter(x=>x[4]===g).sort((a,b)=>seen(b)-seen(a))]).filter(x=>x[2].length).map(x=>[...x,x[2].reduce((n,t)=>n+seen(t),0)]),P=pct(L.map(x=>x[3]));
+ return L.map(([g,t,A,n],i)=>{const p=pct(A.map(seen));return [g,t,P[i],A.map((x,k)=>[x,p[k]]),n]}).sort((a,b)=>b[4]-a[4])};
+const bar=p=>`<span class="bar" aria-hidden="true"><i style="width:${p}%"></i></span><em>${p}%</em>`;
 const xTabs=p=>`<h1 tabindex="-1">Exam practice</h1><div class="tr"><nav class="tabs" aria-label="Exam practice"><a href="#exam" ${p?'':'aria-current="page"'}>Question types</a><a href="#exam-papers" ${p?'aria-current="page"':''}>Full exams</a></nav>${CKB}</div>`;
 const back=(h,t)=>`<a class="back" href="#${h}"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>${t}</a>`;
 let openG=null;
 function xTypes(E){
- const V=$('v-exam');openG=openG||new Set(['de']);
- V.innerHTML=xTabs(0)+G.filter(g=>SHARE[g[0]]).map(([g,t])=>`<details class="acc ${g}" data-g="${g}" ${openG.has(g)?'open':''}><summary>${t}<span>${Math.round(SHARE[g]/2.7)}%<span class="wd"> of the points</span></span></summary><ul class="rows">${E.types.filter(t=>t[4]===g).map(t=>{const d=xAll(E,t[0]),n=right(d);return `<li><a href="#exam-${t[0]}"><b>${t[1]}</b>${often(t)?'<span class="tag">Often</span>':''}<span class="p">${n} / ${d.length}</span></a></li>`}).join('')}</ul></details>`).join('');
+ const V=$('v-exam'),R=ranks(E);openG=openG||new Set();
+ V.innerHTML=xTabs(0)+`<p class="mut msg">How often each came up in ${R.reduce((n,x)=>n+x[4],0)} real exam questions.</p>`+R.map(([g,t,p,A])=>`<details class="acc ${g}" data-g="${g}" ${openG.has(g)?'open':''}><summary><span>${t}</span>${bar(p)}</summary><ul class="rows">${A.map(([x,q])=>`<li><a href="#exam-${x[0]}"><b>${x[1]}</b>${bar(q)}</a></li>`).join('')}</ul></details>`).join('');
  V.querySelectorAll('.acc').forEach(d=>d.addEventListener('toggle',()=>openG[d.open?'add':'delete'](d.dataset.g)))}
 function xDrill(E,k){
- const i=E.types.findIndex(t=>t[0]===k),t=E.types[i],nx=E.types[i+1],V=$('v-exam');openG=openG||new Set();openG.add(t[4]);
+ const O=ranks(E).flatMap(x=>x[3].map(y=>y[0])),i=O.findIndex(t=>t[0]===k),t=O[i],nx=O[i+1],V=$('v-exam');openG=openG||new Set();openG.add(t[4]);
  V.innerHTML=`<div class="one ${t[4]}"><div class="tr">${back('exam','Question types')}${CKB}</div><h1 tabindex="-1">${t[1]}</h1><div id="xq" class="pl1"></div><p class="fold"><a href="#${t[2]}">Notes: ${esc(T[t[2]].t)}</a></p></div>`;
  play($('xq'),'x-'+k,()=>xAll(E,k),{next:nx?`<a class="btn on" href="#exam-${nx[0]}">Next type</a>`:''})}
 const tot=i=>Object.entries(score).filter(([k])=>k.startsWith(i+'-')).reduce((a,[,v])=>a+v,0);
