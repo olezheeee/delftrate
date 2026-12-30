@@ -80,15 +80,16 @@ summary{display:inline-flex;align-items:center;min-height:44px;color:var(--c);fo
 .plist{margin-top:8px}.plist .rows a{min-height:60px}
 #v-exam .one{max-width:800px;margin-inline:auto}#v-exam .one h1{font-size:clamp(26px,4vw,36px);margin-top:4px}
 .sub{margin:28px 0 0}
-/* the question types: a bar shows how often a part or a type came up */
+/* the question types: a bar shows how often a part or a type came up, next to the full bar of all the papers */
 .acc{margin-top:12px;border-radius:12px;background:var(--t);padding:4px 18px}
-.acc>summary,.acc .rows a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) 52px 14px;align-items:center;gap:4px 16px;text-decoration:none}
-.acc>summary{width:100%;min-height:62px;font-size:19px}.acc .rows a{min-height:50px}
+.acc>summary,.acc>.sm0,.acc .rows a{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,240px) 215px 14px;align-items:center;gap:4px 16px;text-decoration:none}
+.acc>summary,.acc>.sm0{width:100%;min-height:62px;font-size:19px}.acc .rows a{min-height:50px}
+.acc.all{--c:var(--ink);margin-top:20px;background:none;border:1.5px solid var(--line);padding-block:0}.acc>.sm0{font-family:var(--d);font-weight:600}
 .acc>summary::after{content:"";width:9px;height:9px;border:solid var(--c);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px)}.acc[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}
-.acc .rows{margin:0 0 8px;border-top:1px solid var(--line)}.acc .rows a::after{margin:0}
-.bar{display:block;height:12px;border-radius:6px;background:color-mix(in srgb,var(--ink) 13%,transparent);overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;background:var(--c)}.rows .bar{height:8px}.rows .bar i{opacity:.8}
-.acc em{font-style:normal;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.acc .rows em{font-weight:400;color:var(--mut)}
-@media(max-width:600px){.acc>summary,.acc .rows a{grid-template-columns:minmax(0,1fr) 52px 14px;padding-block:10px}.acc .bar{grid-column:1/-1;grid-row:2}}
+.acc>p{padding:10px 0;border-top:1px solid var(--line);font-size:15px}.acc .rows{margin:0 0 8px;border-top:1px solid var(--line)}.acc .rows a::after{margin:0}
+.bar i{display:block;height:12px;min-width:3px;border-radius:3px;background:var(--c)}.rows .bar i{height:8px;opacity:.8}.bar i[style="width:0%"]{min-width:0}
+.acc em{font-family:var(--b,inherit);font-style:normal;font-weight:400;font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}.acc em b{font-weight:600;font-size:17px;color:var(--c)}.acc .rows em b{font-size:16px;font-weight:500;color:var(--ink)}
+@media(max-width:700px){.acc>summary,.acc>.sm0,.acc .rows a{grid-template-columns:minmax(0,1fr) 190px 14px;gap:6px 12px;padding-block:12px}.acc>:is(summary,.sm0)>span:first-child,.acc .rows a>b{grid-column:1/3}.acc .bar{grid-column:1;grid-row:2}.acc em{grid-column:2/-1;grid-row:2}}
 
 .card{margin-top:18px;border:1.5px solid var(--line);border-radius:10px;padding:18px 20px 20px;scroll-margin-top:120px}
 .card:focus{outline:none}
@@ -1136,13 +1137,14 @@ const pct=a=>{const n=a.reduce((x,y)=>x+y,0)||1;return a.map(x=>Math.round(100*x
 // the parts and their types, most common first: [part, name, share of all, [[type, share of the part]]]
 const ranks=E=>{const L=G.map(([g,t])=>[g,t,E.types.filter(x=>x[4]===g).sort((a,b)=>seen(b)-seen(a))]).filter(x=>x[2].length).map(x=>[...x,x[2].reduce((n,t)=>n+seen(t),0)]),P=pct(L.map(x=>x[3]));
  return L.map(([g,t,A,n],i)=>{const p=pct(A.map(seen));return [g,t,P[i],A.map((x,k)=>[x,p[k]]),n]}).sort((a,b)=>b[4]-a[4])};
-const bar=p=>`<span class="bar" aria-hidden="true"><i style="width:${p}%"></i></span><em>${p}%</em>`;
+// how often, not how far: the bar has no track, and its full length is the one of all the papers on top
+const bar=(p,of,on)=>`<span class="bar" aria-hidden="true"><i style="width:${p}%"></i></span><em>${on?on+' ':''}<b>${p}%</b>${of?' '+of:''}</em>`;
 const xTabs=p=>`<h1 tabindex="-1">Exam practice</h1><div class="tr"><nav class="tabs" aria-label="Exam practice"><a href="#exam" ${p?'':'aria-current="page"'}>Question types</a><a href="#exam-papers" ${p?'aria-current="page"':''}>Full exams</a></nav>${CKB}</div>`;
 const back=(h,t)=>`<a class="back" href="#${h}"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>${t}</a>`;
 let openG=null;
 function xTypes(E){
  const V=$('v-exam'),R=ranks(E);openG=openG||new Set();
- V.innerHTML=xTabs(0)+`<p class="mut msg">How often each came up in ${R.reduce((n,x)=>n+x[4],0)} real exam questions.</p>`+R.map(([g,t,p,A])=>`<details class="acc ${g}" data-g="${g}" ${openG.has(g)?'open':''}><summary><span>${t}</span>${bar(p)}</summary><ul class="rows">${A.map(([x,q])=>`<li><a href="#exam-${x[0]}"><b>${x[1]}</b>${bar(q)}</a></li>`).join('')}</ul></details>`).join('');
+ V.innerHTML=xTabs(0)+`<div class="acc all"><div class="sm0"><span>Past paper exams</span>${bar(100,`all ${R.reduce((n,x)=>n+x[4],0)} questions`)}</div></div>`+R.map(([g,t,p,A])=>`<details class="acc ${g}" data-g="${g}" ${openG.has(g)?'open':''}><summary><span>${t}</span>${bar(p,'of questions','Pops up in')}</summary><p class="mut">How often each type pops up within these questions</p><ul class="rows">${A.map(([x,q])=>`<li><a href="#exam-${x[0]}"><b>${x[1]}</b>${bar(q)}</a></li>`).join('')}</ul></details>`).join('');
  V.querySelectorAll('.acc').forEach(d=>d.addEventListener('toggle',()=>openG[d.open?'add':'delete'](d.dataset.g)))}
 function xDrill(E,k){
  const O=ranks(E).flatMap(x=>x[3].map(y=>y[0])),i=O.findIndex(t=>t[0]===k),t=O[i],nx=O[i+1],V=$('v-exam');openG=openG||new Set();openG.add(t[4]);
