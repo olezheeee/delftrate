@@ -256,16 +256,26 @@ footer{padding-top:40px;font-size:15px;color:var(--mut)}
 .ckl button:disabled{cursor:default}.ckl button:disabled span{border-style:dashed}.ckl [aria-pressed=true] span{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
 @media(hover:hover){.ckl button:not(:disabled):hover span{border-color:var(--c);transform:translateY(-3px)}}.ckl button:not(:disabled):active span{transform:scale(.96);transition-duration:.07s}
 #ckp .plain{margin-top:14px}
-#ckd{position:fixed;z-index:6;inset:0 0 0 auto;width:var(--ck);padding:12px;display:grid;grid-template-columns:repeat(var(--n,1),var(--w));gap:10px;place-content:center;background:var(--bg);border-left:1px solid var(--line)}#ckd[hidden]{display:none}
-.ckv{position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:var(--t);animation:ckin .42s var(--spring)}.ckv.wide{grid-column:1/-1;aspect-ratio:16/9}#ckd[data-odd=true] .ckv:not(.wide):nth-child(3 of .ckv:not(.wide)){grid-column:1/-1;width:var(--w);justify-self:center}
+#ckd[hidden]{display:none}#ckd>i{position:fixed;z-index:6;inset:0 auto 0 0;width:var(--ckL,0);background:var(--bg);border-right:1px solid var(--line)}#ckd>i+i{inset:0 0 0 auto;width:var(--ckR,0);border:0;border-left:1px solid var(--line)}#ckd>i{visibility:hidden}#ckd:has([data-at=L])>i:first-child,#ckd:has([data-at=R])>i+i{visibility:visible}
+.ckv{position:fixed;z-index:7;border-radius:12px;overflow:hidden;background:var(--t);animation:ckin .42s var(--spring);transition:left .4s var(--soft),top .4s var(--soft),width .4s var(--soft),height .4s var(--soft)}.ckv.new{transition:none}
 @keyframes ckin{from{opacity:0;transform:scale(.6) rotate(-4deg)}}
 .ckv video{display:block;width:100%;height:100%;object-fit:cover}
 .ckv p{position:absolute;inset:6px 6px auto;display:flex;justify-content:space-between;margin:0}.ckv button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgb(0 0 0/.6);color:#fff;cursor:pointer}.ckv button:hover{background:#000}.ckv button:focus-visible{outline:3px solid #fff;outline-offset:-1px}
-html.ck:not(.ckb) body{padding-right:var(--ck)}html.ck.ckb body{padding-bottom:var(--ck)}
-html.ckn .two{grid-template-columns:minmax(0,1fr)}html.ckn #side{display:none}html.ckn #pickw{display:block}
-html.ckb #ckd{inset:auto 0 0;width:auto;padding:8px;display:flex;justify-content:center;border:0;border-top:1px solid var(--line)}html.ckb #ckd[hidden]{display:none}html.ckb .ckv{flex:none;width:auto!important;height:var(--h)}html.ckb .ckv button{width:32px;height:32px}html.ckb .ckv p{inset:3px 3px auto}
+html.ck body{padding:0 var(--ckR,0) var(--ckB,0) var(--ckL,0)}
+html.ckb #ckd>i:first-child{display:none}html.ckb #ckd>i+i{visibility:visible;inset:auto 0 0;width:auto;height:var(--ckB);border:0;border-top:1px solid var(--line)}html.ckb .ckv button{width:32px;height:32px}html.ckb .ckv p{inset:3px 3px auto}
+/* the side menu, small: only the numbers */
+#side a b{font-weight:inherit}#side i{font-style:normal;visibility:hidden}
+#mn{display:flex;align-items:center;gap:8px;min-height:38px;margin:0 14px 10px 0;padding:4px 10px;border:0;border-radius:8px;background:none;color:var(--mut);font:inherit;font-size:15px;cursor:pointer;transition:background-color .18s,color .18s}#mn:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}#mn b{font-weight:500}#mn svg{flex:none;transition:transform .35s var(--soft)}
+html.sm #mn svg{transform:rotate(180deg)}
+@media(min-width:1000px){
+ .two{transition:grid-template-columns .35s var(--soft)}
+ html.sm .two,html.ck .two{grid-template-columns:56px minmax(0,1fr);column-gap:28px}
+ html.sm #side a,html.sm #mn{justify-content:center;width:42px;margin-right:0;padding:4px 0!important}html.sm #side a b,html.sm #mn b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html.sm #side .ok{display:none}html.sm #side a:has(.ok) span{color:var(--ok)}html.sm #side a span:first-child{width:auto}html.sm #side i{visibility:visible}html.sm #side a{position:relative}
+ html.ck.peek #side{z-index:5;width:262px;margin-left:-12px;padding-left:12px;background:var(--bg);box-shadow:24px 0 40px -20px rgb(0 0 0/.6)}
+ html.ckn .two{grid-template-columns:minmax(0,1fr)!important}html.ckn #side{display:none}html.ckn #pickw{display:block}
+}
 @media(max-width:560px){.ckbtn{flex:1 1 auto}.ckl button{flex:1 1 60px;max-width:none}.ckl .wide{order:1;flex:1 1 100%}.ckl .wide span{height:96px}}
-@media(prefers-reduced-motion:reduce){.ckv,#ckp:popover-open{animation:none}.ckbtn:hover,.ckl button:hover span{transform:none!important}}
+@media(prefers-reduced-motion:reduce){.ckv,#ckp:popover-open{animation:none;transition:none}.two{transition:none!important}.ckbtn:hover,.ckl button:hover span{transform:none!important}}
 </style>
 </head>
 <body>
@@ -283,7 +293,7 @@ html.ckb #ckd{inset:auto 0 0;width:auto;padding:8px;display:flex;justify-content
 </main>
 <main id="v-exam" class="w" hidden></main>
 <div id="ckp" popover aria-label="Cooked attention span"></div>
-<aside id="ckd" aria-label="Gameplay videos" hidden></aside>
+<aside id="ckd" aria-label="Gameplay videos" hidden><i></i><i></i></aside>
 
 <script src="../../vendor/katex/katex.min.js"></script>
 <script src="../../vendor/katex/auto-render.min.js"></script>
@@ -975,6 +985,12 @@ function shape(g,p=0,a=0){
 const fig=g=>`<svg viewBox="0 0 200 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" role="img" aria-label="${G.find(x=>x[0]===g)[3]}">${shape(g)}</svg>`;
 
 const inG=g=>ids.filter(k=>T[k].g===g),full=k=>(T[k].n?'Lecture '+T[k].n+': ':'')+T[k].t;
+// the side menu can be small, with only the numbers. It is small while videos are on, and opens over the page then
+const MN='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 4 9l5 5M14 4 9 9l5 5"/></svg>';
+let mini=load('calcmap-side','')==='small',peek=false;
+const small=()=>document.documentElement.classList.contains('ck')?!peek:mini;
+const menuSize=()=>{document.documentElement.classList.toggle('sm',small());document.documentElement.classList.toggle('peek',peek);const b=$('mn');if(b){b.setAttribute('aria-expanded',!small());b.title=small()?'Show menu':'Hide menu';b.querySelector('b').textContent=b.title}};
+const shut=()=>{if(peek){peek=false;menuSize()}};
 const tick='<span class="ok" role="img" aria-label="Known"></span>';
 // questions right per topic, remembered so that the start page can show it without loading every question
 let prog={};try{prog=JSON.parse(load('calcmap-prog','{}'))}catch(e){}
@@ -982,7 +998,7 @@ function nav(){
  const n=[...solid].filter(k=>T[k]&&k!=='pre').length;$('cnt').textContent=n?n+' of 14 known':'';
  $('cont').textContent=cur?'Continue: '+T[cur].t:'Start';$('cont').href='#'+(cur||'l1');
  $('tree').innerHTML=G.map(([g,t])=>`<section class="pt1 ${g}" data-g="${g}"><header><h2><a href="#${inG(g).find(k=>!solid.has(k))||inG(g)[0]}">${t}</a></h2>${fig(g)}</header><ul class="rows">${inG(g).map(k=>`<li><a href="#${k}"><span class="l">${T[k].n}</span><b>${esc(T[k].t)}</b>${prog[k]?.[0]?`<span class="p">${prog[k][0]} / ${prog[k][1]}</span>`:''}${solid.has(k)?tick:''}</a></li>`).join('')}</ul></section>`).join('');
- $('side').innerHTML=G.map(([g])=>`<div class="${g}">${inG(g).map(k=>`<a href="#${k}${tab==='notes'?'':'-'+tab}" ${k===cur?'aria-current="page"':''}><span>${T[k].n}</span>${esc(T[k].t)}${solid.has(k)?tick:''}</a>`).join('')}</div>`).join('');
+ $('side').innerHTML=`<button type="button" id="mn" aria-expanded="${!small()}">${MN}<b>Hide menu</b></button>`+G.map(([g])=>`<div class="${g}">${inG(g).map(k=>`<a href="#${k}${tab==='notes'?'':'-'+tab}" ${k===cur?'aria-current="page"':''}title="${esc(T[k].t)}"><span>${T[k].n||'<i>0</i>'}</span><b>${esc(T[k].t)}</b>${solid.has(k)?tick:''}</a>`).join('')}</div>`).join('');
  $('pick').innerHTML=G.map(([g,t])=>`<optgroup label="${t}">${inG(g).map(k=>`<option value="${k}" ${k===cur?'selected':''}>${esc(full(k))}${solid.has(k)?' ✓':''}</option>`).join('')}</optgroup>`).join('');
 }
 let tab='notes';
@@ -1142,7 +1158,9 @@ async function openExam(k){const E=await exam(),V=$('v-exam');if(location.hash.s
  if(!E){V.innerHTML='<h1 tabindex="-1">Exam practice</h1><p class="msg">The questions didn’t load. Reload the page to try again.</p>';return}
  if(k==='papers')xPapers(E);else if(papers(E).some(p=>p[0]===k)){mk=k;xMock(E)}else if(E.drill[k])xDrill(E,k);else xTypes(E)}
 
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&peek){shut();$('mn').focus()}});
 function route(first){
+ peek=false;
  const h=location.hash.slice(1),m=/^(pre|l\d+)(?:-(videos|practise))?$/.exec(h),v=m&&T[m[1]]?'topic':/^exam/.test(h)?'exam':'map';
  if(v==='topic'){cur=m[1];tab=m[2]||'notes';save('calcmap-cur',cur)}
  nav();if(v==='topic')topic();
@@ -1157,6 +1175,7 @@ document.addEventListener('click',e=>{
  if(sm){const b=sm.classList.toggle('zoom');sm.setAttribute('aria-label',b?'Make this slide smaller':'Enlarge this slide')}
  if(vd&&YT&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();const li=vd.parentNode,id=vd.dataset.yt,t=vd.querySelector('b').textContent;li.className='on';li.innerHTML=`<div class="th"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${esc(t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="vo"><b>${esc(t)}</b><a class="box" href="${Y(id)}" target="_blank" rel="noopener">Open on YouTube</a></p>`}
  if(go)slide((spos[cur]||0)+ +go.dataset.sl);if(nn)slide(+nn.dataset.n);
+ if(e.target.closest('#mn')){if(document.documentElement.classList.contains('ck'))peek=!peek;else{mini=!mini;save('calcmap-side',mini?'small':'')}menuSize()}else if(!e.target.closest('#side'))shut();
  if(e.target.closest('#sb')){solid.has(cur)?solid.delete(cur):solid.add(cur);save('calcmap-solid',JSON.stringify([...solid]));nav();mark()}
  if(e.target.id==='go'){left=7201;e.target.remove();clockTick();clock=setInterval(clockTick,1000)}
  const cb=e.target.closest('[data-clear]');
@@ -1169,36 +1188,47 @@ $('v-exam').addEventListener('change',e=>{const p=e.target.dataset.p;
 $('pick').addEventListener('change',e=>{location.hash=e.target.value+(tab==='notes'?'':'-'+tab)});
 // ---- "Cooked attention span": gameplay videos beside the questions, up to four at once. They run on the practice and exam pages only
 const CKV='../../vendor/cooked/';
-// [file, name, wide?, there?]. To add the planes: put planes.mp4 and planes.webp in the folder and set the last value to 1
-const CKS=[['gta','GTA',0,1],['planes','Planes',1,0],['subway','Subway',0,1],['minecraft','Minecraft',0,1]];
+// [file, name, width / height]: k.mp4 is the video, k.webp its picture in the menu
+const CKS=[['gta','GTA',9/16],['planes','Planes',640/274],['subway','Subway',9/16],['minecraft','Minecraft',9/16]];
 {const D=$('ckd'),P=$('ckp'),R=document.documentElement,on=new Map();let add=false,here=false;
  const ic=d=>`<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
- const MUTE=ic('M3 7v4h3l4 3V4L6 7zM13 7l3 4M16 7l-3 4'),LOUD=ic('M3 7v4h3l4 3V4L6 7zM13 6.5a4 4 0 0 1 0 5'),X=ic('M5 5l8 8M13 5l-8 8'),PLANE=ic('M2 10l14-6-4 12-3-5z');
+ const MUTE=ic('M3 7v4h3l4 3V4L6 7zM13 7l3 4M16 7l-3 4'),LOUD=ic('M3 7v4h3l4 3V4L6 7zM13 6.5a4 4 0 0 1 0 5'),X=ic('M5 5l8 8M13 5l-8 8');
  function menu(){
   if(!on.size)add=false;
-  P.innerHTML=`<div class="cks" role="group" aria-label="What to do"><button type="button" data-ckm="0" aria-pressed="${!add}">Pick one</button><button type="button" data-ckm="1" aria-pressed="${add}" ${on.size?'':'disabled'}>Add one more</button></div><div class="ckl">${CKS.map(([k,n,w,ok])=>`<button type="button" data-ck="${k}" class="${w?'wide':''}" aria-pressed="${on.has(k)}" ${ok?'':'disabled'}><span>${ok?`<img src="${CKV+k}.webp" alt="">`:PLANE}</span><b>${n}</b>${ok?'':'<small>Coming soon</small>'}</button>`).join('')}</div>${on.size?'<button type="button" class="plain" data-ckx>Turn off</button>':''}`}
- function put(k){const [,n,w]=CKS.find(s=>s[0]===k),e=document.createElement('div');e.className='ckv'+(w?' wide':'');e.dataset.vid=k;
+  P.innerHTML=`<div class="cks" role="group" aria-label="What to do"><button type="button" data-ckm="0" aria-pressed="${!add}">Pick one</button><button type="button" data-ckm="1" aria-pressed="${add}" ${on.size?'':'disabled'}>Add one more</button></div><div class="ckl">${CKS.map(([k,n,a])=>`<button type="button" data-ck="${k}" class="${a>1?'wide':''}" aria-pressed="${on.has(k)}"><span><img src="${CKV+k}.webp" alt=""></span><b>${n}</b></button>`).join('')}</div>${on.size?'<button type="button" class="plain" data-ckx>Turn off</button>':''}`}
+ const ratio=k=>CKS.find(s=>s[0]===k)[2],at=x=>[...on].filter(([,e])=>e.dataset.at===x).map(([k])=>k),tall=x=>at(x).reduce((n,k)=>n+1/ratio(k),0);
+ function put(k){const [,n]=CKS.find(s=>s[0]===k),e=document.createElement('div');e.className='ckv';e.dataset.vid=k;
   e.innerHTML=`<video src="${CKV+k}.mp4" poster="${CKV+k}.webp" muted loop playsinline aria-label="${n} gameplay"></video><p><button type="button" data-cks aria-pressed="false" aria-label="Sound of ${n}">${MUTE}</button><button type="button" data-ckc aria-label="Close ${n}">${X}</button></p>`;
   const v=e.querySelector('video');v.muted=true;
   // start somewhere else every time, where the server can jump into a video
   v.addEventListener('loadedmetadata',()=>{if(v.seekable.length&&v.seekable.end(0)>20)v.currentTime=Math.random()*(v.duration-20)},{once:true});
-  on.set(k,e);D.append(e)}
+  on.set(k,e);D.append(e);
+  const [r,l]=[tall('R'),tall('L')];e.dataset.at=l<r?'L':'R';e.classList.add('new')}
  const btn=()=>[...document.querySelectorAll('.ckbtn')].find(b=>b.offsetParent);
  const drop=k=>{const e=on.get(k),v=e.querySelector('video');v.pause();v.removeAttribute('src');v.load();e.remove();on.delete(k)};
- // as large as fits: a column at the right, or a strip along the bottom of a phone
+ // as large as fits: a column at the right and one at the left, or a strip along the bottom of a phone.
+ // Only the place of a video changes, never its element, so that it plays on
  function fit(){
-  const show=here&&on.size>0,W=innerWidth,H=innerHeight,g=10,p=[...on.keys()].filter(k=>CKS.find(s=>s[0]===k)[2]).length,v=on.size-p;let space=0;
-  D.hidden=!show;R.classList.toggle('ck',show);R.classList.toggle('ckb',W<=760);
-  if(show&&W<=760){const h=Math.min(H*.26,190,(W-16-g*(on.size-1))/(v*9/16+p*16/9));D.style.setProperty('--h',h+'px');space=h+16}
-  else if(show){const c=v>2?2:1,r=Math.ceil(v/c),most=v?Math.min(290,W*.3/c+(c>1?30:0)):Math.min(420,W*.33);
-   const w=Math.min(most,(H-24-g*(r+p-1)-p*(c-1)*g*9/16)/(r*16/9+p*c*9/16));D.style.setProperty('--w',w+'px');D.style.setProperty('--n',c);space=c*w+(c-1)*g+24}
-  D.dataset.odd=v===3;R.style.setProperty('--ck',Math.round(space)+'px');R.classList.toggle('ckn',show&&W>760&&W-space<1000);
+  const show=here&&on.size>0,W=R.clientWidth,H=innerHeight,g=10,phone=innerWidth<=760,n=on.size,pad={L:0,R:0,B:0},was=R.classList.contains('ck');
+  const set=(k,x,y,w,h)=>{const e=on.get(k);e.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;if(e.classList.contains('new'))e.offsetWidth,e.classList.remove('new')};
+  if(show&&phone){const h=Math.min(H*.26,190,(W-16-g*(n-1))/[...on.keys()].reduce((a,k)=>a+ratio(k),0));let x=(W-[...on.keys()].reduce((a,k)=>a+h*ratio(k),g*(n-1)))/2;
+   pad.B=h+16;for(const k of on.keys()){set(k,x,H-h-8,h*ratio(k),h);x+=h*ratio(k)+g}}
+  else if(show){
+   // one side ran empty: share again
+   if(n>1)for(const [a,b] of ['LR','RL'])if(!at(a).length)on.get(at(b).at(-1)).dataset.at=a;
+   if(n===1)on.values().next().value.dataset.at='R';
+   for(const x of 'LR'){const K=at(x);if(!K.length)continue;
+    const w=Math.min(n===1?(ratio(K[0])>1?Math.min(460,W*.34):Math.min(290,W*.3)):Math.min(320,W*.21),(H-24-g*(K.length-1))/tall(x));
+    pad[x]=w+24;let y=(H-w*tall(x)-g*(K.length-1))/2;for(const k of K){set(k,x==='L'?12:W-w-12,y,w,w/ratio(k));y+=w/ratio(k)+g}}}
+  D.hidden=!show;R.classList.toggle('ck',show);R.classList.toggle('ckb',phone);if(show!==was)peek=false;
+  for(const x in pad)R.style.setProperty('--ck'+x,Math.round(pad[x])+'px');
+  R.classList.toggle('ckn',show&&!phone&&W-pad.L-pad.R<620);menuSize();
   if(P.matches(':popover-open')&&btn())place(btn());
   on.forEach(e=>{const m=e.querySelector('video');show?m.paused&&m.play().catch(()=>{}):m.pause()})}
  // called on every change of page
  window.cooked=h=>{here=h;if(P.matches(':popover-open'))P.hidePopover();fit()};
  P.addEventListener('beforetoggle',e=>{if(e.newState!=='open')return;const b=btn();if(!b)return;
-  add=on.size>0&&CKS.some(s=>s[3]&&!on.has(s[0]));menu();place(b)});
+  add=on.size>0&&CKS.some(s=>!on.has(s[0]));menu();place(b)});
  const place=b=>{const r=b.getBoundingClientRect(),w=Math.min(520,innerWidth-24);
   P.style.width=w+'px';P.style.left=Math.max(12,Math.min(r.right-w,R.clientWidth-w-12))+'px';P.style.top=r.bottom+scrollY+8+'px'};
  P.addEventListener('click',e=>{const m=e.target.closest('[data-ckm]'),s=e.target.closest('[data-ck]');

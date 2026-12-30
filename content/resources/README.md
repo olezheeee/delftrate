@@ -139,8 +139,7 @@ YouTube, and the player only after a click.
 Lecture slides are never in the repository. On a developer's own computer the notes show those in the
 page's `s/` folder, which git ignores; the live site has none.
 The "Cooked attention span" button shows gameplay videos next to the questions. They are short, small copies in
-`public/practice/vendor/cooked/`; the list `CKS` in the page says which are there. The planes are still to come:
-add `planes.mp4` (wide, about 15 MB) and `planes.webp`, and set the last value of its line to 1.
+`public/practice/vendor/cooked/`, listed in `CKS` in the page.
 
 ## Refreshing
 

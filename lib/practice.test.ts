@@ -37,10 +37,9 @@ it("has the page the tile links to, and every picture its questions show", () =>
 
 it("has every gameplay video its menu offers", () => {
   const page = readFileSync(join(FOLDER, "index.html"), "utf8");
-  const list = JSON.parse(/const CKS=(.*);/.exec(page)![1].replaceAll("'", '"')) as [string, string, number, number][];
-  const there = list.filter(([, , , ready]) => ready);
-  expect(there.length).toBeGreaterThan(0);
-  for (const [name] of there)
+  const names = [.../const CKS=(.*);/.exec(page)![1].matchAll(/\['(\w+)'/g)].map(([, name]) => name);
+  expect(names).toEqual(["gta", "planes", "subway", "minecraft"]);
+  for (const name of names)
     for (const end of ["mp4", "webp"])
       expect(existsSync(join(FOLDER, `../../vendor/cooked/${name}.${end}`)), `${name}.${end}`).toBe(true);
 });
