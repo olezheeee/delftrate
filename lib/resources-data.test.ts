@@ -143,3 +143,14 @@ describe("booklets per part", () => {
     expect(error).not.toHaveBeenCalled();
   });
 });
+
+it("keeps a part that has a practice page and no booklets, and logs nothing about it", async () => {
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  const { getCourseMaterial } = await import("./resources-data");
+  const { parts } = await getCourseMaterial("WI1421LR");
+  expect(parts.map((part) => [part.slug, part.knowledge !== null])).toEqual([
+    ["calculus-1a", true],
+    ["calculus-1b", false],
+  ]);
+  expect(error).not.toHaveBeenCalled();
+});

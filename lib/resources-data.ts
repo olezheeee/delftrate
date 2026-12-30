@@ -3,6 +3,7 @@
 // The files are part of the build: the bundler takes every JSON file in that folder along,
 // and import() picks the one of the course that was asked for. Nothing is read from disk at
 // request time, so this works the same on a laptop and where the site is hosted.
+import { practiceFor } from "./practice";
 import {
   crossCheck,
   crossCheckPart,
@@ -26,7 +27,8 @@ export type CourseMaterial = {
   parts: PartMaterial[];
 };
 
-export type PartMaterial = BookletPart & { knowledge: KnowledgeBooklet; exams: ExamBooklet | null };
+// `knowledge` is null only for a part that has a practice page and no booklets.
+export type PartMaterial = BookletPart & { knowledge: KnowledgeBooklet | null; exams: ExamBooklet | null };
 
 // A course without the file (a course with no folder yet, for one) is the usual case, not an
 // error: the import fails and the answer is null. A file that is there but not valid is
@@ -73,6 +75,7 @@ async function loadPart(code: string, part: BookletPart, source: MaterialSource)
     load(`${where}/exams.json`, () => source.partExams(part.slug), parseExamBooklet),
   ]);
   if (knowledge === null) {
+    if (exams === null && practiceFor(code, part.slug)) return { ...part, knowledge: null, exams: null };
     console.error(`Study material: ${where}/knowledge.json is missing.`);
     return null;
   }

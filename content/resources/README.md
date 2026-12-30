@@ -87,7 +87,8 @@ the same numbers are made a little differently:
   says so.
 - **Two halves**: a course examined in two halves has either one pair of booklets or one
   pair per part. Calculus I and Introduction to Aerospace Engineering-I (AE1110-I: General,
-  Aerodynamics, Flight mechanics) have a pair per part (see "Booklets per part"). Physics still
+  Aerodynamics, Flight mechanics) have a pair per part (see "Booklets per part"),
+  save Calculus 1B, which has a practice page instead. Physics still
   has one pair, with each half's shares scaled by one half, and can move to per-part booklets
   the same way.
 
@@ -104,8 +105,6 @@ content/resources/WI1421LR/
   parts.json                   the manifest
   calculus-1a/knowledge.json   required, one per part
   calculus-1a/exams.json       optional, as for a whole course
-  calculus-1b/knowledge.json
-  calculus-1b/exams.json
 ```
 
 - **The manifest** `parts.json` has exactly two keys: `course` (the folder's code) and
@@ -122,14 +121,16 @@ content/resources/WI1421LR/
   contains the part's `name` (case-sensitive), for example "Calculus 1A".
   `crossCheckPart` checks it, together with the checks of a whole course.
 - **No top-level pair.** A course with `parts.json` has no `knowledge.json` or `exams.json`
-  beside it. A part whose knowledge booklet is missing or not valid is left out of the page.
+  beside it. A part whose knowledge booklet is missing or not valid is left out of the page,
+  unless it has a practice page and no folder: then only its practice tile is shown.
 - The folder holds `resources.json`, `parts.json` and the folders `parts.json` lists, and
   nothing else; a part's folder holds `knowledge.json` and `exams.json` only.
 
 ## Practice pages
 
 A part may also have a practice page: a static page in `public/practice/<CODE>/<slug>/`, listed in
-`lib/practice.ts`, which puts a "Practice" tile under the part's booklets. Calculus 1B has one.
+`lib/practice.ts`, which puts a "Practice" tile under the part's booklets. Calculus 1B has one, and no
+booklets or past papers of its own: they were taken out because the practice page covers them.
 The rules above hold there too: questions are written for the page, in the style of the exam, and
 no past paper, exam question or model answer is copied. Shared fonts and KaTeX are in
 `public/practice/vendor/`. Pictures there can be opened without signing in (see `proxy.ts`).

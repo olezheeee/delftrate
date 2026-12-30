@@ -120,10 +120,28 @@ it("shows the practice tile of a part that has a practice page", () => {
   const html = practised({ href: "/practice/X/part-a/index.html", topics: 14, questions: 1900, exams: 5 });
   expect(html).toContain('href="/practice/X/part-a/index.html"');
   expect(html).toContain("Part A · Practice");
-  expect(html).toContain("Mind map and practice questions");
+  expect(html).toContain("Notes, videos and practice questions");
   expect(html).toContain(
     "14 topics with videos and key ideas, over 1,900 questions with worked answers, and 5 practice exams",
   );
+});
+
+it("shows the practice tile alone for a part without booklets", () => {
+  const practice = { href: "/practice/X/part-a/index.html", topics: 14, questions: 1900, exams: 5 };
+  const html = renderToStaticMarkup(
+    <Resources
+      code="X"
+      resources={null as unknown as CourseResources}
+      booklets={{
+        knowledge: null,
+        exams: null,
+        parts: [{ slug: "part-a", name: "Part A", knowledge: null, exams: null, practice }],
+      }}
+    />,
+  );
+  expect(html).toContain('href="/practice/X/part-a/index.html"');
+  expect(html).not.toContain("Booklet");
+  expect(html).not.toContain("/booklet/");
 });
 
 it("shows no practice tile for a part without a practice page", () => {
