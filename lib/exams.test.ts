@@ -28,6 +28,14 @@ it("takes the courses that end in quarter 2, and of a course in parts only the p
   expect(tiles.map((tile) => tile.part?.name ?? tile.course.code)).toEqual(["B", "C", "Calculus 1B", "G"]);
 });
 
+it("leaves out a course that had its exam after quarter 1", () => {
+  const parts = [
+    { name: "Engineering drawing common conventions", quarter: 1 },
+    { name: "Engineering drawing 3D", quarter: 2 },
+  ];
+  expect(examTiles([course("AE1111-II", [1, 2], { parts })])).toEqual([]);
+});
+
 it("names the exam week of the academic calendar", () => {
   expect(examWeek()).toBe("25–29 January 2027");
 });

@@ -12,7 +12,7 @@ export type BookletPair = {
   knowledge: { topics: number; lectures: number } | null;
   // `noun` is what the papers are: "past papers", or "practice papers" when that is all there is.
   exams: { papers: number; noun: string } | null;
-  // The practice page of a part, where it has one.
+  // The practice page of the course or part, where it has one.
   practice?: Practice | null;
 };
 
@@ -65,7 +65,7 @@ export function Resources({
         ? booklets.parts.map((part) => (
             <BookletTiles key={part.slug} code={code} pair={part} part={part.slug} name={part.name} />
           ))
-        : booklets.knowledge && <BookletTiles code={code} pair={booklets} />}
+        : (booklets.knowledge || booklets.practice) && <BookletTiles code={code} pair={booklets} />}
 
       {resources ? (
         <>
@@ -114,7 +114,7 @@ export function Resources({
 }
 
 // The two tiles of one pair of booklets, for the course or for one of its parts, and below them
-// the tile of the practice page where there is one. A part may have the practice page alone.
+// the tile of the practice page where there is one. It may be there alone.
 function BookletTiles({ code, pair, part, name }: { code: string; pair: BookletPair; part?: string; name?: string }) {
   if (!pair.knowledge && !pair.practice) return null;
   const kicker = (n: number) => (name ? `${name} · Booklet ${n}` : `Booklet ${n}`);

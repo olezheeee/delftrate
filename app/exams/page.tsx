@@ -104,7 +104,7 @@ async function readRows(programme: string, year: number): Promise<ExamRow[]> {
         name: part ? part.name : course.name,
         elective: course.elective === true,
         level: examLevel(sheets.get(course.code)?.subject ?? null, own),
-        prepare: part ? (practiceFor(course.code, partSlug(part.name))?.href ?? null) : null,
+        prepare: practiceFor(course.code, part ? partSlug(part.name) : null)?.href ?? null,
       };
     }),
   );

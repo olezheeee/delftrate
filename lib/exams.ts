@@ -7,10 +7,15 @@ import { tidy, type SubjectAverages } from "./score";
 // The quarter the exam week closes. Only this one has a block for now.
 export const EXAM_QUARTER = 2;
 
+// Courses that run into the exam quarter but have their only exam before it. Engineering Drawing is
+// examined after quarter 1.
+const EXAMINED_EARLIER: ReadonlySet<string> = new Set(["AE1111-II"]);
+
 // The subjects that end in the exam quarter: a whole course by its last quarter, a course in parts by
 // the parts in that quarter ("Calculus 1B", not "Calculus I"). Electives count too.
 export function examTiles(courses: readonly CalendarCourse[]): CalendarTile[] {
   return courses.flatMap((course): CalendarTile[] => {
+    if (EXAMINED_EARLIER.has(course.code)) return [];
     if (course.parts && course.parts.length > 1) {
       return course.parts.filter((part) => part.quarter === EXAM_QUARTER).map((part) => ({ course, part }));
     }

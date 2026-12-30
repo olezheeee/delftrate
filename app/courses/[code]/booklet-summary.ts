@@ -23,6 +23,7 @@ function summarisePair({
 export function bookletSummary(code: string, material: CourseMaterial): BookletSummary {
   return {
     ...summarisePair(material),
+    practice: practiceFor(code, null),
     parts: material.parts.map((part) => ({
       slug: part.slug,
       name: part.name,

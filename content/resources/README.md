@@ -128,9 +128,22 @@ content/resources/WI1421LR/
 
 ## Practice pages
 
-A part may also have a practice page: a static page in `public/practice/<CODE>/<slug>/`, listed in
-`lib/practice.ts`, which puts a "Practice" tile under the part's booklets. Calculus 1B has one, and no
-booklets or past papers of its own: they were taken out because the practice page covers them.
+A course or a part may also have a practice page: a static page in `public/practice/<CODE>/<slug>/`, listed in
+`lib/practice.ts`, which puts a "Practice" tile under the booklets. Calculus 1B, Aerospace Materials (AE1108-I),
+Introduction to Aerospace Engineering II (AE1110-II) and Dynamics (AE1130-II) have one, and no booklets of
+their own: they were taken out because the practice page covers them with newer material.
+
+Calculus 1B is one file with everything in it. The other pages share one engine, `public/practice/engine/`
+(`practice.js`, `practice.css`), and are data:
+
+| File in the page's folder | What it is |
+| --- | --- |
+| `index.html` | the empty page that loads the engine |
+| `course.json` | parts, topics with their notes and videos, question types and how often they come up, the exam format |
+| `figs.js` | the small moving figures on the start page |
+| `q/<topic>.json` | the questions of a topic: level (`e`, `m`, `h`), type, text, answer fields, solution, hint, trap |
+| `q/exam.json` | the predicted exams |
+
 The rules above hold there too: questions are written for the page, in the style of the exam, and
 no past paper, exam question or model answer is copied. Shared fonts and KaTeX are in
 `public/practice/vendor/`. Pictures there can be opened without signing in (see `proxy.ts`).
@@ -139,11 +152,11 @@ YouTube, and the player only after a click.
 Lecture slides and real exam papers are never in the repository. On a developer's own computer the page shows
 those in its `s/` folder, which git ignores (`past.json` holds the papers); the live site has none.
 The "Cooked attention span" button shows gameplay videos next to the questions. They are short, small copies in
-`public/practice/vendor/cooked/`, listed in `CKS` in the page.
+`public/practice/vendor/cooked/`, listed in `CKS` in the page or the engine.
 The predicted exams appear after "Scan the professor", a playful animation with the lecturer's photo.
 He agreed to it (Oleg, Dec 2026). The photo is loaded from TU Delft's own site, never copied into the
-repository; when it doesn't load, a drawing of nobody in particular takes its place. The scan runs once per
-account: `app/practice/scan/route.ts` remembers it. On your own computer, `?scan` in the address shows it again.
+repository; when it doesn't load, a drawing of nobody in particular takes its place. The other pages show only the
+drawing. The scan runs once per account and page: `app/practice/scan/route.ts` remembers it. On your own computer, `?scan` in the address shows it again.
 
 ## Refreshing
 
