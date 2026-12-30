@@ -256,13 +256,13 @@ footer{padding-top:40px;font-size:15px;color:var(--mut)}
 .ckl button:disabled{cursor:default}.ckl button:disabled span{border-style:dashed}.ckl [aria-pressed=true] span{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
 @media(hover:hover){.ckl button:not(:disabled):hover span{border-color:var(--c);transform:translateY(-3px)}}.ckl button:not(:disabled):active span{transform:scale(.96);transition-duration:.07s}
 #ckp .plain{margin-top:14px}
-#ckd[hidden]{display:none}#ckd>i{position:fixed;z-index:6;inset:0 auto 0 0;width:var(--ckL,0);background:var(--bg);border-right:1px solid var(--line)}#ckd>i+i{inset:0 0 0 auto;width:var(--ckR,0);border:0;border-left:1px solid var(--line)}#ckd>i{visibility:hidden}#ckd:has([data-at=L])>i:first-child,#ckd:has([data-at=R])>i+i{visibility:visible}
+#ckd[hidden]{display:none}#ckd>i{position:fixed;z-index:6;visibility:hidden;background:var(--bg);border:0 solid var(--line)}#ckd>.l{inset:0 auto 0 0;width:var(--ckL,0);border-right-width:1px}#ckd>.r{inset:0 0 0 auto;width:var(--ckR,0);border-left-width:1px}#ckd>.b{inset:auto var(--ckR,0) 0 var(--ckL,0);height:var(--ckB,0);border-top-width:1px}#ckd:has([data-at=L])>.l,#ckd:has([data-at=R])>.r,#ckd:has([data-at=B])>.b{visibility:visible}
 .ckv{position:fixed;z-index:7;border-radius:12px;overflow:hidden;background:var(--t);animation:ckin .42s var(--spring);transition:left .4s var(--soft),top .4s var(--soft),width .4s var(--soft),height .4s var(--soft)}.ckv.new{transition:none}
 @keyframes ckin{from{opacity:0;transform:scale(.6) rotate(-4deg)}}
 .ckv video{display:block;width:100%;height:100%;object-fit:cover}
 .ckv p{position:absolute;inset:6px 6px auto;display:flex;justify-content:space-between;margin:0}.ckv button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgb(0 0 0/.6);color:#fff;cursor:pointer}.ckv button:hover{background:#000}.ckv button:focus-visible{outline:3px solid #fff;outline-offset:-1px}
 html.ck body{padding:0 var(--ckR,0) var(--ckB,0) var(--ckL,0)}
-html.ckb #ckd>i:first-child{display:none}html.ckb #ckd>i+i{visibility:visible;inset:auto 0 0;width:auto;height:var(--ckB);border:0;border-top:1px solid var(--line)}html.ckb .ckv button{width:32px;height:32px}html.ckb .ckv p{inset:3px 3px auto}
+html.ckb #ckd>:is(.l,.r){display:none}html.ckb #ckd>.b{visibility:visible}html.ckb .ckv button{width:32px;height:32px}html.ckb .ckv p{inset:3px 3px auto}
 /* the side menu, small: only the numbers */
 #side a b{font-weight:inherit}#side i{font-style:normal;visibility:hidden}
 #mn{display:flex;align-items:center;gap:8px;min-height:38px;margin:0 14px 10px 0;padding:4px 10px;border:0;border-radius:8px;background:none;color:var(--mut);font:inherit;font-size:15px;cursor:pointer;transition:background-color .18s,color .18s}#mn:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}#mn b{font-weight:500}#mn svg{flex:none;transition:transform .35s var(--soft)}
@@ -272,6 +272,8 @@ html.sm #mn svg{transform:rotate(180deg)}
  html.sm .two,html.ck .two{grid-template-columns:56px minmax(0,1fr);column-gap:28px}
  html.sm #side a,html.sm #mn{justify-content:center;width:42px;margin-right:0;padding:4px 0!important}html.sm #side a b,html.sm #mn b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html.sm #side .ok{display:none}html.sm #side a:has(.ok) span{color:var(--ok)}html.sm #side a span:first-child{width:auto}html.sm #side i{visibility:visible}html.sm #side a{position:relative}
  html.ck.peek #side{z-index:5;width:262px;margin-left:-12px;padding-left:12px;background:var(--bg);box-shadow:24px 0 40px -20px rgb(0 0 0/.6)}
+ html.ck #side{max-height:calc(100vh - 57px - var(--ckB,0px))}
+ html.sm:has(#ckd [data-at=B]) #side{padding-block:6px}html.sm:has(#ckd [data-at=B]) #side a{min-height:28px;line-height:1.1}html.sm:has(#ckd [data-at=B]) #side div+div{margin-top:4px}html.sm:has(#ckd [data-at=B]) #mn{min-height:32px;margin-bottom:2px}
  html.ckn .two{grid-template-columns:minmax(0,1fr)!important}html.ckn #side{display:none}html.ckn #pickw{display:block}
 }
 @media(max-width:560px){.ckbtn{flex:1 1 auto}.ckl button{flex:1 1 60px;max-width:none}.ckl .wide{order:1;flex:1 1 100%}.ckl .wide span{height:96px}}
@@ -293,7 +295,7 @@ html.sm #mn svg{transform:rotate(180deg)}
 </main>
 <main id="v-exam" class="w" hidden></main>
 <div id="ckp" popover aria-label="Cooked attention span"></div>
-<aside id="ckd" aria-label="Gameplay videos" hidden><i></i><i></i></aside>
+<aside id="ckd" aria-label="Gameplay videos" hidden><i class="l"></i><i class="r"></i><i class="b"></i></aside>
 
 <script src="../../vendor/katex/katex.min.js"></script>
 <script src="../../vendor/katex/auto-render.min.js"></script>
@@ -1203,10 +1205,10 @@ const CKS=[['gta','GTA',9/16],['planes','Planes',640/274],['subway','Subway',9/1
   // start somewhere else every time, where the server can jump into a video
   v.addEventListener('loadedmetadata',()=>{if(v.seekable.length&&v.seekable.end(0)>20)v.currentTime=Math.random()*(v.duration-20)},{once:true});
   on.set(k,e);D.append(e);
-  const [r,l]=[tall('R'),tall('L')];e.dataset.at=l<r?'L':'R';e.classList.add('new')}
+  e.dataset.at=ratio(k)>1?'B':tall('L')<tall('R')?'L':'R';e.classList.add('new')}
  const btn=()=>[...document.querySelectorAll('.ckbtn')].find(b=>b.offsetParent);
  const drop=k=>{const e=on.get(k),v=e.querySelector('video');v.pause();v.removeAttribute('src');v.load();e.remove();on.delete(k)};
- // as large as fits: a column at the right and one at the left, or a strip along the bottom of a phone.
+ // as large as fits: a column at the right and one at the left, the wide one at the bottom between them; or a strip along the bottom of a phone.
  // Only the place of a video changes, never its element, so that it plays on
  function fit(){
   const show=here&&on.size>0,W=R.clientWidth,H=innerHeight,g=10,phone=innerWidth<=760,n=on.size,pad={L:0,R:0,B:0},was=R.classList.contains('ck');
@@ -1214,12 +1216,14 @@ const CKS=[['gta','GTA',9/16],['planes','Planes',640/274],['subway','Subway',9/1
   if(show&&phone){const h=Math.min(H*.26,190,(W-16-g*(n-1))/[...on.keys()].reduce((a,k)=>a+ratio(k),0));let x=(W-[...on.keys()].reduce((a,k)=>a+h*ratio(k),g*(n-1)))/2;
    pad.B=h+16;for(const k of on.keys()){set(k,x,H-h-8,h*ratio(k),h);x+=h*ratio(k)+g}}
   else if(show){
+   const m=at('L').length+at('R').length;
    // one side ran empty: share again
-   if(n>1)for(const [a,b] of ['LR','RL'])if(!at(a).length)on.get(at(b).at(-1)).dataset.at=a;
-   if(n===1)on.values().next().value.dataset.at='R';
+   if(m>1)for(const [a,b] of ['LR','RL'])if(!at(a).length)on.get(at(b).at(-1)).dataset.at=a;
+   if(m===1)on.get(at('L')[0]||at('R')[0]).dataset.at='R';
    for(const x of 'LR'){const K=at(x);if(!K.length)continue;
-    const w=Math.min(n===1?(ratio(K[0])>1?Math.min(460,W*.34):Math.min(290,W*.3)):Math.min(320,W*.21),(H-24-g*(K.length-1))/tall(x));
-    pad[x]=w+24;let y=(H-w*tall(x)-g*(K.length-1))/2;for(const k of K){set(k,x==='L'?12:W-w-12,y,w,w/ratio(k));y+=w/ratio(k)+g}}}
+    const w=Math.min(m===1?Math.min(290,W*.3):Math.min(320,W*.21),(H-24-g*(K.length-1))/tall(x));
+    pad[x]=w+24;let y=(H-w*tall(x)-g*(K.length-1))/2;for(const k of K){set(k,x==='L'?12:W-w-12,y,w,w/ratio(k));y+=w/ratio(k)+g}}
+   for(const k of at('B')){const free=W-pad.L-pad.R,h=Math.min(H*.26,220,(free-24)/ratio(k)),w=h*ratio(k);pad.B=h+20;set(k,pad.L+(free-w)/2,H-h-10,w,h)}}
   D.hidden=!show;R.classList.toggle('ck',show);R.classList.toggle('ckb',phone);if(show!==was)peek=false;
   for(const x in pad)R.style.setProperty('--ck'+x,Math.round(pad[x])+'px');
   R.classList.toggle('ckn',show&&!phone&&W-pad.L-pad.R<620);menuSize();
@@ -1236,7 +1240,7 @@ const CKS=[['gta','GTA',9/16],['planes','Planes',640/274],['subway','Subway',9/1
   if(e.target.closest('[data-ckx]')){[...on.keys()].forEach(drop);fit();P.hidePopover();return}
   if(!s)return;const k=s.dataset.ck;
   if(add){on.has(k)?drop(k):put(k);fit();menu();P.querySelector(`[data-ck="${k}"]`).focus()}
-  else{[...on.keys()].filter(x=>x!==k).forEach(drop);if(!on.has(k))put(k);fit();P.hidePopover()}});
+  else{const was=on.size;[...on.keys()].filter(x=>x!==k).forEach(drop);if(!on.has(k))put(k);add=!was;fit();menu();P.querySelector(`[data-ck="${k}"]`).focus()}});
  D.addEventListener('click',e=>{const t=e.target.closest('.ckv'),s=e.target.closest('[data-cks]');if(!t)return;
   if(s){const v=t.querySelector('video');v.muted=!v.muted;s.setAttribute('aria-pressed',!v.muted);s.innerHTML=v.muted?MUTE:LOUD}
   if(e.target.closest('[data-ckc]')){drop(t.dataset.vid);fit();(D.querySelector('[data-ckc]')||btn())?.focus({preventScroll:true})}});
