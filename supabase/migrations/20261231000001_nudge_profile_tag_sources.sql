@@ -12,7 +12,11 @@ create table nudge.profile_tag_sources (
   field text not null check (field in ('skills', 'languages')),
   -- The same rule as the lists in nudge.profiles.
   tag text not null check (nudge_private.text_list_ok(array[tag], 80)),
-  tag_key text not null generated always as (lower(tag)) stored,
+  -- The tag in lower case, written by the site (tagKey in apogee lib/profile/tagSources.ts).
+  -- Not generated with lower(tag): Postgres and JavaScript lower a few letters differently
+  -- (a Turkish capital I with a dot, a Greek final sigma), and two tags the site tells apart
+  -- would then share one row. Twice the length of a tag, as lowering can add a character.
+  tag_key text not null check (nudge_private.text_list_ok(array[tag_key], 160)),
   kind text not null check (kind in ('self_taught', 'course', 'diploma', 'work_project')),
   detail text check (detail is null or nudge_private.text_list_ok(array[detail], 200)),
   created_at timestamptz not null default now(),

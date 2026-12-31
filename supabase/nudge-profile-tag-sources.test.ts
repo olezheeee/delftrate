@@ -36,7 +36,7 @@ async function server(sql: string, params: unknown[] = []): Promise<Row[]> {
 
 const t = "nudge.profile_tag_sources";
 const add = (userId: string, tag = "Python", kind = "self_taught", detail: string | null = null, field = "skills") =>
-  rows(userId, `insert into ${t} (field, tag, kind, detail) values ($1, $2, $3, $4)`, [field, tag, kind, detail]);
+  rows(userId, `insert into ${t} (field, tag, tag_key, kind, detail) values ($1, $2, $3, $4, $5)`, [field, tag, tag.toLowerCase(), kind, detail]);
 
 beforeEach(async () => {
   db = await createTestDatabase();
@@ -66,7 +66,7 @@ describe("who may touch a source", () => {
 
   it("refuses a row written for someone else, and a row moved to someone else", async () => {
     await expect(
-      rows(b, `insert into ${t} (user_id, field, tag, kind) values ($1, 'skills', 'Python', 'self_taught')`, [a]),
+      rows(b, `insert into ${t} (user_id, field, tag, tag_key, kind) values ($1, 'skills', 'Python', 'python', 'self_taught')`, [a]),
     ).rejects.toThrow(/row-level security/);
     await add(a);
     await expect(rows(a, `update ${t} set user_id = $1`, [b])).rejects.toThrow(/row-level security/);
@@ -75,7 +75,7 @@ describe("who may touch a source", () => {
   it("gives a signed-out visitor nothing", async () => {
     for (const sql of [
       `select 1 from ${t}`,
-      `insert into ${t} (field, tag, kind) values ('skills', 'Python', 'self_taught')`,
+      `insert into ${t} (field, tag, tag_key, kind) values ('skills', 'Python', 'python', 'self_taught')`,
       `update ${t} set kind = 'diploma'`,
       `delete from ${t}`,
     ]) {
@@ -84,7 +84,7 @@ describe("who may touch a source", () => {
   });
 
   it("lets the server write for a student", async () => {
-    await server(`insert into ${t} (user_id, field, tag, kind) values ($1, 'skills', 'Python', 'self_taught')`, [a]);
+    await server(`insert into ${t} (user_id, field, tag, tag_key, kind) values ($1, 'skills', 'Python', 'python', 'self_taught')`, [a]);
     expect(await rows(a, `select 1 from ${t}`)).toHaveLength(1);
   });
 
@@ -105,22 +105,31 @@ describe("one source per tag", () => {
 
   it("is changed by the save the site does", async () => {
     const save = (tag: string, kind: string, detail: string | null) =>
-      rows(a, `insert into ${t} (user_id, field, tag, kind, detail, updated_at)
-        values ($1, 'skills', $2, $3, $4, now())
+      rows(a, `insert into ${t} (user_id, field, tag, tag_key, kind, detail, updated_at)
+        values ($1, 'skills', $2, $3, $4, $5, now())
         on conflict (user_id, field, tag_key) do update set user_id = excluded.user_id, field = excluded.field,
-          tag = excluded.tag, kind = excluded.kind, detail = excluded.detail, updated_at = excluded.updated_at`,
-      [a, tag, kind, detail]);
+          tag = excluded.tag, tag_key = excluded.tag_key, kind = excluded.kind, detail = excluded.detail, updated_at = excluded.updated_at`,
+      [a, tag, tag.toLowerCase(), kind, detail]);
     await save("Python", "self_taught", null);
     await save("python", "course", "AE1205");
     expect(await rows(a, `select tag, kind, detail from ${t}`)).toEqual([{ tag: "python", kind: "course", detail: "AE1205" }]);
   });
 
-  it("has a tag_key nobody writes", async () => {
-    await expect(
-      rows(a, `insert into ${t} (field, tag, tag_key, kind) values ('skills', 'Python', 'x', 'self_taught')`),
-    ).rejects.toThrow(/tag_key/);
+  // Postgres may give both the key "ingilizce"; the site tells them apart.
+  it("keeps tags apart that only JavaScript lowers differently", async () => {
+    await add(a, "\u0130ngilizce", "self_taught", null, "languages");
+    await add(a, "ingilizce", "self_taught", null, "languages");
+    expect(await rows(a, `select 1 from ${t}`)).toHaveLength(2);
+  });
+
+  it("needs a tag_key, not blank, at most 160 characters", async () => {
+    await expect(rows(a, `insert into ${t} (field, tag, kind) values ('skills', 'Python', 'self_taught')`)).rejects.toThrow(/tag_key/);
     await add(a);
-    await expect(rows(a, `update ${t} set tag_key = 'x'`)).rejects.toThrow(/tag_key/);
+    for (const bad of [" ", "x".repeat(161)]) {
+      await expect(rows(a, `update ${t} set tag_key = $1`, [bad])).rejects.toThrow(/check constraint/);
+    }
+    // The longest key a tag of 80 characters can get.
+    await add(a, "\u0130".repeat(80));
   });
 });
 
@@ -155,7 +164,7 @@ describe("what a source holds", () => {
   });
 
   it("stops at 200 rows per student", async () => {
-    await rows(a, `insert into ${t} (field, tag, kind) select 'skills', 't' || i, 'self_taught' from generate_series(1, 200) i`);
+    await rows(a, `insert into ${t} (field, tag, tag_key, kind) select 'skills', 't' || i, 't' || i, 'self_taught' from generate_series(1, 200) i`);
     await expect(add(a, "one more")).rejects.toMatchObject({ code: "54000" });
   });
 });
