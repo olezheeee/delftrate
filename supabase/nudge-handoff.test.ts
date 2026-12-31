@@ -34,8 +34,22 @@ async function rows(userId: string | null, sql: string, params: unknown[] = []):
   return (await as(db, userId, (tx) => tx.query<Row>(sql, params))).rows;
 }
 
-const issue = (userId: string | null, token = T1, state = S1) =>
-  rows(userId, "select nudge.issue_handoff_token($1, $2)", [token, state]);
+// As a signed-in student whose access token names this session.
+async function withSession(userId: string, sessionId: string, sql: string, params: unknown[] = []): Promise<Row[]> {
+  return as(db, userId, async (tx) => {
+    await tx.query("select set_config('request.jwt.claims', $1, true)", [
+      JSON.stringify({ sub: userId, role: "authenticated", session_id: sessionId }),
+    ]);
+    return (await tx.query<Row>(sql, params)).rows;
+  });
+}
+
+const newSession = (userId: string) => owner<string>("insert into auth.sessions (user_id) values ($1) returning id", [userId]);
+
+// A signed-in student has a live session, as a browser that is logged in on DelftRate has.
+const ISSUE = "select nudge.issue_handoff_token($1, $2)";
+const issue = async (userId: string | null, token = T1, state = S1) =>
+  userId ? withSession(userId, await newSession(userId), ISSUE, [token, state]) : rows(null, ISSUE, [token, state]);
 
 // The Nudge server: the service role, no signed-in student.
 async function consume(token = T1, state = S1): Promise<string | null> {
@@ -124,8 +138,29 @@ describe("refusals", () => {
   });
 
   it("treats an account deleted elsewhere, with a still-valid token, as signed out", async () => {
+    const session = await newSession(a);
     await db.query("delete from auth.users where id = $1", [a]);
-    await expect(issue(a)).rejects.toMatchObject({ code: "28000" });
+    await expect(withSession(a, session, ISSUE, [T1, S1])).rejects.toMatchObject({ code: "28000" });
+  });
+
+  it("treats a session that was ended, with a still-valid token, as signed out", async () => {
+    const session = await newSession(a);
+    const other = await newSession(a);
+    await db.query("delete from auth.sessions where id = $1", [session]);
+    await expect(withSession(a, session, ISSUE, [T1, S1])).rejects.toMatchObject({ code: "28000" });
+    // Past its end, though its row is still there.
+    await db.query("update auth.sessions set not_after = now() - interval '1 second' where id = $1", [other]);
+    await expect(withSession(a, other, ISSUE, [T1, S1])).rejects.toMatchObject({ code: "28000" });
+    expect(await owner("select count(*)::int from nudge_private.handoff_tokens")).toBe(0);
+    // A new log-in works again.
+    await issue(a);
+    expect(await consume()).toBe(a);
+  });
+
+  it("does not issue for a token that names no session, or another student's", async () => {
+    await expect(rows(a, ISSUE, [T1, S1])).rejects.toMatchObject({ code: "28000" });
+    await expect(withSession(a, await newSession(b), ISSUE, [T1, S1])).rejects.toMatchObject({ code: "28000" });
+    expect(await owner("select count(*)::int from nudge_private.handoff_tokens")).toBe(0);
   });
 
   it("does not issue to a signed-out visitor", async () => {
@@ -149,7 +184,7 @@ describe("refusals", () => {
     ]) {
       await expect(issue(a, t, s)).rejects.toThrow(/Invalid hash/);
     }
-    await expect(rows(a, "select nudge.issue_handoff_token(null, $1)", [S1])).rejects.toThrow(/Invalid hash/);
+    await expect(withSession(a, await newSession(a), "select nudge.issue_handoff_token(null, $1)", [S1])).rejects.toThrow(/Invalid hash/);
     expect(await owner("select count(*)::int from nudge_private.handoff_tokens")).toBe(0);
   });
 
