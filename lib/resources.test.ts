@@ -14,6 +14,7 @@ import {
   parseResources,
   topicStatistics,
   withoutMarks,
+  resourcesForPart,
 } from "./resources";
 
 // A valid file of each kind. Every test changes one thing in a copy.
@@ -457,5 +458,28 @@ describe("the two booklets of a part", () => {
     expect(crossCheckPart("CSE21C", { slug: "part-b", name: "Part B" }, knowledge, exams)).toHaveLength(2);
     expect(crossCheckPart("CSE21C", part, parseKnowledgeBooklet(KNOWLEDGE), null)).toHaveLength(1);
     expect(crossCheckPart("CSE21B", part, knowledge, exams)).toHaveLength(2);
+  });
+});
+
+describe("the list on one part's page", () => {
+  const item = (section?: string) => ({ title: "Paper", url: "https://example.org/", ...(section && { section }) });
+  const list = {
+    course: "WI1421LR",
+    source: { name: "Archive", title: "Calculus I", url: "https://example.org/", retrieved: "2026-11-29" },
+    groups: [
+      { kind: "exams" as const, items: [item("Calc 1A Previous Exams"), item("Calc 1B Previous Exams"), item()] },
+      { kind: "solutions" as const, items: [item("Calc 1A Previous Exams")] },
+    ],
+  };
+
+  it("leaves out what is filed under another part, and a group that is then empty", () => {
+    const { groups } = resourcesForPart(list, ["Calculus 1A"]);
+    expect(groups.map((group) => [group.kind, group.items.map((found) => found.section)])).toEqual([
+      ["exams", ["Calc 1B Previous Exams", undefined]],
+    ]);
+  });
+
+  it("leaves the list as it is for parts with a plain name", () => {
+    expect(resourcesForPart(list, ["Aerodynamics", "Previous Exams"])).toEqual(list);
   });
 });

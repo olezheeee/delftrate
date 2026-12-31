@@ -19,7 +19,7 @@ const material = {
 } as unknown as CourseMaterial;
 
 it("summarises the whole course with its own pair and a pair per part", () => {
-  const summary = bookletSummary(material);
+  const summary = bookletSummary("X", material);
   expect(summary.knowledge).toEqual({ topics: 9, lectures: 12 });
   expect(summary.exams).toBeNull();
   expect(summary.parts?.map((part) => part.slug)).toEqual(["general", "flight-mechanics"]);
@@ -27,7 +27,7 @@ it("summarises the whole course with its own pair and a pair per part", () => {
 });
 
 it("gives a part's page only the pair of that part", () => {
-  const summary = partBookletSummary(material, "flight-mechanics");
+  const summary = partBookletSummary("X", material, "flight-mechanics");
   expect(summary.knowledge).toBeNull();
   expect(summary.exams).toBeNull();
   expect(summary.parts).toHaveLength(1);
@@ -35,5 +35,23 @@ it("gives a part's page only the pair of that part", () => {
 });
 
 it("gives a part with no booklets an empty list of parts", () => {
-  expect(partBookletSummary(material, "aerodynamics").parts).toEqual([]);
+  expect(partBookletSummary("X", material, "aerodynamics").parts).toEqual([]);
+});
+
+const calculus = {
+  resources: null,
+  knowledge: null,
+  exams: null,
+  parts: [
+    { slug: "calculus-1a", name: "Calculus 1 A", knowledge: knowledge(3, 4), exams: null },
+    { slug: "calculus-1b", name: "Calculus 1 B", knowledge: knowledge(5, 6), exams: null },
+  ],
+} as unknown as CourseMaterial;
+
+it("gives the practice page to the part that has one, on the course page and on the part's page", () => {
+  const [a, b] = bookletSummary("WI1421LR", calculus).parts ?? [];
+  expect(a.practice).toBeNull();
+  expect(b.practice?.href).toBe("/practice/WI1421LR/calculus-1b/index.html");
+  expect(partBookletSummary("WI1421LR", calculus, "calculus-1a").parts?.[0].practice).toBeNull();
+  expect(partBookletSummary("WI1421LR", calculus, "calculus-1b").parts?.[0].practice).toEqual(b.practice);
 });

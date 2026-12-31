@@ -59,6 +59,10 @@ a.booklet:focus-visible {
   background: linear-gradient(180deg, rgb(127 208 247 / 0.18), rgb(127 208 247 / 0.06));
   transform: translateY(-2px);
 }
+/* The practice tile takes the whole row under the two booklets, also when there is one column. */
+.wide {
+  grid-column: 1 / -1;
+}
 .missing {
   border-style: dashed;
   background: none;

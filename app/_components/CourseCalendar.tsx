@@ -8,6 +8,7 @@ import { useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { amsterdamDayOf, yearPosition } from "@/lib/academic-year";
 import { calendarFrom } from "@/lib/calendar-return";
+import { examTiles, examsHref, examWeek, EXAM_QUARTER } from "@/lib/exams";
 import { PROGRAMMES, YEARS, programmeName } from "@/lib/auth/programmes";
 import {
   blockRows,
@@ -58,10 +59,19 @@ function subscribeToday(notify: () => void): () => void {
 const todayNow = () => amsterdamDayOf(new Date());
 const todayOnServer = () => null;
 
-// CSS grid lines count from 1; `offset` skips rows above the blocks (the quarter names).
-function cell(placed: Placed<unknown>, offset = 0): CSSProperties {
+// The grid column of a quarter. With the exam block the grid has a narrow column of its own after
+// EXAM_QUARTER, so the later quarters sit one further.
+function quarterColumn(quarter: number, exams: boolean): number {
+  return exams && quarter > EXAM_QUARTER ? quarter + 1 : quarter;
+}
+
+// CSS grid lines count from 1; `offset` skips rows above the blocks (the quarter names). A block
+// that runs from quarter 2 into 3 covers the exam column too.
+function cell(placed: Placed<unknown>, exams: boolean, offset = 0): CSSProperties {
+  const first = quarterColumn(placed.column + 1, exams);
+  const last = quarterColumn(placed.column + placed.span, exams);
   return {
-    gridColumn: `${placed.column + 1} / span ${placed.span}`,
+    gridColumn: `${first} / span ${last - first + 1}`,
     gridRow: `${placed.row + 1 + offset} / span ${placed.height}`,
   };
 }
@@ -168,6 +178,15 @@ export function CourseCalendar({
       courses.filter((c) => c.programme === choice.programme && c.year === choice.year),
     );
   }, [oldView, courses, choice]);
+
+  // The exam block stands where the shown year has something examined after EXAM_QUARTER.
+  const exams = useMemo(
+    () =>
+      layout !== null &&
+      layout.rows > 0 &&
+      examTiles((courses ?? []).filter((c) => c.programme === choice.programme && c.year === choice.year)).length > 0,
+    [layout, courses, choice],
+  );
 
   const today = useSyncExternalStore(subscribeToday, todayNow, todayOnServer);
   const now = today ? yearPosition(today) : null;
@@ -353,6 +372,7 @@ export function CourseCalendar({
         <div className={styles.scroll} key={`${choice.programme}-${choice.year}`}>
           <div
             className={styles.grid}
+            data-exams={exams ? "" : undefined}
             style={{
               "--split": layout.columnsPerQuarter,
               // The quarter names, the quarter rows, then the row of the Electives tile.
@@ -363,7 +383,7 @@ export function CourseCalendar({
               <div
                 key={quarter}
                 className={styles.lane}
-                style={{ gridColumn: quarter, gridRow: `1 / span ${layout.rows + 1}` }}
+                style={{ gridColumn: quarterColumn(quarter, exams), gridRow: `1 / span ${layout.rows + 1}` }}
               />
             ))}
             {/* The names sit in a row of their own: a lane spans every row, so it cannot
@@ -372,17 +392,30 @@ export function CourseCalendar({
               <span
                 key={quarter}
                 className={`mono ${styles.quarter}`}
-                style={{ gridColumn: quarter, gridRow: 1 }}
+                style={{ gridColumn: quarterColumn(quarter, exams), gridRow: 1 }}
               >
                 Q{quarter}
               </span>
             ))}
+            {exams && choice.programme && choice.year && (
+              // No prefetch: the page needs an account (see CourseLink).
+              <Link
+                href={examsHref(choice.programme, choice.year, signedIn)}
+                prefetch={false}
+                className={styles.exams}
+                style={{ gridColumn: EXAM_QUARTER + 1, gridRow: `1 / span ${layout.rows + 1}` }}
+                aria-label={`Prepare for the exams of quarter ${EXAM_QUARTER}, ${examWeek()}`}
+              >
+                <span className={styles.examsSign}>Prepare</span>
+                <span className={styles.examsName}>Exams</span>
+              </Link>
+            )}
             {now && (
               // The "now" line sits in the grid cell of today's quarter, so it is exact
               // whatever the gaps: `left` is a share of that column's own width.
               <div
                 className={styles.nowColumn}
-                style={{ gridColumn: now.quarter, gridRow: `1 / span ${layout.rows + 1}` }}
+                style={{ gridColumn: quarterColumn(now.quarter, exams), gridRow: `1 / span ${layout.rows + 1}` }}
                 aria-hidden="true"
               >
                 <span
@@ -396,7 +429,7 @@ export function CourseCalendar({
             )}
             {layout.blocks.map((block, index) => {
               const { item } = block;
-              const style = { ...cell(block, 1), "--i": index } as CSSProperties;
+              const style = { ...cell(block, exams, 1), "--i": index } as CSSProperties;
               if (!item.isModule) {
                 const { course } = item.tiles[0].item;
                 return (

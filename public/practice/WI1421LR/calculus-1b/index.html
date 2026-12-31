@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculus 1B practice — DelftRate</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<style>
+/* One colour per part of the course, used everywhere that part appears. Nothing else is coloured. */
+@font-face{font-family:Geist;src:url(../../vendor/geist/geist-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--mut:#a7adb3;--line:rgb(255 255 255/.16);--on:#06090c;--c:#7fd0f7;--ok:#7ddc9a;--no:#ff9d94;--t:color-mix(in srgb,var(--c) 11%,#0b0d0f);--d:Geist,system-ui,sans-serif}
+.de,.cv,.ps,.br,.mv{--t:color-mix(in srgb,var(--c) 11%,#0b0d0f)}
+.de{--c:#86b8f7}.cv{--c:#f49ac6}.ps{--c:#b9a7ff}.br{--c:#6ed3cd}.mv{--c:#ffb079}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--d);font-weight:500;letter-spacing:-.02em;line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,48px)}h2{font-size:25px}h3{font-size:19px}
+p,ul,ol{margin:0}a{color:var(--c)}button,select{font:inherit;color:inherit}button{cursor:pointer}
+.w{max-width:1240px;margin-inline:auto;padding-inline:max(3vw,16px)}
+.scroll{overflow-x:auto}.mut{color:var(--mut)}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}h1:focus{outline:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+#top .w{display:flex;align-items:center;gap:8px;height:56px}
+#top a{display:flex;align-items:center;height:56px;padding-inline:12px;text-decoration:none;color:var(--mut);font-weight:600;border-block:3px solid transparent}
+#top a:first-child{margin-left:-12px}
+#top a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
+#site{border-bottom:1px solid var(--line)}#site .w{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px}
+#site a{display:flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;font-size:15px}#site a:hover{color:#7fd0f7}#site .brand{font-size:18px;letter-spacing:-.02em}#site em{font-family:"Instrument Serif","Times New Roman",serif;color:#7fd0f7}
+#cnt{margin-left:auto;font-size:15px;color:var(--mut);white-space:nowrap}
+/* start: the topics, part by part */
+#v-map,#v-exam{padding-block:clamp(24px,4vw,44px) 72px}
+.mh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+.go{display:inline-flex;align-items:center;min-height:48px;padding:8px 20px;border-radius:8px;background:var(--ink);color:var(--on);font-weight:600;text-decoration:none}
+#tree{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.pt1{border-radius:12px;background:var(--t);padding:16px 18px 10px}
+.pt1>header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px}.pt1 h2{font-size:20px;color:var(--c)}.pt1 svg{width:120px;height:auto;flex:none;color:var(--c)}
+.rows{list-style:none;margin:8px 0 0;padding:0}.rows li+li{border-top:1px solid var(--line)}
+.rows a{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 0;color:var(--ink);text-decoration:none;font-weight:600}.rows a:hover b{text-decoration:underline;text-underline-offset:3px}
+.rows .l{flex:none;width:22px;color:var(--mut);font-weight:400;font-variant-numeric:tabular-nums}.rows b{flex:1;font-weight:600}
+.rows .p{flex:none;font-size:15px;font-weight:400;color:var(--mut);font-variant-numeric:tabular-nums}
+.ok{flex:none;position:relative;width:22px;height:22px;border-radius:50%;background:var(--c)}
+.ok::after{content:"";position:absolute;left:8px;top:4px;width:6px;height:11px;border:solid var(--on);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
+/* a topic */
+.two{display:grid;gap:0 48px;grid-template-columns:minmax(0,1fr)}
+#side{display:none}#pickw{padding-top:14px}
+#pick{width:100%;height:48px;padding-inline:12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+@media(min-width:1000px){.two{grid-template-columns:240px minmax(0,1fr)}#pickw{display:none}
+ #side{display:block;position:sticky;top:57px;align-self:start;max-height:calc(100vh - 57px);overflow:auto;padding-block:20px 28px;border-right:1px solid var(--line)}}
+#side div+div{margin-top:14px}
+#side a{display:flex;align-items:center;gap:8px;min-height:38px;padding:4px 10px;margin-right:14px;color:var(--mut);text-decoration:none;font-size:16px;line-height:1.3;border-radius:8px}
+#side a:hover{color:var(--ink)}#side a[aria-current]{background:var(--t);color:var(--c);font-weight:600}
+#side a span:first-child{flex:none;width:22px}#side .ok{margin-left:auto;transform:scale(.8)}
+#art{max-width:800px;padding-bottom:72px}
+.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:28px}.hd p{font-weight:600;color:var(--c);margin-bottom:4px}.hd h1{font-size:clamp(28px,4vw,38px)}
+.kn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:22px;background:none;font-weight:600;font-size:16px}.kn:hover{border-color:var(--c)}.kn[aria-pressed=true]{border-color:var(--c);color:var(--c)}
+.tabs{display:flex;gap:4px;margin:20px 0 0;border-bottom:1px solid var(--line)}
+.tabs a{display:flex;align-items:center;min-height:48px;padding:0 14px;margin-bottom:-1px;border-bottom:3px solid transparent;color:var(--mut);font-weight:600;text-decoration:none}.tabs a:first-child{padding-left:0}.tabs a:hover{color:var(--ink)}.tabs a[aria-current]{color:var(--c);border-color:var(--c)}
+/* notes: a name on the left, the formula on the right */
+.nt{margin:0}.nt>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 28px;align-items:center;min-height:76px;padding:14px 0;border-bottom:1px solid var(--line)}
+.nt dt{font-weight:600}.nt dd{margin:0;min-width:0;font-size:18px}.nt .katex-display{margin:0;text-align:left}.nt .katex-display>.katex{text-align:left}
+.wo{margin-top:24px;padding:16px 20px;border-radius:12px;background:var(--t)}.wo b.h{display:block;color:var(--c);margin-bottom:4px}.wo p+p{margin-top:6px}
+.nx{margin-top:28px}
+@media(max-width:600px){.nt>div{grid-template-columns:minmax(0,1fr);min-height:0}.nt dt{color:var(--mut);font-size:15px}}
+.vid{list-style:none;padding:0;margin:0}.vid li{border-bottom:1px solid var(--line)}
+.vid a{display:flex;align-items:center;gap:16px;min-height:68px;padding:10px 0;color:var(--ink);text-decoration:none;font-weight:600;line-height:1.35}.vid a:hover b{text-decoration:underline;text-underline-offset:3px}.vid b{font-weight:600}
+.vid i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--t);color:var(--c)}.vid small{display:block;font-size:15px;font-weight:400;color:var(--mut)}
+/* folded away until asked for */
+summary{display:inline-flex;align-items:center;min-height:44px;color:var(--c);font-weight:600;font-size:16px;list-style:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px}summary::-webkit-details-marker{display:none}
+.act summary::before{content:"Show answer"}.act [open]>summary::before{content:"Hide answer"}
+.fold{margin-top:16px}
+.lv{display:flex;gap:4px;margin-top:20px;padding:4px;border-radius:12px;background:var(--t)}
+.lv button{flex:1;min-height:48px;padding:4px 8px;border:0;border-radius:9px;background:none;font-weight:600;font-size:16px;line-height:1.2;color:var(--mut)}.lv button:hover{color:var(--ink)}
+.lv button[aria-pressed=true]{background:var(--c);color:var(--on)}.lv small{display:block;font-size:14px;font-weight:400}
+.msg{margin-top:20px}
+/* exam */
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:-12px;color:var(--mut);font-weight:600;text-decoration:none}.back:hover{color:var(--ink)}
+.plist{margin-top:8px}.plist .rows a{min-height:60px}
+#v-exam .one{max-width:800px;margin-inline:auto}#v-exam .one h1{font-size:clamp(26px,4vw,36px);margin-top:4px}
+.sub{margin:28px 0 0}
+/* the question types: a bar shows how often a part or a type came up, next to the full bar of all the papers */
+.acc{margin-top:12px;border-radius:12px;background:var(--t);padding:4px 18px}
+.acc>summary,.acc>.sm0,.acc .rows a{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,240px) 215px 14px;align-items:center;gap:4px 16px;text-decoration:none}
+.acc>summary,.acc>.sm0{width:100%;min-height:62px;font-size:19px}.acc .rows a{min-height:50px}
+.acc.all{--c:var(--ink);margin-top:20px;background:none;border:1.5px solid var(--line);padding-block:0}.acc>.sm0{font-family:var(--d);font-weight:600}
+.acc>summary::after{content:"";width:9px;height:9px;border:solid var(--c);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-2px,-2px)}.acc[open]>summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+.acc>p{padding:10px 0;border-top:1px solid var(--line);font-size:15px}.acc .rows{margin:0 0 8px;border-top:1px solid var(--line)}.acc .rows a::after{margin:0}
+.bar i{display:block;height:12px;min-width:3px;border-radius:3px;background:var(--c)}.rows .bar i{height:8px;opacity:.8}.bar i[style="width:0%"]{min-width:0}
+.acc em{font-family:var(--b,inherit);font-style:normal;font-weight:400;font-size:15px;color:var(--mut);font-variant-numeric:tabular-nums}.acc em b{font-weight:600;font-size:17px;color:var(--c)}.acc .rows em b{font-size:16px;font-weight:500;color:var(--ink)}
+@media(max-width:700px){.acc>summary,.acc>.sm0,.acc .rows a{grid-template-columns:minmax(0,1fr) 190px 14px;gap:6px 12px;padding-block:12px}.acc>:is(summary,.sm0)>span:first-child,.acc .rows a>b{grid-column:1/3}.acc .bar{grid-column:1;grid-row:2}.acc em{grid-column:2/-1;grid-row:2}}
+/* example questions beside the list, where there is room and a pointer to hover with */
+#v-exam{container-type:inline-size}#xp{display:none}.xt{margin-top:20px}.xt .acc.all{margin-top:0}
+@media(hover:hover){@container(min-width:880px){.xt{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,36%);gap:24px;align-items:start}
+ #xp{position:sticky;top:76px;display:grid;min-height:340px;max-height:calc(100vh - 96px - var(--ckB,0px));padding:22px;border:1.5px solid var(--line);border-radius:12px;overflow:auto;scrollbar-width:thin}
+ .xt :is(summary,.sm0,.rows a){grid-template-columns:minmax(0,1fr) minmax(70px,150px) 205px 14px}}}
+#xp>*{grid-area:1/1;min-width:0}
+.exq{display:flex;flex-direction:column;align-items:flex-start;animation:exin .5s ease both}.exq.out{animation:exout .45s ease both}
+@keyframes exin{from{opacity:0}}@keyframes exout{to{opacity:0}}
+.exq h2{margin:0 0 14px;font-size:20px}.exq .qx{width:100%;font-size:17px;overflow-x:auto;overflow-y:hidden;overflow-wrap:anywhere}.exq .plain{margin-top:auto}.exq .qx{margin-bottom:20px}.exq .qx img{width:100%;height:auto}
+@media(prefers-reduced-motion:reduce){.exq,.exq.out{animation:none}.exq.out{display:none}}
+
+.card{margin-top:18px;border:1.5px solid var(--line);border-radius:10px;padding:18px 20px 20px;scroll-margin-top:120px}
+.card:focus{outline:none}
+.top{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:16px;color:var(--mut)}
+.top b{font-weight:600;color:var(--ink)}
+.top .sc{margin-left:auto}
+/* one circle per question: a row you can scroll, or all of them */
+.nums{display:flex;align-items:center;gap:6px;margin-top:10px}.nums ol{flex:1;display:flex;gap:8px;margin:0;padding:6px 4px;list-style:none;overflow-x:auto;scrollbar-width:none;position:relative}.nums ol::-webkit-scrollbar{display:none}
+.nums.all ol{flex-wrap:wrap}.nums.all .ar{display:none}.nums li{flex:none}
+.num{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:none;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.num:hover{border-color:var(--c)}.num.s{border-style:dashed;border-color:var(--mut)}.num.w{border-color:var(--no);color:var(--no)}.num.r{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg));color:var(--ok)}
+.num[aria-current]{background:var(--c);border-color:var(--c);color:var(--on);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}.num.r[aria-current]{background:var(--ok);border-color:var(--ok);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ok)}.num.w[aria-current]{background:var(--no);border-color:var(--no);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--no)}
+.ar{flex:none;display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:var(--t);color:var(--c)}.nums.fit .ar,.card:has(.nums.fit) [data-a=all]{display:none}.ar[disabled]{opacity:.35;cursor:default}
+.ask{padding:22px 0 24px;font-size:19px;min-height:120px;overflow-wrap:anywhere}
+.ask .src{font-size:15px;margin-bottom:6px}
+.hint{padding:12px 16px;border-left:4px solid var(--c);margin-bottom:16px}.hint b{color:var(--c)}
+.card .ans{margin-bottom:18px}
+.go2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.go2 .btn{min-height:48px}.go2 .btn[aria-disabled=true]{opacity:.45;cursor:default}
+.go2 label{display:flex;align-items:center;gap:8px;min-height:48px;margin-right:auto;font-weight:600;cursor:pointer}
+.go2 input{width:22px;height:22px;accent-color:var(--c);margin:0}
+.plain{min-height:44px;padding:0 4px;border:0;background:none;color:var(--c);font-weight:600;font-size:16px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){.card{padding:14px 14px 16px}.ask{font-size:18px}.go2 .btn{flex:1 1 40%}.go2 .btn.on{flex:1 1 100%}.go2 label{flex:1 1 100%}.top .sc{margin-left:0;flex:1 1 100%}}
+.ans{padding:12px 16px;background:var(--t);border-radius:6px} 
+.src{display:block;font-size:15px;font-weight:600;color:var(--c);margin-bottom:2px}
+.tr{margin-top:12px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--c) 35%,transparent)}.tr b:first-child{color:var(--c)}
+.ans img,.four img{display:block;max-width:100%;height:auto;background:#fff;border-radius:6px}.ans img{margin-top:10px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;font-size:15px;font-weight:600;text-align:center}
+@media(max-width:700px){.four{grid-template-columns:1fr 1fr}.four.tri{gap:6px}}
+.ask,.ans,.part{overflow-x:auto;overflow-y:hidden}.four.tri{grid-template-columns:repeat(3,1fr)}#clk{font-variant-numeric:tabular-nums}#paper{scroll-margin-top:104px}#v-exam .mk{margin-top:12px}
+.end{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.ans,.part{overflow-wrap:anywhere}
+.act{position:relative}.act details{margin:0}.act label{position:absolute;right:0;top:0;display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px;cursor:pointer}
+.act input{width:20px;height:20px;accent-color:var(--c);margin:0}
+
+
+/* answering: options to click, boxes to type in */
+.fs{display:grid;gap:16px;margin-top:18px}.f>p{font-weight:600;font-size:16px;margin-bottom:6px}.f>p .katex{font-weight:400}
+.f>p,.f .v,.pv,.op button>span{position:relative}.f>p,.f .v{overflow:clip}
+.op{display:grid;gap:8px}.op.s{display:flex;flex-wrap:wrap}
+.op button{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 14px;text-align:left;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);max-width:100%}
+.op button>span{overflow-x:auto;overflow-y:hidden;padding-block:3px}
+.op i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);font-style:normal;font-size:14px;font-weight:600}
+.op button:hover{border-color:var(--c)}.op button[aria-checked=true]{border-color:var(--c);background:var(--t)}.op button[aria-checked=true] i{background:var(--c);border-color:var(--c);color:var(--on)}
+.ti{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}.ti input{flex:1 1 220px;max-width:420px;height:48px;padding:0 14px;font:inherit;font-size:17px;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:6px}
+.ti input:focus{outline:none;border-color:var(--c);box-shadow:0 0 0 1px var(--c)}.pv{min-height:30px;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;color:var(--mut);max-width:100%}
+.f.yes input,.op button.yes{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}.f.no input,.op button.no{border-color:var(--no);box-shadow:0 0 0 1px var(--no)}
+.op button.yes i{background:var(--ok);border-color:var(--ok);color:var(--on)}.op button.no i{background:var(--no);border-color:var(--no);color:var(--on)}
+.f .v{margin-top:6px;font-weight:600;font-size:16px}.f.yes .v{color:var(--ok)}.f.no .v{color:var(--no)}.f .v .katex{font-weight:400;color:var(--ink)}
+.res{margin-block:16px;padding:10px 14px;border-left:4px solid var(--no);font-weight:600}.res.y{border-color:var(--ok)}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-block:14px 18px;align-items:center}.keys button{min-width:44px;min-height:40px;padding:0 10px;border:1.5px solid var(--line);border-radius:6px;background:none;font-size:16px}.keys button:hover{border-color:var(--c)}
+.keys small{flex-basis:100%;color:var(--mut);font-size:15px}.keys code{font:inherit;color:var(--ink);background:var(--t);padding:1px 5px;border-radius:4px}
+.btn{min-height:46px;padding:8px 18px;border-radius:6px;border:2px solid var(--c);background:none;font-weight:600;color:var(--c)}
+.btn.on{background:var(--c);color:var(--on)}
+.katex-display{margin:.6em 0;overflow-x:auto;overflow-y:hidden;padding-block:2px}
+table{border-collapse:collapse;width:100%}td,th{padding:7px 10px 7px 0;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+
+.chk{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:14px 0 6px}.chk .pr{font-weight:600}
+.mq{list-style:none;padding:0}.mq>li{position:relative;padding:18px 0 18px 34px;border-top:1px solid var(--line)}.mq>li>b:first-child{position:absolute;left:0;font-family:var(--d);font-size:20px;line-height:1.3;color:var(--c)}
+.mq .pt{color:var(--mut);font-size:15px}.mq .part{margin-top:10px}.mq .act label{gap:8px}.mq select{min-height:40px;padding:4px 8px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg)}
+.mq h3{margin:0}.mq>li.hh{padding:22px 0 10px;border:0}.mq .act{margin-top:4px}
+.sum{position:sticky;top:103px;z-index:3;display:flex;justify-content:space-between;gap:12px;padding:10px 0;margin-top:18px;background:var(--bg);border-bottom:1px solid var(--line);font-weight:600}
+@media(max-width:520px){#cnt{display:none}#top a{padding-inline:11px}.mq>li{padding-left:28px}}
+
+.sum{top:56px;flex-wrap:wrap;align-items:center;margin-top:12px}.sum>span .plain{min-height:32px}#clk{min-height:32px}.mq h2{font-size:21px}.mq>li.hh{padding-top:28px}.nt td,.nt th{padding-right:28px}.mq>li{scroll-margin-top:180px}
+.card{border-width:1px;border-radius:12px}.go2{gap:8px 18px}.go2 .btn{min-width:120px}.go2 .plain{text-decoration:none}.go2 .plain:hover{text-decoration:underline}.go2 .plain[disabled]{opacity:.4;cursor:default;text-decoration:none}
+.keys .how2{flex-basis:auto;margin-left:6px}.keys .how2 summary{min-height:40px;font-size:15px;font-weight:400;color:var(--mut)}.keys .how2[open]{flex-basis:100%;margin-left:0}.keys .how2 p{color:var(--mut);font-size:15px}.keys code{margin-right:4px}
+.ans,.op button,.ti input,.btn,.keys button{border-radius:8px}
+footer{padding-top:40px;font-size:15px;color:var(--mut)}
+@media(max-width:560px){.go2 .btn{flex:1 1 100%!important}.top .sc{flex:0 0 auto;margin-left:auto}.tabs a{padding:0 12px}}
+@media(max-width:520px){#cnt{display:block}}
+@media(max-width:560px){.lv{padding:3px;gap:2px}.lv button{font-size:14.5px;padding:4px 2px}.lv small{font-size:13px}.acc{padding-inline:14px}.acc>summary{font-size:17px}.pt1 svg{width:96px}.kn{min-height:40px}.hd{padding-top:20px}}
+.ask{min-height:0;padding-bottom:4px}.go2{margin-top:20px}.keys{margin-bottom:0}.hint,.card .ans{margin-block:18px 0}.res{margin-bottom:0}
+.sum .nums{flex:1 1 100%;margin:0}.sum .nums ol{padding:4px;gap:4px;flex-wrap:nowrap}.sum .nums li{flex:0 1 44px;min-width:0}.sum .num{width:100%;max-width:40px;height:auto;aspect-ratio:1}
+@media(max-width:560px){.nt td,.nt th{padding-right:10px}.nt td:last-child,.nt th:last-child{padding-right:0}}
+/* what you can choose is a box, and the chosen one is filled: no underlines */
+#top{border-bottom:1px solid var(--line)}#top a{height:40px;padding-inline:16px;border:0;border-radius:10px}#top a:first-child{margin-left:-16px}#top a:hover{color:var(--ink)}#top a[aria-current]{background:color-mix(in srgb,var(--ink) 10%,var(--bg));color:var(--ink)}
+.tabs{gap:8px;border:0;margin-top:22px;flex-wrap:wrap}
+.tabs a,.tabs a:first-child{min-height:46px;margin:0;padding:0 18px;border:1.5px solid var(--line);border-radius:10px}.tabs a:hover{border-color:var(--c);color:var(--c)}
+.tabs a[aria-current]{border-color:var(--c);background:var(--t);color:var(--c)}
+.nt{margin-top:8px}.acc{scroll-margin-top:70px}
+.box,.plain,.fold>summary,.act summary,.fold>a,.back,.keys .how2 summary{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--c);font-size:16px;font-weight:600;text-decoration:none!important}
+.box:hover,.plain:hover:not([disabled]),.fold>summary:hover,.act summary:hover,.fold>a:hover,.back:hover,.keys .how2 summary:hover{border-color:var(--c)}
+.box[aria-expanded=true],.plain[aria-expanded=true],.fold[open]>summary,.act [open]>summary,.keys .how2[open] summary{background:var(--t);border-color:var(--c)}
+.back{margin-top:0;margin-bottom:14px;color:var(--ink)}.top .plain,.sum>span .plain{min-height:36px;padding:0 12px;font-size:15px}.keys .how2 summary{min-height:40px;font-size:15px;color:var(--mut)}
+.go2{gap:10px}.go2 .plain{min-height:48px;padding:0 18px}.go2 .plain[disabled]{opacity:.45}.fold[open]>:not(summary){margin-top:14px}
+.rows a{padding-inline:10px;margin-inline:-10px;border-radius:8px}.rows a:hover{background:color-mix(in srgb,var(--c) 12%,transparent)}.rows a:hover b{text-decoration:none}
+#side a:hover{background:color-mix(in srgb,var(--c) 8%,transparent)}
+/* a slide with every row of the notes */
+.nt>div{grid-template-columns:150px minmax(0,1fr) auto}.nt .sim{grid-column:1/-1;margin-top:12px}
+.sim{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:auto;cursor:zoom-in}.sim img{display:block;width:100%;height:auto;border-radius:9px}.sim.zoom{cursor:zoom-out}
+@media(min-width:701px){.sim{cursor:default;pointer-events:none}}@media(max-width:700px){.sim.zoom img{width:230%;max-width:none}}
+#deck{margin-top:14px}.sbar{display:flex;align-items:center;justify-content:center;gap:16px;margin:12px 0}.sbar b{min-width:84px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.strip{position:relative;display:flex;gap:10px;margin:0;padding:4px 4px 12px;list-style:none;overflow-x:auto;scrollbar-width:thin}.strip li{flex:none;width:132px}.strip button{display:block;width:100%;padding:0;border:2px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}.strip img{display:block;width:100%;height:auto}.strip button:hover{border-color:var(--c)}.strip [aria-current]{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+@media(max-width:600px){.nt>div{grid-template-columns:minmax(0,1fr) auto}.nt dd{grid-column:1/-1;grid-row:2}.nt .box{grid-column:2;grid-row:1;min-height:40px;padding:0 12px;font-size:15px}.nt>div:not(:has(.box)) dt{grid-column:1/-1}.tabs{gap:6px}.tabs a,.tabs a:first-child{padding:0 14px}}
+/* videos: a picture with a play button */
+.vid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px 20px;margin-top:20px}.vid li{border:0}
+.vid a{display:block;min-height:0;padding:0}.vid a:hover b{text-decoration:none;color:var(--c)}.vid b{display:block;margin-top:10px}
+.th{position:relative;display:grid;place-items:center;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--t);border:1.5px solid var(--line)}.vid a:hover .th{border-color:var(--c)}
+.th>svg{width:88%;height:auto;color:var(--c);opacity:.38}.th>img,.th>iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.vid .th i{position:absolute;width:68px;height:48px;border-radius:14px;background:#e02020;color:#fff;box-shadow:0 2px 10px rgb(0 0 0/.3)}.vid .th i svg{margin-left:3px}.vid a:hover .th i{background:#b80f0f}
+.vid li.on{grid-column:1/-1}
+.th.dr{place-items:end center;padding:0 0 8px}.th.dr>b{position:absolute;z-index:1;inset:14px 16px auto;margin:0;font-family:var(--d);font-size:19px;line-height:1.2;color:var(--ink)}.th.dr>svg{width:70%;opacity:.3}.th.dr i{bottom:26px}.vid small{margin-top:8px}.vid .th:not(.dr)~small{margin-top:0}
+.vo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:10px}.vo b{margin:0}.vid .vo .box{display:inline-flex;min-height:44px;padding:0 14px;color:var(--c)}.mq .act{margin-top:12px}
+.lk{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+@media(max-width:560px){.mq>li{scroll-margin-top:215px}}
+.vid{grid-auto-flow:dense}
+/* the videos in the order to watch them: numbers along a line */
+.vid.tl{display:block;counter-reset:v;margin-top:24px}.vid.tl li{position:relative;counter-increment:v;padding:0 0 28px 60px}.vid.tl li:last-child{padding-bottom:0}
+.vid.tl li::before{content:counter(v);position:absolute;z-index:1;left:0;top:0;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--c);color:var(--bg);font-weight:700;font-variant-numeric:tabular-nums}
+.vid.tl li:not(:last-child)::after{content:"";position:absolute;left:17.5px;top:38px;bottom:0;width:3px;background:color-mix(in srgb,var(--c) 45%,var(--bg))}
+@media(min-width:701px){.vid.tl a:not(.box){display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);column-gap:20px;align-content:start}.vid.tl a:not(.box) .th{grid-row:1/3}.vid.tl a:not(.box)>b{margin-top:4px;font-size:18px;align-self:end}.vid.tl a:not(.box)>small{align-self:start;margin-top:4px}.vid.tl a:not(.box):has(.dr)>small{grid-row:1/3;align-self:center}}
+@media(max-width:700px){.vid.tl li{padding-left:44px}.vid.tl li::before{width:30px;height:30px;font-size:15px}.vid.tl li:not(:last-child)::after{left:13.5px;top:30px}}
+.vid.tl+.fold{margin-top:28px}
+/* ---- motion. Press: at once. Hover: 0.2 s. Let go: a small spring */
+@property --g{syntax:'<percentage>';inherits:false;initial-value:0%}
+:root{--spring:cubic-bezier(.34,1.7,.5,1);--soft:cubic-bezier(.22,1,.36,1)}
+.go,.btn,.box,.plain,.tabs a,.lv button,.op button,.keys button,.kn,.back,.num,.ar,.strip button,.fold>summary,.act summary,#top a{transition:transform .32s var(--spring),--g .25s,background-color .18s,border-color .18s,color .18s,box-shadow .2s,opacity .18s}
+.go,.btn,.box,.plain,.tabs a,.lv button,.op button,.keys button,.kn,.back,.fold>summary,.act summary,.acc>summary,.pt1{background-image:radial-gradient(130px circle at var(--x,50%) var(--y,50%),color-mix(in srgb,var(--lit,var(--c)) var(--g),transparent),transparent)!important}
+.go{--lit:var(--on)}.btn.on,.lv button[aria-pressed=true]{--lit:var(--on)}
+@media(hover:hover){
+ .go:hover,.btn:hover,.box:hover,.plain:hover,.tabs a:hover,.lv button:hover,.op button:hover,.keys button:hover,.kn:hover,.back:hover,.fold>summary:hover,.act summary:hover,.acc>summary:hover{--g:26%}
+ .go:hover,.btn:hover:not([aria-disabled=true]),.box:hover,.plain:hover:not([disabled]),.kn:hover,.keys button:hover,.fold>summary:hover,.act summary:hover{transform:translateY(-2px)}
+ .go:hover,.btn.on:hover:not([aria-disabled=true]){box-shadow:0 6px 16px -6px color-mix(in srgb,var(--c,var(--ink)) 60%,transparent)}
+ .tabs a:hover:not([aria-current]){transform:translateY(-2px)}.op button:hover{transform:translateX(4px)}.op.s button:hover{transform:translateY(-2px)}
+ .num:hover{transform:scale(1.1)}.ar:hover:not([disabled]){transform:scale(1.1)}.strip button:hover{transform:translateY(-3px)}
+ .back:hover{transform:translateX(-3px)}
+}
+.go:active,.btn:active:not([aria-disabled=true]),.box:active,.plain:active:not([disabled]),.tabs a:active,.lv button:active,.op button:active,.op.s button:active,.keys button:active,.kn:active,.back:active,.num:active,.ar:active:not([disabled]),.strip button:active,.fold>summary:active,.act summary:active,#top a:active{transform:scale(.95)!important;transition-duration:.07s}
+.op:not(.s) button:active{transform:scale(.985)!important}
+/* a block of the start page */
+.pt1{position:relative;border:1.5px solid transparent;transition:transform .4s var(--soft),--g .3s,background-color .3s,border-color .25s,box-shadow .3s}
+.pt1{background-image:radial-gradient(340px circle at var(--x,50%) var(--y,50%),color-mix(in srgb,var(--c) var(--g),transparent),transparent)!important}
+.pt1 h2 a{color:inherit;text-decoration:none}.pt1>header{position:relative}.pt1 h2 a::after{content:"";position:absolute;inset:-14px -16px -4px}
+.pt1 svg{overflow:visible;transition:transform .5s var(--soft)}
+.pt1:focus-within:has(:focus-visible){border-color:var(--c)}
+@media(hover:hover){.pt1:hover{--g:20%;transform:translateY(-4px);border-color:var(--c);box-shadow:0 16px 32px -18px color-mix(in srgb,var(--c) 75%,transparent)}.pt1:hover svg{transform:scale(1.08)}}
+.rows a{position:relative;transition:background-color .18s,padding .3s var(--soft)}.rows a:active{background:color-mix(in srgb,var(--c) 22%,transparent)}
+.rows a::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 0 -12px;border:solid var(--c);border-width:2.5px 2.5px 0 0;transform:translateX(-8px) rotate(45deg);opacity:0;transition:transform .3s var(--soft),opacity .18s}
+@media(hover:hover){.rows a:hover{padding-left:16px}.rows a:hover::after{opacity:1;transform:rotate(45deg)}}
+#side a{transition:background-color .18s,color .18s,padding .25s var(--soft)}@media(hover:hover){#side a:hover{padding-left:14px}}
+/* what opens or arrives comes in, once */
+@keyframes in{from{opacity:0;transform:translateY(8px)}}@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}}@keyframes yes{40%{transform:scale(1.025)}}@keyframes no{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
+.acc>summary::after{transition:transform .3s var(--soft)}.acc[open] .rows li,.fold[open]>:not(summary),.nt .sim,.hint,.res,.card .ans{animation:in .28s var(--soft) backwards}
+.card .new{animation:in .24s var(--soft) backwards}.kn[aria-pressed=true] .ok{animation:pop .4s var(--spring)}.num.r[aria-current]{animation:pop .4s var(--spring)}
+.op button.yes,.f.yes input{animation:yes .35s var(--soft)}.op button.no,.f.no input{animation:no .32s ease-out}
+.th>img{transition:transform .5s var(--soft)}.vid .th i{transition:transform .35s var(--spring),background-color .18s}
+@media(hover:hover){.vid a:hover .th>img{transform:scale(1.04)}.vid a:hover .th i{transform:scale(1.12)}}.vid a:active .th i{transform:scale(.94);transition-duration:.07s}
+@media(prefers-reduced-motion:reduce){.pt1:hover,.pt1:hover svg,:is(.go,.btn,.box,.plain,.tabs a,.lv button,.op button,.keys button,.kn,.back,.num,.ar,.strip button,summary,#top a):is(:hover,:active),.vid a:hover :is(.th>img,.th i){transform:none!important}}
+.btn.on,.lv button[aria-pressed=true],.go{--lit:#fff}@media(hover:hover){.btn.on:hover,.lv button[aria-pressed=true]:hover,.go:hover{--g:16%}}
+/* the lecture slide in every row of the notes: a small picture that opens to full width */
+.nt>div:has(.pvw){grid-template-columns:128px minmax(0,1fr) 208px;column-gap:24px;min-height:148px}.nt .sim{order:9}
+.pvw{display:block;width:100%;padding:0;aspect-ratio:16/9;border:1.5px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;cursor:zoom-in;transition:transform .32s var(--spring),border-color .18s,box-shadow .2s}.pvw:empty{background:var(--t)}.pvw img{display:block;width:100%;height:auto;animation:in .28s var(--soft) backwards}
+.pvw[aria-expanded=true]{border-color:var(--c);box-shadow:0 0 0 2px var(--c);cursor:zoom-out}
+@media(hover:hover){.pvw:hover{border-color:var(--c);transform:scale(1.04);box-shadow:0 10px 22px -10px color-mix(in srgb,var(--c) 70%,transparent)}.pvw[aria-expanded=true]:hover{box-shadow:0 0 0 2px var(--c)}}.pvw:active{transform:scale(.97);transition-duration:.07s}
+@media(max-width:700px){.nt>div:has(.pvw){grid-template-columns:minmax(0,1fr);min-height:0;row-gap:8px}.nt>div:has(.pvw) dd,.nt>div:has(.pvw) dt{grid-column:1;grid-row:auto}.pvw{max-width:260px}}
+@media(prefers-reduced-motion:reduce){.pvw:hover,.pvw:active{transform:none}}
+/* the levels: green, orange and red for how hard, blue for the past exams */
+.lv{background:none;border:1.5px solid var(--line)}
+.lv button[data-f=e]{--l:#4ade80}.lv button[data-f=m]{--l:#ffb340}.lv button[data-f=h]{--l:#ff6b61}.lv button[data-f=x]{--l:#5aa9ff}
+.lv button[data-f]{background:color-mix(in srgb,var(--l) 22%,transparent)!important;color:var(--ink)}
+.lv button[data-f][aria-pressed=true]{background:var(--l)!important;color:#06090c}@media(hover:hover){.lv button[data-f]:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--l) 40%,transparent)!important}}
+/* "Cooked attention span": the button, its menu and the videos beside the questions */
+.ckr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:22px}.ckr .tabs{margin-top:0}.ckr .back{margin-bottom:0}.ckr:has(.back){margin:0 0 14px}
+.ckbtn{min-height:46px;padding:0 16px;border:1.5px solid var(--c);border-radius:10px;background:var(--t);color:var(--c);font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:transform .32s var(--spring),background-color .18s,color .18s}
+.ckbtn:active{transform:scale(.95);transition-duration:.07s}
+@media(hover:hover){.ckbtn:hover{background:var(--c);color:var(--on);transform:translateY(-2px) rotate(-1deg)}}
+html.cknew .ckbtn{border-color:rgb(239 68 68/.9);background:rgb(211 25 31/.45);color:light-dark(#6b0509,#fff);animation:ckpulse 1.5s ease-in-out infinite}html.cknew .ckbtn:hover{background:rgb(190 18 24/.88);color:#fff}
+@keyframes ckpulse{0%{box-shadow:0 0 0 0 rgb(239 68 68/.75);scale:1}45%{scale:1.05}100%{box-shadow:0 0 0 16px rgb(239 68 68/0);scale:1}}
+#ckp{position:absolute;inset:auto;margin:0;padding:16px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 24px 60px -16px rgb(0 0 0/.55)}#ckp:popover-open{animation:in .22s var(--soft)}
+.ckl{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px}.ckl button{flex:9 1 60px;min-width:0;max-width:86px;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer}.ckl .wide{flex:28.4 1 180px;max-width:none}
+.ckl span{display:grid;place-items:center;height:134px;border:2px solid var(--line);border-radius:10px;background:var(--t);color:var(--mut);overflow:hidden;transition:transform .32s var(--spring),border-color .18s,box-shadow .2s}.ckl img{display:block;width:100%;height:100%;object-fit:cover}.ckl b{display:block;margin-top:6px;font-weight:600;line-height:1.3}.ckl small{display:block;color:var(--mut);font-size:14px;line-height:1.3}.ckl .wide svg{width:44px;height:44px}
+.ckl button:disabled{cursor:default}.ckl button:disabled span{border-style:dashed}.ckl [aria-pressed=true] span{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+@media(hover:hover){.ckl button:not(:disabled):hover span{border-color:var(--c);transform:translateY(-3px)}}.ckl button:not(:disabled):active span{transform:scale(.96);transition-duration:.07s}
+#ckp .plain{margin-top:14px}
+#ckd[hidden]{display:none}#ckd>i{position:fixed;z-index:6;visibility:hidden;background:var(--bg);border:0 solid var(--line)}#ckd>.l{inset:0 auto 0 0;width:var(--ckL,0);border-right-width:1px}#ckd>.r{inset:0 0 0 auto;width:var(--ckR,0);border-left-width:1px}#ckd>.b{inset:auto var(--ckR,0) 0 var(--ckL,0);height:var(--ckB,0);border-top-width:1px}#ckd:has([data-at=L])>.l,#ckd:has([data-at=R])>.r,#ckd:has([data-at=B])>.b{visibility:visible}
+.ckv{position:fixed;z-index:7;border-radius:12px;overflow:hidden;background:var(--t);animation:ckin .42s var(--spring);transition:left .4s var(--soft),top .4s var(--soft),width .4s var(--soft),height .4s var(--soft)}.ckv.new{transition:none}
+@keyframes ckin{from{opacity:0;transform:scale(.6) rotate(-4deg)}}
+.ckv video{display:block;width:100%;height:100%;object-fit:cover}
+.ckv p{position:absolute;inset:6px 6px auto;display:flex;justify-content:space-between;margin:0}.ckv button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgb(0 0 0/.6);color:#fff;cursor:pointer}.ckv button:hover{background:#000}.ckv button:focus-visible{outline:3px solid #fff;outline-offset:-1px}
+html.ck body{padding:0 var(--ckR,0) var(--ckB,0) var(--ckL,0)}
+html.ckb #ckd>:is(.l,.r){display:none}html.ckb #ckd>.b{visibility:visible}html.ckb .ckv button{width:32px;height:32px}html.ckb .ckv p{inset:3px 3px auto}
+/* the side menu, small: only the numbers */
+#side a b{font-weight:inherit}#side i{font-style:normal;visibility:hidden}
+#mn{display:flex;align-items:center;gap:8px;min-height:38px;margin:0 14px 10px 0;padding:4px 10px;border:0;border-radius:8px;background:none;color:var(--mut);font:inherit;font-size:15px;cursor:pointer;transition:background-color .18s,color .18s}#mn:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}#mn b{font-weight:500}#mn svg{flex:none;transition:transform .35s var(--soft)}
+html.sm #mn svg{transform:rotate(180deg)}
+@media(min-width:1000px){
+ .two{transition:grid-template-columns .35s var(--soft)}
+ html.sm .two,html.ck .two{grid-template-columns:56px minmax(0,1fr);column-gap:28px}
+ html.sm #side a,html.sm #mn{justify-content:center;width:42px;margin-right:0;padding:4px 0!important}html.sm #side a b,html.sm #mn b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}html.sm #side .ok{display:none}html.sm #side a:has(.ok) span{color:var(--ok)}html.sm #side a span:first-child{width:auto}html.sm #side i{visibility:visible}html.sm #side a{position:relative}
+ html.ck.peek #side{z-index:5;width:262px;margin-left:-12px;padding-left:12px;background:var(--bg);box-shadow:24px 0 40px -20px rgb(0 0 0/.6)}
+ html.ck #side{max-height:calc(100vh - 57px - var(--ckB,0px))}
+ html.sm:has(#ckd [data-at=B]) #side{padding-block:6px}html.sm:has(#ckd [data-at=B]) #side a{min-height:28px;line-height:1.1}html.sm:has(#ckd [data-at=B]) #side div+div{margin-top:4px}html.sm:has(#ckd [data-at=B]) #mn{min-height:32px;margin-bottom:2px}
+ html.ckn .two{grid-template-columns:minmax(0,1fr)!important}html.ckn #side{display:none}html.ckn #pickw{display:block}
+}
+@media(max-width:560px){.ckbtn{flex:1 1 auto}.ckl button{flex:1 1 60px;max-width:none}.ckl .wide{order:1;flex:1 1 100%}.ckl .wide span{height:96px}}
+@media(prefers-reduced-motion:reduce){html.cknew .ckbtn{animation:none}.ckv,#ckp:popover-open{animation:none;transition:none}.two{transition:none!important}.ckbtn:hover,.ckl button:hover span{transform:none!important}}
+/* "Scan the professor" */
+.scan{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:28px;align-items:center;margin-top:20px;padding:20px;border:1.5px solid var(--line);border-radius:14px}
+.scan .fr{position:relative;aspect-ratio:278/371;border-radius:10px;overflow:hidden;background:#14303a}.scan svg{display:block;width:100%;height:100%}.scan .fr i{position:absolute;inset:0;pointer-events:none}
+.scan .fr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.scan .fr.has svg{visibility:hidden}
+.scan h2{margin:0 0 16px;font-size:24px}.scan .go{text-align:left}
+.scan .gr{opacity:0;background:linear-gradient(rgb(127 208 247/.16) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgb(127 208 247/.16) 1px,transparent 1px) 0 0/22px 22px;transition:opacity .3s}
+.scan .co{opacity:.55;--k:linear-gradient(#7fd0f7,#7fd0f7) no-repeat;background:var(--k) 10px 10px/22px 3px,var(--k) 10px 10px/3px 22px,var(--k) calc(100% - 10px) 10px/22px 3px,var(--k) calc(100% - 10px) 10px/3px 22px,var(--k) 10px calc(100% - 10px)/22px 3px,var(--k) 10px calc(100% - 10px)/3px 22px,var(--k) calc(100% - 10px) calc(100% - 10px)/22px 3px,var(--k) calc(100% - 10px) calc(100% - 10px)/3px 22px;transition:opacity .3s}
+.scan .ln{opacity:0;transform:translateY(-100%);background:linear-gradient(to top,#7fd0f7 3px,rgb(127 208 247/.34) 3px,transparent 60px);transition:opacity .2s}
+.scan.run .gr,.scan.run .co,.scan.run .ln{opacity:1}.scan.run .ln{animation:scanln 1.6s ease-in-out infinite alternate}@keyframes scanln{from{transform:translateY(calc(-100% + 3px))}to{transform:none}}
+.scan .eye,.scan .brl,.scan .brr{transform-box:fill-box;transform-origin:center;transition:transform .35s var(--soft)}.scan.run .eye{animation:scaneye 1.6s ease-in-out infinite alternate}@keyframes scaneye{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+.scan[data-p="2"] .brl{transform:translateY(5px) rotate(16deg)}.scan[data-p="2"] .brr{transform:translateY(5px) rotate(-16deg)}
+.scan svg,.scan .fr img{transition:transform .8s var(--soft);transform-origin:50% 44%}.scan .fr img{transform-origin:48% 41%}.scan[data-p="3"] :is(svg,.fr img){transform:scale(1.9)}
+.scan .ph{margin:0 0 16px;font-family:var(--d);font-size:24px;line-height:1.25;min-height:2.5em;display:flex;align-items:end}.scan .ph:focus{outline:none}
+.scan .tk{height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 13%,transparent);overflow:hidden}.scan .tk i{display:block;height:100%;border-radius:5px;background:var(--c);transform:scaleX(0);transform-origin:left;transition:transform .1s linear}
+.fresh li{animation:in .5s var(--soft) backwards}.fresh li:nth-child(2){animation-delay:.12s}.fresh li:nth-child(3){animation-delay:.24s}.fresh li:nth-child(4){animation-delay:.36s}.fresh li:nth-child(5){animation-delay:.48s}
+@media(max-width:560px){.scan{grid-template-columns:minmax(0,1fr);gap:18px;padding:16px}.scan .fr{width:170px}.scan .ph{min-height:0;font-size:21px}}
+@media(prefers-reduced-motion:reduce){.scan.run .ln{animation:none;transform:translateY(-50%)}.scan.run .eye{animation:none}.scan svg,.scan .fr img,.scan .brl,.scan .brr{transition:none}.fresh li{animation:none}}
+</style>
+</head>
+<body>
+<header id="site"><div class="w"><a class="brand" href="/"><span>Delft<em>Rate</em></span></a><a id="bk" href="/courses/WI1421LR/part/calculus-1b">← Calculus 1B</a></div></header>
+<script>{const r=document.referrer&&new URL(document.referrer);if(r&&r.origin===location.origin&&r.pathname==="/exams"){const b=document.getElementById("bk");b.href=r.pathname+r.search;b.textContent="← Exams"}}</script>
+<nav id="top" aria-label="Main"><div class="w"><a href="#map" data-v="map topic">Topics</a><a href="#exam" data-v="exam">Exam</a><span id="cnt"></span></div></nav>
+<main id="v-map" class="w">
+ <div class="mh"><h1 tabindex="-1">Calculus 1B</h1><a class="go" id="cont" href="#l1"></a></div>
+ <div id="tree"></div>
+ <footer>Made by students, not an official TU Delft source. The practice questions are new, modelled on past exams.</footer>
+</main>
+<main id="v-topic" class="w" hidden>
+ <div id="pickw"><select id="pick" aria-label="Go to topic"></select></div>
+ <div class="two"><nav id="side" aria-label="Topics"></nav><article id="art"></article></div>
+</main>
+<main id="v-exam" class="w" hidden></main>
+<div id="ckp" popover aria-label="Cooked attention span"></div>
+<aside id="ckd" aria-label="Gameplay videos" hidden><i class="l"></i><i class="r"></i><i class="b"></i></aside>
+
+<script src="../../vendor/katex/katex.min.js"></script>
+<script src="../../vendor/katex/auto-render.min.js"></script>
+<script>
+{
+const R=String.raw;
+// topics, notes (k: what to know, w: watch out), videos (short ones, long ones) and the hand-written questions
+const T={
+pre:{"n":"","t":"The basics","g":"pre","pr":"No set exercises. If any line above feels shaky, spend an evening on it before lecture 1."},
+l1:{"n":1,"t":"Homogeneous DEs","g":"de","pr":"§3.7: 1, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 17, 19, 20, 21, 22, 23, 24, 26, 29, 30"},
+l2:{"n":2,"t":"Nonhomogeneous DEs","g":"de","pr":"§19.6: 1–12 · Chapter 19 review: 25, 26"},
+l3:{"n":3,"t":"Sequences & series","g":"cv","pr":"§9.1: 14, 15, 16, 17, 19, 23, 25, 30, 34, 35 · §9.2: 1, 2, 3, 4, 5, 7, 8, 9, 11, 12, 13, 14, 19, 20, 26, 29"},
+l4:{"n":4,"t":"Integral test","g":"cv","pr":"§9.2: 15, 16, 18, 30, 31 · §9.3: 1, 3, 10, 13, 14, 27, 28, 29, 30, 35, 36"},
+l5:{"n":5,"t":"Comparison, alternating","g":"cv","pr":"§9.3: 2, 4, 6, 7, 8, 9, 11, 12, 15, 16 · §9.4: 1, 2, 3, 4, 5, 7, 8, 9, 10, 12, 15, 25, 26, 27, 30"},
+l6:{"n":6,"t":"Ratio test & strategy","g":"cv","pr":"§9.3: 17–24, 26, 40, 41 · §9.4: 6, 11, 14, 16 · Chapter 9 review: 7–20 · Challenging problems: 1"},
+l7:{"n":7,"t":"Power series","g":"ps","pr":"§9.5: 2, 3, 4, 7, 9, 10, 12, 13, 15, 16, 17, 18, 20, 21, 22, 23, 24, 27, 30, 31"},
+l8:{"n":8,"t":"Taylor series","g":"ps","pr":"§9.6: 1, 2, 5, 6, 9, 10, 12, 17, 24, 25, 26, 29, 30, 31, 33, 34 · §9.7: 1, 2, 3, 4, 6, 7, 8, 12"},
+l9:{"n":9,"t":"Binomial & applications","g":"ps","pr":"§4.3: 1, 2, 3, 8, 11, 12, 19, 32 · §9.7: 15, 16, 18, 20, 21 · §9.8: 1, 2, 4, 5, 7, 9 · Challenging problems: 7"},
+l10:{"n":10,"t":"Series solutions of DEs","g":"br","pr":"§20.2: 1, 2, 3, 4, 5, 6"},
+l11:{"n":11,"t":"Several variables","g":"mv","pr":"§13.1: 1, 2, 5, 7, 9, 12, 14, 15, 18, 19, 20, 24, 25, 27, 28, 33, 35, 36, 38, 39"},
+l12:{"n":12,"t":"Limits & continuity","g":"mv","pr":"§10.1: 33, 34, 36, 37, 40 · §13.2: 1, 2, 3, 6, 8, 12, 13, 15, 16, 17"},
+l13:{"n":13,"t":"Partial derivatives","g":"mv","pr":"§13.3: 2, 3, 5, 7, 8, 9, 11, 12, 25, 27, 30, 36, 39 · §13.4: 2, 5, 6, 17"},
+l14:{"n":14,"t":"Linearization","g":"mv","pr":"§13.3: 13, 15, 16, 19, 21, 23, 24, 33, 34 · §13.6: 1, 2, 3, 5, 6"}
+};
+const NOTE={
+pre:{"k":[["Growth order","$$\\ln n\\ll n^p\\ll a^n\\ll n!\\ll n^n$$"],["Improper integral","$$\\int_1^\\infty\\frac{dx}{x^p}=\\frac1{p-1}\\quad(p>1),\\qquad\\text{diverges for }p\\le1$$"],["By parts","$$\\int u\\,dv=uv-\\int v\\,du$$"],["Complex roots","$$r=\\frac{-b\\pm\\sqrt{b^2-4ac}}{2a}=\\alpha\\pm i\\beta$$"],["Shift an index","$$\\sum_{n=1}^\\infty a_nx^{n-1}=\\sum_{n=0}^\\infty a_{n+1}x^n$$"]],"w":["$1^\\infty$, $\\infty-\\infty$ and $\\frac00$ are not answers: rewrite first."]},
+l1:{"k":[["Method","For $ay''+by'+cy=0$, solve $ar^2+br+c=0$ and use its roots."],["Two real roots","$$y=c_1e^{r_1x}+c_2e^{r_2x}$$"],["Double root","$$y=(c_1+c_2x)e^{rx}$$"],["Roots $\\alpha\\pm i\\beta$","$$y=e^{\\alpha x}(c_1\\cos\\beta x+c_2\\sin\\beta x)$$"],["Damping","Critical at $\\gamma=2\\sqrt{mk}$. Larger: overdamped. Smaller: it oscillates."]],"w":["A double root needs the extra $x$.","Dependent means one is a constant <b>times</b> the other: $e^{x+1}$ and $e^x$ are, $\\ln x$ and $\\ln5x$ are not."]},
+l2:{"k":[["Structure","$$y=y_c+y_p$$"],["What to try","<div class=\"scroll\"><table><tr><th>Right side</th><th>Try</th></tr><tr><td>$x^2$</td><td>$Ax^2+Bx+C$</td></tr><tr><td>$e^{rx}$</td><td>$Ae^{rx}$</td></tr><tr><td>$\\cos rx$ or $\\sin rx$</td><td>$A\\cos rx+B\\sin rx$</td></tr><tr><td>a product</td><td>the product of the trials</td></tr></table></div>"],["Clash with $y_c$","Multiply the trial by $x$. For a double root, by $x^2$."],["Resonance","Forcing at $\\omega_0=\\sqrt{k/m}$ makes the solution grow like $t$."]],"w":["Use the initial conditions last, on $y_c+y_p$.","Always take both sine and cosine when there is a $y'$."]},
+l3:{"k":[["Sum of a series","$$\\sum_{n=1}^\\infty a_n=\\lim_{N\\to\\infty}S_N$$"],["Geometric","$$\\sum_{n=0}^\\infty ar^n=\\frac a{1-r}\\quad(|r|\\lt1)$$"],["Telescoping","Split into a difference, write out $S_N$, cancel, let $N\\to\\infty$."],["Sequences","Monotone and bounded means convergent."]],"w":["$a$ is the first term you really add, so check where $n$ starts.","$a_n\\to0$ does not make $\\sum a_n$ converge."]},
+l4:{"k":[["$n$th-term test","If $a_n\\not\\to0$, the series diverges. If $a_n\\to0$, you know nothing yet."],["$p$-series","$$\\sum\\frac1{n^p}\\ \\text{converges only for }p>1$$"],["Integral test","For $f$ positive, continuous and decreasing, $\\sum f(n)$ and $\\int^\\infty f\\,dx$ do the same."],["Error bounds","$$\\int_{N+1}^\\infty f\\,dx\\le S-S_N\\le\\int_N^\\infty f\\,dx$$"],["Better estimate","Add the middle of those bounds to $S_N$. The error is at most half their distance."]],"w":["The integral is not the sum.","No integral test if $f$ isn’t decreasing."]},
+l5:{"k":[["Comparison","Smaller than a convergent series: converges. Larger than a divergent one: diverges."],["Limit comparison","$$\\lim\\frac{a_n}{b_n}=c,\\ 0\\lt c\\lt\\infty\\ \\Rightarrow\\ \\text{both do the same}$$"],["Alternating series","Signs alternate and the sizes decrease to $0$: converges."],["Its error","$$|S-S_N|\\le|a_{N+1}|$$"],["Absolute or conditional","Absolute: $\\sum|a_n|$ converges too. Conditional: only $\\sum a_n$ does."]],"w":["Smaller than divergent, or larger than convergent, proves nothing.","The alternating series test can never prove divergence."]},
+l6:{"k":[["Ratio test","$$\\rho=\\lim\\left|\\frac{a_{n+1}}{a_n}\\right|\\qquad\\begin{aligned}\\rho\\lt1&:\\text{ converges absolutely}\\\\\\rho>1&:\\text{ diverges}\\\\\\rho=1&:\\text{ no conclusion}\\end{aligned}$$"],["Which test?","<div class=\"scroll\"><table><tr><th>You see</th><th>Use</th></tr><tr><td>terms not going to $0$</td><td>$n$th-term test</td></tr><tr><td>$n!$ or $a^n$</td><td>ratio test</td></tr><tr><td>powers of $n$</td><td>limit comparison with $\\frac1{n^p}$</td></tr><tr><td>$(-1)^n$</td><td>$\\sum|a_n|$ first, then alternating</td></tr><tr><td>easy to integrate</td><td>integral test</td></tr></table></div>"]],"w":["With only powers of $n$, the ratio test always gives $1$.","$\\left(\\frac n{n+1}\\right)^n\\to\\frac1e$, not $1$."]},
+l7:{"k":[["Radius","$\\sum a_n(x-c)^n$ converges for $|x-c|\\lt R$. Find $R$ with the ratio test."],["Interval","Test both endpoints separately."],["Starting point","$$\\frac1{1-x}=\\sum_{n=0}^\\infty x^n\\quad(|x|\\lt1)$$"],["Build new ones","Substitute, multiply, differentiate or integrate term by term. $R$ stays the same when you differentiate or integrate."]],"w":["Take out the factor first: $(2x-6)^n=2^n(x-3)^n$.","After integrating, find the constant."]},
+l8:{"k":[["Coefficients","$$a_n=\\frac{f^{(n)}(c)}{n!}$$"],["Know by heart","<div class=\"scroll\"><table><tr><td>$e^x$</td><td>$\\sum\\frac{x^n}{n!}$</td><td>all $x$</td></tr><tr><td>$\\cos x$</td><td>$\\sum\\frac{(-1)^nx^{2n}}{(2n)!}$</td><td>all $x$</td></tr><tr><td>$\\sin x$</td><td>$\\sum\\frac{(-1)^nx^{2n+1}}{(2n+1)!}$</td><td>all $x$</td></tr><tr><td>$\\arctan x$</td><td>$\\sum\\frac{(-1)^nx^{2n+1}}{2n+1}$</td><td>$[-1,1]$</td></tr><tr><td>$\\ln(1+x)$</td><td>$\\sum_{n\\ge1}\\frac{(-1)^{n-1}x^n}n$</td><td>$(-1,1]$</td></tr></table></div>"],["Lagrange error","$$|R_N(x)|\\le\\frac K{(N+1)!}|x-c|^{N+1},\\qquad|f^{(N+1)}|\\le K$$"],["$f$ equals its series","Show that $R_N(x)\\to0$."]],"w":["$f^{(n)}(0)=n!\\times$ the coefficient of $x^n$. Don’t differentiate $n$ times.","$K$ is the maximum over the whole interval from $c$ to $x$."]},
+l9:{"k":[["Binomial series","$$(1+x)^\\alpha=\\sum_{k=0}^\\infty\\binom\\alpha kx^k\\quad(|x|\\lt1)$$"],["Coefficient","$$\\binom\\alpha k=\\frac{\\alpha(\\alpha-1)\\cdots(\\alpha-k+1)}{k!}$$"],["Integrals","Write the integrand as a series and integrate term by term."],["Limits $\\frac00$","Replace everything by its series and cancel the lowest power."],["Euler","$$e^{i\\theta}=\\cos\\theta+i\\sin\\theta$$"]],"w":["Take the constant out first: $\\sqrt{4+x}=2\\sqrt{1+\\frac x4}$.","Expand until the lowest powers no longer cancel."]},
+l10:{"k":[["Method","Fill in $y=\\sum a_nx^n$, give every sum $x^n$, set each coefficient to $0$."],["Second derivative","$$y''=\\sum_{n=0}^\\infty(n+2)(n+1)a_{n+2}x^n$$"],["Start values","$$a_0=y(0),\\qquad a_1=y'(0)$$"],["Radius","At least the distance to the nearest singular point, complex ones included."],["Only a few terms?","Differentiate the equation itself to get $y''(0)$, $y'''(0)$, …"]],"w":["$a_2=\\frac{y''(0)}2$ and $a_3=\\frac{y'''(0)}6$: don’t forget the factorials.","Take out the terms that don’t occur in every sum."]},
+l11:{"k":[["Domain","Every $(x,y)$ where the formula works: roots $\\ge0$, logarithms $>0$, denominators $\\ne0$."],["Range","All values that $f$ takes."],["Cross section","Fix $x=k$ or $y=k$ and look at the curve."],["Level curve","$$f(x,y)=k$$ Close together means steep."]],"w":["$x^2+y^2=k$ has radius $\\sqrt k$, not $k$.","$z=\\sqrt{\\dots}$ is only the upper half."]},
+l12:{"k":[["No limit","Find two paths with different values."],["Limit exists","$$|f-L|\\le\\text{something}\\to0$$ Useful: $x^2\\le x^2+y^2$ and $|x|\\le\\sqrt{x^2+y^2}$."],["Continuous","The limit exists and equals $f(a,b)$."],["Open or closed","Open: no boundary points in it. Closed: all of them."]],"w":["Checking paths can never prove that a limit exists.","If all straight lines agree, try a curve such as $y=x^2$."]},
+l13:{"k":[["Normally","Treat the other variable as a constant."],["By definition","$$f_x(a,b)=\\lim_{h\\to0}\\frac{f(a+h,b)-f(a,b)}h$$"],["Meaning","$f_x(a,b)$ is the slope in the plane $y=b$."],["Order","$f_{xy}$: first $x$, then $y$. If both are continuous, $f_{xy}=f_{yx}$."]],"w":["At the special point of a piecewise function, use the definition.","Both partials can exist where $f$ isn’t even continuous."]},
+l14:{"k":[["Linearization","$$L=f(a,b)+f_x(a,b)(x-a)+f_y(a,b)(y-b)$$"],["Tangent plane","$z=L(x,y)$, if $f$ is differentiable there."],["Differentiable","$$\\lim_{(x,y)\\to(a,b)}\\frac{f-L}{\\sqrt{(x-a)^2+(y-b)^2}}=0$$"],["Order of strength","Continuous partials $\\Rightarrow$ differentiable $\\Rightarrow$ continuous."]],"w":["That $L$ exists isn’t enough for a tangent plane.","The arrows never go the other way."]}
+};
+const VID={
+pre:[[["L'Hôpital's Rule, Indeterminate Forms, Limits at Infinity","Organic Chemistry Tutor","thEnl_gCjXA"]],[["Improper Integrals (Lecture 7.6)","Professor Leonard","g-M8FHslgdk"]]],
+l1:[[["Second Order Linear Differential Equations","Organic Chemistry Tutor","uI2xt8nTOlQ"],["Second Order Linear ODEs: Superposition of Solutions","","PmHdHKCllvc"],["Damped Mechanical Vibrations","Trefor Bazett","SMHC3Khm6cg"]],[]],
+l2:[[["Method of Undetermined Coefficients – Nonhomogeneous 2nd Order DEs","Organic Chemistry Tutor","P3fc6v191mA"],["Undetermined Coefficients (Multiplying by x for Linear Independence)","","6zmn137sI7I"],["Forced oscillations and resonance, part 1: Undamped forced motion","Notes on Diffy Qs","atLPGHqJbts"]],[]],
+l3:[[["Converging and Diverging Sequences Using Limits","Organic Chemistry Tutor","XdkoTb8PEG0"],["Monotonic Sequences and Bounded Sequences","","tHy3TXmZpF0"],["Geometric Series & Sequences","Organic Chemistry Tutor","zRKZ0-kOUZM"],["Telescoping Series","Organic Chemistry Tutor","XVkdhU6nJbo"]],[["Convergence and Divergence of Sequences (Lecture 9.1)","Professor Leonard","FoNLQvf4NUs"],["Series, Geometric Series, Harmonic Series, Divergence Test (Lecture 9.2)","Professor Leonard","DGcWMdW-72M"]]],
+l4:[[["Divergence Test For Series","Organic Chemistry Tutor","nC_IU1IzzS4"],["Integral Test For Convergence and Divergence","Organic Chemistry Tutor","f9SJz4-UaQQ"],["P-Series","Organic Chemistry Tutor","x621rtIwb_4"],["Remainder Estimate – Integral Test","Organic Chemistry Tutor","vaU5DDcTfZk"]],[["Integral Test, P-Series (Lecture 9.3)","Professor Leonard","8jPpNK4GIVs"]]],
+l5:[[["Direct Comparison Test","Organic Chemistry Tutor","oZtAgihok5s"],["Limit Comparison Test","Organic Chemistry Tutor","LBxYQ0TJxYM"],["Alternating Series Test","Organic Chemistry Tutor","DRO1kPT4iS8"],["Alternating Series Estimation Theorem","Organic Chemistry Tutor","FkUrAgBzAZo"],["Absolute & Conditional Convergence","Organic Chemistry Tutor","FPK6LO1iiXc"]],[["Comparison Test and Limit Comparison Test (Lecture 9.4)","Professor Leonard","ei8WKMAHky0"],["Alternating Series Test, Error of Sums (Lecture 9.5)","Professor Leonard","BhYPrQHDrjk"]]],
+l6:[[["Ratio Test","Organic Chemistry Tutor","kkfILYpkJS8"],["Series Test Strategy","Professor V","b4u5gXUDN6I"],["Geometric, P-Series, Ratio, Root, Alternating, Integral Test: practice","","0YeON4p0ogw"]],[["Absolute Convergence, Ratio Test and Root Test (Lecture 9.6)","Professor Leonard","g4iZJOwMkjU"]]],
+l7:[[["Power Series – Radius & Interval of Convergence","Organic Chemistry Tutor","EGni2-m5yxM"],["Power Series Representation Problems","","gYhRSQwjGYA"],["Power Series – Derivatives & Integrals","Organic Chemistry Tutor","nD6hai32ykQ"]],[["Power Series, Calculus of Power Series, Interval of Convergence (Lecture 9.7)","Professor Leonard","TGD-TP1c7i4"]]],
+l8:[[["Taylor Series and Maclaurin Series","Organic Chemistry Tutor","LDBnS4c7YbA"],["Taylor & Maclaurin Polynomials","Organic Chemistry Tutor","urPIxvNBXF0"],["Taylor's Remainder Theorem","Organic Chemistry Tutor","lY0LzJXTgeo"],["The Proof of y = sin(x) Equaling its Maclaurin Series","","8RnLdDaKkHc"]],[["Taylor Series and Maclaurin Series (Lecture 9.8)","Professor Leonard","3VHol7eosLA"],["Approximation of Functions by Taylor Polynomials (Lecture 9.9)","Professor Leonard","RbreIk02B3c"]]],
+l9:[[["Binomial Series","","V1AKAkGJlN8"],["Evaluating a Limit with a Taylor Series","","wI-o-9lVgM8"],["Approximating a definite integral using series and an estimation theorem","","J2GGCwXdcS8"]],[]],
+l10:[[["Taylor Series Solutions to Initial Value Problems – 2nd Order","Mathispower4u","Wb7c60GLXPk"],["Theory of series solutions: ordinary and singular points","","nCT3P8EsoPw"],["Radius of Convergence for Series Solution, Including Complex Singular Points","","8lHAMZWDQHI"],["How to use series to solve differential equations: Airy's Equation","Trefor Bazett","R5A1VaaIGZE"],["y'' − xy' + 2y = 0: Power Series Solution about an Ordinary Point","Jonathan Walters","rHzoqkmuWkA"]],[]],
+l11:[[["(Calculus 3) Functions of several variables: domain, range, contours, traces and sketching in 3D","","TNCkceNwYfc"],["Level Curves and Contour Maps","Houston Math Prep","Id-EziWyZMQ"]],[["Intro to Multivariable Functions: Domain, Sketching, Level Curves (Lecture 13.1)","Professor Leonard","nIJQPX5kxp4"]]],
+l12:[[["Lecture 01: Functions of several variables","","XzaeYnZdK5o"],["Limits of Multivariable Functions","","E1lMMBpz8YM"],["How to show the limit of a multi-variable function doesn't exist","","yGPsofTdtQw"],["Squeeze Theorem in Single and Multivariable Functions","","yVAPZmCxWtk"]],[["Limits and Continuity of Multivariable Functions, with Squeeze Theorem (Lecture 13.2)","Professor Leonard","MFF4mvyhAyA"]]],
+l13:[[["Partial Derivatives – Multivariable Calculus","","JAf_aSIJryg"],["A discontinuous function which has partial derivatives","","LAWq6042KiA"],["Higher Order Partial Derivatives (14.3 part 3)","","JjAkv9fPH0o"],["When mixed partial derivatives are unequal","","q3WVl5Wy-jo"],["Showing a Function Satisfies the Wave Equation","","QtH8n5QmjQU"]],[["Partial Derivatives (Lecture 13.3)","Professor Leonard","EkZGBdY0vlg"]]],
+l14:[[["Tangent Planes (Calculus 3)","","B1LEsM5mxWM"],["Linear Approximation for a Function Value (Function of Two Variables)","Mathispower4u","hH-4ctOaFxQ"],["How should we define differentiability of multivariable functions?","","9n0cRmmxkJw"],["Continuity vs Partial Derivatives vs Differentiability","","6Wi1kT9kR1M"],["An example checking differentiability of f(x,y)","","1vzciYra5W0"]],[]]
+};
+const XQ={
+pre:[["Evaluate $\\int_1^\\infty \\frac{dx}{x^2}$ and $\\int_1^\\infty\\frac{dx}{x}$.","$\\left[-\\frac1x\\right]_1^\\infty=1$, so the first converges to $1$. $[\\ln x]_1^\\infty=\\infty$, so the second diverges."],["$\\displaystyle\\lim_{x\\to\\infty}\\frac{\\ln x}{\\sqrt x}$","L'Hôpital: $\\dfrac{1/x}{1/(2\\sqrt x)}=\\dfrac{2}{\\sqrt x}\\to0$. Logs lose to any power."],["$\\displaystyle\\lim_{n\\to\\infty}\\left(1+\\frac2n\\right)^n$","$e^2$ (take $\\ln$: $n\\ln(1+2/n)\\to2$)."],["Solve $r^2+2r+5=0$.","$r=\\frac{-2\\pm\\sqrt{4-20}}{2}=-1\\pm2i$."],["Rewrite $\\sum_{n=2}^\\infty n\\,a_n x^{n-1}$ so the power is $x^k$.","Put $k=n-1$: $\\sum_{k=1}^\\infty (k+1)a_{k+1}x^{k}$."],["$\\int_0^\\infty x e^{-x}\\,dx$","By parts: $[-xe^{-x}-e^{-x}]_0^\\infty=0-(-1)=1$."]],
+l1:[["Solve $y''-5y'+6y=0$.","$r^2-5r+6=(r-2)(r-3)$, so $y=c_1e^{2x}+c_2e^{3x}$."],["Solve $y''+4y'+4y=0$.","$(r+2)^2=0$, repeated root: $y=(c_1+c_2x)e^{-2x}$."],["Solve $y''+2y'+5y=0$.","$r=-1\\pm2i$: $y=e^{-x}(c_1\\cos2x+c_2\\sin2x)$."],["Solve $y''-y=0$ with $y(0)=2,\\ y'(0)=0$.","$y=c_1e^x+c_2e^{-x}$; $c_1+c_2=2$, $c_1-c_2=0$, so $y=e^x+e^{-x}$."],["Independent or not: (a) $e^{2x}$, $e^{2x+3}$; (b) $\\sin2x$, $\\sin x\\cos x$; (c) $x$, $x^2$.","(a) dependent, ratio $e^3$. (b) dependent, $\\sin2x=2\\sin x\\cos x$. (c) independent, the ratio $x$ is not constant."],["A spring has $m=1$, $\\gamma=4$, $k=3$. What kind of damping?","$2\\sqrt{mk}=2\\sqrt3\\approx3.46<4$: overdamped. Check: $r^2+4r+3=0$ gives real roots $-1,-3$."],["Which equation $ay''+by'+cy=0$ has general solution $e^{3x}(c_1\\cos x+c_2\\sin x)$?","Roots $3\\pm i$: $(r-3)^2+1=r^2-6r+10$, so $y''-6y'+10y=0$."]],
+l2:[["Solve $y''+y=x^2$.","Try $Ax^2+Bx+C$: $2A+Ax^2+Bx+C=x^2$, so $A=1,B=0,C=-2$. $y=c_1\\cos x+c_2\\sin x+x^2-2$."],["Solve $y''-3y'+2y=e^{3x}$.","$y_p=Ae^{3x}$: $(9-9+2)A=1$, so $A=\\frac12$. $y=c_1e^x+c_2e^{2x}+\\frac12e^{3x}$."],["Find $y_p$ for $y''-3y'+2y=e^{x}$.","$e^x$ solves the homogeneous equation, so try $Axe^x$. Substituting gives $-Ae^x=e^x$, so $y_p=-xe^x$."],["Trial forms only: (a) $y''+4y=3\\cos2x$; (b) $y''+4y=xe^x$; (c) $y''+y'=4$.","(a) $x(A\\cos2x+B\\sin2x)$, because $\\cos2x$ solves the homogeneous equation. (b) $(Ax+B)e^x$. (c) Root $r=0$ makes constants homogeneous solutions, so try $Ax$; this gives $y_p=4x$."],["Solve $y''-y=2$, $y(0)=0$, $y'(0)=1$.","$y_p=-2$, so $y=c_1e^x+c_2e^{-x}-2$. Then $c_1+c_2=2$ and $c_1-c_2=1$, so $y=\\frac32e^x+\\frac12e^{-x}-2$."],["For $u''+9u=\\cos\\omega t$, which $\\omega$ gives an unbounded response?","$\\omega=\\omega_0=3$ (resonance): $u_p=\\frac{t}{6}\\sin3t$ grows without bound."]],
+l3:[["Does $a_n=\\frac{n}{2n+1}$ converge? Does $a_n=(-1)^n$?","First: $\\to\\frac12$, converges. Second: oscillates between $\\pm1$, diverges."],["$\\sum_{n=0}^\\infty 3\\left(\\frac25\\right)^n$","$\\frac{3}{1-2/5}=5$."],["$\\sum_{n=1}^\\infty \\frac{2^n}{3^{n+1}}$","First term ($n=1$) is $\\frac29$ and $r=\\frac23$: $\\frac{2/9}{1/3}=\\frac23$."],["$\\sum_{n=1}^\\infty \\frac{1}{n(n+1)}$","$\\frac1n-\\frac1{n+1}$ telescopes: $S_N=1-\\frac1{N+1}\\to1$."],["$\\sum_{n=1}^\\infty \\ln\\frac{n}{n+1}$","$S_N=\\ln1-\\ln(N+1)=-\\ln(N+1)\\to-\\infty$: diverges, even though the terms $\\to0$."],["Write $0.454545\\ldots$ as a fraction.","$\\frac{45}{100}\\cdot\\frac{1}{1-1/100}=\\frac{45}{99}=\\frac5{11}$."]],
+l4:[["$\\sum\\frac{n}{n+1}$ and $\\sum\\cos\\frac1n$","Both diverge by the nth-term test: the terms $\\to1$."],["$\\sum\\frac{1}{n^{1.01}}$ and $\\sum\\frac{1}{\\sqrt n}$","$p=1.01>1$ converges. $p=\\frac12\\le1$ diverges."],["$\\sum_{n=2}^\\infty\\frac{1}{n\\ln n}$","$\\int_2^\\infty\\frac{dx}{x\\ln x}=[\\ln\\ln x]_2^\\infty=\\infty$: diverges. Check first that $f$ is positive and decreasing."],["$\\sum_{n=1}^\\infty n e^{-n^2}$","$\\int_1^\\infty xe^{-x^2}dx=\\frac{1}{2e}$, which is finite, so the series converges."],["For $\\sum\\frac1{n^2}$, bound the remainder $R_{10}$.","$\\int_{11}^\\infty x^{-2}dx\\le R_{10}\\le\\int_{10}^\\infty x^{-2}dx$, so $\\frac1{11}\\le R_{10}\\le\\frac1{10}$."],["How many terms of $\\sum\\frac1{n^3}$ guarantee an error below $0.0005$?","$R_N\\le\\int_N^\\infty x^{-3}dx=\\frac1{2N^2}<0.0005$ needs $N^2>1000$, so $N=32$."]],
+l5:[["$\\sum\\frac{1}{n^2+3}$","$\\frac{1}{n^2+3}<\\frac1{n^2}$ and $\\sum\\frac1{n^2}$ converges, so it converges."],["$\\sum\\frac{n+1}{n^3+2}$","Limit comparison with $\\frac1{n^2}$: the ratio $\\to1$, so it converges."],["$\\sum\\frac{1}{2n-1}$","Limit comparison with $\\frac1n$: the ratio $\\to\\frac12$, so it diverges."],["$\\sum\\frac{\\sin^2 n}{n^2}$","$0\\le\\frac{\\sin^2n}{n^2}\\le\\frac1{n^2}$: converges."],["Classify $\\sum\\frac{(-1)^{n+1}}{\\sqrt n}$, $\\sum\\frac{(-1)^n}{n^2}$, $\\sum\\frac{(-1)^n n}{n+1}$.","First: conditionally convergent (AST works, $\\sum\\frac1{\\sqrt n}$ diverges). Second: absolutely convergent. Third: divergent, the terms $\\to\\pm1$."],["How many terms of $\\sum\\frac{(-1)^{n+1}}{n^3}$ give an error below $0.001$?","Need $\\frac1{(N+1)^3}<0.001$, so $N+1>10$: $N=10$ terms."]],
+l6:[["$\\sum\\frac{n}{2^n}$","$\\rho=\\lim\\frac{n+1}{2n}=\\frac12<1$: converges."],["$\\sum\\frac{n!}{10^n}$ and $\\sum\\frac{3^n}{n!}$","First: $\\rho=\\lim\\frac{n+1}{10}=\\infty$, diverges. Second: $\\rho=\\lim\\frac3{n+1}=0$, converges."],["$\\sum\\frac{n^n}{n!}$","$\\rho=\\lim\\left(1+\\frac1n\\right)^n=e>1$: diverges."],["$\\sum\\frac{(2n)!}{(n!)^2}$","$\\rho=\\lim\\frac{(2n+2)(2n+1)}{(n+1)^2}=4$: diverges."],["What does the ratio test say about $\\sum\\frac1{n^2}$?","$\\rho=1$: nothing. Use the $p$-series rule: converges."],["Pick a test and decide: $\\sum\\frac{(-1)^n}{\\ln n}$ ($n\\ge2$).","AST: $\\frac1{\\ln n}$ decreases to $0$, so it converges. But $\\frac1{\\ln n}>\\frac1n$, so $\\sum\\frac1{\\ln n}$ diverges: conditionally convergent."],["Pick a test and decide: $\\sum\\frac{n^2+1}{n^4-n+5}$.","Rational in $n$, so the ratio test is useless. Limit comparison with $\\frac1{n^2}$: converges."]],
+l7:[["Interval of convergence of $\\sum\\frac{x^n}{3^n}$.","$R=3$. At $x=\\pm3$ the terms are $(\\pm1)^n$, which diverge. Interval $(-3,3)$."],["Interval of convergence of $\\sum\\frac{x^n}{n^2}$.","$R=1$; both endpoints converge ($p=2$). Interval $[-1,1]$."],["Interval of convergence of $\\sum\\frac{(x-2)^n}{n\\,2^n}$.","Centre $2$, $R=2$. $x=4$: $\\sum\\frac1n$ diverges. $x=0$: $\\sum\\frac{(-1)^n}{n}$ converges. Interval $[0,4)$."],["Radius of $\\sum n!\\,x^n$?","$\\rho=\\lim(n+1)|x|=\\infty$ unless $x=0$: $R=0$."],["Power series for $\\frac1{1+x^2}$ and $\\frac{x}{1-2x}$.","$\\sum(-1)^nx^{2n}$ for $|x|<1$. $\\sum2^nx^{n+1}$ for $|x|<\\frac12$."],["Use $\\frac1{(1-x)^2}=\\sum_{n\\ge1}nx^{n-1}$ to find $\\sum_{n\\ge1}\\frac{n}{2^n}$.","$\\sum nx^n=\\frac{x}{(1-x)^2}$; at $x=\\frac12$: $\\frac{1/2}{1/4}=2$."]],
+l8:[["Maclaurin series of $e^{-x^2}$ and $x\\cos x$.","$\\sum\\frac{(-1)^nx^{2n}}{n!}$ and $\\sum\\frac{(-1)^nx^{2n+1}}{(2n)!}$."],["Taylor series of $e^x$ about $x=1$.","$e^x=e\\cdot e^{x-1}=e\\sum\\frac{(x-1)^n}{n!}$."],["$T_3$ of $\\ln x$ about $x=1$.","$(x-1)-\\frac{(x-1)^2}{2}+\\frac{(x-1)^3}{3}$."],["$f(x)=x^2e^x$. Find $f^{(5)}(0)$ without differentiating.","$x^2e^x=\\sum\\frac{x^{n+2}}{n!}$; the $x^5$ coefficient is $\\frac1{3!}$, so $f^{(5)}(0)=\\frac{5!}{3!}=20$."],["Approximate $\\cos0.2$ with $T_2$ and bound the error.","$1-\\frac{0.04}{2}=0.98$. Since $T_2=T_3$, $|R_3|\\le\\frac{0.2^4}{4!}\\approx6.7\\times10^{-5}$."],["$\\sum_{n=0}^\\infty\\frac{(-1)^n\\pi^{2n}}{4^n(2n)!}$","That's $\\cos x$ at $x=\\frac\\pi2$: the sum is $0$."]],
+l9:[["Compute $\\binom{-1/2}{3}$.","$\\frac{(-\\frac12)(-\\frac32)(-\\frac52)}{3!}=\\frac{-15/8}{6}=-\\frac5{16}$."],["First four terms of $\\frac{1}{\\sqrt{1+x}}$.","$1-\\frac x2+\\frac{3x^2}8-\\frac{5x^3}{16}$, valid for $|x|<1$."],["First three terms of $\\sqrt{4+x}$ and its radius.","$2\\left(1+\\frac x4\\right)^{1/2}=2+\\frac x4-\\frac{x^2}{64}+\\dots$, valid for $|x|<4$."],["$\\displaystyle\\lim_{x\\to0}\\frac{1-\\cos x}{x^2}$, $\\lim_{x\\to0}\\frac{e^x-1-x}{x^2}$, $\\lim_{x\\to0}\\frac{\\sin x-x}{x^3}$","$\\frac12$, $\\frac12$ and $-\\frac16$: replace each function by its series and keep the lowest surviving power."],["Approximate $\\int_0^{0.5}\\sin(x^2)\\,dx$.","$\\int(x^2-\\frac{x^6}{6})dx=\\frac{x^3}{3}-\\frac{x^7}{42}$; at $0.5$: $0.041667-0.000186\\approx0.04148$. The next term is under $10^{-6}$."],["Evaluate $e^{i\\pi}$.","$\\cos\\pi+i\\sin\\pi=-1$."]],
+l10:[["Find the singular points of $(x^2-4)y''+xy'+y=0$ and the minimum radius about $0$.","Singular at $x=\\pm2$, so $R\\ge2$."],["$(x^2+1)y''+y=0$: minimum radius about $x=0$ and about $x=1$.","Singular points $\\pm i$. Distance from $0$ is $1$, so $R\\ge1$. From $1$ it is $|1-i|=\\sqrt2$, so $R\\ge\\sqrt2$."],["Rewrite $\\sum_{n=2}^\\infty n(n-1)a_nx^{n-2}$ with $x^n$.","$\\sum_{n=0}^\\infty(n+2)(n+1)a_{n+2}x^n$."],["Solve $y''+y=0$ by power series.","$a_{n+2}=-\\frac{a_n}{(n+2)(n+1)}$ gives $y=a_0\\left(1-\\frac{x^2}{2!}+\\dots\\right)+a_1\\left(x-\\frac{x^3}{3!}+\\dots\\right)=a_0\\cos x+a_1\\sin x$."],["Airy's equation $y''=xy$: find the recurrence and the first terms of $y_1,y_2$.","$a_2=0$, $a_{n+2}=\\frac{a_{n-1}}{(n+2)(n+1)}$. $y_1=1+\\frac{x^3}{6}+\\frac{x^6}{180}+\\dots$, $y_2=x+\\frac{x^4}{12}+\\dots$"],["$y''+xy'+y=0$, $y(0)=1$, $y'(0)=0$.","$a_{n+2}=-\\frac{a_n}{n+2}$: $y=1-\\frac{x^2}{2}+\\frac{x^4}{8}-\\dots=e^{-x^2/2}$."],["$T_3$ for $y''=x+y$, $y(0)=1$, $y'(0)=0$.","$y''(0)=1$; $y'''=1+y'$ so $y'''(0)=1$. $T_3=1+\\frac{x^2}{2}+\\frac{x^3}{6}$."]],
+l11:[["Domain and range of $f=\\sqrt{4-x^2-y^2}$.","Domain: $x^2+y^2\\le4$, a disk with its edge. Range: $[0,2]$."],["Maximal domain of $\\ln(x-y)$.","$x>y$: the half plane below the line $y=x$, without the line."],["Describe the level curves of $x^2+4y^2$ and of $xy$.","First: ellipses for $k>0$, a single point for $k=0$. Second: hyperbolas for $k\\ne0$, the two axes for $k=0$."],["Which surface is $z=\\sqrt{2x-x^2-y^2}$?","Square and complete the square: $(x-1)^2+y^2+z^2=1$ with $z\\ge0$. The upper half of a sphere with radius $1$ and centre $(1,0,0)$."],["Cross sections of $z=x^2-y^2$ with $y=1$ and with $x=0$?","$z=x^2-1$ opens upward, $z=-y^2$ opens downward: a saddle."],["$x^2+y^2$ and $\\sqrt{x^2+y^2}$ both have circles as level curves. How do their contour maps differ for equally spaced levels?","$\\sqrt{x^2+y^2}$ (a cone) has evenly spaced circles. For $x^2+y^2$ the radii are $\\sqrt k$, so the circles get closer together outwards."]],
+l12:[["Is $\\{(x,y):1\\le x^2+y^2\\lt4\\}$ open, closed or neither? What is its boundary?","Neither. The boundary is the circles $x^2+y^2=1$ (included) and $x^2+y^2=4$ (not included)."],["$\\displaystyle\\lim_{(x,y)\\to(0,0)}\\frac{xy}{x^2+y^2}$","Along $y=mx$ you get $\\frac m{1+m^2}$, which depends on $m$: the limit does not exist."],["$\\displaystyle\\lim_{(x,y)\\to(0,0)}\\frac{x^2y}{x^4+y^2}$","Lines $y=mx$ give $0$, but $y=x^2$ gives $\\frac{x^4}{2x^4}=\\frac12$: the limit does not exist."],["$\\displaystyle\\lim_{(x,y)\\to(0,0)}\\frac{3xy^2}{x^2+y^2}$","$\\left|\\frac{3xy^2}{x^2+y^2}\\right|\\le3|x|\\to0$, so the limit is $0$ by the squeeze theorem."],["$\\displaystyle\\lim_{(x,y)\\to(0,0)}\\frac{x^4-y^4}{x^2+y^2}$","Factor: it equals $x^2-y^2\\to0$."],["Can $f=\\frac{x-y}{x+y}$ be made continuous at $(0,0)$ by choosing $f(0,0)$?","No. Along the $x$-axis $f=1$ and along the $y$-axis $f=-1$, so there is no limit to match."]],
+l13:[["$f_x$ and $f_y$ of $f=x^3y^2+e^{xy}$.","$f_x=3x^2y^2+ye^{xy}$, $f_y=2x^3y+xe^{xy}$."],["Check Clairaut for the same $f$.","Both orders give $6x^2y+e^{xy}+xye^{xy}$."],["$f=x^y$: find $f_x(2,3)$ and $f_y(2,3)$.","$f_x=yx^{y-1}=12$. $f_y=x^y\\ln x=8\\ln2$."],["$f=\\frac{xy}{x^2+y^2}$, $f(0,0)=0$. Find $f_x(0,0)$.","$\\lim_{h\\to0}\\frac{f(h,0)-f(0,0)}h=\\lim\\frac{0-0}h=0$. It exists although $f$ isn't continuous at $(0,0)$."],["$f=\\frac{x^3y-xy^3}{x^2+y^2}$, $f(0,0)=0$. Show that $f_{xy}(0,0)=-1$.","$f_x(0,k)=\\lim_{h\\to0}\\frac{f(h,k)}h=\\lim\\frac{h^2k-k^3}{h^2+k^2}=-k$, and $f_x(0,0)=0$. So $f_{xy}(0,0)=\\lim_{k\\to0}\\frac{-k-0}k=-1$."],["For which $a$ does $u=f(x-at)$ solve $u_{tt}=2u_{xx}$ for every twice differentiable $f$?","$u_{tt}=a^2f''$ and $u_{xx}=f''$, so $a^2=2$: $a=\\pm\\sqrt2$."],["How many second-order partial derivatives does $f(x,y,z)$ have?","$3\\times3=9$. If Clairaut applies, at most $6$ are different."]],
+l14:[["Tangent plane to $z=x^2+3y^2$ at $(1,1)$.","$f=4$, $f_x=2$, $f_y=6$: $z=4+2(x-1)+6(y-1)$."],["Linearize $f=x^2y-x-y^2$ at $(2,0)$ and approximate $f(2.1,-0.1)$.","$f=-2$, $f_x=2xy-1=-1$, $f_y=x^2-2y=4$. $L=-2-(x-2)+4y$, so $L(2.1,-0.1)=-2.5$. The exact value is $-2.551$."],["Approximate $\\sqrt{3.02^2+3.99^2}$.","$f=\\sqrt{x^2+y^2}$ at $(3,4)$: $5+\\frac35(0.02)+\\frac45(-0.01)=5.004$."],["Show that $f=\\frac{x^2y}{x^2+y^2}$, $f(0,0)=0$, is not differentiable at $(0,0)$.","Both partials are $0$, so $L=0$. The quotient is $\\frac{x^2y}{(x^2+y^2)^{3/2}}$, which equals $\\frac1{2\\sqrt2}$ along $y=x>0$. That isn't $0$, so $f$ is not differentiable."],["Is $f=\\frac{x^2-y^2}{x^2+y^2}$, $f(0,0)=1$, differentiable at $(0,0)$?","No. Along $y=x$ it tends to $0\\ne1$, so it isn't continuous and can't be differentiable."],["Is $f=\\frac1{x^2+y^2+1}$ differentiable at $(0,0)$?","Yes. $f_x=\\frac{-2x}{(x^2+y^2+1)^2}$ and $f_y=\\frac{-2y}{(x^2+y^2+1)^2}$ are continuous everywhere. The tangent plane is $z=1$."]]
+};
+const Y=id=>'https://www.youtube.com/watch?v='+id;
+// extra practice, by level; LV gives the level of each question already in X
+const LV={pre:'emmemm',l1:'eeemmmm',l2:'memmme',l3:'eemmme',l4:'eemmmm',l5:'emmmmm',l6:'eemmemm',l7:'emmemh',l8:'emehmh',l9:'emmmme',l10:'ememhhm',l11:'eemmmm',l12:'emhmem',l13:'eemmhme',l14:'emmhmm'};
+const N={
+pre:{e:[
+[R`$\int x\cos x\,dx$`,R`By parts: $x\sin x+\cos x+C$.`],
+[R`$\displaystyle\lim_{n\to\infty}\frac{3n^2+1}{2n^2-n}$`,R`Divide by $n^2$: $\frac32$.`],
+[R`Order by growth: $n!,\ \sqrt n,\ 2^n,\ \ln n,\ n^2$.`,R`$\ln n\ll\sqrt n\ll n^2\ll2^n\ll n!$`],
+[R`Split $\frac{1}{x(x+1)}$ into partial fractions.`,R`$\frac1x-\frac1{x+1}$`]],
+m:[
+[R`$\int_0^\infty\frac{dx}{1+x^2}$`,R`$[\arctan x]_0^\infty=\frac\pi2$.`],
+[R`$\int_2^\infty\frac{dx}{x(x-1)}$`,R`$\left[\ln\frac{x-1}{x}\right]_2^\infty=0-\ln\frac12=\ln2$.`],
+[R`For which $p$ does $\int_1^\infty x^{-p}\,dx$ converge, and to what?`,R`For $p>1$, to $\frac1{p-1}$.`],
+[R`$\displaystyle\lim_{n\to\infty}\left(\sqrt{n^2+n}-n\right)$`,R`Multiply by the conjugate: $\frac{n}{\sqrt{n^2+n}+n}\to\frac12$.`]],
+h:[
+[R`$\displaystyle\lim_{n\to\infty}n^{1/n}$`,R`Take the logarithm: $\frac{\ln n}n\to0$, so the limit is $e^0=1$.`],
+[R`$\displaystyle\lim_{x\to0}\left(\frac1x-\frac1{\sin x}\right)$`,R`$\frac{\sin x-x}{x\sin x}$; L'Hôpital twice gives $\frac{-\sin x}{2\cos x-x\sin x}\to0$.`],
+[R`$\int_1^\infty\frac{\ln x}{x^2}\,dx$`,R`By parts: $\left[-\frac{\ln x}x-\frac1x\right]_1^\infty=1$.`],
+[R`$\int_0^\infty e^{-x}\cos x\,dx$`,R`By parts twice: $I=1-I$, so $I=\frac12$.`],
+[R`Write $e^{(2+3i)x}+e^{(2-3i)x}$ without complex numbers.`,R`$2e^{2x}\cos3x$. This is why complex roots give cosines.`]]},
+l1:{e:[
+[R`Solve $y''-4y=0$.`,R`$r=\pm2$: $y=c_1e^{2x}+c_2e^{-2x}$.`],
+[R`Solve $y''+9y=0$.`,R`$r=\pm3i$: $y=c_1\cos3x+c_2\sin3x$.`],
+[R`Solve $y''-6y'+9y=0$.`,R`$(r-3)^2=0$: $y=(c_1+c_2x)e^{3x}$.`],
+[R`Linear, and if so homogeneous? (a) $y''+x^2y=0$ (b) $y''+yy'=0$ (c) $y''+y=x$`,R`(a) Linear and homogeneous. (b) Not linear, because of $yy'$. (c) Linear, nonhomogeneous.`]],
+m:[
+[R`Solve $2y''+5y'-3y=0$.`,R`$(2r-1)(r+3)=0$: $y=c_1e^{x/2}+c_2e^{-3x}$.`],
+[R`Solve $y''-2y'+10y=0$, $y(0)=1$, $y'(0)=4$.`,R`$r=1\pm3i$. $c_1=1$ and $c_1+3c_2=4$, so $y=e^x(\cos3x+\sin3x)$.`],
+[R`Solve $y''+6y'+9y=0$, $y(0)=2$, $y'(0)=-1$.`,R`$y=(2+c_2x)e^{-3x}$ with $c_2-6=-1$: $y=(2+5x)e^{-3x}$.`],
+[R`A spring has $m=2$, $k=8$. Which $\gamma$ gives critical damping?`,R`$\gamma=2\sqrt{mk}=2\sqrt{16}=8$.`]],
+h:[
+[R`A spring with $m=1$, $\gamma=2$, $k=5$ starts at $u(0)=1$, $u'(0)=-1$. Find $u(t)$ and when it first passes $u=0$.`,R`$r=-1\pm2i$, $u=e^{-t}(\cos2t+B\sin2t)$ and $-1+2B=-1$, so $B=0$. $u=e^{-t}\cos2t$, first zero at $t=\frac\pi4$.`],
+[R`$y''+by'+4y=0$. For which $b$ do all solutions tend to $0$ as $x\to\infty$? For which $b$ do they oscillate?`,R`They tend to $0$ for $b>0$ (both roots have negative real part). They oscillate when $b^2-16\lt0$, so $|b|\lt4$.`],
+[R`Show that $xe^{rx}$ solves $ay''+by'+cy=0$ when $r$ is a double root.`,R`Substituting gives $e^{rx}\left[x(ar^2+br+c)+(2ar+b)\right]$. The first bracket is $0$ because $r$ is a root, the second because $r=-\frac b{2a}$.`],
+[R`$y''+y=0$ with $y(0)=0$. How many solutions have $y(\pi)=0$? And $y(\pi)=1$?`,R`$y(0)=0$ gives $y=c\sin x$, and $\sin\pi=0$. So infinitely many for $y(\pi)=0$, none for $y(\pi)=1$.`],
+[R`$x$ and $x^2$ solve $x^2y''-2xy'+2y=0$. Find the solution with $y(1)=3$, $y'(1)=4$.`,R`They are independent, so $y=c_1x+c_2x^2$. $c_1+c_2=3$, $c_1+2c_2=4$: $y=2x+x^2$.`]]},
+l2:{e:[
+[R`Find a particular solution of $y''+4y=8$.`,R`A constant: $4A=8$, so $y_p=2$.`],
+[R`Find a particular solution of $y''+y=5e^{-x}$.`,R`$y_p=Ae^{-x}$: $2A=5$, so $y_p=\frac52e^{-x}$.`],
+[R`Find a particular solution of $y''-y=\sin x$.`,R`$y_p=-\frac12\sin x$. No cosine is needed here because there is no $y'$ term.`],
+[R`$u$ and $v$ both solve $y''+3y=e^x$. Which equation does $u-v$ solve?`,R`The homogeneous one: $y''+3y=0$.`]],
+m:[
+[R`Find $y_p$ for $y''-4y=e^{2x}$.`,R`$e^{2x}$ is a homogeneous solution, so try $Axe^{2x}$: $4A=1$, $y_p=\frac14xe^{2x}$.`],
+[R`Find $y_p$ for $y''+2y'+y=e^{-x}$.`,R`$-1$ is a double root, so try $Ax^2e^{-x}$: $2A=1$, $y_p=\frac12x^2e^{-x}$.`],
+[R`Find $y_p$ for $y''+2y'+5y=10\cos x$.`,R`$A\cos x+B\sin x$: $4A+2B=10$, $4B-2A=0$. So $y_p=2\cos x+\sin x$.`],
+[R`Find $y_p$ for $y''-y'=x$.`,R`Constants solve the homogeneous equation, so try $x(Ax+B)$: $y_p=-\frac12x^2-x$.`],
+[R`Find $y_p$ for $y''+y=\cos x$.`,R`Resonant: $x(A\cos x+B\sin x)$ gives $y_p=\frac12x\sin x$.`]],
+h:[
+[R`Solve $y''+4y=8x^2$, $y(0)=0$, $y'(0)=2$.`,R`$y_p=2x^2-1$. Then $c_1-1=0$ and $2c_2=2$: $y=\cos2x+\sin2x+2x^2-1$.`],
+[R`Solve $u''+4u=\sin2t$, $u(0)=u'(0)=0$.`,R`$u_p=-\frac14t\cos2t$. $u'(0)=2c_2-\frac14=0$: $u=\frac18\sin2t-\frac14t\cos2t$. The amplitude grows without bound.`],
+[R`Find the general solution of $y''-2y'+y=e^x+x$.`,R`Treat the terms separately. $e^x$: double root, $\frac12x^2e^x$. $x$: $x+2$. So $y=(c_1+c_2x)e^x+\frac12x^2e^x+x+2$.`],
+[R`Give the trial form for $y''-2y'+2y=e^x\cos x$.`,R`The roots are $1\pm i$, so $e^x\cos x$ is a homogeneous solution. Try $xe^x(A\cos x+B\sin x)$.`],
+[R`$x$, $x+e^x$ and $x+e^{2x}$ all solve $y''+by'+cy=g(x)$. Find $b$, $c$ and $g$.`,R`Differences solve the homogeneous equation, so its roots are $1$ and $2$: $b=-3$, $c=2$. Substituting $y=x$ gives $g=2x-3$.`]]},
+l3:{e:[
+[R`Does $a_n=\frac{(-1)^n}{n}$ converge?`,R`Yes, to $0$, by the squeeze theorem with $\pm\frac1n$.`],
+[R`$\sum_{n=0}^\infty\left(-\frac12\right)^n$`,R`$\frac{1}{1+1/2}=\frac23$.`],
+[R`$\sum_{n=0}^\infty\left(\frac32\right)^n$`,R`$|r|=\frac32\ge1$: diverges.`],
+[R`A series has partial sums $S_N=\frac{2N}{N+1}$. Find its sum and $a_3$.`,R`Sum $=\lim S_N=2$. $a_3=S_3-S_2=\frac32-\frac43=\frac16$.`]],
+m:[
+[R`$\sum_{n=2}^\infty\frac5{4^n}$`,R`First term $\frac5{16}$, $r=\frac14$: $\frac{5/16}{3/4}=\frac5{12}$.`],
+[R`$\sum_{n=0}^\infty\frac{2^n+3^n}{6^n}$`,R`$\sum(\frac13)^n+\sum(\frac12)^n=\frac32+2=\frac72$.`],
+[R`$\sum_{n=1}^\infty\frac{1}{(2n-1)(2n+1)}$`,R`$\frac12\left(\frac1{2n-1}-\frac1{2n+1}\right)$ telescopes to $\frac12$.`],
+[R`$\sum_{n=1}^\infty\frac{2}{n(n+2)}$`,R`$\frac1n-\frac1{n+2}$: two terms survive, $1+\frac12=\frac32$.`],
+[R`For which $x$ does $\sum_{n=0}^\infty(x-1)^n$ converge, and to what?`,R`$|x-1|\lt1$, so $0\lt x\lt2$. Sum $\frac1{1-(x-1)}=\frac1{2-x}$.`]],
+h:[
+[R`$a_1=\sqrt2$, $a_{n+1}=\sqrt{2+a_n}$. Show that it converges and find the limit.`,R`By induction $a_n\lt2$, and $a_{n+1}>a_n$ because $2+a>a^2$ for $0\lt a\lt2$. Monotone and bounded, so it converges. $L=\sqrt{2+L}$ gives $L=2$.`],
+[R`$\sum_{n=2}^\infty\ln\left(1-\frac1{n^2}\right)$`,R`$\ln\frac{(n-1)(n+1)}{n^2}$ telescopes: $S_N=\ln\frac{N+1}{2N}\to-\ln2$.`],
+[R`Show that $\frac{n!}{n^n}\to0$.`,R`$0\lt\frac{n!}{n^n}=\frac1n\cdot\frac2n\cdots\frac nn\le\frac1n\to0$. Squeeze.`],
+[R`$\sum a_n$ converges and $\sum b_n$ diverges. Show that $\sum(a_n+b_n)$ diverges.`,R`If it converged, then $\sum b_n=\sum\left[(a_n+b_n)-a_n\right]$ would be a difference of convergent series and converge. Contradiction.`],
+[R`A ball dropped from $10$ m rebounds to $\frac35$ of its height each time. Total distance travelled?`,R`$10+2\sum_{n=1}^\infty10\left(\frac35\right)^n=10+20\cdot\frac{3/5}{2/5}=40$ m.`]]},
+l4:{e:[
+[R`$\sum\frac{n^2}{2n^2+1}$`,R`Terms $\to\frac12\ne0$: diverges.`],
+[R`$\sum\frac{3}{n^{3/2}}$`,R`$p=\frac32>1$: converges.`],
+[R`$\sum\left(1+\frac1n\right)^n$`,R`Terms $\to e\ne0$: diverges.`],
+[R`You know $a_n\to0$. What follows for $\sum a_n$?`,R`Nothing. $\sum\frac1n$ diverges and $\sum\frac1{n^2}$ converges.`]],
+m:[
+[R`$\sum_{n=2}^\infty\frac1{n(\ln n)^2}$`,R`$\int_2^\infty\frac{dx}{x(\ln x)^2}=\frac1{\ln2}$, finite: converges.`],
+[R`$\sum_{n=1}^\infty\frac{n}{n^2+1}$`,R`$\int_1^\infty\frac{x}{x^2+1}dx=\left[\frac12\ln(x^2+1)\right]_1^\infty=\infty$: diverges.`],
+[R`$\sum_{n=1}^\infty\frac1{n^2+1}$ with the integral test`,R`$\int_1^\infty\frac{dx}{x^2+1}=\frac\pi2-\frac\pi4=\frac\pi4$: converges.`],
+[R`Bound $R_5$ for $\sum\frac1{n^4}$.`,R`$\int_N^\infty x^{-4}dx=\frac1{3N^3}$, so $\frac1{648}\le R_5\le\frac1{375}$.`],
+[R`For which $p$ does $\sum\frac{n}{n^{2p}}$ converge?`,R`The terms are $\frac1{n^{2p-1}}$: need $2p-1>1$, so $p>1$.`]],
+h:[
+[R`For which $p$ does $\sum_{n=2}^\infty\frac1{n(\ln n)^p}$ converge?`,R`With $u=\ln x$ the integral becomes $\int_{\ln2}^\infty u^{-p}du$: converges exactly for $p>1$.`],
+[R`Estimate $\sum\frac1{n^2}$ with the improved approximation for $N=10$ ($S_{10}\approx1.54977$), with an error bound.`,R`$1.54977+\frac12\left(\frac1{11}+\frac1{10}\right)\approx1.6452$. Error at most $\frac12\left(\frac1{10}-\frac1{11}\right)\approx0.0045$.`],
+[R`For $\sum\frac1{n^2}$, which $N$ gives an improved approximation with error below $0.001$?`,R`$\frac12\left(\frac1N-\frac1{N+1}\right)=\frac1{2N(N+1)}\lt0.001$ needs $N(N+1)>500$: $N=22$. Using $S_N$ alone you would need about $1000$ terms.`],
+[R`Why can't you use the integral test on $\sum\frac{2+\cos(\pi n)}{n^2}$? Does it converge?`,R`$f(x)=\frac{2+\cos\pi x}{x^2}$ isn't decreasing. It still converges, because $0\lt a_n\le\frac3{n^2}$.`],
+[R`Show that $1+\frac12+\dots+\frac1N>\ln(N+1)$.`,R`$\frac1n>\int_n^{n+1}\frac{dx}x$ because $\frac1x$ decreases. Add for $n=1,\dots,N$: the right side is $\int_1^{N+1}\frac{dx}x=\ln(N+1)$.`]]},
+l5:{e:[
+[R`$\sum\frac1{3^n+1}$`,R`Smaller than $\left(\frac13\right)^n$: converges.`],
+[R`$\sum_{n=2}^\infty\frac{1}{\sqrt n-1}$`,R`Larger than $\frac1{\sqrt n}$, which diverges: diverges.`],
+[R`Classify $\sum\frac{(-1)^n}{n^3}$.`,R`$\sum\frac1{n^3}$ converges: absolutely convergent.`],
+[R`Bound the error of $S_4$ for $\sum\frac{(-1)^{n+1}}n$.`,R`At most the first omitted term: $\frac15$.`]],
+m:[
+[R`$\sum\frac{\sqrt n}{n^2+1}$`,R`Limit comparison with $\frac1{n^{3/2}}$: ratio $\to1$, converges.`],
+[R`$\sum\frac{2^n}{3^n-1}$`,R`Limit comparison with $\left(\frac23\right)^n$: ratio $\to1$, converges.`],
+[R`$\sum\sin\frac1n$`,R`Limit comparison with $\frac1n$: ratio $\to1$, diverges.`],
+[R`Classify $\sum\frac{(-1)^nn^2}{n^3+1}$.`,R`AST: decreasing from $n=2$ and $\to0$, so it converges. $\sum\frac{n^2}{n^3+1}$ behaves like $\sum\frac1n$. Conditionally convergent.`],
+[R`Classify $\sum\frac{\cos n}{n^2}$.`,R`$\left|\frac{\cos n}{n^2}\right|\le\frac1{n^2}$: absolutely convergent. The AST doesn't apply, because the signs don't alternate.`]],
+h:[
+[R`$\sum\frac{\ln n}{n^2}$`,R`$\ln n\lt\sqrt n$, so the terms are below $\frac1{n^{3/2}}$: converges.`],
+[R`$\sum\left(1-\cos\frac1n\right)$`,R`$1-\cos x\approx\frac{x^2}2$. Limit comparison with $\frac1{n^2}$ gives $\frac12$: converges.`],
+[R`Classify $\sum(-1)^n\left(\sqrt{n+1}-\sqrt n\right)$.`,R`The size is $\frac1{\sqrt{n+1}+\sqrt n}$, which decreases to $0$: converges. Compared with $\frac1{\sqrt n}$ the absolute series diverges. Conditionally convergent.`],
+[R`$a_n\ge0$ and $\sum a_n$ converges. Prove that $\sum a_n^2$ converges.`,R`$a_n\to0$, so $a_n\le1$ from some $N$ on. Then $0\le a_n^2\le a_n$, and comparison finishes it.`],
+[R`Approximate $\sum_{n=0}^\infty\frac{(-1)^n}{n!}$ with error below $0.001$.`,R`$\frac1{7!}\lt0.001$ but $\frac1{6!}>0.001$, so stop after $n=6$: $\approx0.3681$. The exact value is $e^{-1}\approx0.3679$.`]]},
+l6:{e:[
+[R`$\sum\frac{5^n}{n!}$`,R`$\rho=\lim\frac5{n+1}=0$: converges.`],
+[R`$\sum\frac{n!}{3^n}$`,R`$\rho=\lim\frac{n+1}3=\infty$: diverges.`],
+[R`$\sum\frac{n^2}{3^n}$`,R`$\rho=\frac13$: converges.`],
+[R`What does the ratio test give for $\sum\frac1{n^3+1}$?`,R`$\rho=1$, so nothing. Compare with $\frac1{n^3}$: converges.`]],
+m:[
+[R`Classify $\sum\frac{(-2)^nn}{5^n}$.`,R`$\rho=\frac25$: absolutely convergent.`],
+[R`$\sum\frac{(n!)^2}{(2n)!}$`,R`$\rho=\lim\frac{(n+1)^2}{(2n+2)(2n+1)}=\frac14$: converges.`],
+[R`$\sum\frac{n!}{n^n}$`,R`$\rho=\lim\left(\frac n{n+1}\right)^n=\frac1e$: converges.`],
+[R`Classify $\sum\frac{(-1)^n}{\sqrt n+3}$.`,R`AST: converges. Absolute series: limit comparison with $\frac1{\sqrt n}$, diverges. Conditionally convergent.`],
+[R`$\sum\frac{n}{\sqrt{n^5+1}}$`,R`Limit comparison with $\frac1{n^{3/2}}$: converges.`]],
+h:[
+[R`For which $x$ does $\sum nx^n$ converge?`,R`$\rho=|x|$: converges for $|x|\lt1$. At $x=\pm1$ the terms don't tend to $0$: diverges.`],
+[R`For which $a>0$ does $\sum\frac{a^nn!}{n^n}$ converge?`,R`$\rho=\frac ae$: converges for $a\lt e$, diverges for $a>e$. At $a=e$ the ratio is $\frac{e}{(1+1/n)^n}>1$, so the terms grow and it diverges.`],
+[R`$\sum\frac{(3n)!}{(n!)^3\,30^n}$`,R`$\rho=\lim\frac{(3n+3)(3n+2)(3n+1)}{30(n+1)^3}=\frac{27}{30}$: converges.`],
+[R`$\sum\frac{1\cdot3\cdot5\cdots(2n-1)}{3^n\,n!}$`,R`$\rho=\lim\frac{2n+1}{3(n+1)}=\frac23$: converges.`],
+[R`Does the ratio test work on $\sum\frac{2+(-1)^n}{3^n}$? Does it converge?`,R`The ratio jumps between $1$ and $\frac19$, so there is no limit. It converges, because $0\lt a_n\le\frac3{3^n}$.`]]},
+l7:{e:[
+[R`Centre and radius of $\sum(x+3)^n$.`,R`Centre $-3$, $R=1$.`],
+[R`Radius of $\sum\frac{x^n}{n!}$.`,R`$\rho=\lim\frac{|x|}{n+1}=0$: $R=\infty$.`],
+[R`Power series for $\frac1{1+x}$.`,R`$\sum(-1)^nx^n$, $|x|\lt1$.`],
+[R`Centre and radius of $\sum\frac{(2x-6)^n}{n^2}$.`,R`$(2x-6)^n=2^n(x-3)^n$: centre $3$, $R=\frac12$.`]],
+m:[
+[R`Interval of convergence of $\sum\frac{(-1)^nx^n}{\sqrt n}$.`,R`$R=1$. $x=1$: AST, converges. $x=-1$: $\sum\frac1{\sqrt n}$, diverges. Interval $(-1,1]$.`],
+[R`Interval of convergence of $\sum\frac{n(x-1)^n}{3^n}$.`,R`$R=3$; at both endpoints the terms don't tend to $0$. Interval $(-2,4)$.`],
+[R`Interval of convergence of $\sum\frac{x^{2n}}{4^n}$.`,R`Geometric with ratio $\frac{x^2}4$: $(-2,2)$.`],
+[R`Power series for $\frac1{3-x}$.`,R`$\frac13\cdot\frac1{1-x/3}=\sum\frac{x^n}{3^{n+1}}$, $|x|\lt3$.`],
+[R`Power series for $\frac{x^2}{1+x^3}$.`,R`$\sum(-1)^nx^{3n+2}$, $|x|\lt1$.`]],
+h:[
+[R`$\sum a_n(x-2)^n$ converges at $x=6$ and diverges at $x=-4$. What happens at $x=0$, $x=-2$ and $x=9$?`,R`$4\le R\le6$. $x=0$ is at distance $2$: converges. $x=-2$ is at distance $4$: unknown. $x=9$ is at distance $7$: diverges.`],
+[R`Power series for $\ln\frac{1+x}{1-x}$.`,R`Subtract the series of $\ln(1-x)$ from that of $\ln(1+x)$: $2\sum\frac{x^{2n+1}}{2n+1}$, $|x|\lt1$.`],
+[R`Power series for $\frac1x$ about $c=2$.`,R`$\frac1{2+(x-2)}=\sum\frac{(-1)^n(x-2)^n}{2^{n+1}}$, $|x-2|\lt2$.`],
+[R`Find $\sum_{n=1}^\infty n^2x^n$ and then $\sum\frac{n^2}{2^n}$.`,R`Differentiate $\sum nx^n=\frac x{(1-x)^2}$ and multiply by $x$: $\frac{x(1+x)}{(1-x)^3}$. At $x=\frac12$: $6$.`],
+[R`Radius of $\sum\frac{(n!)^2}{(2n)!}x^n$.`,R`$\rho=\frac{|x|}4$: $R=4$.`]]},
+l8:{e:[
+[R`$T_2$ of $e^x$ about $0$.`,R`$1+x+\frac{x^2}2$`],
+[R`Maclaurin series of $\sin2x$.`,R`$\sum\frac{(-1)^n2^{2n+1}x^{2n+1}}{(2n+1)!}$`],
+[R`$\sum_{n=0}^\infty\frac{2^n}{n!}$`,R`$e^x$ at $x=2$: $e^2$.`]],
+m:[
+[R`$T_2$ of $\sqrt x$ about $4$.`,R`$f=2$, $f'=\frac14$, $f''=-\frac1{32}$: $2+\frac{x-4}4-\frac{(x-4)^2}{64}$.`],
+[R`Series of $\sin^2x$ up to $x^4$.`,R`$\frac{1-\cos2x}2=x^2-\frac{x^4}3+\dots$`],
+[R`$T_3$ of $e^x\sin x$ about $0$.`,R`Multiply the series: $x+x^2+\frac{x^3}3$.`],
+[R`$T_3$ of $\cos x$ about $\frac\pi2$.`,R`$-\left(x-\frac\pi2\right)+\frac16\left(x-\frac\pi2\right)^3$`],
+[R`$f(x)=\cos(x^2)$. Find $f^{(6)}(0)$ and $f^{(8)}(0)$.`,R`$1-\frac{x^4}2+\frac{x^8}{24}-\dots$ There is no $x^6$ term, so $f^{(6)}(0)=0$. $f^{(8)}(0)=\frac{8!}{24}=1680$.`]],
+h:[
+[R`Prove that $e^x$ equals its Maclaurin series for every $x$.`,R`$|R_N|\le\frac{e^{|x|}|x|^{N+1}}{(N+1)!}$. For fixed $x$, the factorial beats the power, so $R_N\to0$.`],
+[R`Which $N$ guarantees that $T_N(1)$ for $e^x$ gives $e$ with error below $10^{-4}$? Use $e\lt3$.`,R`$\frac3{(N+1)!}\lt10^{-4}$: $\frac3{7!}$ is too big, $\frac3{8!}\approx7.4\times10^{-5}$ works. $N=7$.`],
+[R`For which $x$ is $\sin x\approx x-\frac{x^3}6$ guaranteed within $0.001$?`,R`This is also $T_4$, so $|R_4|\le\frac{|x|^5}{120}\lt0.001$: $|x|\lt0.12^{1/5}\approx0.654$.`],
+[R`$T_3$ of $\tan x$ about $0$.`,R`Solve $\tan x\cdot\cos x=\sin x$ with $\tan x=x+ax^3$: $a-\frac12=-\frac16$, so $x+\frac{x^3}3$.`],
+[R`$f(x)=\arctan x$. Find $f^{(9)}(0)$.`,R`The $x^9$ coefficient is $\frac19$, so $\frac{9!}9=8!=40320$.`]]},
+l9:{e:[
+[R`Compute $\binom52$ and $\binom{1/2}2$.`,R`$10$ and $\frac{\frac12\cdot(-\frac12)}2=-\frac18$.`],
+[R`Radius of the binomial series of $(1+x)^{1/3}$ and of $(1+x)^7$.`,R`$1$ and $\infty$ (the second is a polynomial).`],
+[R`Write $\frac1{(1+x)^2}$ as a series.`,R`$\binom{-2}n=(-1)^n(n+1)$: $\sum(-1)^n(n+1)x^n$, $|x|\lt1$.`]],
+m:[
+[R`First three nonzero terms of $\frac1{\sqrt{1-x^2}}$.`,R`$1+\frac{x^2}2+\frac{3x^4}8$`],
+[R`$\displaystyle\lim_{x\to0}\frac{\ln(1+x)-x}{x^2}$`,R`Numerator $-\frac{x^2}2+\dots$: $-\frac12$.`],
+[R`$\displaystyle\lim_{x\to0}\frac{x-\arctan x}{x^3}$`,R`Numerator $\frac{x^3}3-\dots$: $\frac13$.`],
+[R`$\displaystyle\lim_{x\to0}\frac{\sqrt{1+x}-1-\frac x2}{x^2}$`,R`The $x^2$ coefficient of $\sqrt{1+x}$: $-\frac18$.`],
+[R`Approximate $\int_0^1\cos(x^2)\,dx$ with error below $0.001$.`,R`$1-\frac1{10}+\frac1{216}\approx0.9046$. The next term is $\frac1{9360}$.`]],
+h:[
+[R`Find the first three nonzero terms of $\arcsin x$.`,R`Integrate $\frac1{\sqrt{1-x^2}}=1+\frac{x^2}2+\frac{3x^4}8+\dots$: $x+\frac{x^3}6+\frac{3x^5}{40}$.`],
+[R`$\displaystyle\lim_{x\to0}\frac{e^{x^2}-1-x^2}{x\sin x-x^2}$`,R`Numerator $\frac{x^4}2+\dots$, denominator $-\frac{x^4}6+\dots$: $-3$.`],
+[R`Approximate $\sqrt[3]{1.1}$ with error below $0.001$.`,R`$1+\frac{0.1}3-\frac{0.1^2}9\approx1.0322$. The next term is about $6\times10^{-5}$.`],
+[R`Approximate $\int_0^1\frac{\sin x}x\,dx$ to three decimals.`,R`$1-\frac1{3\cdot3!}+\frac1{5\cdot5!}\approx0.946$. The next term is $\frac1{7\cdot7!}\approx3\times10^{-5}$.`],
+[R`Use Euler's formula to write $\cos3\theta$ in terms of $\cos\theta$.`,R`Real part of $(\cos\theta+i\sin\theta)^3$: $\cos^3\theta-3\cos\theta\sin^2\theta=4\cos^3\theta-3\cos\theta$.`]]},
+l10:{e:[
+[R`Singular points of $x(x-3)y''+y=0$?`,R`$x=0$ and $x=3$.`],
+[R`Does $y''+xy'+y=0$ have singular points? What does that mean for its series solutions?`,R`None, so the power series solutions converge for all $x$.`],
+[R`$y=\sum a_nx^n$ with $y(0)=2$, $y'(0)=-1$. Which coefficients do you know?`,R`$a_0=2$ and $a_1=-1$.`]],
+m:[
+[R`Minimum radius for $(x^2+4)y''+y=0$ about $0$ and about $2$.`,R`Singular points $\pm2i$. Distances: $2$ and $|2-2i|=2\sqrt2$.`],
+[R`Minimum radius for $(x^2+2x+5)y''+y=0$ about $0$.`,R`Singular points $-1\pm2i$, at distance $\sqrt5$: $R\ge\sqrt5$.`],
+[R`$T_4$ for $y''=xy$, $y(0)=1$, $y'(0)=1$.`,R`$a_2=0$, $a_3=\frac{a_0}6$, $a_4=\frac{a_1}{12}$: $1+x+\frac{x^3}6+\frac{x^4}{12}$.`],
+[R`Recurrence for $y''-y=0$ about $0$?`,R`$a_{n+2}=\frac{a_n}{(n+2)(n+1)}$. The solutions are combinations of $e^x$ and $e^{-x}$.`],
+[R`Solve $y'=2xy$, $y(0)=1$ with a power series.`,R`$a_1=0$ and $a_{n+2}=\frac{2a_n}{n+2}$: $1+x^2+\frac{x^4}{2!}+\dots=e^{x^2}$.`]],
+h:[
+[R`Find two independent series solutions of $y''-xy'-y=0$.`,R`$a_{n+2}=\frac{a_n}{n+2}$. $y_1=1+\frac{x^2}2+\frac{x^4}8+\dots=e^{x^2/2}$, $y_2=x+\frac{x^3}3+\frac{x^5}{15}+\dots$`],
+[R`Solve $(1-x^2)y''-2xy'+2y=0$ about $0$ and give the minimum radius.`,R`$a_{n+2}=\frac{n-1}{n+1}a_n$. $y_1=1-x^2-\frac{x^4}3-\dots$, and $a_3=0$ gives $y_2=x$. Singular at $\pm1$, so $R\ge1$.`],
+[R`Solve $y''-2xy'+6y=0$, $y(0)=0$, $y'(0)=3$.`,R`$a_{n+2}=\frac{2n-6}{(n+2)(n+1)}a_n$: $a_3=-\frac23\cdot3=-2$ and $a_5=0$. $y=3x-2x^3$.`],
+[R`Series solutions of $y''+(x-1)y=0$ about $x=1$, first two nonzero terms each.`,R`With $t=x-1$: $y''+ty=0$, $a_2=0$, $a_{n+2}=-\frac{a_{n-1}}{(n+2)(n+1)}$. $y_1=1-\frac{(x-1)^3}6+\dots$, $y_2=(x-1)-\frac{(x-1)^4}{12}+\dots$`],
+[R`$T_3$ for $y''=y^2$, $y(0)=1$, $y'(0)=2$.`,R`$y''(0)=1$, $y'''=2yy'=4$: $1+2x+\frac{x^2}2+\frac{2x^3}3$.`]]},
+l11:{e:[
+[R`Maximal domain of $\frac1{x-y}$.`,R`All $(x,y)$ with $y\ne x$.`],
+[R`Range of $x^2+y^2+1$.`,R`$[1,\infty)$`],
+[R`Level curve of $x^2+y^2$ for $k=9$?`,R`The circle around the origin with radius $3$.`],
+[R`Where does the plane $2x+3y+z=6$ cut the axes?`,R`$x=3$, $y=2$, $z=6$.`]],
+m:[
+[R`Maximal domain of $\sqrt{y-x^2}$.`,R`$y\ge x^2$: on and above the parabola.`],
+[R`Maximal domain of $\sqrt x+\ln(4-x^2-y^2)$.`,R`$x\ge0$ and $x^2+y^2\lt4$: the right half of an open disk with radius $2$, including the points on the $y$-axis inside it.`],
+[R`Range of $e^{-x^2-y^2}$.`,R`$-x^2-y^2$ takes all values in $(-\infty,0]$: range $(0,1]$.`],
+[R`Cross sections of $z=\sqrt{x^2+y^2}$ with $x=0$ and with $y=1$?`,R`$z=|y|$, a V shape. $z=\sqrt{x^2+1}$, a branch of a hyperbola.`]],
+h:[
+[R`Range of $\frac{xy}{x^2+y^2}$.`,R`$2|xy|\le x^2+y^2$ gives values in $\left[-\frac12,\frac12\right]$. Along $y=mx$ it equals $\frac m{1+m^2}$, which takes all of them.`],
+[R`Describe the level curves of $\frac x{x^2+y^2}$.`,R`$k\ne0$: $\left(x-\frac1{2k}\right)^2+y^2=\frac1{4k^2}$, circles through the origin with the origin removed. $k=0$: the $y$-axis without the origin.`],
+[R`Domain and range of $\arcsin(x+y)$.`,R`Domain: the strip $-1\le x+y\le1$. Range: $\left[-\frac\pi2,\frac\pi2\right]$.`],
+[R`Cross section of $z=\frac{x^2-y^2}{x^2+y^2}$ with the plane $2x+y=0$?`,R`$y=-2x$ gives $z=\frac{1-4}{1+4}=-\frac35$: a horizontal line, with a hole at the origin.`],
+[R`Someone draws a contour map where the curve for $k=1$ is $x^2+y^2=1$ and the curve for $k=2$ is $y=x$. Why is it wrong?`,R`The line crosses the circle, for example at $\left(\frac1{\sqrt2},\frac1{\sqrt2}\right)$. There $f$ would be both $1$ and $2$.`]]},
+l12:{e:[
+[R`$\displaystyle\lim_{(x,y)\to(1,2)}\frac{x^2y}{x+y}$`,R`Continuous there, so substitute: $\frac23$.`],
+[R`Is $\{(x,y):x>0\}$ open or closed?`,R`Open, not closed: its boundary $x=0$ isn't included.`],
+[R`$\displaystyle\lim_{(x,y)\to(0,0)}\frac{2x^2+2y^2}{x^2+y^2}$`,R`It equals $2$ everywhere except at the origin: $2$.`]],
+m:[
+[R`$\displaystyle\lim_{(x,y)\to(0,0)}\frac{x^2}{x^2+y^2}$`,R`$1$ along the $x$-axis, $0$ along the $y$-axis: does not exist.`],
+[R`$\displaystyle\lim_{(x,y)\to(0,0)}\frac{y^2\sin^2x}{x^2+y^2}$`,R`Between $0$ and $\sin^2x\to0$: the limit is $0$.`],
+[R`Boundary of $\{0\lt x^2+y^2\lt1\}$? Is the set open?`,R`The unit circle and the origin. None of these are in the set, so it is open.`],
+[R`Is the pair of axes $\{xy=0\}$ open or closed? What is its interior?`,R`Closed, not open. Every point is a boundary point, so the interior is empty.`],
+[R`$\displaystyle\lim_{(x,y)\to(0,0)}\frac{x^2-xy}{\sqrt x-\sqrt y}$ with $x,y\ge0$, $x\ne y$`,R`Factor $x-y=(\sqrt x-\sqrt y)(\sqrt x+\sqrt y)$: it equals $x(\sqrt x+\sqrt y)\to0$.`]],
+h:[
+[R`$\displaystyle\lim_{(x,y)\to(0,0)}\frac{xy^2}{x^2+y^4}$`,R`Every straight line gives $0$, but $x=y^2$ gives $\frac12$: does not exist.`],
+[R`$\displaystyle\lim_{(x,y)\to(0,0)}\frac{x^3+y^3}{x^2+y^2}$`,R`$\left|\frac{x^3+y^3}{x^2+y^2}\right|\le|x|+|y|\to0$: the limit is $0$.`],
+[R`Prove with $\varepsilon$ and $\delta$ that $\frac{xy}{\sqrt{x^2+y^2}}\to0$ at the origin.`,R`$|x|\le\sqrt{x^2+y^2}$ and $|y|\le\sqrt{x^2+y^2}$, so $|f|\le\sqrt{x^2+y^2}$. Given $\varepsilon>0$, take $\delta=\varepsilon$.`],
+[R`Which $c$ makes $f=\frac{1-\cos(x^2+y^2)}{(x^2+y^2)^2}$, $f(0,0)=c$, continuous?`,R`With $t=x^2+y^2\to0$: $\frac{1-\cos t}{t^2}\to\frac12$. So $c=\frac12$.`],
+[R`$\displaystyle\lim_{(x,y)\to(0,0)}\frac{x^2y^2}{x^2y^2+(x-y)^2}$`,R`$0$ along the axes, $1$ along $y=x$: does not exist.`]]},
+l13:{e:[
+[R`$f_x$ and $f_y$ of $3x^2y-y^3$.`,R`$f_x=6xy$, $f_y=3x^2-3y^2$.`],
+[R`$f_x$ and $f_y$ of $\sin(xy)$.`,R`$y\cos(xy)$ and $x\cos(xy)$.`],
+[R`$f_x$ of $\ln(x^2+y^2)$.`,R`$\frac{2x}{x^2+y^2}$`]],
+m:[
+[R`$f_{xx}$, $f_{xy}$ and $f_{yy}$ of $xe^y+x^2y$.`,R`$2y$, $e^y+2x$, $xe^y$.`],
+[R`$f_{xxy}$ of $x^3y^2$.`,R`$f_x=3x^2y^2$, $f_{xx}=6xy^2$, $f_{xxy}=12xy$.`],
+[R`Use the limit definition to find $f_x(1,2)$ for $f=x^2y$.`,R`$\lim\frac{2(1+h)^2-2}h=\lim(4+2h)=4$.`],
+[R`Show that $u=\ln(x^2+y^2)$ solves Laplace's equation.`,R`$u_{xx}=\frac{2(y^2-x^2)}{(x^2+y^2)^2}$ and $u_{yy}=\frac{2(x^2-y^2)}{(x^2+y^2)^2}$ add up to $0$.`],
+[R`Slope of $z=4-x^2-2y^2$ at $(1,1)$ in the plane $y=1$?`,R`$f_x(1,1)=-2$.`]],
+h:[
+[R`Is there a function with $f_x=x+4y$ and $f_y=3x-y$?`,R`No. $f_{xy}=4$ and $f_{yx}=3$ are continuous, so Clairaut says they would have to be equal.`],
+[R`$f=\sqrt{x^2+y^2}$. Does $f_x(0,0)$ exist?`,R`$\lim_{h\to0}\frac{|h|}h$ is $1$ from the right and $-1$ from the left: it does not exist.`],
+[R`$f=\frac{x^3}{x^2+y^2}$, $f(0,0)=0$. Find $f_x(0,0)$ and $f_y(0,0)$.`,R`$f(h,0)=h$, so $f_x(0,0)=1$. $f(0,h)=0$, so $f_y(0,0)=0$.`],
+[R`Show that $u=\frac1{\sqrt t}e^{-x^2/(4t)}$ solves $u_t=u_{xx}$ for $t>0$.`,R`$u_x=-\frac x{2t}u$, so $u_{xx}=\left(\frac{x^2}{4t^2}-\frac1{2t}\right)u$. Also $u_t=\left(-\frac1{2t}+\frac{x^2}{4t^2}\right)u$. Equal.`],
+[R`For which $a$ does $u=e^{ax}\cos3y$ solve Laplace's equation?`,R`$u_{xx}+u_{yy}=(a^2-9)u=0$: $a=\pm3$.`],
+[R`$f=\frac{x^3y-xy^3}{x^2+y^2}$, $f(0,0)=0$. Show that $f_{yx}(0,0)=1$.`,R`$f_y(h,0)=\lim_{k\to0}\frac{f(h,k)}k=\lim\frac{h^3-hk^2}{h^2+k^2}=h$ and $f_y(0,0)=0$. So $f_{yx}(0,0)=\lim\frac hh=1$.`]]},
+l14:{e:[
+[R`Linearize $f=x+y^2$ at $(0,1)$.`,R`$L=1+x+2(y-1)$`],
+[R`Tangent plane to $z=xy$ at $(2,3)$.`,R`$z=6+3(x-2)+2(y-3)$`],
+[R`True or false: if $f_x(a,b)$ and $f_y(a,b)$ exist, then $f$ is differentiable at $(a,b)$.`,R`False. $\frac{xy}{x^2+y^2}$ with $f(0,0)=0$ has both partials at the origin but isn't even continuous there.`],
+[R`What is the linearization of $f=2x-y+3$ at any point?`,R`$f$ itself: its graph is already a plane.`]],
+m:[
+[R`Linearize $f=xe^y$ at $(2,0)$ and approximate $f(2.1,-0.05)$.`,R`$L=2+(x-2)+2y$, so $L(2.1,-0.05)=2.0$. The exact value is about $1.998$.`],
+[R`Tangent plane to $z=\sqrt{9-x^2-y^2}$ at $(2,1)$.`,R`$z=2$, $f_x=-\frac xz=-1$, $f_y=-\frac yz=-\frac12$: $z=2-(x-2)-\frac12(y-1)$.`],
+[R`Linearize $f=\ln(x-2y)$ at $(3,1)$.`,R`$f=0$, $f_x=1$, $f_y=-2$: $L=(x-3)-2(y-1)$.`],
+[R`Where is the tangent plane to $z=x^2+y^2-2x+4y$ horizontal?`,R`$2x-2=0$ and $2y+4=0$: at $(1,-2)$, plane $z=-5$.`],
+[R`Approximate $1.02^3\cdot0.97^2$ with a linearization.`,R`$f=x^3y^2$ at $(1,1)$: $1+3(0.02)+2(-0.03)=1.00$. The exact value is about $0.9985$.`]],
+h:[
+[R`Is $f=\sqrt{x^2+y^2}$ differentiable at $(0,0)$?`,R`No. $f_x(0,0)$ doesn't exist, so there is no $L$. The cone has a sharp tip.`],
+[R`Show that $f=\frac{x^2y^2}{x^2+y^2}$, $f(0,0)=0$, is differentiable at $(0,0)$.`,R`Both partials are $0$, so $L=0$. With $r=\sqrt{x^2+y^2}$: $0\le\frac{x^2y^2}{r^3}\le\frac{r^4}{r^3}=r\to0$.`],
+[R`Is $f=\sqrt{|xy|}$ differentiable at $(0,0)$?`,R`$f=0$ on the axes, so both partials are $0$ and $L=0$. Along $y=x$: $\frac{|x|}{\sqrt2|x|}=\frac1{\sqrt2}\ne0$. Not differentiable.`],
+[R`Plane through $(1,0,2)$ containing the vectors $(1,0,2)$ and $(0,1,-1)$?`,R`$z=2+2(x-1)-(y-0)=2x-y$. The first vector gives slope $2$ in the $x$-direction, the second slope $-1$ in the $y$-direction.`],
+[R`Which tangent plane to $z=x^2+y^2$ is parallel to $z=4x-2y$?`,R`$2x=4$ and $2y=-2$: the point $(2,-1,5)$. Plane $z=4x-2y-5$.`],
+[R`$f=(x^2+y^2)\sin\frac1{\sqrt{x^2+y^2}}$, $f(0,0)=0$. Show that it is differentiable at $(0,0)$.`,R`$f_x(0,0)=\lim h\sin\frac1{|h|}=0$, and likewise $f_y(0,0)=0$, so $L=0$. The quotient is at most $\sqrt{x^2+y^2}\to0$. The partials aren't continuous at the origin, so "continuous partials" is sufficient but not necessary.`]]}
+};
+// trap notes for the topic questions: the first pattern that fits the question (and answer) gives the note
+const TR={
+pre:[
+[/x\s*e\^|x\\cos x|\\ln x\}\{x\^|x\^\{?\d\}?\s*e\^/,R`Choose $u$ so that it gets simpler when you differentiate. And in the second term, the minus sign of the formula stays.`],
+[/\\int_.*\\infty.*(x\(x|\(x[+-]1\))/,R`The two logarithms each go to $\infty$. Combine them into one before you take the limit.`],
+[/\\int_.*\\infty.*(e\^.*(sin|cos))/,R`Keep the same choice of $u$ and $dv$ in both steps. If you swap, you end up with $0=0$.`],
+[/\\int_.*x\^2\+|1\+x\^2/,R`$\arctan$ goes to $\frac\pi2$ at infinity, not to $\infty$. After completing the square, the lower limit shifts too.`],
+[/\\int_|For which \$p\$/,R`A term that tends to $0$ isn’t enough: $\int_1^\infty\frac{dx}x$ diverges. You need $p>1$.`],
+[/\\int/,R`Don’t forget $+C$, and divide by the inner derivative. Differentiate your answer to check.`],
+[/\\left\(1\+|n\^\{1\/n\}/,R`$1^\infty$ is not $1$. Take the logarithm, find the limit, and <b>don’t forget</b> to go back with $e$.`],
+[/sqrt\{n\^2/,R`$\infty-\infty$ is not $0$. Multiply by the conjugate.`],
+[/lim_\{x\\to0\}/,R`Check that you really have $\frac00$ every time before you use L’Hôpital again. Differentiate top and bottom separately, not as a quotient.`],
+[/lim|grows|growth/,R`Only the fastest growing terms count. Logarithms lose from powers, powers lose from exponentials.`],
+[/r\^2|complex/i,R`The $2$ below divides <b>both</b> parts: $\frac{-b\pm\sqrt D}2$. A negative $D$ gives $i$, not "no solution".`],
+[/Rewrite|power is/,R`When the index in the power goes down, the starting value goes up by the same amount. Check it by writing out the first term.`],
+[/sum/,R`$\sum_{k=1}^n1=n$: the constant is added $n$ times, not once.`],
+[/partial/,R`Check with one value of $x$: a sign mistake shows immediately.`]],
+l1:[
+[/x\^2y''/,R`This one doesn’t have constant coefficients, so $e^{rx}$ doesn’t work. Use the two solutions you’re given, and use <b>both</b> conditions.`],
+[/double root|xe\^/,R`A double root gives $e^{rx}$ <b>and</b> $xe^{rx}$. Without the factor $x$ you have only one solution.`],
+[/oscillat|m=1|damp/i,R`Oscillating depends on $D\lt0$, dying out depends on the sign of $b$. Those are two separate conditions.`],
+[/independent/i,R`Dependent means: one is a constant <b>times</b> the other. A constant added to it doesn’t count.`],
+[/linear/i,R`Coefficients that depend on $x$ are fine. Products of $y$, $y'$, $y''$ are not. A term without $y$ makes it nonhomogeneous.`],
+[/bounded/,R`Bounded for $x\to\infty$ is about the sign of $r$. The growing term must go completely, so its constant is $0$.`],
+[/y\\left\(|y\(\\pi/,R`Conditions at two different points can have no solution, one, or infinitely many. With $y(0)$ and $y'(0)$ there is always exactly one.`],
+[/y'\(0\).*⟹.*(cos|\\pm)/,R`$y'(0)$ also gets a part from $e^{\alpha x}$ (product rule): $y'(0)=\alpha c_1+\beta c_2$, not just $\beta c_2$.`],
+[/y'\(0\).*⟹.*c_2x/,R`Use the product rule on $(c_1+c_2x)e^{rx}$: $y'(0)=c_2+rc_1$.`],
+[/'\(0\)/,R`Find $c_1$ and $c_2$ from <b>both</b> conditions together, and check $y'(0)$ at the end.`],
+[/⟹.*(\\pm|i\$)/,R`For $\alpha\pm i\beta$, $\alpha$ goes into the exponential and $\beta$ into the sine and cosine. $\beta$ is the root of the number, not the number itself.`],
+[/⟹.*\^2=0/,R`The sign flips: $(r+a)^2=0$ gives $r=-a$. And don’t forget $c_2x$.`],
+[/general solution|Solve/,R`A factor $(r-a)$ gives $e^{+ax}$. Sign mistakes come from reading the root off the factor.`]],
+l2:[
+[/trial/i,R`First check each term against the homogeneous solution. Only the part that clashes gets the extra $x$, and always include the full polynomial and both sine and cosine.`],
+[/all solve|both solve|satisf/,R`Differences of solutions solve the <b>homogeneous</b> equation. That gives you the roots without any calculation.`],
+[/⟹.*double root/i,R`Double root: $xe^{rx}$ is a homogeneous solution too, so you need $x^2e^{rx}$.`],
+[/⟹.*(is a root|reson|Axe|homogeneous solution|extra \$x\$|needs)/i,R`The right side already solves the homogeneous equation. Without the extra factor $x$ you get $0=$ something, which is impossible.`],
+[/'\(0\)/,R`Fill in the initial conditions <b>after</b> adding $y_p$. The derivative of $y_p$ also counts in $y'(0)$.`],
+[/⟹.*(no \$y'|cosine is enough|No cosine)/i,R`This shortcut only works because there is no $y'$. As soon as there is a $y'$ you need both sine and cosine.`],
+[/=[^$]*(cos|sin)[^$]*\$/,R`With a $y'$ in the equation, sine and cosine mix. Take $A\cos+B\sin$, even if only one of them is on the right.`],
+[/\)e\^/,R`A polynomial times an exponential needs a full polynomial in the trial: $(Ax+B)e^{rx}$, not $Axe^{rx}$.`],
+[/=[^$]*e\^/,R`$y''$ gives $r^2$, so for a negative $r$ the first term is <b>positive</b>. Check that $r$ isn’t a root first.`],
+[/=[^$]*x/,R`Use the full polynomial, lower powers included: the derivatives of $Ax^2$ create an $x$ term and a constant.`],
+[/=/,R`$c\,y_p=$ constant only works if $c\ne0$. Without a $y$ term you need $Ax$.`]],
+l3:[
+[/0\.\d+\\ldots/,R`The ratio follows from the length of the repeating block: two digits means $\frac1{100}$.`],
+[/partial sums/,R`$S_N$ is not $a_n$. The limit of $S_N$ is the sum; the terms themselves are $a_n=S_n-S_{n-1}$.`],
+[/⟹.*survive|n\+2\)|n\+3\)/,R`With a gap of $2$ or more, several terms survive at the start. Write out the first terms and don’t stop at one.`],
+[/⟹.*telescop/i,R`Write down $S_N$ with its last term and take the limit. That last term isn’t always $0$.`],
+[/a_\{n\+1\}|a_1=/,R`$L=f(L)$ only gives <b>candidates</b>. First show that the limit exists (monotone and bounded), then throw out the impossible value.`],
+[/For which \$x/,R`The ratio is the whole bracket, so the interval lies around the centre. The sum is $\frac1{1-r}$ with that whole $r$.`],
+[/ball|medicine/,R`Count the first distance or dose once and the rest as a series. A ball goes up <b>and</b> down, so those terms count double.`],
+[/r\^n/,R`$\sum_{n=1}^\infty r^n=\frac r{1-r}$, not $\frac1{1-r}$: the sum starts at $n=1$.`],
+[/n=[1-9]\}/,R`The numerator of $\frac a{1-r}$ is the first term that you really add, so fill in the starting value of $n$.`],
+[/Does \$a_n/,R`That a sequence converges says nothing about the series. And "bounded" isn’t enough: $(-1)^n$ has no limit.`],
+[/\\left\(-|\(-/,R`With a negative ratio you get $1-r=1+|r|$. And only $|r|\lt1$ matters, not $r\lt1$.`],
+[/sum/,R`Check $|r|\lt1$ <b>before</b> you use the formula. For a divergent series it still gives a number, but a meaningless one.`],
+[/a_n|to0/,R`That a sequence converges says nothing about the series. And "bounded" isn’t enough: $(-1)^n$ has no limit.`]],
+l4:[
+[/nth-term/,R`The nth-term test can only show <b>divergence</b>. If the terms tend to $0$ you know nothing yet.`],
+[/May you|Why can|a_n\\to0/,R`The integral test needs a function that is positive, continuous <b>and</b> decreasing. Say so in your answer.`],
+[/R_|Bound|error|Estimate|How many|which \$N/i,R`The upper bound uses $N$, the lower bound $N+1$. The improved approximation has an error of <b>half</b> the width.`],
+[/Show/,R`Which side is bigger follows from "decreasing": the integral over $[n,n+1]$ is smaller than the term $f(n)$, the one over $[n-1,n]$ is bigger.`],
+[/ln n|ln\(/,R`$\frac1{n\ln n}$ diverges, although it is smaller than $\frac1n$. Substitute $u=\ln x$ and look at the power of $u$.`],
+[/For which \$p/,R`First combine everything into one power of $n$. The condition is on that <b>total</b> exponent, and it is $>1$, not $\ge1$.`],
+[/integral test/,R`The value of the integral is <b>not</b> the sum of the series. The test only tells you whether both converge.`],
+[/⟹.*p\$?-series|⟹.*p=/,R`$p=1$ still diverges. Write roots as powers first, and add up exponents.`],
+[/⟹.*(ne0|\\ne)/,R`Look at the terms before anything else. If they don’t tend to $0$, you’re finished in one line.`],
+[/./,R`The integral test needs $f$ to be decreasing, at least from some point on. Mention that.`]],
+l5:[
+[/Bound the error|How many|Approximate/,R`The bound is the first term you <b>leave out</b>, so $N+1$, not $N$. It only works if the sizes decrease.`],
+[/True|Prove/,R`For a "false" you need one counterexample. $\frac1n$ and $\frac1{n^2}$ solve most of these.`],
+[/Classify.*⟹.*conditional/i,R`The AST alone gives only "convergent". You must also show that the absolute series diverges.`],
+[/Classify.*⟹.*diverg(ent|es)\.?$/,R`Look at the limit of the terms first. If it isn’t $0$, the $(-1)^n$ can’t save the series, and the AST can never prove divergence.`],
+[/Classify/,R`Start with the absolute series. If that converges, you’re done and you don’t need the AST.`],
+[/For which/,R`There are two borders: absolute needs total exponent $>1$, conditional only needs the sizes to go to $0$.`],
+[/sin|cos.*frac/,R`$\sin u\approx u$ and $1-\cos u\approx\frac{u^2}2$ only for <b>small</b> $u$. For $\sin n$ you can only use $|\sin n|\le1$.`],
+[/sqrt\{n\+\d\}-/,R`A difference of roots isn’t of size $\sqrt n$. Use the conjugate first.`],
+[/ln/,R`$\ln n$ is smaller than every power, but not smaller than a constant. Give away a little of the exponent to beat it.`],
+[/⟹.*Limit comparison/i,R`The limit must be finite and <b>not</b> $0$. With $0$ or $\infty$ you can’t conclude in both directions.`],
+[/⟹.*(Above|Larger|above)/,R`Larger than a <b>divergent</b> series gives divergence. Larger than a convergent one gives nothing.`],
+[/./,R`Smaller than a <b>convergent</b> series gives convergence. Smaller than a divergent one gives nothing.`]],
+l6:[
+[/⟹.*n\+1\}\\right\)\^n|n\^n/,R`$\left(\frac n{n+1}\right)^n\to\frac1e$, not $1$.`],
+[/\([2-4]n\)!|cdots/,R`$(2(n+1))!=(2n+2)(2n+1)(2n)!$: two new factors, not one. Write them out.`],
+[/For which/,R`$\rho=1$ at the ends, where the ratio test says nothing. Test those separately.`],
+[/give for|test say/,R`$\rho=1$ doesn’t mean divergent. It means: use another test.`],
+[/What can you say|Does the ratio/,R`If the ratio has no limit, the test simply doesn’t apply. The series can still converge.`],
+[/⟹.*AST/,R`The ratio test gives $\rho=1$ for powers of $n$, so don’t waste time on it here.`],
+[/\(-/,R`The ratio test uses absolute values, so the minus sign disappears. $\rho\lt1$ then gives <b>absolute</b> convergence.`],
+[/n!/,R`$\frac{(n+1)!}{n!}=n+1$. Decide first whether the factorial is on top (diverges) or below (converges).`],
+[/\^n/,R`Powers of $n$ don’t change $\rho$. Turn the fraction the right way round: $a_{n+1}$ is on top.`],
+[/./,R`Without exponentials or factorials the ratio test gives $1$. Look at the largest powers and choose another test.`]],
+l7:[
+[/diverges at/,R`You only know that $R$ lies between two distances from the <b>centre</b>. At a distance in between, nothing follows.`],
+[/\{2n\}|2n\}/,R`With $x^{2n}$ the condition is on $x^2$, so take the root at the end: $R=\sqrt{\ldots}$`],
+[/Interval/,R`The ratio test gives $\rho=1$ at both endpoints. Fill in both, and check which one gets the alternating sign.`],
+[/n!/,R`$\rho=0$ gives $R=\infty$ and $\rho=\infty$ gives $R=0$. Don’t mix them up.`],
+[/Find \$\\sum/,R`Check the power and the starting index: differentiating gives $x^{n-1}$, so usually one factor $x$ is still missing.`],
+[/a_n\+b_n/,R`The sum converges for sure where <b>both</b> converge. With two different radii, the smaller one decides.`],
+[/Centre|Radius/,R`Make the coefficient of $x$ equal to $1$ first: $(ax-b)^n=a^n\left(x-\frac ba\right)^n$. That changes both the centre and $R$.`],
+[/about/,R`Rewrite the denominator with $(x-c)$ <b>before</b> you use the geometric series, and factor the constant out.`],
+[/ln|arctan|\)\^2\}|Which function/,R`After integrating you need the constant $C$. After differentiating, the first term disappears.`],
+[/./,R`The formula needs exactly $\frac1{1-u}$. Factor out the constant, and take the sign into $u$.`]],
+l8:[
+[/Prove/,R`An infinite radius doesn’t prove that $f$ equals its series. You must show that the remainder tends to $0$.`],
+[/f\^\{\(|Find \$f/,R`The coefficient is $\frac{f^{(n)}(0)}{n!}$, so multiply by $n!$, with $n$ the <b>power</b> of $x$, not the index of the sum.`],
+[/error|guarantee|Lagrange/i,R`Use $N+1$ in both the power and the factorial, and take the maximum of the derivative over the whole interval.`],
+[/sum/,R`Match the powers first: which $x$ do you have to fill in, and is a factor left over?`],
+[/coefficient/,R`Count the power, not the term number. Missing powers have coefficient $0$.`],
+[/^Series of|tan|\^x\\sin/,R`You can’t square or multiply series term by term. Use an identity or write out all products.`],
+[/T_/,R`$T_N$ goes up to the power $N$. Fill the <b>centre</b> into the derivatives, not $x$, and don’t forget $\frac1{n!}$.`],
+[/./,R`Everything inside gets the full power: $(2x)^n=2^nx^n$.`]],
+l9:[
+[/int_/,R`Integrate the series, <b>not</b> the approximation at one point. The error is the first term you leave out, after integrating.`],
+[/Radius/i,R`$R=1$ is for $(1+u)^\alpha$. Solve $|u|\lt1$ for $x$. If $\alpha$ is a whole number $\ge0$, it’s a polynomial and $R=\infty$.`],
+[/\\binom/,R`$\binom\alpha k$ has $k$ factors on top: $\alpha(\alpha-1)\cdots$. For a fraction they soon become negative, so watch the sign.`],
+[/e\^\{.*i|Euler|complex/,R`$e^{i\theta}=\cos\theta+i\sin\theta$, in radians. The real part has the cosine.`],
+[/lim/,R`Expand far enough: stop only at the first power that doesn’t cancel, both above and below.`],
+[/arcsin/,R`Integrate the series of the derivative first, then check the constant at $x=0$.`],
+[/sqrt\{\d|\d\+x|sqrt\[/,R`Factor out the constant first: $\sqrt{a+x}=\sqrt a\sqrt{1+\frac xa}$. The binomial series needs a $1$.`],
+[/./,R`A root in the denominator means a <b>negative</b> $\alpha$. And the sign of $u$ goes into every power.`]],
+l10:[
+[/radius/i,R`Complex singular points count too. The distance to $a+bi$ is $\sqrt{(a-x_0)^2+b^2}$.`],
+[/ingular|rdinary/,R`Only the zeros of the coefficient of $y''$ matter, not those of the other coefficients. Look for complex zeros too.`],
+[/Rewrite/,R`Replace $n$ everywhere: in the coefficient, in the index <b>and</b> in the starting value.`],
+[/ecurrence|independent|stops/,R`$xy'$ gives $na_n$ without shifting, $y''$ shifts by two. Bring all sums to the same power before you compare.`],
+[/T_|y''\(/,R`$a_2=\frac{y''(0)}2$ and $a_3=\frac{y'''(0)}6$. Forgetting the factorials is the most common slip here.`],
+[/know/,R`$a_0=y(x_0)$ and $a_1=y'(x_0)$, but $a_2=\frac{y''(x_0)}2$: the factor starts there.`],
+[/./,R`Peel off the terms that don’t occur in every sum before you combine them.`]],
+l11:[
+[/True or false/,R`Look for a simple counterexample before you say "true".`],
+[/omain/,R`List every condition: roots $\ge0$, logarithms $>0$, denominators $\ne0$. Then decide which boundaries belong to it.`],
+[/ange/,R`Check whether the end values are really reached. $e^{-x^2-y^2}$ reaches $1$ but never $0$.`],
+[/ross section/,R`Fix one variable everywhere and see what’s left. A hole above the origin stays a hole.`],
+[/surface/,R`The root is never negative, so you get half a sphere, not a whole one. The square completes to $r^2$, not $r$.`],
+[/evel curve|contour/,R`$k$ is the height, not the radius: $x^2+y^2=k$ has radius $\sqrt k$. Treat $k=0$ separately.`],
+[/axes/,R`Each intercept has the <b>other two</b> variables equal to $0$.`],
+[/./,R`The order matters: the first number is $x$, the second is $y$.`]],
+l12:[
+[/varepsilon/,R`You choose $\delta$ <b>after</b> the estimate. The constant in front ends up in the denominator of $\delta$.`],
+[/open|interior|Boundary|boundary/,R`"Not open" doesn’t mean closed. Look at every boundary point: all in, all out, or some of each.`],
+[/x\^\{?\d\}?y.*⟹.*(straight|line)/,R`All straight lines give $0$ here, and still there is no limit. Try $y=x^k$ with equal powers below.`],
+[/along \$y|every straight/,R`One path only tells you what the limit would have to be. It never proves that the limit exists.`],
+[/Which \$c|continuous/,R`The value at the point must equal the <b>limit</b>, and that isn’t automatically $0$.`],
+[/⟹.*(not exist|depends)/,R`Two paths with different values are enough. Taking polar coordinates or extra paths afterwards adds nothing.`],
+[/⟹.*(queeze|\\le)/,R`The bound must hold for <b>all</b> $(x,y)$ near the point, and it must tend to $0$. Use absolute values.`],
+[/sqrt/,R`$\frac00$ isn’t an answer. Use the conjugate or factor before you conclude anything.`],
+[/x\^2\+y\^2.*(e\^|cos|sin)|(e\^|cos|sin).*x\^2\+y\^2/,R`Substitute $t=x^2+y^2$ only if <b>every</b> $x$ and $y$ occurs in that combination.`],
+[/⟹.*(actor|everywhere except)/,R`The function has a hole at the point, but the limit still exists. They are two different questions.`],
+[/lim/,R`Check first whether the denominator is $0$ at the point. If not, substitute and stop: no paths needed.`],
+[/./,R`Quotients are only discontinuous where the denominator is $0$.`]],
+l13:[
+[/xy\}\(0,0\)|yx\}\(0,0\)/,R`$f_{xy}$ is first $x$, then $y$: you need $f_x(0,k)$. At the origin itself you must use the definition.`],
+[/f\(0,0\)=0|sqrt\{.*partial|exist/,R`The quotient rule gives $\frac00$ at the origin. Use $\lim_{h\to0}\frac{f(h,0)-f(0,0)}h$, and check both signs of $h$.`],
+[/Is there a function/,R`Compare $(f_x)_y$ with $(f_y)_x$ before you start integrating.`],
+[/Find all/,R`After integrating with respect to $x$, the "constant" is a function of $y$.`],
+[/limit definition/,R`Subtract $f(a,b)$, not $0$, and only change <b>one</b> variable by $h$.`],
+[/lope/,R`In the plane $y=b$ you move in the $x$-direction, so you need $f_x$, not $f_y$.`],
+[/heat|wave|Laplace|u_\{?t/,R`$u_{xx}$ needs the chain rule <b>twice</b>, so the inner factor is squared.`],
+[/second-order|f_\{(xx|xy|yy)/,R`In $f_{xy}$ the product rule often gives an extra term. Check with $f_{yx}$: they must be equal here.`],
+[/ln|sin|cos|e\^|sqrt|arctan|\\frac/,R`The chain rule: the inner derivative with respect to $x$ contains $y$, and the other way round.`],
+[/./,R`The other variable is a constant: terms with only $y$ disappear in $f_x$.`]],
+l14:[
+[/True or false/,R`The arrows go one way: continuous partials ⇒ differentiable ⇒ continuous. None of them can be turned around.`],
+[/ifferentiable/,R`That $L$ exists isn’t enough. The error $f-L$ must tend to $0$ <b>after dividing</b> by the distance.`],
+[/vectors/,R`Check with a dot product: your normal vector must give $0$ with both vectors. Then fill in the point for the constant.`],
+[/parallel|horizontal/,R`Parallel is about the slopes only. The constant follows from the point on the surface.`],
+[/pproximate/,R`Choose a point near by where everything is easy, and use the <b>differences</b> $x-a$ and $y-b$ in $L$, not $x$ and $y$.`],
+[/z\$-axis|cut/,R`Fill $x=y=0$ into the <b>plane</b>, not into the surface.`],
+[/angent|inearize|inearization/,R`Fill the point into $f_x$ and $f_y$ first, so that they become numbers. Otherwise it isn’t a plane.`],
+[/./,R`Fill the point into $f_x$ and $f_y$ first.`]]
+};
+// hints: one per kind of question, in the same order as TR
+const HT={
+pre:[R`Integrate by parts: $\int u\,dv=uv-\int v\,du$. Which factor disappears when you differentiate it?`,R`Split the fraction into partial fractions first.`,R`Integrate by parts twice. The integral you started with comes back, so you can solve for it.`,R`Complete the square if you need to, then think of $\arctan$.`,R`Find an antiderivative with an upper limit $b$, then let $b\to\infty$.`,R`Which function has this as its derivative? Then correct for the inner derivative.`,R`Call the limit $L$ and look at $\ln L$ first.`,R`Multiply by the sum of the two roots over itself.`,R`Fill in $x=0$. If you get $\frac00$, use L’Hôpital.`,R`Which term grows fastest? Divide everything by it.`,R`Use the abc-formula, or Euler: $e^{i\beta x}=\cos\beta x+i\sin\beta x$.`,R`Give the new power a name and write the old $n$ in terms of it.`,R`Split the sum, and use $\sum_{k=1}^nk=\frac{n(n+1)}2$.`,R`Write it as $\frac Ax+\frac B{x+1}$ and multiply by the denominator.`],
+l1:[R`Combine the two given solutions with $c_1$ and $c_2$, then fill in the conditions.`,R`What must the characteristic equation look like if $xe^{rx}$ is a solution?`,R`Look at the characteristic equation: what is its discriminant, and what is the real part of its roots?`,R`Divide one by the other. Is the result a constant?`,R`Look at $y$, $y'$ and $y''$: do they only appear to the first power, not multiplied together? Then look for a term without $y$.`,R`Find both roots first. What does each exponential do when $x\to\infty$?`,R`Write down the general solution, then fill in both points.`,R`Find the roots, write down the general solution and differentiate it before you fill in $y'(0)$.`,R`Find the roots, write down the general solution and differentiate it before you fill in $y'(0)$.`,R`General solution first. Then you get two equations for $c_1$ and $c_2$.`,R`Write down the characteristic equation and look at its discriminant.`,R`Write down the characteristic equation. Can you factor it?`,R`Go through the characteristic equation: $y''\to r^2$, $y'\to r$, $y\to1$.`],
+l2:[R`Find the roots of the homogeneous equation first and compare them with the right side.`,R`What happens if you subtract two solutions of the same equation?`,R`Find the roots of the homogeneous equation before you choose a trial solution.`,R`Find the roots of the homogeneous equation before you choose a trial solution.`,R`Work in this order: $y_c$, then $y_p$, then the initial conditions.`,R`Which function comes back after differentiating twice?`,R`Try $A\cos\omega x+B\sin\omega x$ and compare the coefficients.`,R`Try a polynomial of the same degree times the same exponential.`,R`Try $Ae^{rx}$ with the same $r$ as on the right. Is $r$ a root?`,R`Try a polynomial of the same degree.`,R`Which simple function keeps the left side constant?`],
+l3:[R`Write the decimal as a sum: the first block plus the second block, and so on. What is the ratio?`,R`What is the definition of the sum of a series in terms of $S_N$?`,R`Write each term as a difference and write out the first few.`,R`Write each term as a difference and write out the first few.`,R`If the limit $L$ exists, then $a_n$ and $a_{n+1}$ both tend to it.`,R`It’s a geometric series. What is its ratio?`,R`Write out the first three amounts and look for the ratio.`,R`Use the formula for a geometric series that starts at $n=1$.`,R`It’s geometric. Work out the first term and the ratio.`,R`Look at the limit of $a_n$ for $n\to\infty$. Which term is the largest?`,R`It’s geometric. What is the absolute value of the ratio?`,R`Can you write it as one or more geometric series?`,R`Use the definition, or squeeze it between something simpler.`],
+l4:[R`Where do the terms go for $n\to\infty$?`,R`Go through the conditions of the test one by one.`,R`Integrate the function from $N$ and from $N+1$ to infinity.`,R`Compare the area under the graph with rectangles of width $1$.`,R`Integrate with $u=\ln x$, or by parts.`,R`For large $n$, which single power of $n$ is this like?`,R`Replace $n$ by $x$ and look for a substitution or an $\arctan$.`,R`Write it as $\frac1{n^p}$. What is $p$?`,R`Where do the terms go for $n\to\infty$?`,R`Replace $n$ by $x$ and substitute for the exponent.`],
+l5:[R`Look at the size of the first term that you don’t add.`,R`Try some familiar series first: $\frac1n$, $\frac1{n^2}$.`,R`Check in this order: limit of the terms, absolute series, alternating series test.`,R`Check in this order: limit of the terms, absolute series, alternating series test.`,R`Check in this order: limit of the terms, absolute series, alternating series test.`,R`For large $n$, which single power of $n$ is the size like?`,R`Is the angle small, or does it keep running? If it’s small, approximate. If not, use a bound.`,R`Get rid of the difference of roots first.`,R`Compare the logarithm with a small power of $n$, or use $\ln(1+u)\approx u$ for small $u$.`,R`Keep only the largest power above and below. What are you left with?`,R`Which simpler series is this like? Is each term larger or smaller?`,R`Which simpler series is this like? Is each term larger or smaller?`],
+l6:[R`Use the ratio test, and remember $\left(1+\frac1n\right)^n\to e$.`,R`Use the ratio test. Write out the factorial for $n+1$.`,R`Use the ratio test with $x$ or $a$ still in it.`,R`Work out $\lim\left|\frac{a_{n+1}}{a_n}\right|$.`,R`Write out the ratio for even and odd $n$, or see what the extra factor does to $\rho$.`,R`Are there exponentials or factorials? If not, choose another test.`,R`Work out $\lim\left|\frac{a_{n+1}}{a_n}\right|$.`,R`Use the ratio test: most of the factorial cancels.`,R`Use the ratio test, or look for the largest exponential.`,R`Look for the largest powers, or recognise a series from an earlier lecture.`],
+l7:[R`Find the centre, then calculate its distance to every given point.`,R`Treat the whole $x^2$ (or $x^3$) as one variable first.`,R`Ratio test for the radius. Then fill in both endpoints.`,R`Ratio test. What happens to $\rho$ as $n\to\infty$ for a fixed $x$?`,R`Which known power series looks like this? Which $x$ do you need?`,R`For which $x$ do both series converge?`,R`For which $x$ is the bracket $0$? Then use the ratio test.`,R`Write $x$ as $c+(x-c)$ in the denominator.`,R`Is this the derivative or the integral of a series you know?`,R`Rewrite it as a constant times $\frac1{1-u}$. What is $u$?`],
+l8:[R`Write down the Lagrange remainder and find a bound for the derivative.`,R`Don’t differentiate. Find the coefficient in a series that you know.`,R`$|R_N|\le\frac{K|x-c|^{N+1}}{(N+1)!}$. What is a good $K$?`,R`Which of the series for $e^x$, $\sin x$ and $\cos x$ looks like this?`,R`Write out the known series up to that power.`,R`Write out both series up to the power you need, then combine them.`,R`You need $f(c)$, $f'(c)$, $f''(c)$ and so on. Or shift a series that you know.`,R`Start from a known series and replace $x$ by what’s inside.`],
+l9:[R`Write the integrand as a series, then integrate term by term.`,R`Write it as $(1+u)^\alpha$. For which $u$ does that series converge?`,R`Use $\frac{\alpha(\alpha-1)\cdots}{k!}$ with $k$ factors on top.`,R`Use Euler’s formula: $e^{i\theta}=\cos\theta+i\sin\theta$.`,R`Replace every function by the first terms of its series.`,R`What is the derivative of $\arcsin x$? You know a series for that.`,R`Get it into the form $(1+u)^\alpha$ with a small $u$.`,R`Write it as $(1+u)^\alpha$. What are $u$ and $\alpha$?`],
+l10:[R`Where is the coefficient of $y''$ zero? Think of complex numbers too.`,R`Look at the coefficient of $y''$.`,R`Give the new power a name and write the old $n$ in terms of it.`,R`Fill in $y=\sum a_nx^n$ and write every sum with $x^n$.`,R`The equation gives you $y''$ at the starting point. Differentiate it to get $y'''$.`,R`Fill the centre into the series for $y$ and for $y'$.`,R`Fill in $y=\sum a_nx^n$ and compare the coefficients of each power.`],
+l11:[R`Try the statement on a simple function, such as $x^2+y^2$ or $xy$.`,R`What isn’t allowed here: a negative root, a logarithm of $0$, dividing by $0$?`,R`Which values can $x^2+y^2$ (or the inner part) take?`,R`Fill the equation of the plane into the function.`,R`Square both sides and complete the square.`,R`Set $f(x,y)=k$ and rewrite it. Which curve is it?`,R`On the $x$-axis, $y=0$ and $z=0$.`,R`Just fill in the numbers, in the right order.`],
+l12:[R`Find a bound for $|f|$ in terms of $\sqrt{x^2+y^2}$.`,R`What is the boundary? Which of its points belong to the set?`,R`Try straight lines first, then a curve.`,R`Fill the path into $f$, so that only $x$ is left.`,R`What is the limit of $f$ at the problem point?`,R`Compare the powers above and below, then try the axes and $y=x$.`,R`Compare the powers above and below. Which part is at most $1$?`,R`Get rid of the root in the denominator.`,R`Can you write everything in terms of $t=x^2+y^2$?`,R`Can you simplify the fraction?`,R`What happens if you just fill in the point?`,R`Where is the function not defined?`],
+l13:[R`Write down the definition of the second derivative as a limit of a first derivative.`,R`Use the limit definition. What is $f(h,0)$?`,R`What must be true of the mixed second derivatives?`,R`Integrate with respect to $x$. What can the integration constant depend on?`,R`Write down $\frac{f(a+h,b)-f(a,b)}h$ (or with $h$ in $y$) and simplify.`,R`Which variable changes when you move in this plane?`,R`Calculate the derivatives in the equation and fill them in.`,R`Find $f_x$ and $f_y$ first. The order doesn’t matter here, so choose the easiest.`,R`Treat the other variable as a constant and use the chain rule.`,R`Treat the other variable as a constant.`],
+l14:[R`Put these in order: continuous, differentiable, continuous partial derivatives. What implies what?`,R`Are the partial derivatives continuous near the point? If not, use the definition with $L$.`,R`Use the cross product to find a normal vector.`,R`What does it say about $f_x$ and $f_y$?`,R`Which nearby point has easy numbers? Linearize there.`,R`Find the equation of the tangent plane first.`,R`You need three numbers: $f$, $f_x$ and $f_y$ at the point.`,R`You need $f$, $f_x$ and $f_y$ at the point.`]
+};
+const hint=(q,a)=>{const s=q+' ⟹ '+a,i=(TR[cur]||[]).findIndex(r=>r[0].test(r[0].source.includes('⟹')?s:q));return i<0?'':HT[cur][i]};
+const trap=(q,a)=>{const s=q+' ⟹ '+a,r=(TR[cur]||[]).find(r=>r[0].test(r[0].source.includes('⟹')?s:q));return r?box(r[1]):''},box=t=>`<p class="tr"><b>The trap.</b> ${t}</p>`;
+const ids=Object.keys(T),$=i=>document.getElementById(i);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const lf=s=>esc(s).replace(/_(\w+)/g,'<sub>$1</sub>').replace(/\^([\wα])/g,'<sup>$1</sup>');
+const load=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let solid=new Set();try{solid=new Set(JSON.parse(load('calcmap-solid','[]')))}catch(e){}
+let cur=load('calcmap-cur','');if(!T[cur])cur='';
+const tex=el=>window.renderMathInElement&&renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+
+/* reads an answer, typed (1/2 e^(2x)) or in TeX, and compares two of them by calculating both */
+const CK=(()=>{
+const FN={sin:Math.sin,cos:Math.cos,tan:Math.tan,arcsin:Math.asin,arccos:Math.acos,arctan:Math.atan,ln:Math.log,log:Math.log,exp:Math.exp,sinh:Math.sinh,cosh:Math.cosh,sqrt:Math.sqrt,cbrt:Math.cbrt,abs:Math.abs};
+const NM={asin:'arcsin',acos:'arccos',atan:'arctan'},GR=['alpha','beta','gamma','omega','theta','rho','epsilon','varepsilon','delta','lambda'];
+const fact=v=>{if(Math.abs(v-Math.round(v))>1e-9||v<0||v>150)return NaN;let r=1;for(let i=2;i<=Math.round(v);i++)r*=i;return r};
+const binom=(a,k)=>{let r=1;for(let i=0;i<Math.round(k);i++)r*=(a-i)/(i+1);return r};
+function lex(s){
+ s=s.replace(/\\(left|right|displaystyle|quad|qquad|,|;|!|:| )/g,' ').replace(/\\[dt]frac/g,'\\frac').replace(/\\(cdot|times)/g,'*').replace(/\\infty|∞|\binfinity\b|\binf\b/g,' Infinity ')
+  .replace(/[−–]/g,'-').replace(/[·×]/g,'*').replace(/÷/g,'/').replace(/π/g,' pi ').replace(/√/g,' sqrt ').replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4').replace(/γ/g,' gamma ').replace(/ω/g,' omega ').replace(/\*\*/g,'^').replace(/,(?=\d{3}\b)/g,'');
+ const t=[];let i=0,m;
+ while(i<s.length){const r=s.slice(i);
+  if(m=/^\s+/.exec(r)){i+=m[0].length;continue}
+  if(m=/^(\d+(\.\d+)?|\.\d+)/.exec(r)){t.push({k:'n',v:+m[0],s:m[0]});i+=m[0].length;continue}
+  if(m=/^Infinity/.exec(r)){t.push({k:'n',v:Infinity,s:'∞'});i+=8;continue}
+  if(m=/^\\?([yY])_?\{?([12])\}?(\s*\((t|x)\))?/.exec(r)){t.push({k:'v',v:'y'+m[2]});i+=m[0].length;continue}
+  if(m=/^([cCaA])_?\{?(\d)\}?/.exec(r)){t.push({k:'v',v:m[1].toLowerCase()+m[2]});i+=m[0].length;continue}
+  if(m=/^S_\{?([N\d])\}?/.exec(r)){t.push({k:'v',v:'S'});i+=m[0].length;continue}
+  if(m=/^\\?([a-zA-Z]+)/.exec(r)){let w=m[1],b=r[0]==='\\',f=0;
+   const names=['varepsilon','epsilon','arcsin','arccos','arctan','binom','lambda','alpha','gamma','omega','theta','delta','frac','sqrt','cbrt','asin','acos','atan','sinh','cosh','beta','sin','cos','tan','exp','log','abs','rho','ln','pi'];
+   const n=names.find(n=>b?w===n||w.startsWith(n):w.toLowerCase().startsWith(n));
+   if(n){f=n.length;i+=(b?1:0)+f;const q=NM[n]||n;t.push(q==='pi'?{k:'n',v:Math.PI,s:'π'}:GR.includes(q)?{k:'v',v:q==='varepsilon'?'epsilon':q}:{k:'f',v:q});continue}
+   if(b)throw 'cmd '+w;
+   const c=w[0];i++;t.push(c==='e'?{k:'n',v:Math.E,s:'e'}:{k:'v',v:c});continue}
+  if('+-*/^()[]{}|!,'.includes(r[0])){t.push({k:r[0]});i++;continue}
+  throw 'char '+r[0]}
+ return t}
+function parse(s){
+ const t=lex(s);let p=0,bar=0;const pk=()=>t[p]?.k,eat=k=>{if(pk()!==k)throw 'need '+k;p++};
+ const O={')':'(',']':'[','}':'{'},C={'(':')','[':']','{':'}'};
+ const sum=()=>{let a=term();while(pk()==='+'||pk()==='-'){const o=t[p++].k;a=[o,a,term()]}return a};
+ const term=()=>{if(pk()==='-'){p++;return ['neg',term()]}if(pk()==='+'){p++;return term()}
+  let a=fac();for(;;){const k=pk();if(k==='*'||k==='/'){p++;const g=pk()==='-'?(p++,1):0;let b=fac();if(g)b=['neg',b];a=[k,a,b]}else if(starts())a=['*',a,fac(),1];else return a}};
+ const starts=()=>{const k=pk();return k==='n'||k==='v'||k==='f'||k==='('||k==='['||k==='{'||k==='|'&&!bar};
+ const post=a=>{for(;;){if(pk()==='!'){p++;a=['!',a]}else if(pk()==='^'){p++;a=['^',a,expo()]}else return a}};
+ const expo=()=>{if(pk()==='-'){p++;return ['neg',expo()]}if(pk()==='+')p++;const tok=t[p];
+  if(tok?.k==='f')return fac();const a=prim();return pk()==='^'?(p++,['^',a,expo()]):pk()==='!'?(p++,['!',a]):a};
+ const grp=()=>{const o=pk();p++;const sb=bar;bar=0;const a=sum();bar=sb;eat(C[o]);return a};
+ const one=()=>pk()==='{'?grp():tokDigit();
+ const tokDigit=()=>{const q=t[p];if(q?.k==='n'&&/^\d{2,}$/.test(q.s)){const d=q.s[0];t[p]={k:'n',v:+q.s.slice(1),s:q.s.slice(1)};return ['n',+d,d]}return prim()};
+ const prim=()=>{const q=t[p];if(!q)throw 'end';
+  if(q.k==='n'){p++;return ['n',q.v,q.s]}if(q.k==='v'){p++;return ['v',q.v]}
+  if('([{'.includes(q.k))return grp();
+  if(q.k==='|'){p++;bar++;const a=sum();bar--;eat('|');return ['f','abs',a]}
+  if(q.k==='f')return fun();throw 'tok '+q.k};
+ const fun=()=>{const f=t[p++].v;
+  if(f==='frac'){const a=one(),b=one();return ['/',a,b,2]}
+  if(f==='binom'){if(pk()==='('){p++;const a=sum();eat(',');const b=sum();eat(')');return ['b',a,b]}const a=one(),b=one();return ['b',a,b]}
+  if(f==='sqrt'){if(pk()==='['){p++;const n=sum();eat(']');return ['r',one(),n]}return ['f','sqrt',pk()==='('||pk()==='{'?grp():tokDigit()]}
+  let e=null;if(pk()==='^'){p++;e=expo()}
+  let a;if(pk()==='('||pk()==='{')a=grp();else if(pk()==='|'&&!bar)a=prim();else{a=pk()==='f'?fun():pw();while(pk()==='n'||pk()==='v'||pk()==='f'&&['frac','sqrt'].includes(t[p].v))a=['*',a,pw(),1]}
+  if(e&&e[0]==='neg'&&e[1][1]===1&&f==='sin')return ['f','arcsin',a];
+  const r=['f',f,a];return e?['^',r,e]:r};
+ const pw=()=>post(prim());const fac=()=>post(prim());
+ const a=sum();if(p<t.length)throw 'rest';return a}
+function ev(a,V){switch(a[0]){case 'n':return a[1];case 'v':return a[1] in V?V[a[1]]:NaN;case '+':return ev(a[1],V)+ev(a[2],V);case '-':return ev(a[1],V)-ev(a[2],V);case '*':return ev(a[1],V)*ev(a[2],V);case '/':return ev(a[1],V)/ev(a[2],V);case 'neg':return -ev(a[1],V);
+ case '^':{const b=ev(a[1],V),e=ev(a[2],V);if(b<0&&Math.abs(e-Math.round(e))>1e-9){for(const d of [3,5,7]){const n=e*d;if(Math.abs(n-Math.round(n))<1e-9)return Math.pow(-b,e)*(Math.round(n)%2?-1:1)}}return Math.pow(b,e)}
+ case '!':return fact(ev(a[1],V));case 'b':return binom(ev(a[1],V),ev(a[2],V));case 'r':{const v=ev(a[1],V),n=ev(a[2],V);return n%2&&v<0?-Math.pow(-v,1/n):Math.pow(v,1/n)}case 'f':return FN[a[1]](ev(a[2],V))}}
+const vars=(a,S=new Set())=>{if(a[0]==='v')S.add(a[1]);else a.slice(1).forEach(x=>Array.isArray(x)&&vars(x,S));return S};
+let sd=1;const rnd=()=>(sd=(sd*48271)%2147483647)/2147483647;
+const INT=['n','N','k'],PAR=v=>/^(c\d?|C\d?|a[01]|[ABDEFKC])$/.test(v);
+const near=(a,b,t=1e-7)=>a===b||isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=t*Math.max(1e-3,Math.abs(a),Math.abs(b));
+function pts(vs,n=26){sd=7;return Array.from({length:n},(_,i)=>{const o={};for(const v of vs)o[v]=INT.includes(v)?1+i%9:v==='S'?rnd()*3:(.15+1.7*rnd())*(i%3===2?-1:1);return o})}
+/* same value everywhere (dec: a rounded decimal is accepted for a number) */
+function same(A,B,o={}){const vs=new Set([...vars(A),...vars(B)]);if(o.C){vs.delete('C')}
+ const P=pts(vs);if(o.C)P.forEach(p=>p.C=0);
+ if(!vs.size){const a=ev(A,{C:0}),b=ev(B,{C:0});return near(a,b)||typeof o.dec==='number'&&o.dec<1&&Math.abs(a-b)<=o.dec||!!o.dec&&!(o.dec<1)&&isFinite(b)&&Math.abs(a-b)<=1.01e-3*Math.abs(b)}
+ let ok=0,d=null;for(const p of P){const a=ev(A,p),b=ev(B,p);if(!isFinite(b)||o.C&&!isFinite(a))continue;if(!isFinite(a))return false;
+  if(o.C){if(d===null){d=a-b;ok++;continue}if(!near(a-b,d,1e-6)&&Math.abs(a-b-d)>1e-7*Math.abs(b))return false}else if(!near(a,b))return false;ok++}
+ return ok>2}
+/* same family of functions: the constants may have other names or another order */
+function span(A,B){const go=X=>{const vs=[...vars(X)],pr=vs.filter(PAR),fr=vs.filter(v=>!PAR(v));return {pr,fr,X}},a=go(A),b=go(B),P=pts(new Set([...a.fr,...b.fr]),40).map(p=>{for(const k in p)if(!INT.includes(k))p[k]=Math.abs(p[k]);return p});
+ const col=g=>{const z={};g.pr.forEach(k=>z[k]=0);const at=o=>P.map(p=>ev(g.X,{...p,...z,...o})),q=at({}),F=g.pr.map(k=>at({[k]:1}).map((v,i)=>v-q[i]));
+  const t=at(Object.fromEntries(g.pr.map((k,i)=>[k,i+2])));if(t.some((v,i)=>!near(v,q[i]+F.reduce((s,f,j)=>s+(j+2)*f[i],0),1e-6)))return null;return {q,F}};
+ const x=col(a),y=col(b);if(!x||!y||[x,y].some(g=>[g.q,...g.F].flat().some(v=>!isFinite(v))))return false;
+ const orth=()=>{const Q=[];const res=v=>{let w=v.slice();for(let r=0;r<2;r++)for(const q of Q){const c=q.reduce((s,z,i)=>s+z*w[i],0);w=w.map((z,i)=>z-c*q[i])}return w},nr=v=>Math.hypot(...v);return {add(v){const w=res(v),n=nr(w);if(n>1e-7*nr(v)&&n>1e-9){Q.push(w.map(z=>z/n));return 1}return 0},has(v){return nr(res(v))<=1e-6*Math.max(nr(v),1)}, get n(){return Q.length}}};
+ const s=orth(),u=orth();x.F.forEach(f=>s.add(f));y.F.forEach(f=>u.add(f));
+ return s.n===u.n&&y.F.every(f=>s.has(f))&&x.F.length===s.n&&u.has(x.q.map((v,i)=>v-y.q[i]))}
+/* interval: (-1, 3], (-inf, 2) */
+function ival(s){const m=/^\s*(\\left)?\s*([([])(.+),(.+?)(\\right)?\s*([)\]])\s*$/.exec(s.replace(/≤/g,''));if(!m)throw 'interval';return [m[2],ev(parse(m[3]),{}),ev(parse(m[4]),{}),m[6]]}
+const list=s=>s.replace(/\band\b|;/g,',').replace(/[{}]/g,m=>m).split(',').map(x=>x.replace(/^\s*\$?\s*[a-z](_\d)?\s*=/i,'')).flatMap(x=>/±|\\pm|\+-|\+\/-/.test(x)?[x.replace(/±|\\pm|\+\/?-/,'+'),x.replace(/±|\\pm|\+\/?-/,'-')]:[x]).map(parse);
+const strip=s=>s.replace(/^\s*[a-zA-Z](_?\w)?('*|_\w+)?(\([a-z](,[a-z])?\))?\s*(=|≈)/,'').replace(/=\s*$/,'');
+/* 1 right, 0 wrong, -1 can't be read */
+function check(f,s){const [k,,v]=f;try{
+ if(k==='i'){let a;try{a=ival(s)}catch(e){return -1}const b=ival(v);if(isNaN(a[1])||isNaN(a[2]))return -1;return +(a[0]===b[0]&&a[3]===b[3]&&near(a[1],b[1])&&near(a[2],b[2]))}
+ if(k==='s'){const a=list(s),b=list(v);return +(b.every(x=>a.some(y=>same(y,x)))&&a.every(x=>b.some(y=>same(x,y))))}
+ const A=parse(strip(s)),B=parse(v);
+ if(k==='g')return +span(A,B);if(k==='p')return +span(['+',parse(f[3]),A],['+',parse(f[3]),B]);if(k==='C')return +same(A,B,{C:1});
+ return +same(A,B,{dec:f[3]<1?f[3]:/\d?\.\d/.test(s)||f[3]})}catch(e){return -1}}
+/* shows how the typed answer was read */
+const P2={'+':1,'-':1,neg:1,'*':2,'/':2,'^':3};
+function tx(a,p=0){const w=(s,q)=>q<p?'\\left('+s+'\\right)':s;switch(a[0]){
+ case 'n':return a[2]==='e'?'e':a[2]==='π'?'\\pi ':a[2]==='∞'?'\\infty ':a[2]??String(a[1]);
+ case 'v':return a[1].length===2&&/\d/.test(a[1])?a[1][0]+'_'+a[1][1]:GR.includes(a[1])?'\\'+a[1]+' ':a[1]==='S'?'S_N':a[1];
+ case '+':return w(tx(a[1],1)+'+'+tx(a[2],1.5),1);case '-':return w(tx(a[1],1)+'-'+tx(a[2],1.5),1);case 'neg':return w('-'+tx(a[1],1.5),1);
+ case '*':{const l=tx(a[1],2),r=tx(a[2],2.2);return w(l+(/^[\d]/.test(r)||!a[3]&&/\d$/.test(l)&&/^\\frac/.test(r)?'\\cdot ':' ')+r,2)}
+ case '/':return '\\frac{'+tx(a[1])+'}{'+tx(a[2])+'}';
+ case '^':{const b=a[1][0]==='f'&&a[1][1]!=='abs'||'/r'.includes(a[1][0])?'\\left('+tx(a[1])+'\\right)':tx(a[1],3.5);return b+'^{'+tx(a[2])+'}'}
+ case '!':return tx(a[1],4)+'!';case 'b':return '\\binom{'+tx(a[1])+'}{'+tx(a[2])+'}';case 'r':return '\\sqrt['+tx(a[2])+']{'+tx(a[1])+'}';
+ case 'f':return a[1]==='sqrt'?'\\sqrt{'+tx(a[2])+'}':a[1]==='cbrt'?'\\sqrt[3]{'+tx(a[2])+'}':a[1]==='abs'?'\\left|'+tx(a[2])+'\\right|':'\\'+a[1]+'\\left('+tx(a[2])+'\\right)'}}
+function show(f,s){try{if(f[0]==='i'){const m=/^\s*([([])(.+),(.+)([)\]])\s*$/.exec(s);return m[1]+tx(parse(m[2]))+',\\,'+tx(parse(m[3]))+m[4]}if(f[0]==='s')return list(s).map(x=>tx(x)).join(',\\;');return tx(parse(strip(s)))}catch(e){return ''}}
+return {parse,ev,vars,same,span,check,show,tx,ival,list}})();
+
+/* answer fields. CHKS holds the right answers: per topic (and for the exam questions) by the hash of the question */
+let CHKS=null;const chks=fetch('q/chk.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>CHKS=d).catch(()=>null);
+const KIND={2:['Convergent','Divergent'],3:['Absolutely convergent','Conditionally convergent','Divergent'],y:['Yes','No'],t:['True','False']};
+const shuf=(n,s)=>{let x=parseInt(s.replace(/[^0-9a-z]/g,'').slice(-6),36)%2147483646+1;const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){x=x*48271%2147483647;const j=x%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const optsOf=(f,s)=>f[0]==='m'?shuf(f[2].length,s).map(i=>[f[2][i],i===0]):(KIND[f[0]]||f[2]).map((o,i)=>[o,i===(KIND[f[0]]?f[2]:f[3])]);
+const isT=f=>'egCisp'.includes(f[0]),WORD=/^(DIV|DNE|NONE)$/;
+const EGS={i:'[-2, 3)  or  (-inf, inf)',g:'c1 e^(2x) + c2 e^(-x)',s:'-2, 3',C:'x^2/2 + C',e:'3/4  or  2x e^(-x)',p:'3/2 x e^(2x)'};
+const eg=f=>f[0]==='g'&&/A/.test(f[2])?'A x^2 + B x + C':f[0]==='e'&&/^-?(\d+|\\frac\{?\d+\}?\{?\d+\}?)$/.test(f[2])?'a number, such as -3/4':f[0]==='e'&&/n/.test(f[2])&&!/\\sin|\\ln/.test(f[2])?'(n+1)/(n+2)':EGS[f[0]];
+/* v: what was filled in, r: 1 right, 0 wrong, -1 can't be read, null not checked */
+const fields=(F,s,v=[],r=[],open)=>`<div class="fs">${F.map((f,i)=>{const R=r[i],c=R===1?' yes':R===0||R===-1?' no':'',L=f[1]?`<p id="${s}l${i}">${f[1]}</p>`:'';
+ if(!isT(f)){const o=optsOf(f,s+i),sm=o.every(x=>x[0].length<26&&!x[0].includes('$')),one=o.every(x=>x[0].length===1);return `<div class="f${c}">${L}<div class="op${sm?' s':''}" role="radiogroup" ${f[1]?`aria-labelledby="${s}l${i}"`:'aria-label="Your answer"'}>${o.map((x,j)=>`<button type="button" role="radio" aria-checked="${v[i]===j}" ${one?`aria-label="${x[0]}"`:''} data-o="${i}-${j}" class="${v[i]===j&&R===0?'no':(open||R===1)&&x[1]?'yes':''}"><i>${v[i]===j&&R===0?'✗':(open||R===1)&&x[1]?'✓':one?x[0]:'ABCDEF'[j]}</i>${one&&!(R===0&&v[i]===j||(open||R===1)&&x[1])?'':`<span>${x[0]}</span>`}</button>`).join('')}</div></div>`}
+ const V=R===1?'✓ Right':R===-1?'I can’t read this. Check the brackets, and use the keys below.':R===0?(open?'✗ Right answer: ':'✗ Not right yet'):open?'Answer: ':'';
+ return `<div class="f${c}">${L}<div class="ti"><input type="text" data-t="${i}" ${f[1]?`aria-labelledby="${s}l${i}"`:'aria-label="Your answer"'} placeholder="${eg(f)}" value="${esc(v[i]||'').replace(/"/g,'&quot;')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><span class="pv"></span></div>${V?`<p class="v">${V}${open&&R!==1?(WORD.test(f[2])?f[2]:'$'+(f[0]==='s'?f[2].replace(/,/g,',\\ '):f[2])+'$'):''}</p>`:''}</div>`}).join('')}</div>`;
+const KEYS=[['π','pi'],['√','sqrt('],['xⁿ','^('],['eˣ','e^('],['ln','ln('],['∞','inf'],['( )','()'],['a/b','/']];
+const keys=F=>F.some(isT)?`<div class="keys" role="group" aria-label="Symbols">${KEYS.map(k=>`<button type="button" data-k="${k[1]}" aria-label="Insert ${k[1]}">${k[0]}</button>`).join('')}<details class="how2"><summary>How to type</summary><p>Any equal form is right. <code>x^2</code> <code>1/2</code> <code>sqrt(3)</code> <code>e^(-2x)</code> <code>c1</code></p></details></div>`:'';
+const judge=(F,s,v)=>F.map((f,i)=>{const x=v[i];if(x==null||x==='')return null;if(!isT(f))return +optsOf(f,s+i)[x][1];
+ const w=/^\s*(div|diverges|divergent|dne|none|does not exist|no solution)\s*\.?\s*$/i.exec(x);if(WORD.test(f[2]))return w?1:CK.check(['e','','1'],x)<0?-1:0;return w?0:CK.check(f,x)});
+const grab=el=>{const v=[];el.querySelectorAll('[data-t]').forEach(i=>v[i.dataset.t]=i.value.trim());el.querySelectorAll('[aria-checked=true]').forEach(b=>{const [i,j]=b.dataset.o.split('-');v[i]=+j});return v};
+const prev=i=>{const p=i.nextElementSibling,s=i.value.trim(),F=specOf(i);if(!p)return;if(!s||!F||/^(div|dne|none)/i.test(s)){p.textContent='';return}const t=CK.show(F[i.dataset.t],s);if(t&&window.katex)katex.render(t,p,{throwOnError:false});else p.textContent='…'};
+const specOf=i=>{const c=i.closest('[data-s]');return c&&SPEC[c.dataset.s]},SPEC={};
+let lastIn=null;
+document.addEventListener('focusin',e=>{if(e.target.matches?.('[data-t]'))lastIn=e.target});
+document.addEventListener('input',e=>{if(e.target.matches?.('[data-t]'))prev(e.target)});
+document.addEventListener('mousedown',e=>{if(e.target.closest?.('[data-k]'))e.preventDefault()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('[data-t]')){e.preventDefault();(e.target.closest('.card')?.querySelector('[data-a=check]')||e.target.closest('li')?.querySelector('[data-pc]'))?.click()}
+ const o=e.target.closest?.('.op button');if(o&&/^Arrow/.test(e.key)){const a=[...o.parentNode.children],n=a[(a.indexOf(o)+(/Down|Right/.test(e.key)?1:a.length-1))%a.length];e.preventDefault();n.focus()}});
+document.addEventListener('click',e=>{const k=e.target.closest('[data-k]'),o=e.target.closest('[data-o]');
+ if(k){const box=k.closest('.card,li'),i=lastIn&&box.contains(lastIn)?lastIn:box.querySelector('[data-t]'),t=k.dataset.k,a=i.selectionStart??i.value.length,z=i.selectionEnd??a;i.value=i.value.slice(0,a)+t+i.value.slice(z);i.focus();const p=a+t.length-(t==='()'?1:0);i.setSelectionRange(p,p);prev(i)}
+ if(o)o.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b===o))});
+
+const G=[
+ ['pre','Before you start','','The area under 1/x² from 1 onwards'],
+ ['de','Differential equations','','A damped oscillation inside its envelope'],
+ ['cv','Does it converge?','','Partial sums of an alternating series closing in on the sum'],
+ ['ps','Functions as series','','Taylor polynomials hugging the sine curve'],
+ ['br','Series solutions','','A solution of Airy’s equation, built from its power series'],
+ ['mv','Two variables','','Level curves of a surface']];
+// each part's figure is plotted from its own mathematics
+const path=(f,a,b,lo,hi,n=90)=>{let d='',pen=0;for(let i=0;i<=n;i++){const x=a+(b-a)*i/n,y=f(x);if(y<lo||y>hi){pen=0;continue}d+=(pen?'L':'M')+(200*i/n).toFixed(1)+','+(4+72*(hi-y)/(hi-lo)).toFixed(1);pen=1}return d};
+const airy=x=>{let t=1,s=1;for(let n=3;n<60;n+=3){t*=x**3/(n*(n-1));s+=t}return s};
+// the figure as it is at moment p of its motion: a whole number is the picture at rest. a: how much it is moving, 0 to 1
+function shape(g,p=0,a=0){
+ const l=(d,o='')=>`<path d="${d}" ${o}/>`,dim='opacity=".45" stroke-width="1.5"',dash='stroke-dasharray="4 4" '+dim,w=2*Math.PI*p;let s='';
+ const dot=(x,y,o=a)=>o>.01?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(4.5*o).toFixed(2)}" fill="currentColor" stroke="none"/>`:'';
+ // the area under 1/x² shrinks and grows with the point on the curve
+ if(g==='pre'){const e=1+4*(.52+.48*Math.cos(w)),X=50*(e-1);s=`<path d="${path(x=>x>e?9:1/x**2,1,5,0,1)}L${X.toFixed(1)},${(4+72*(1-1/e**2)).toFixed(1)}V76H0Z" fill="currentColor" stroke="none" opacity=".2"/>`+l(path(x=>1/x**2,1,5,0,1))+l('M0,76H200',dim)+dot(X,4+72*(1-1/e**2))}
+ // the damped oscillation runs along inside its envelope
+ if(g==='de')s=l(path(x=>Math.exp(-x/6),0,16,-1,1),dash)+l(path(x=>-Math.exp(-x/6),0,16,-1,1),dash)+l(path(x=>Math.exp(-x/6)*Math.cos(2*x-w),0,16,-1,1,200))+dot(0,40-36*Math.cos(w));
+ // the partial sums light up one after another
+ if(g==='cv'){let S=0,d='',c='';const at=(p-Math.floor(p))*20-3;for(let n=1;n<=14;n++){S+=(n%2?1:-1)/n;const x=n*14-6,y=76-(S-.45)/.6*72,b=Math.exp(-((n-at)**2)/2);d+=(n>1?'L':'M')+x+','+y.toFixed(1);c+=`<circle cx="${x}" cy="${y.toFixed(1)}" r="${(3.2+3.2*b).toFixed(2)}" fill="currentColor" stroke="none"/>`}s=l(`M0,${(76-(Math.LN2-.45)/.6*72).toFixed(1)}H200`,dash)+l(d,dim)+c}
+ // the Taylor polynomials of degree 1, 3 and 5 slide along the sine, always around the point they are made at
+ if(g==='ps'){const m=3.6*Math.sin(w),D=[Math.sin(m),Math.cos(m),-Math.sin(m),-Math.cos(m),Math.sin(m),Math.cos(m)],P=n=>x=>{let t=1,r=0;for(let k=0;k<=n;k++){r+=D[k]*t;t*=(x-m)/(k+1)}return r};s=[1,3,5].map(n=>l(path(P(n),-6,6,-1.7,1.7),dim)).join('')+l(path(Math.sin,-6,6,-1.7,1.7))+dot(200*(m+6)/12,4+72*(1.7-D[0])/3.4)}
+ // the power series reaches further with every term
+ if(g==='br'){const N=1+11*(.5+.5*Math.cos(w)),q=x=>{let t=1,r=1;for(let k=1;k<=Math.ceil(N);k++){t*=x**3/(3*k*(3*k-1));r+=t*Math.min(1,N-k+1)}return r};s=l(`M0,${4+72*1.6/2.4}H200`,dim)+l(path(airy,-7,1.2,-.8,1.6,160),a>.01?`opacity="${(1-.55*a).toFixed(2)}"`:'')+(a>.01?l(path(q,-7,1.2,-.8,1.6,160),`opacity="${a.toFixed(2)}"`):'')}
+ // the level curves spread like rings on water
+ if(g==='mv'){const f=p-Math.floor(p);s=[0,1,2,3,4,5].map(i=>{const k=i+f,z=Math.max(0,1-Math.abs(k-3)),o=(.45+.55*z)*Math.min(1,k,6-k);return k>.02?`<ellipse cx="100" cy="40" rx="${(40*Math.sqrt(k)).toFixed(1)}" ry="${(16*Math.sqrt(k)).toFixed(1)}" transform="rotate(-6 100 40)" opacity="${o.toFixed(2)}" stroke-width="${(1.5+z).toFixed(2)}"/>`:''}).join('')}
+ return s}
+const fig=g=>`<svg viewBox="0 0 200 80" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" role="img" aria-label="${G.find(x=>x[0]===g)[3]}">${shape(g)}</svg>`;
+
+const inG=g=>ids.filter(k=>T[k].g===g),full=k=>(T[k].n?'Lecture '+T[k].n+': ':'')+T[k].t;
+// the side menu can be small, with only the numbers. It is small while videos are on, and opens over the page then
+const MN='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 4 9l5 5M14 4 9 9l5 5"/></svg>';
+let mini=load('calcmap-side','')==='small',peek=false;
+const small=()=>document.documentElement.classList.contains('ck')?!peek:mini;
+const menuSize=()=>{document.documentElement.classList.toggle('sm',small());document.documentElement.classList.toggle('peek',peek);const b=$('mn');if(b){b.setAttribute('aria-expanded',!small());b.title=small()?'Show menu':'Hide menu';b.querySelector('b').textContent=b.title}};
+const shut=()=>{if(peek){peek=false;menuSize()}};
+const tick='<span class="ok" role="img" aria-label="Known"></span>';
+// questions right per topic, remembered so that the start page can show it without loading every question
+let prog={};try{prog=JSON.parse(load('calcmap-prog','{}'))}catch(e){}
+function nav(){
+ const n=[...solid].filter(k=>T[k]&&k!=='pre').length;$('cnt').textContent=n?n+' of 14 known':'';
+ $('cont').textContent=cur?'Continue: '+T[cur].t:'Start';$('cont').href='#'+(cur||'l1');
+ $('tree').innerHTML=G.map(([g,t])=>`<section class="pt1 ${g}" data-g="${g}"><header><h2><a href="#${inG(g).find(k=>!solid.has(k))||inG(g)[0]}">${t}</a></h2>${fig(g)}</header><ul class="rows">${inG(g).map(k=>`<li><a href="#${k}"><span class="l">${T[k].n}</span><b>${esc(T[k].t)}</b>${prog[k]?.[0]?`<span class="p">${prog[k][0]} / ${prog[k][1]}</span>`:''}${solid.has(k)?tick:''}</a></li>`).join('')}</ul></section>`).join('');
+ $('side').innerHTML=`<button type="button" id="mn" aria-expanded="${!small()}">${MN}<b>Hide menu</b></button>`+G.map(([g])=>`<div class="${g}">${inG(g).map(k=>`<a href="#${k}${tab==='notes'?'':'-'+tab}" ${k===cur?'aria-current="page"':''}title="${esc(T[k].t)}"><span>${T[k].n||'<i>0</i>'}</span><b>${esc(T[k].t)}</b>${solid.has(k)?tick:''}</a>`).join('')}</div>`).join('');
+ $('pick').innerHTML=G.map(([g,t])=>`<optgroup label="${t}">${inG(g).map(k=>`<option value="${k}" ${k===cur?'selected':''}>${esc(full(k))}${solid.has(k)?' ✓':''}</option>`).join('')}</optgroup>`).join('');
+}
+let tab='notes';
+const CKB='<button type="button" class="ckbtn" popovertarget="ckp">COOKED ATTENTION SPAN</button>';
+const LEV=[['e','Easy'],['m','Medium'],['h','Exam style'],['x','Past exams']];
+const hid=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
+let done=new Set();try{done=new Set(JSON.parse(load('calcmap-q','[]')))}catch(e){}
+// 50 questions per level: the hand-written ones first, then the rest from q/<topic>.json. Shown ten at a time.
+let EXD=null;
+const lvl=l=>l==='h'&&cur==='pre'?['h','Hard']:LEV.find(x=>x[0]===l);
+const bank={};let lev='e';
+const xOf=c=>EXD?EXD.types.filter(t=>t[2]===c||t[3].includes(c)).map(t=>t[0]):[];
+const ty=k=>EXD.types.find(t=>t[0]===k);
+// one exam question as the player wants it: [question, solution, trap, hint?]
+const xi=(k,z,s)=>({q:z[0],a:z[1],t:z[2],h:z[3]||ty(k)[7],s:s||'',y:ty(k)[1],id:'x'+hid(z[0]),F:CHKS?.exam[hid(z[0])]});
+const num=a=>a.map((z,i)=>({...z,n:i+1}));
+// exam style: the types of this lecture in turn, those for this lecture first. past: real questions, newest first
+const QH=()=>{const a=xOf(cur).map(k=>EXD.drill[k].map(z=>xi(k,z))),r=[];for(let i=0;a.some(l=>l[i]);i++)a.forEach(l=>l[i]&&r.push(l[i]));return num(r)};
+const QX=()=>{const k=xOf(cur);return EXD?num(EXD.past.filter(p=>k.includes(p[0])).map(p=>xi(p[0],p.slice(2),p[1]))):[]};
+const Q=l=>l==='x'?QX():l==='h'&&cur!=='pre'?QH():[...XQ[cur].filter((q,i)=>LV[cur][i]===l),...N[cur][l],...(bank[cur]||[]).filter(q=>q[0]===l).map(q=>q.slice(1))].map(([q,a],i)=>({q,a,n:i+1,id:cur+hid(q),F:CHKS?.[cur]?.[hid(q)]}));
+const right=a=>a.filter(q=>done.has(q.id)).length;
+/* one question at a time. A player shows list() in el; pos remembers where you were in each list */
+let pos={},skip={},miss=new Set();try{miss=new Set(JSON.parse(load('calcmap-miss','[]')))}catch(e){}
+try{pos=JSON.parse(load('calcmap-pos','{}'))}catch(e){}
+const PL={};
+function play(el,key,list,o={}){
+ const p=PL[el.id]={el,key,list,o,open:0,hint:0,i:0,msg:'',end:0,v:[],r:[]};skip[key]=skip[key]||new Set();
+ const a=list(),k=a.findIndex(q=>q.id===pos[key]);p.i=k<0?Math.max(0,a.findIndex(q=>!done.has(q.id))):k;
+ if(a.length&&right(a)===a.length)p.end=1;draw(p)}
+function draw(p){
+ const a=p.list(),q=a[p.i],sk=skip[p.key],E=p.el;if(!q){E.innerHTML='';return}
+ const st=q=>done.has(q.id)?'r':miss.has(q.id)?'w':sk.has(q.id)?'s':'',SN={r:', right',w:', not right yet',s:', skipped','':''},ar=(d,l,x)=>`<button type="button" class="ar" data-a="${d}" aria-label="${l}"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${x}"/></svg></button>`;
+ const bar=`<nav class="nums${p.all?' all':''}" aria-label="Questions">${ar('left','Earlier questions','M11 3 5 9l6 6')}<ol>${a.map((q,i)=>`<li><button type="button" class="num ${st(q)}" data-a="jump" data-i="${i}" aria-label="Question ${i+1}${SN[st(q)]}" ${i===p.i&&!p.end?'aria-current="true"':''}>${i+1}</button></li>`).join('')}</ol>${ar('right','Later questions','M7 3l6 6-6 6')}</nav>`;
+ if(p.end){E.innerHTML=`<div class="card" tabindex="-1">${bar}<div class="ask"><b>You got all ${a.length} right.</b></div><div class="go2">${p.o.next||''}<button class="btn" data-a="again">Go through them again</button></div></div>`;strip(p);return}
+ E.innerHTML=`<div class="card" tabindex="-1"><div class="top"><b>${p.i+1} of ${a.length}</b><button class="plain" data-a="all" aria-expanded="${!!p.all}">${p.all?'Show one row':'Show all'}</button><span class="sc"></span></div>${bar}
+ <div class="ask">${p.msg?`<p class="mut" style="font-size:16px;margin-bottom:10px">${p.msg}</p>`:''}${q.s?`<span class="src">${q.s}</span>`:''}${q.q}</div>
+ ${q.F?`<div data-s="q">${fields(q.F,q.id,p.v,p.r,p.open)}</div>${p.open?'':keys(q.F)}`:''}
+ <div aria-live="polite">${p.res?`<p class="res${p.res[0]?' y':''}">${p.res[1]}</p>`:''}${p.hint?`<div class="hint"><b>Hint.</b> ${q.h||hint(q.q,q.a)}</div>`:''}${p.open?`<div class="ans">${q.a}${q.t?box(q.t):trap(q.q,q.a)}</div>`:''}</div>
+ <div class="go2">${p.open?`<label><input type="checkbox" data-a="ok" ${done.has(q.id)?'checked':''}>${q.F?'Count it as right':'I got it right'}</label><button class="plain" data-a="hide">Hide solution</button><button class="btn on" data-a="next">Next</button>`:`${q.F?'<button class="btn on" data-a="check">Check</button>':''}<button class="${q.F?'plain':'btn on'}" data-a="open">Solution</button><button class="plain" data-a="hint" ${p.hint?'disabled':''}>Hint</button><button class="plain" data-a="skip">Skip</button>`}</div></div>`;
+ if(p.seen!==q.id+cur){p.seen=q.id+cur;E.querySelectorAll('.ask,.ask~[data-s]').forEach(e=>e.classList.add('new'))}
+ SPEC.q=q.F;
+ strip(p);count(p);tex(E);E.querySelectorAll('[data-t]').forEach(prev)}
+/* keeps the current circle in the middle of the row, and switches the arrows off at the ends */
+function strip(p){const o=p.el.querySelector('.nums ol'),c=o.querySelector('[aria-current]'),[L,R]=p.el.querySelectorAll('.ar'),at=()=>{L.disabled=o.scrollLeft<2;R.disabled=o.scrollLeft+o.clientWidth>o.scrollWidth-2};if(c&&!p.all)o.scrollLeft=c.offsetLeft-(o.clientWidth-c.offsetWidth)/2;at();o.addEventListener('scroll',at,{passive:true});p.el.querySelector('.nums').classList.toggle('fit',!p.all&&L.disabled&&R.disabled)}
+function count(p){const a=p.list(),s=a.filter(q=>skip[p.key].has(q.id)&&!done.has(q.id)&&!miss.has(q.id)).length,w=a.filter(q=>miss.has(q.id)&&!done.has(q.id)).length,e=p.el.querySelector('.sc');if(e)e.textContent=right(a)+' right'}
+function go(p,i,msg=''){p.i=i;p.open=p.hint=p.end=0;p.v=[];p.r=[];p.res=null;p.msg=msg;const q=p.list()[i];if(q){pos[p.key]=q.id;save('calcmap-pos',JSON.stringify(pos))}draw(p);land(p)}
+function land(p){const c=p.el.querySelector('.card');c.focus({preventScroll:true});const t=c.getBoundingClientRect().top;if(t<110||t>innerHeight*.6)c.scrollIntoView()}
+function forward(p){
+ const a=p.list(),n=a.findIndex((q,i)=>i>p.i&&!done.has(q.id));if(n>=0)return go(p,n);
+ const f=a.findIndex(q=>!done.has(q.id));if(f<0){p.end=1;draw(p);land(p);return}
+ go(p,f,f===p.i?'This is the last one you haven’t got right yet.':'You’ve reached the end. These are the ones you skipped or didn’t get right.')}
+function act(e){
+ const b=e.target.closest('[data-a]'),r=b&&b.closest('.pl1');if(!r)return;const p=PL[r.id],q=p.list()[p.i],k=b.dataset.a;
+ if(e.type==='change'){if(k==='ok'){done[b.checked?'add':'delete'](q.id);save('calcmap-q',JSON.stringify([...done]));count(p);{const c=r.querySelectorAll('.num')[p.i];if(b.checked)c.classList.remove('w','s');c.classList.toggle('r',b.checked)}p.o.tick?.()}return}
+ const keep=()=>{if(q.F)p.v=grab(r)};
+ if(k==='check'){keep();p.r=judge(q.F,q.id,p.v);const n=q.F.length,g=p.r.filter(x=>x===1).length;p.msg='';
+  if(p.v.every(x=>x==null||x===''))p.res=[0,'Fill in or choose an answer first.'];
+  else if(g===n){p.res=[1,'Right!'];p.open=1;done.add(q.id);miss.delete(q.id);skip[p.key].delete(q.id);save('calcmap-q',JSON.stringify([...done]));p.o.tick?.()}
+  else p.res=[0,p.r.includes(-1)?'One of your answers can’t be read.':n>1?g+' of '+n+' right.'+(p.r.includes(null)?' Not everything is filled in yet.':' Change the ones marked ✗ and check again.'):'Not right. Try again, or look at the hint.'];
+  if(p.r.includes(0)&&!done.has(q.id))miss.add(q.id);save('calcmap-miss',JSON.stringify([...miss]));
+  draw(p);r.querySelector(p.open?'[data-a=next]':'[data-a=check]').focus({preventScroll:true});return}
+ if(k==='jump')return go(p,+b.dataset.i);
+ if(k==='left'||k==='right'){const o=r.querySelector('.nums ol');o.scrollBy({left:(k==='left'?-.8:.8)*o.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
+ if(k==='all'){keep();p.all=!p.all;draw(p);r.querySelector('[data-a=all]').focus({preventScroll:true});return}
+ if(k==='open'||k==='hint')keep();
+ if(k==='open'){if(q.F){p.r=judge(q.F,q.id,p.v);p.res=null}p.open=1;p.msg='';p.sk=skip[p.key].delete(q.id);draw(p);r.querySelector('[data-a=next]').focus({preventScroll:true})}
+ if(k==='hide'){p.open=0;p.r=[];p.res=null;if(p.sk&&!done.has(q.id))skip[p.key].add(q.id);p.sk=0;draw(p);r.querySelector('[data-a=open]').focus({preventScroll:true})}
+ if(k==='hint'&&!p.hint){p.hint=1;draw(p);r.querySelector('[data-a=check],[data-a=open]').focus({preventScroll:true})}
+ if(k==='skip'){skip[p.key].add(q.id);forward(p)}
+ if(k==='next')forward(p);if(k==='prev')go(p,p.i-1);if(k==='again')go(p,0)}
+document.addEventListener('click',act);document.addEventListener('change',act);
+function tally(){let a=0,b=0;document.querySelectorAll('[data-f]').forEach(e=>{const k=Q(e.dataset.f),n=right(k);a+=n;b+=k.length;if(e.dataset.f==='x')e.hidden=!k.length;e.querySelector('small').textContent=n+' / '+k.length});prog[cur]=[a,b];save('calcmap-prog',JSON.stringify(prog))}
+function quiz(){
+ const k=LEV.findIndex(x=>x[0]===lev),l=lev;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===lev));
+ $('lvd').textContent=bank[cur]===null||!CHKS||cur!=='pre'&&!EXD?'Some questions didn’t load. Reload the page to try again.':'';
+ play($('quiz'),cur+lev,()=>Q(l),{tick:tally,next:k<2||k===2&&QX().length?`<button class="btn on" data-f2="${LEV[k+1][0]}">Go to ${lvl(LEV[k+1][0])[1].toLowerCase()}</button>`:''});tally()}
+async function openQuiz(){
+ const t=cur;if(!bank[t])bank[t]=await fetch('q/'+t+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>null);
+ await chks;await exam();if(cur!==t||tab!=='practise'||!$('quiz'))return;
+ lev=load('calcmap-lev','e');if(!LEV.some(x=>x[0]===lev)||!Q(lev).length)lev='e';quiz()}
+// a video is a picture with a play button. YT: where the pictures come from. The player loads only after a click
+const YT='https://i.ytimg.com/vi/';
+const PLAY='<i aria-hidden="true"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M3 2l17 10L3 22z" fill="currentColor"/></svg></i>';
+// `order`: the videos to watch one after another, numbered along a line
+const vids=(a,order)=>`<${order?'ol':'ul'} class="vid${order?' tl':''}">${a.map(([t,c,id])=>`<li><a href="${Y(id)}" target="_blank" rel="noopener" data-yt="${id}"><span class="th${YT?'':' dr'}">${YT?'':`<b>${esc(t)}</b>`}${fig(T[cur].g)}${YT?`<img src="${YT+id}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${PLAY}</span>${YT?`<b>${esc(t)}</b>`:''}<small>${esc(c||'YouTube')}</small></a></li>`).join('')}</${order?'ol':'ul'}>`;
+// Lecture slides are not ours to share, so none are in the repository. SLIDES: on a developer's own computer the notes
+// show those in s/ (ignored by git); anywhere else, and without the files, there are none.
+const SLIDES=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+// the lecture slides: SLIDE has the slide that explains each row of the notes, s/l1.json and so on every slide of a lecture: [page, title, picture]
+const SLIDE={"l1":[25,29,30,31,34],"l2":[11,18,35,48],"l3":[21,31,37,13],"l4":[8,22,14,27,33],"l5":[4,11,18,32,43],"l6":[6,24],"l7":[24,25,38,37],"l8":[4,8,35,40],"l9":[25,14,32,33,40],"l10":[35,41,49,18,11],"l11":[5,4,24,34],"l12":[28,24,41,8],"l13":[7,4,5,22],"l14":[13,9,22,25]};
+const simg=([p,t,s])=>`<button type="button" class="sim" aria-label="Enlarge this slide"><img src="${s}" width="1200" height="675" alt="Lecture slide: ${esc(t)}"></button>`;
+const SL={},spos={};
+const slides=k=>SL[k]||(SL[k]=fetch('s/'+k+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete SL[k];return null}));
+async function deck(){
+ const k=cur,L=await slides(k),E=$('deck');if(!E||cur!==k)return;
+ // the preview of the slide in every row of the notes
+ document.querySelectorAll('.nt .pvw').forEach(b=>{const s=L?.find(x=>x[0]===+b.dataset.row);if(s)b.innerHTML=`<img src="${s[2]}" width="1200" height="675" alt="">`;else b.remove()});
+ if(!L){E.previousElementSibling.remove();E.remove();return}
+ E.innerHTML=`<div id="big"></div><div class="sbar"><button type="button" class="ar" data-sl="-1" aria-label="Previous slide">${AR[0]}</button><b id="sn" aria-live="polite"></b><button type="button" class="ar" data-sl="1" aria-label="Next slide">${AR[1]}</button></div><ol class="strip">${L.map(([p,t,s],i)=>`<li><button type="button" data-n="${i}" aria-label="Slide ${i+1}: ${esc(t)}"><img src="${s}" width="1200" height="675" alt=""></button></li>`).join('')}</ol>`;
+ slide(spos[k]||0)}
+const AR=['M11 3 5 9l6 6','M7 3l6 6-6 6'].map(d=>`<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`);
+async function slide(i){
+ const k=cur,L=await slides(k);if(!L||cur!==k||!$('big'))return;
+ i=spos[k]=Math.max(0,Math.min(L.length-1,i));$('big').innerHTML=simg(L[i]);$('sn').textContent=i+1+' of '+L.length;
+ $('deck').querySelectorAll('[data-sl]').forEach(b=>b.disabled=b.dataset.sl<0?!i:i===L.length-1);
+ const o=$('deck').querySelector('ol');o.querySelectorAll('button').forEach((b,n)=>{if(n===i){b.setAttribute('aria-current','true');o.scrollTo({left:b.parentNode.offsetLeft-o.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})}else b.removeAttribute('aria-current')})}
+const TAB={
+ notes:()=>`<dl class="nt">${NOTE[cur].k.map(([a,b],i)=>`<div><dt>${a}</dt><dd>${b}</dd>${SLIDES&&SLIDE[cur]?`<button type="button" class="pvw" data-row="${SLIDE[cur][i]}" aria-expanded="false" aria-label="Lecture slide for ${esc(a.replace(/<[^>]+>|\$/g,''))}"></button>`:''}</div>`).join('')}</dl><div class="wo"><b class="h">Watch out</b>${NOTE[cur].w.map(x=>`<p>${x}</p>`).join('')}</div><p class="nx"><a class="go" href="#${cur}-practise">Practise</a></p>${SLIDES&&SLIDE[cur]?'<h2 class="sub">Lecture slides</h2><div id="deck"></div>':''}`,
+ videos:()=>vids(VID[cur][0],1)+(VID[cur][1].length?`<details class="fold"><summary>Longer lectures</summary>${vids(VID[cur][1])}</details>`:''),
+ practise:()=>`<div class="lv" role="group" aria-label="Level">${LEV.map(([l])=>`<button data-f="${l}" aria-pressed="false" ${l==='x'?'hidden':''}>${lvl(l)[1]}<small>&nbsp;</small></button>`).join('')}</div><p class="mut" id="lvd"></p><div id="quiz" class="pl1"></div>${cur==='pre'?'':`<details class="fold"><summary>Exercises in Adams</summary><p>${esc(T[cur].pr)}</p></details>`}`};
+function topic(){
+ const n=T[cur],A=$('art');A.className=n.g;
+ A.innerHTML=`<div class="hd"><div>${n.n?`<p>Lecture ${n.n}</p>`:''}<h1 tabindex="-1">${esc(n.t)}</h1></div><button class="kn" id="sb"></button></div><div class="ckr"><nav class="tabs" aria-label="Parts of this topic">${[['notes','Notes'],['videos','Videos'],['practise','Practise']].map(([k,t])=>`<a href="#${cur}${k==='notes'?'':'-'+k}" ${k===tab?'aria-current="page"':''}>${t}</a>`).join('')}</nav>${tab==='practise'?CKB:''}</div>${TAB[tab]()}`;
+ mark();tex(A);if(tab==='practise')openQuiz();if(tab==='notes'&&SLIDES&&SLIDE[cur])deck()}
+const mark=()=>{const b=$('sb');if(b){const on=solid.has(cur);b.innerHTML=on?tick+'Known':'Mark as known';b.setAttribute('aria-pressed',on)}};
+
+// the exam pages: the list of question types, one type, the list of papers, one paper
+let EX,mk='',score={};try{score=JSON.parse(load('calcmap-mock2','{}'))}catch(e){}
+const exam=()=>EX||(EX=chks.then(()=>fetch('q/exam.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(async d=>{
+ // real papers, with their answers: only where the slides are too (see SLIDES)
+ const p=SLIDES&&await fetch('s/past.json').then(r=>r.ok?r.json():null).catch(()=>null);
+ if(p&&CHKS)Object.assign(CHKS.exam,p.keys);
+ return EXD={...d,past:p?p.past:[],real:p?p.real:[]}}).catch(()=>{EX=null;return null}));
+const show=a=>`<details><summary></summary><div class="ans">${a[1]}${box(a[2])}</div></details>`;
+const xAll=(E,k)=>[...E.past.filter(p=>p[0]===k).map(p=>xi(k,p.slice(2),p[1])),...E.drill[k].map(z=>xi(k,z))];
+// how many real exam questions there were of each type, 2013 to 2024
+const SEEN={"osc":1,"tele":5,"cd":5,"intv":9,"mac":2,"lag":2,"des":3,"dom":1,"con":1,"fxy":1,"sup":1,"dec":2,"acd":3,"rem":1,"rad":1,"sum":10,"macT":1,"prf":1,"gra":1,"lin":2,"est":2,"mix":8,"coef":4,"domo":4,"ints":7,"roo":1,"damp":1,"dif":2,"full":2,"esum":2,"pts":2,"gmap":3,"recs":1,"fn0":1,"spring":2,"rec":2,"bin":9,"bnd":1,"nc":1,"form":2,"geo":2,"cmap":1,"abr":1,"recu":1,"two":14,"poly":4,"lim":7,"tl":4,"tan":5,"apx":1,"ivp":4};
+const seen=t=>SEEN[t[0]]||0;
+// shares in whole percents
+const pct=a=>{const n=a.reduce((x,y)=>x+y,0)||1;return a.map(x=>Math.round(100*x/n))};
+// the parts and their types, most common first: [part, name, share of all, [[type, share of the part]]]
+const ranks=E=>{const L=G.map(([g,t])=>[g,t,E.types.filter(x=>x[4]===g).sort((a,b)=>seen(b)-seen(a))]).filter(x=>x[2].length).map(x=>[...x,x[2].reduce((n,t)=>n+seen(t),0)]),P=pct(L.map(x=>x[3]));
+ return L.map(([g,t,A,n],i)=>{const p=pct(A.map(seen));return [g,t,P[i],A.map((x,k)=>[x,p[k]]),n]}).sort((a,b)=>b[4]-a[4])};
+// how often, not how far: the bar has no track, and its full length is the one of all the papers on top
+const bar=(p,of,on)=>`<span class="bar" aria-hidden="true"><i style="width:${p}%"></i></span><em>${on?on+' ':''}<b>${p}%</b>${of?' '+of:''}</em>`;
+const xTabs=p=>`<h1 tabindex="-1">Exam practice</h1><div class="ckr"><nav class="tabs" aria-label="Exam practice"><a href="#exam" ${p?'':'aria-current="page"'}>Question types</a><a href="#exam-papers" ${p?'aria-current="page"':''}>Full exams</a></nav>${CKB}</div>`;
+const back=(h,t)=>`<a class="back" href="#${h}"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3 5 9l6 6"/></svg>${t}</a>`;
+let openG=null;
+function xTypes(E){
+ const V=$('v-exam'),R=ranks(E);openG=openG||new Set();
+ V.innerHTML=xTabs(0)+`<div class="xt"><div id="xl"><div class="acc all"><div class="sm0"><span>Past paper exams</span>${bar(100,`all ${R.reduce((n,x)=>n+x[4],0)} questions`)}</div></div>`+R.map(([g,t,p,A])=>`<details class="acc ${g}" data-g="${g}" ${openG.has(g)?'open':''}><summary><span>${t}</span>${bar(p,'of questions','Pops up in')}</summary><p class="mut">How often each type pops up within these questions</p><ul class="rows">${A.map(([x,q])=>`<li><a href="#exam-${x[0]}" data-ex="${x[0]}"><b>${x[1]}</b>${bar(q)}</a></li>`).join('')}</ul></details>`).join('')+`</div><aside id="xp" aria-label="Example question"></aside></div>`;
+ peekAt(E,R);
+ V.querySelectorAll('.acc[data-g]').forEach(d=>d.addEventListener('toggle',()=>openG[d.open?'add':'delete'](d.dataset.g)))}
+// example questions beside the list, another one every few seconds: of the row under the pointer (or with the focus),
+// and of any type when there is none. With the pointer on the question itself it stays, so that it can be read
+let exT,exW;
+function peekAt(E,R){
+ const L=$('xl'),B=$('xp'),still=matchMedia('(prefers-reduced-motion:reduce)');let now=null,pool=[],i=0,hold=false;clearInterval(exT);clearTimeout(exW);
+ const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const of=t=>mix(xAll(E,t[0]).map(q=>[t,q]));
+ // of a part: one of each type in turn, the common types first
+ const all=g=>{const c=R.find(x=>x[0]===g)[3].map(x=>of(x[0])),o=[];for(let k=0;k<3;k++)c.forEach(l=>l[k]&&o.push(l[k]));return o};
+ // of everything: one of each type, in any order
+ const any=()=>mix(E.types.map(t=>of(t)[0]));
+ const draw=()=>{if(!B.isConnected){clearInterval(exT);return}
+  if(!B.offsetParent||hold||document.hidden)return;
+  if(!now&&i>=pool.length){pool=any();i=0}
+  const [t,q]=pool[i++%pool.length],d=document.createElement('div');d.className='exq '+t[4];
+  d.innerHTML=`<span class="src">${q.s||'Example'}</span><h2>${t[1]}</h2><div class="qx">${q.q}</div><a class="plain" href="#exam-${t[0]}">Practise this type</a>`;tex(d);
+  // the old one fades out over the new one, which fades in
+  B.querySelectorAll('.out').forEach(e=>e.remove());[...B.children].forEach(e=>{e.classList.add('out');e.inert=true;setTimeout(()=>e.remove(),500)});B.append(d)};
+ const show=e=>{const row=e.target.closest('[data-ex],summary');if(!row||row===now)return;
+  clearTimeout(exW);exW=setTimeout(()=>{now=row;pool=row.dataset.ex?of(ty(row.dataset.ex)):all(row.parentNode.dataset.g);i=0;draw();turn()},120)};
+ const turn=()=>{clearInterval(exT);if(!still.matches)exT=setInterval(draw,6000)};
+ // back to any type: the one on show gets its full time first
+ const stop=()=>{clearTimeout(exW);if(now){now=null;pool=[];i=0;turn()}};
+ B.onpointerenter=()=>hold=true;B.onpointerleave=()=>{hold=false;turn()};
+ draw();turn();
+ L.addEventListener('pointerover',e=>{if(e.pointerType!=='touch')show(e)});L.addEventListener('pointerleave',stop);
+ L.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))show(e)});L.addEventListener('focusout',stop)}
+function xDrill(E,k){
+ const O=ranks(E).flatMap(x=>x[3].map(y=>y[0])),i=O.findIndex(t=>t[0]===k),t=O[i],nx=O[i+1],V=$('v-exam');openG=openG||new Set();openG.add(t[4]);
+ V.innerHTML=`<div class="one ${t[4]}"><div class="ckr">${back('exam','Question types')}${CKB}</div><h1 tabindex="-1">${t[1]}</h1><div id="xq" class="pl1"></div><p class="fold"><a href="#${t[2]}">Notes: ${esc(T[t[2]].t)}</a></p></div>`;
+ play($('xq'),'x-'+k,()=>xAll(E,k),{next:nx?`<a class="btn on" href="#exam-${nx[0]}">Next type</a>`:''})}
+const tot=i=>Object.entries(score).filter(([k])=>k.startsWith(i+'-')).reduce((a,[,v])=>a+v,0);
+const grade=i=>tot(i)+' of 45 points, grade '+(tot(i)/5+1).toFixed(1);
+const papers=E=>[...E.mock.map((m,i)=>['p'+i,'Prediction exam '+(i+1),...m]),...E.real.map((m,i)=>['r'+i,m[0],m[1],m[2]])];
+let left=0,clock;
+function clockTick(){const e=$('clk');if(!e){clearInterval(clock);left=0;return}left--;e.textContent=left>0?Math.floor(left/3600)+':'+String(Math.floor(left/60)%60).padStart(2,'0')+':'+String(left%60).padStart(2,'0'):'Time’s up';if(left<=0)clearInterval(clock)}
+// the answer fields of one part of an exam question
+const pf=(n,a)=>{const F=CHKS?.exam[hid(a[0])];if(!F)return '';const s='m'+hid(a[0]);SPEC[s]=F;return `<div data-s="${s}">${fields(F,s)}</div>`+keys(F)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(!b)return;const li=b.closest('li');let g=0,n=0,any=0;
+ li.querySelectorAll('[data-s]').forEach(d=>{const s=d.dataset.s,F=SPEC[s],v=grab(d),r=judge(F,s,v);if(v.some(x=>x!=null&&x!==''))any=1;g+=r.filter(x=>x===1).length;n+=F.length;d.innerHTML=fields(F,s,v,r);tex(d);d.querySelectorAll('[data-t]').forEach(prev)});
+ const o=li.querySelector('.pr');if(!any){o.textContent='Fill in or choose an answer first.';return}
+ const S=li.querySelector('[data-p]'),mx=S.options.length-2,pt=Math.floor(mx*g/n+1e-9);S.value=pt;S.dispatchEvent(new Event('change',{bubbles:true}));o.textContent=g+' of '+n+' right: '+pt+' of '+mx+' points';b.focus()});
+function clockTick(){const e=$('clk');if(!e){clearInterval(clock);left=0;return}left--;e.textContent=left>0?Math.floor(left/3600)+':'+String(Math.floor(left/60)%60).padStart(2,'0')+':'+String(left%60).padStart(2,'0'):'Time’s up';if(left<=0)clearInterval(clock)}
+const started=i=>Object.keys(score).some(k=>k.startsWith(i+'-'));
+// ---- "Scan the professor": the predicted exams come out of a playful scan, once per account. PHOTO: his picture;
+// without one, or when it doesn't load, a drawing of nobody in particular. SCAN: the address that remembers it for the account; without one, this browser does
+const SCAN='/practice/scan',PHOTO='https://filelist.tudelft.nl/Personen/u4j9r.jpg?hash=07b78386e0';
+let scanned=null;
+const SCAN_MS=10000,PHASES=['Analyzing hidden intentions','Predicting patterns','Adjusting cruelty','Looking at his eyes','Almost done...'];
+// true or false. When the account can't be asked, what this browser knows counts
+const wasScanned=async()=>{if(scanned!==null)return scanned;
+ // to look at it again on a developer's own computer: ?scan in the address
+ if(SLIDES&&/[?&]scan\b/.test(location.search))return scanned=false;
+ const own=load('calcmap-scan','')==='1';
+ if(!SCAN)return scanned=own;
+ return scanned=await fetch(SCAN,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>d.done===true).catch(()=>own)};
+const setScanned=()=>{scanned=true;save('calcmap-scan','1');if(SCAN)fetch(SCAN,{method:'POST',keepalive:true}).catch(()=>{})};
+const PROF=`<svg viewBox="0 0 278 371" aria-hidden="true"><rect width="278" height="371" fill="#14303a"/><g fill="none" stroke="#bfe3ea" stroke-opacity=".32" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M48 34H22l13 15-13 15h26M62 58l6-12 6 12M226 26c-8-4-10 4-10 12v22c0 8-3 14-10 10M234 40h22M240 40v18M251 40v18M20 118c10-22 18-22 26 0s16 22 24 0M214 128h44M236 106v44M222 144c6-26 20-34 32-34"/></g>
+<path d="M14 371c2-58 32-82 88-96h74c56 14 86 38 88 96z" fill="#3b5f86"/><path d="M104 272l35 52 35-52z" fill="#f4f1ea"/><path d="M130 292h18l-4 14 10 65h-30l10-65z" fill="#d8433b"/><path d="M104 272l-20 14 36 58 19-20zM174 272l20 14-36 58-19-20z" fill="#2f4d6e"/>
+<path d="M112 232h54v36c0 20-54 20-54 0z" fill="#d9a27c"/><ellipse cx="74" cy="172" rx="12" ry="20" fill="#d9a27c"/><ellipse cx="204" cy="172" rx="12" ry="20" fill="#d9a27c"/>
+<path d="M76 150c0-60 26-86 63-86s63 26 63 86c0 62-26 104-63 104s-63-42-63-104z" fill="#eebb95"/>
+<path d="M72 158c-20-14-18-44-2-54-2-22 20-32 30-28-14 16-16 44-18 82zM206 158c20-14 18-44 2-54 2-22-20-32-30-28 14 16 16 44 18 82z" fill="#e4e7ea"/>
+<g fill="#fff"><ellipse cx="112" cy="163" rx="15" ry="11"/><ellipse cx="166" cy="163" rx="15" ry="11"/></g><g class="eye" fill="#1c2a33"><circle cx="112" cy="163" r="6"/><circle cx="166" cy="163" r="6"/></g>
+<g fill="none" stroke="#1c2a33" stroke-width="4"><rect x="90" y="145" width="44" height="36" rx="13"/><rect x="144" y="145" width="44" height="36" rx="13"/><path d="M134 159q5-5 10 0M90 157l-13-4M188 157l13-4"/></g>
+<g fill="none" stroke="#c9ced3" stroke-width="7" stroke-linecap="round"><path class="brl" d="M94 134q17-9 34-1"/><path class="brr" d="M184 134q-17-9-34-1"/></g>
+<path d="M139 170q-10 24-4 29t13 1" fill="none" stroke="#c98d67" stroke-width="4" stroke-linecap="round"/><path d="M139 206c-8-6-32-2-38 12 12 4 28 2 38-4 10 6 26 8 38 4-6-14-30-18-38-12z" fill="#dfe3e6"/><path d="M124 226q15 8 30 0" fill="none" stroke="#a9654a" stroke-width="4" stroke-linecap="round"/></svg>`;
+const scanCard=()=>`<section class="scan" aria-label="Predicted exams"><div class="fr${PHOTO?' has':''}">${PROF}${PHOTO?`<img src="${PHOTO}" width="300" height="400" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('has');this.remove()">`:''}<i class="gr"></i><i class="ln"></i><i class="co"></i></div><div class="sx"><h2>Predicted exams</h2><button type="button" class="go" id="scan">Scan the professor to predict the exam</button></div></section>`;
+function scan(done){
+ const C=document.querySelector('.scan'),X=C.querySelector('.sx'),t0=Date.now();
+ X.innerHTML=`<p class="ph" role="status" tabindex="-1"></p><div class="tk" role="progressbar" aria-label="Scan progress" aria-valuemin="0" aria-valuemax="100"><i></i></div>`;
+ const [p,b]=X.children;let was=-1;C.classList.add('run');
+ // the time comes from the clock, so a tab in the background is done on time too
+ const tick=()=>{if(!C.isConnected){clearInterval(id);return}
+  const t=Math.min(1,(Date.now()-t0)/SCAN_MS),k=t<1?Math.floor(t*PHASES.length):PHASES.length;
+  b.firstChild.style.transform=`scaleX(${t})`;b.setAttribute('aria-valuenow',Math.round(t*100));
+  if(k!==was){was=k;C.dataset.p=k;p.textContent=PHASES[k]||'Analysis complete'}
+  if(t===1){clearInterval(id);C.classList.remove('run');setScanned();setTimeout(()=>{if(C.isConnected)done()},900)}},id=setInterval(tick,100);
+ tick();p.focus({preventScroll:true})}
+function xPapers(E,fresh){
+ const P=papers(E),li=c=>`<div class="plist"><ul class="rows">${P.filter(p=>p[0][0]===c).map(p=>`<li><a href="#exam-${p[0]}"><b>${p[1]}</b><span class="p">${started(p[0])?grade(p[0]):p[3].length+' questions'}</span></a></li>`).join('')}</ul></div>`;
+ $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">2 hours, 45 points, no calculator.</p>`+`<div id="pred"${fresh?' class="fresh"':''}>${scanned?li('p'):scanCard()}</div>`+(E.real.length?`<h2 class="sub">Real papers</h2>`+li('r'):'');
+ if(fresh)$('pred').querySelector('a').focus({preventScroll:true});
+ if(!scanned)$('scan').onclick=()=>scan(()=>xPapers(E,1))}
+function xMock(E){
+ const V=$('v-exam'),m=papers(E).find(p=>p[0]===mk);clearInterval(clock);
+ V.innerHTML=`<div class="one"><div class="ckr">${back('exam-papers','Full exams')}${CKB}</div><h1 tabindex="-1">${m[1]}</h1><div class="sum" id="paper"><span id="ms"></span><span><button class="plain" id="go">Start 2-hour clock</button><b id="clk"></b></span><nav class="nums all" aria-label="Questions of this exam"><ol>${m[3].map(([n])=>`<li><button type="button" class="num" data-go="${n}">${n}</button></li>`).join('')}</ol></nav></div><ol class="mq">${m[3].map(([n,p,k,z])=>{const t=ty(k);return (n===1?'<li class="hh"><h2>Short answers</h2></li>':n===m[2]?'<li class="hh"><h2>Open questions</h2></li>':'')+`<li class="${t[4]}" id="mq${n}"><b>${n}</b><span class="pt">${p} points</span>${z.map(a=>`<div class="part">${a[0]}${pf(n,a)}<div class="act">${show(a)}</div></div>`).join('')}<div class="chk">${CHKS?`<button class="btn on" data-pc="${n}">Check</button><span class="pr" aria-live="polite"></span>`:''}</div><label class="pt">My points <select data-p="${mk}-${n}" aria-label="My points for question ${n}">${['–',...Array(p+1).keys()].map(v=>`<option ${v===(score[mk+'-'+n]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}</ol><div class="end"><button class="plain" data-clear="${mk}">Clear my points</button></div></div>`;
+ tex(V);$('ms').textContent=grade(mk);circles()}
+// green: full points, red: some or none, no colour: not marked yet
+const circles=()=>document.querySelectorAll('[data-go]').forEach(b=>{const n=b.dataset.go,s=score[mk+'-'+n],f=papers(EXD).find(p=>p[0]===mk)[3].find(q=>q[0]==n)[1];b.className='num '+(s==null?'':s===f?'r':'w');b.setAttribute('aria-label','Question '+n+(s==null?'':', '+s+' of '+f+' points'))});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)$('mq'+b.dataset.go).scrollIntoView()});
+async function openExam(k){const E=await exam(),V=$('v-exam');if(location.hash.slice(1)!==(k?'exam-'+k:'exam'))return;
+ if(!E){V.innerHTML='<h1 tabindex="-1">Exam practice</h1><p class="msg">The questions didn’t load. Reload the page to try again.</p>';return}
+ // a predicted exam opens only after the scan
+ if(k==='papers'||/^p\d+$/.test(k)){await wasScanned();if(location.hash.slice(1)!=='exam-'+k)return;if(!scanned&&k!=='papers'){location.replace('#exam-papers');return}}
+ if(k==='papers')xPapers(E);else if(papers(E).some(p=>p[0]===k)){mk=k;xMock(E)}else if(E.drill[k])xDrill(E,k);else xTypes(E)}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&peek){shut();$('mn').focus()}});
+function route(first){
+ peek=false;
+ const h=location.hash.slice(1),m=/^(pre|l\d+)(?:-(videos|practise))?$/.exec(h),v=m&&T[m[1]]?'topic':/^exam/.test(h)?'exam':'map';
+ if(v==='topic'){cur=m[1];tab=m[2]||'notes';save('calcmap-cur',cur)}
+ nav();if(v==='topic')topic();
+ for(const k of ['map','topic','exam'])$('v-'+k).hidden=k!==v;
+ $('top').querySelectorAll('a').forEach(a=>a.dataset.v.split(' ').includes(v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ cooked(v==='exam'||v==='topic'&&tab==='practise');
+ const fin=()=>{scrollTo(0,0);if(first!==true)$('v-'+v).querySelector('h1')?.focus({preventScroll:true})};
+ if(v==='exam')openExam(h.slice(5)).then(fin);else fin()}
+document.addEventListener('click',e=>{
+ const row=e.target.closest('[data-row]'),sm=e.target.closest('.sim'),go=e.target.closest('[data-sl]'),nn=e.target.closest('[data-n]'),vd=e.target.closest('[data-yt]');
+ if(row){const d=row.parentNode,on=d.querySelector('.sim');if(on)on.remove();else slides(cur).then(L=>{const s=L?.find(x=>x[0]===+row.dataset.row);if(s&&row.getAttribute('aria-expanded')==='true'&&!d.querySelector('.sim'))row.insertAdjacentHTML('afterend',simg(s))});row.setAttribute('aria-expanded',!on)}
+ if(sm){const b=sm.classList.toggle('zoom');sm.setAttribute('aria-label',b?'Make this slide smaller':'Enlarge this slide')}
+ if(vd&&YT&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();const li=vd.parentNode,id=vd.dataset.yt,t=vd.querySelector('b').textContent;li.className='on';li.innerHTML=`<div class="th"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${esc(t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="vo"><b>${esc(t)}</b><a class="box" href="${Y(id)}" target="_blank" rel="noopener">Open on YouTube</a></p>`}
+ if(go)slide((spos[cur]||0)+ +go.dataset.sl);if(nn)slide(+nn.dataset.n);
+ if(e.target.closest('#mn')){if(document.documentElement.classList.contains('ck'))peek=!peek;else{mini=!mini;save('calcmap-side',mini?'small':'')}menuSize()}else if(!e.target.closest('#side'))shut();
+ if(e.target.closest('#sb')){solid.has(cur)?solid.delete(cur):solid.add(cur);save('calcmap-solid',JSON.stringify([...solid]));nav();mark()}
+ if(e.target.id==='go'){left=7201;e.target.remove();clockTick();clock=setInterval(clockTick,1000)}
+ const cb=e.target.closest('[data-clear]');
+ if(cb)exam().then(E=>{for(const k in score)if(k.startsWith(cb.dataset.clear+'-'))delete score[k];save('calcmap-mock2',JSON.stringify(score));xMock(E);scrollTo(0,0)});
+ const f=e.target.closest('[data-f],[data-f2]');
+ if(f){lev=f.dataset.f||f.dataset.f2;save('calcmap-lev',lev);quiz();if(f.dataset.f2)land(PL.quiz)}
+});
+$('v-exam').addEventListener('change',e=>{const p=e.target.dataset.p;
+ if(p){const v=e.target.value;v==='–'?delete score[p]:score[p]=+v;save('calcmap-mock2',JSON.stringify(score));$('ms').textContent=grade(mk);circles()}});
+$('pick').addEventListener('change',e=>{location.hash=e.target.value+(tab==='notes'?'':'-'+tab)});
+// ---- "Cooked attention span": gameplay videos beside the questions, up to four at once. They run on the practice and exam pages only
+const CKV='../../vendor/cooked/';
+// [file, name, width / height]: k.mp4 is the video, k.webp its picture in the menu
+const CKS=[['gta','GTA',9/16],['planes','Planes',640/274],['subway','Subway',9/16],['minecraft','Minecraft',9/16]];
+{const D=$('ckd'),P=$('ckp'),R=document.documentElement,on=new Map();let here=false;
+ // red and pulsing until the first click on it
+ R.classList.toggle('cknew',!load('calcmap-cooked',''));
+ const ic=d=>`<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+ const MUTE=ic('M3 7v4h3l4 3V4L6 7zM13 7l3 4M16 7l-3 4'),LOUD=ic('M3 7v4h3l4 3V4L6 7zM13 6.5a4 4 0 0 1 0 5'),X=ic('M5 5l8 8M13 5l-8 8');
+ function menu(){
+  P.innerHTML=`<div class="ckl">${CKS.map(([k,n,a])=>`<button type="button" data-ck="${k}" class="${a>1?'wide':''}" aria-pressed="${on.has(k)}"><span><img src="${CKV+k}.webp" alt=""></span><b>${n}</b></button>`).join('')}</div>${on.size?'<button type="button" class="plain" data-ckx>Turn off</button>':''}`}
+ const ratio=k=>CKS.find(s=>s[0]===k)[2],at=x=>[...on].filter(([,e])=>e.dataset.at===x).map(([k])=>k),tall=x=>at(x).reduce((n,k)=>n+1/ratio(k),0);
+ function put(k){const [,n]=CKS.find(s=>s[0]===k),e=document.createElement('div');e.className='ckv';e.dataset.vid=k;
+  e.innerHTML=`<video src="${CKV+k}.mp4" poster="${CKV+k}.webp" muted loop playsinline aria-label="${n} gameplay"></video><p><button type="button" data-cks aria-pressed="false" aria-label="Sound of ${n}">${MUTE}</button><button type="button" data-ckc aria-label="Close ${n}">${X}</button></p>`;
+  const v=e.querySelector('video');v.muted=true;
+  // start somewhere else every time, where the server can jump into a video
+  v.addEventListener('loadedmetadata',()=>{if(v.seekable.length&&v.seekable.end(0)>20)v.currentTime=Math.random()*(v.duration-20)},{once:true});
+  on.set(k,e);D.append(e);
+  e.dataset.at=ratio(k)>1?'B':tall('L')<tall('R')?'L':'R';e.classList.add('new')}
+ const btn=()=>[...document.querySelectorAll('.ckbtn')].find(b=>b.offsetParent);
+ const drop=k=>{const e=on.get(k),v=e.querySelector('video');v.pause();v.removeAttribute('src');v.load();e.remove();on.delete(k)};
+ // as large as fits: a column at the right and one at the left, the wide one at the bottom between them; or a strip along the bottom of a phone.
+ // Only the place of a video changes, never its element, so that it plays on
+ function fit(){
+  const show=here&&on.size>0,W=R.clientWidth,H=innerHeight,g=10,phone=innerWidth<=760,n=on.size,pad={L:0,R:0,B:0},was=R.classList.contains('ck');
+  const set=(k,x,y,w,h)=>{const e=on.get(k);e.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;if(e.classList.contains('new'))e.offsetWidth,e.classList.remove('new')};
+  if(show&&phone){const h=Math.min(H*.26,190,(W-16-g*(n-1))/[...on.keys()].reduce((a,k)=>a+ratio(k),0));let x=(W-[...on.keys()].reduce((a,k)=>a+h*ratio(k),g*(n-1)))/2;
+   pad.B=h+16;for(const k of on.keys()){set(k,x,H-h-8,h*ratio(k),h);x+=h*ratio(k)+g}}
+  else if(show){
+   const m=at('L').length+at('R').length;
+   // one side ran empty: share again
+   if(m>1)for(const [a,b] of ['LR','RL'])if(!at(a).length)on.get(at(b).at(-1)).dataset.at=a;
+   if(m===1)on.get(at('L')[0]||at('R')[0]).dataset.at='R';
+   for(const x of 'LR'){const K=at(x);if(!K.length)continue;
+    const w=Math.min(m===1?Math.min(290,W*.3):Math.min(320,W*.21),(H-24-g*(K.length-1))/tall(x));
+    pad[x]=w+24;let y=(H-w*tall(x)-g*(K.length-1))/2;for(const k of K){set(k,x==='L'?12:W-w-12,y,w,w/ratio(k));y+=w/ratio(k)+g}}
+   for(const k of at('B')){const free=W-pad.L-pad.R,h=Math.min(H*.26,220,(free-24)/ratio(k)),w=h*ratio(k);pad.B=h+20;set(k,pad.L+(free-w)/2,H-h-10,w,h)}}
+  D.hidden=!show;R.classList.toggle('ck',show);R.classList.toggle('ckb',phone);if(show!==was)peek=false;
+  for(const x in pad)R.style.setProperty('--ck'+x,Math.round(pad[x])+'px');
+  R.classList.toggle('ckn',show&&!phone&&W-pad.L-pad.R<620);menuSize();
+  if(P.matches(':popover-open')&&btn())place(btn());
+  on.forEach(e=>{const m=e.querySelector('video');show?m.paused&&m.play().catch(()=>{}):m.pause()})}
+ // called on every change of page
+ window.cooked=h=>{here=h;if(P.matches(':popover-open'))P.hidePopover();fit()};
+ P.addEventListener('beforetoggle',e=>{if(e.newState!=='open')return;const b=btn();if(!b)return;
+  R.classList.remove('cknew');save('calcmap-cooked','1');
+  menu();place(b)});
+ const place=b=>{const r=b.getBoundingClientRect(),w=Math.min(520,innerWidth-24);
+  P.style.width=w+'px';P.style.left=Math.max(12,Math.min(r.right-w,R.clientWidth-w-12))+'px';P.style.top=r.bottom+scrollY+8+'px'};
+ P.addEventListener('click',e=>{const s=e.target.closest('[data-ck]');
+  if(e.target.closest('[data-ckx]')){[...on.keys()].forEach(drop);fit();P.hidePopover();return}
+  if(!s)return;const k=s.dataset.ck;
+  on.has(k)?drop(k):put(k);fit();menu();P.querySelector(`[data-ck="${k}"]`).focus()});
+ D.addEventListener('click',e=>{const t=e.target.closest('.ckv'),s=e.target.closest('[data-cks]');if(!t)return;
+  if(s){const v=t.querySelector('video');v.muted=!v.muted;s.setAttribute('aria-pressed',!v.muted);s.innerHTML=v.muted?MUTE:LOUD}
+  if(e.target.closest('[data-ckc]')){drop(t.dataset.vid);fit();(D.querySelector('[data-ckc]')||btn())?.focus({preventScroll:true})}});
+ addEventListener('resize',fit)}
+addEventListener('hashchange',route);route(true);
+}
+
+// ---- motion: always an answer to the pointer, the keyboard or a tap, never by itself
+{const still=matchMedia('(prefers-reduced-motion:reduce)'),touch=matchMedia('(hover:none)'),run=new Map(),SEC={pre:4.5,de:2.2,cv:2.6,ps:6.5,br:5.5,mv:1.8};
+ let on=null,focus=null,last=0,raf=0;
+ // p: where in its motion a figure is, a: how much it moves. Left alone it glides back to rest
+ function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  for(const [s,m] of run){
+   if(!s.isConnected){run.delete(s);continue}
+   const go=s===on||s===focus||m.once>m.p;
+   m.a+=((go?1:0)-m.a)*(1-Math.exp(-dt*(go?6:5)));
+   if(go)m.p+=dt/m.t*m.a;else m.p+=(Math.round(m.p)-m.p)*(1-Math.exp(-dt*5));
+   if(!go&&m.a<.01&&Math.abs(Math.round(m.p)-m.p)<.002){m.f.innerHTML=shape(m.g);run.delete(s);continue}
+   m.f.innerHTML=shape(m.g,m.p,m.a)}
+  raf=run.size?requestAnimationFrame(tick):0}
+ function start(s,once){if(!s||still.matches)return;
+  if(!run.has(s))run.set(s,{f:s.querySelector('svg'),g:s.dataset.g,t:SEC[s.dataset.g],p:0,a:0,once:once?1:0});
+  if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}
+ const block=e=>e.target.closest?.('.pt1')||null;
+ document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const s=block(e);if(s!==on){on=s;start(s)}});
+ document.documentElement.addEventListener('pointerleave',()=>on=null);
+ document.addEventListener('focusin',e=>{focus=e.target.matches(':focus-visible')?block(e):null;start(focus)});
+ document.addEventListener('focusout',()=>focus=null);
+ // no pointer to hover with: a figure moves once when its block is tapped
+ document.addEventListener('pointerdown',e=>{if(touch.matches)start(block(e),1)});
+ // the light on a button or block follows the pointer
+ const LIT='.pt1,.go,.btn,.box,.plain,.tabs a,.lv button,.op button,.keys button,.kn,.back,.fold>summary,.act summary,.acc>summary';
+ document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;for(let t=e.target.closest?.(LIT);t;t=t.parentElement?.closest(LIT)){const r=t.getBoundingClientRect();t.style.setProperty('--x',e.clientX-r.left+'px');t.style.setProperty('--y',e.clientY-r.top+'px')}},{passive:true})}
+</script>
+</body>
+</html>

@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "coverage/**",
     "next-env.d.ts",
+    // KaTeX, as its authors publish it.
+    "public/practice/vendor/**",
   ]),
 ]);
 

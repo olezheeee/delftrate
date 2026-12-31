@@ -480,6 +480,17 @@ export function crossCheck(code: string, knowledge: KnowledgeBooklet | null, exa
 // for each part, in content/resources/<CODE>/<slug>/.
 // ---------------------------------------------------------------------------
 
+// The list of a course as one part's page shows it: without what the archive files under another part.
+// Only a part with a code for a name ("Calculus 1A") can be told from a section ("Calc 1A Previous Exams").
+export function resourcesForPart(resources: CourseResources, otherParts: readonly string[]): CourseResources {
+  const codes = otherParts.map((name) => name.split(" ").at(-1) ?? "").filter((word) => /^\d+[A-Z]$/.test(word));
+  const ofAnother = (section: string | undefined) => section?.split(" ").some((word) => codes.includes(word)) ?? false;
+  const groups = resources.groups
+    .map((group) => ({ ...group, items: group.items.filter((item) => !ofAnother(item.section)) }))
+    .filter((group) => group.items.length > 0);
+  return { ...resources, groups };
+}
+
 export type BookletPart = { slug: string; name: string };
 export type BookletParts = { course: string; parts: BookletPart[] };
 
