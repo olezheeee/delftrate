@@ -283,15 +283,29 @@ async function slide(i){
  i=spos[k]=Math.max(0,Math.min(L.length-1,i));$('big').innerHTML=simg(L[i]);$('sn').textContent=i+1+' of '+L.length;
  $('deck').querySelectorAll('[data-sl]').forEach(b=>b.disabled=b.dataset.sl<0?!i:i===L.length-1);
  const o=$('deck').querySelector('ol');o.querySelectorAll('button').forEach((b,n)=>{if(n===i){b.setAttribute('aria-current','true');o.scrollTo({left:b.parentNode.offsetLeft-o.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})}else b.removeAttribute('aria-current')})}
+// recorded lectures: s/rec.json lists them per topic, with the chapters. Only on the student's own computer; elsewhere the page shows the YouTube videos
+const REC=LOCAL?get('s/rec.json').catch(()=>null):Promise.resolve(null),hm=t=>{const h=Math.floor(t/3600),m=Math.floor(t%3600/60);return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(t%60).padStart(2,'0')};
+async function openVideos(){
+ const k=cur,L=(await REC)?.[k],B=$('vb');if(!B||cur!==k)return;if(!L){B.innerHTML=TAB.vids();return}
+ B.innerHTML=`<div class="rec"><video controls playsinline preload="none" poster="${L[0].p}"></video><div class="rl">${L.map((r,i)=>`<section><h2>${r.n}<small>${Math.round((r.e-r.s)/60)} min</small></h2><ol>${r.c.map(([t,n],j)=>`<li><button type="button" data-ch="${i}.${j}"><span>${hm(t)}</span>${n}</button></li>`).join('')}</ol></section>`).join('')}</div></div>`;
+ const v=B.querySelector('video'),bs=[...B.querySelectorAll('[data-ch]')];let at=-1,last=0;
+ const load=(i,t,go)=>{const r=L[i];if(at!==i){at=i;v.poster=r.p;v.src=r.f+'#t='+t;v.preload='metadata'}else v.currentTime=t;last=t;if(go)v.play().catch(()=>{});show(t)};
+ const show=t=>{const j=L[at].c.findLastIndex(c=>c[0]<=t+.5);bs.forEach(b=>{const on=b.dataset.ch===at+'.'+Math.max(0,j);if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})};
+ load(0,L[0].s);bs[0].removeAttribute('aria-current');
+ // the part of this topic ends before the file does: go on with the next recording, or stop
+ v.ontimeupdate=()=>{const t=v.currentTime,e=L[at].e;if(last<e&&t>=e&&t-last<2){if(L[at+1])return load(at+1,L[at+1].s,1);v.pause()}last=t;if(!v.paused)show(t)};
+ v.onerror=()=>{if(!B.querySelector('.note'))v.insertAdjacentHTML('afterend','<p class="note">This recording can’t be opened. Check that the folder with the lectures is still in its place.</p>')};
+ B.onclick=e=>{const b=e.target.closest('[data-ch]');if(!b)return;const[i,j]=b.dataset.ch.split('.').map(Number);load(i,L[i].c[j][0],1);if(v.getBoundingClientRect().top<0)v.scrollIntoView({block:'center',behavior:'smooth'})}}
 const HS={sheet:'on the formula sheet',heart:'know by heart'};
 const TAB={
  notes:()=>`${T[cur].note?`<p class="note">${T[cur].note}</p>`:''}<dl class="nt">${T[cur].k.map(([a,b,s,h])=>`<div><dt>${a}</dt><dd>${b}${HS[h]?` <span class="hs">${HS[h]}</span>`:''}</dd>${LOCAL&&s?`<button type="button" class="pvw" data-row="${s}" aria-expanded="false" aria-label="Lecture slide for ${bare(a)}"></button>`:''}</div>`).join('')}</dl><div class="wo"><b class="h">Watch out</b>${T[cur].w.map(x=>`<p>${x}</p>`).join('')}</div><p class="nx"><a class="go" href="#${cur}-practise">Practise</a></p>${LOCAL?'<h2 class="sub">Lecture slides</h2><div id="deck"></div>':''}`,
- videos:()=>vids(T[cur].v||[],1)+(T[cur].vl?.length?`<details class="fold"><summary>Longer lectures</summary>${vids(T[cur].vl)}</details>`:''),
+ videos:()=>'<div id="vb"></div>',
+ vids:()=>vids(T[cur].v||[],1)+(T[cur].vl?.length?`<details class="fold"><summary>Longer lectures</summary>${vids(T[cur].vl)}</details>`:''),
  practise:()=>`<div class="lv" role="group" aria-label="Level">${LEV.map(([l,n])=>`<button data-f="${l}" aria-pressed="false" ${l==='x'?'hidden':''}>${n}<small>&nbsp;</small></button>`).join('')}</div><p class="mut" id="lvd"></p><div id="quiz" class="pl1"></div>${T[cur].book?`<details class="fold"><summary>${C.bookName||'In the book'}</summary>${T[cur].book}</details>`:''}`};
 function topic(){
  const n=T[cur],A=$('art'),tabs=[['notes','Notes'],['videos','Videos'],['practise','Practise']].filter(([k])=>k!=='videos'||n.v?.length);if(tab==='videos'&&!n.v?.length)tab='notes';A.className=col(n.g);
  A.innerHTML=`<div class="hd"><div>${n.lab?`<p>${n.lab}</p>`:''}<h1 tabindex="-1">${esc(n.t)}</h1></div><button class="kn" id="sb"></button></div><div class="ckr"><nav class="tabs" aria-label="Parts of this topic">${tabs.map(([k,t])=>`<a href="#${cur}${k==='notes'?'':'-'+k}" ${k===tab?'aria-current="page"':''}>${t}</a>`).join('')}</nav>${tab==='practise'?CKB:''}</div>${TAB[tab]()}`;
- mark();tex(A);if(tab==='practise')openQuiz();if(tab==='notes'&&LOCAL)deck()}
+ mark();tex(A);if(tab==='practise')openQuiz();if(tab==='videos')openVideos();if(tab==='notes'&&LOCAL)deck()}
 const mark=()=>{const b=$('sb');if(b){const on=solid.has(cur);b.innerHTML=on?tick+'Known':'Mark as known';b.setAttribute('aria-pressed',on)}};
 
 // ---- the exam pages: the question types, one type, the papers, one paper
@@ -378,7 +392,7 @@ const PROF=`<svg viewBox="0 0 278 371" aria-hidden="true"><rect width="278" heig
 <g fill="none" stroke="#1c2a33" stroke-width="4"><rect x="90" y="145" width="44" height="36" rx="13"/><rect x="144" y="145" width="44" height="36" rx="13"/><path d="M134 159q5-5 10 0M90 157l-13-4M188 157l13-4"/></g>
 <g fill="none" stroke="#c9ced3" stroke-width="7" stroke-linecap="round"><path class="brl" d="M94 134q17-9 34-1"/><path class="brr" d="M184 134q-17-9-34-1"/></g>
 <path d="M139 170q-10 24-4 29t13 1" fill="none" stroke="#c98d67" stroke-width="4" stroke-linecap="round"/><path d="M139 206c-8-6-32-2-38 12 12 4 28 2 38-4 10 6 26 8 38 4-6-14-30-18-38-12z" fill="#dfe3e6"/><path d="M124 226q15 8 30 0" fill="none" stroke="#a9654a" stroke-width="4" stroke-linecap="round"/></svg>`;
-const scanCard=()=>`<section class="scan" aria-label="Predicted exams">${C.profs>1?'<div class="duo">':''}${Array.from({length:C.profs||1},(_,i)=>`<div class="fr">${PROF}${LOCAL?`<img src="s/prof${i+1}.webp" alt="" onload="this.parentNode.classList.add('has')" onerror="this.remove()">`:''}<i class="gr"></i><i class="ln"></i><i class="co"></i></div>`).join('')}${C.profs>1?'</div>':''}<div class="sx"><h2>Predicted exams</h2><button type="button" class="go" id="scan">Scan the professor${C.profs>1?'s':''} to predict the exam</button></div></section>`;
+const scanCard=()=>`<section class="scan" aria-label="Predicted exams">${C.profs>1?'<div class="duo">':''}${Array.from({length:C.profs||1},(_,i)=>`<div class="fr">${PROF}<img src="prof${i+1}.webp" alt="" onload="this.parentNode.classList.add('has')" onerror="this.remove()"><i class="gr"></i><i class="ln"></i><i class="co"></i></div>`).join('')}${C.profs>1?'</div>':''}<div class="sx"><h2>Predicted exams</h2><button type="button" class="go" id="scan">Scan the professor${C.profs>1?'s':''} to predict the exam</button></div></section>`;
 function scan(done){
  const C=document.querySelector('.scan'),X=C.querySelector('.sx'),t0=Date.now();
  X.innerHTML=`<p class="ph" role="status" tabindex="-1"></p><div class="tk" role="progressbar" aria-label="Scan progress" aria-valuemin="0" aria-valuemax="100"><i></i></div>`;

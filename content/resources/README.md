@@ -151,14 +151,15 @@ The Videos tab loads its pictures from
 YouTube, and the player only after a click.
 Lecture slides and real exam papers are never in the repository. On a developer's own computer the page shows
 those in its `s/` folder, which git ignores (`past.json` holds the papers); the live site has none. The
-professors' pictures for the scan (`s/prof1.webp`, `s/prof2.webp`) stay there too until they agree; the live
-site shows a drawing.
+recorded lectures of AE1110-II are there too: `s/rec.json` says which part of which recording belongs to a topic,
+and `s/rec/space` and `s/rec/structure` are links to the folders with the files. The live site shows the YouTube
+videos of `course.json` instead.
 The "Cooked attention span" button shows gameplay videos next to the questions. They are short, small copies in
 `public/practice/vendor/cooked/`, listed in `CKS` in the page or the engine.
 The predicted exams appear after "Scan the professor", a playful animation with the lecturer's photo.
 He agreed to it (Oleg, Dec 2026). The photo is loaded from TU Delft's own site, never copied into the
-repository; when it doesn't load, a drawing of nobody in particular takes its place. On the live site the
-other pages show only the drawing. The scan runs once per account and page: `app/practice/scan/route.ts` remembers it. On your own computer, `?scan` in the address shows it again.
+repository; when it doesn't load, a drawing of nobody in particular takes its place. The lecturers of
+the other pages agreed too (Oleg, Dec 2026): their pictures are `prof1.webp` and `prof2.webp` in the page's folder. The scan runs once per account and page: `app/practice/scan/route.ts` remembers it. On your own computer, `?scan` in the address shows it again.
 
 ## Refreshing
 

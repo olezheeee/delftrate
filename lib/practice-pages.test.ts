@@ -55,9 +55,14 @@ describe.each(["AE1108-I", "AE1110-II", "AE1130-II"])("the practice page of %s",
 
   // The rule of content/resources/README.md: slides and real papers only on a developer's own computer, in s/.
   it("holds no lecture slides or real papers", () => {
-    expect(readdirSync(folder).filter((name) => name !== "s").sort()).toEqual(["course.json", "figs.js", "index.html", "q"]);
+    expect(readdirSync(folder).filter((name) => name !== "s" && !/^prof[12]\.webp$/.test(name)).sort()).toEqual(["course.json", "figs.js", "index.html", "q"]);
     expect(Object.keys(read(folder, "q/exam.json"))).toEqual(["mock"]);
     expect(readFileSync(join(folder, "course.json"), "utf8")).not.toContain('"s/');
+  });
+
+  it("has a picture of each lecturer who is scanned", () => {
+    const pictures = readdirSync(folder).filter((name) => name.startsWith("prof"));
+    expect(pictures).toHaveLength(course.profs ?? 1);
   });
 
   it("finds its styles and scripts", () => {
