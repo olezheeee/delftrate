@@ -1155,8 +1155,8 @@ const mark=()=>{const b=$('sb');if(b){const on=solid.has(cur);b.innerHTML=on?tic
 // the exam pages: the list of question types, one type, the list of papers, one paper
 let EX,mk='',score={};try{score=JSON.parse(load('calcmap-mock2','{}'))}catch(e){}
 const exam=()=>EX||(EX=chks.then(()=>fetch('q/exam.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(async d=>{
- // real papers, with their answers
- const p=SLIDES&&await fetch('s/past.json').then(r=>r.ok?r.json():null).catch(()=>null);
+ // real papers, with their answers; when they don't load, nothing is kept, so the next visit tries again
+ const p=await fetch('s/past.json').then(r=>{if(!r.ok)throw 0;return r.json()});
  if(p&&CHKS)Object.assign(CHKS.exam,p.keys);
  return EXD={...d,past:p?p.past:[],real:p?p.real:[]}}).catch(()=>{EX=null;return null}));
 const show=a=>`<details><summary></summary><div class="ans">${a[1]}${box(a[2])}</div></details>`;

@@ -201,9 +201,9 @@ let tab='notes';
 const CKB='<button type="button" class="ckbtn" popovertarget="ckp">COOKED ATTENTION SPAN</button>';
 const LEV=[['e','Easy'],['m','Medium'],['h','Exam style'],['x','Past exams']];
 let done=new Set(read('q',[])),miss=new Set(read('miss',[])),pos=read('pos',{}),skip={};
-// the questions of a topic, loaded when they are needed. PAST: real exam questions and papers
-const bank={},PAST=get('s/past.json').catch(()=>null);let past={past:[],real:[]},lev='e';
-PAST.then(p=>{if(p)past={past:p.past||[],real:p.real||[]}});
+// the questions of a topic, loaded when they are needed. PAST: real exam questions and papers; after a failed load the next call tries again
+const bank={};let PASTP,past={past:[],real:[]},lev='e';
+const PAST=()=>PASTP||(PASTP=get('s/past.json').then(p=>{past={past:p.past||[],real:p.real||[]};return p}).catch(()=>{PASTP=null;return null}));PAST();
 const fill=k=>bank[k]||(bank[k]=get('q/'+k+'.json').then(a=>bank[k]=a).catch(()=>{delete bank[k];return null}));
 const Q=l=>l==='x'?past.past.filter(q=>q.topic===cur):(Array.isArray(bank[cur])?bank[cur]:[]).filter(q=>q.l===l);
 const right=a=>a.filter(q=>done.has(q.id)).length;
@@ -265,7 +265,7 @@ function quiz(){
  $('lvd').textContent=bank[cur]?'':'Some questions didn’t load. Reload the page to try again.';
  play($('quiz'),cur+lev,()=>Q(l),{tick:tally,next:nx?`<button class="btn on" data-f2="${nx[0]}">Go to ${nx[1].toLowerCase()}</button>`:''});tally()}
 async function openQuiz(){
- const t=cur;await Promise.all([fill(t),PAST]);if(cur!==t||tab!=='practise'||!$('quiz'))return;
+ const t=cur;await Promise.all([fill(t),PAST()]);if(cur!==t||tab!=='practise'||!$('quiz'))return;
  lev=load('calcmap-lev','e');if(!LEV.some(x=>x[0]===lev)||!Q(lev).length)lev=LEV.find(x=>Q(x[0]).length)?.[0]||'e';quiz()}
 // a video is a picture with a play button. The pictures come from YouTube; the player loads only after a click
 const Y=id=>'https://www.youtube.com/watch?v='+id,YT='https://i.ytimg.com/vi/';
@@ -274,7 +274,7 @@ const PLAY='<i aria-hidden="true"><svg width="22" height="24" viewBox="0 0 22 24
 const vids=(a,order)=>`<${order?'ol':'ul'} class="vid${order?' tl':''}">${a.map(([t,c,id])=>`<li><a href="${Y(id)}" target="_blank" rel="noopener" data-yt="${id}"><span class="th">${fig(T[cur].g)}<img src="${YT+id}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">${PLAY}</span><b>${esc(t)}</b><small>${esc(c||'YouTube')}</small></a></li>`).join('')}</${order?'ol':'ul'}>`;
 // the lecture slides: s/<topic>.json lists them [page, title, address, width, height]
 const simg=([,t,s,w,h])=>`<button type="button" class="sim" aria-label="Enlarge this slide"><img src="${s}" width="${w||1200}" height="${h||675}" alt="Lecture slide: ${esc(t)}"></button>`;
-const SL={},spos={},slides=k=>SL[k]||(SL[k]=get('s/'+k+'.json').catch(()=>null));
+const SL={},spos={},slides=k=>SL[k]||(SL[k]=get('s/'+k+'.json').catch(()=>{delete SL[k];return null}));
 async function deck(){
  const k=cur,L=await slides(k),E=$('deck');if(!E||cur!==k)return;
  document.querySelectorAll('.nt .pvw').forEach(b=>{const s=L?.find(x=>x[0]===+b.dataset.row);if(s)b.innerHTML=`<img src="${s[2]}" width="${s[3]||1200}" height="${s[4]||675}" alt="">`;else b.remove()});
@@ -314,7 +314,7 @@ const mark=()=>{const b=$('sb');if(b){const on=solid.has(cur);b.innerHTML=on?tic
 
 // ---- the exam pages: the question types, one type, the papers, one paper
 let EX,EXD,mk='',score=read('score',{});
-const exam=()=>EX||(EX=Promise.all([get('q/exam.json'),PAST]).then(([d])=>EXD=d).catch(()=>{EX=null;return null}));
+const exam=()=>EX||(EX=Promise.all([get('q/exam.json'),PAST()]).then(([d])=>EXD=d).catch(()=>{EX=null;return null}));
 const ty=k=>C.types.find(t=>t.id===k),tops=t=>[t.topic,...(t.also||[])];
 const everything=()=>Promise.all(ids.map(fill));
 // every question of a type: the real ones first
@@ -464,7 +464,7 @@ function route(first){
  if(h.startsWith('sheet'))sheet(h.slice(6));else if(v==='exam')openExam(h.slice(5)).then(fin);else fin()}
 // for checking on a developer's own computer: all questions of a topic with their solutions (#sheet-l1, or #sheet-l1-e3-h7 for some)
 async function sheet(h){
- if(!LOCAL)return;const [t,...some]=h.split('-');await PAST;const L=/^[pr]\d+[a-z]?$/.test(t)?allQ(papers(await exam()).find(x=>x[0]===t)[2]).map(q=>({...q,q:`<b>${q.n}</b> (${q.p}) `+q.q,id:t+'-'+q.n})):t==='past'?past.past.filter(q=>!some.length||some.includes(q.topic)):((await fill(t))||[]).filter(q=>!some.length||some.includes(q.id.split('-').pop()));
+ if(!LOCAL)return;const [t,...some]=h.split('-');await PAST();const L=/^[pr]\d+[a-z]?$/.test(t)?allQ(papers(await exam()).find(x=>x[0]===t)[2]).map(q=>({...q,q:`<b>${q.n}</b> (${q.p}) `+q.q,id:t+'-'+q.n})):t==='past'?past.past.filter(q=>!some.length||some.includes(q.topic)):((await fill(t))||[]).filter(q=>!some.length||some.includes(q.id.split('-').pop()));
  $('v-exam').innerHTML=`<div class="sheet">${L.map(q=>`<div class="card" id="q-${q.id}"><p class="mut">${q.id} · ${q.type}</p><div class="ask">${ask(q)}</div>${fields(q.F||[],q.id,[],[],true)}<div class="hint"><b>Hint.</b> ${q.h||''}</div><div class="ans">${sol(q)}</div></div>`).join('')}</div>`;tex($('v-exam'));document.documentElement.dataset.sheet=t}
 document.addEventListener('click',e=>{
  const row=e.target.closest('[data-row]'),sm=e.target.closest('.sim'),go=e.target.closest('[data-sl]'),nn=e.target.closest('[data-n]'),vd=e.target.closest('[data-yt]');
