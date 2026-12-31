@@ -112,7 +112,7 @@ describe("after the migration", () => {
     await worker("insert into nudge.employer_feeds (kind, board) values ('greenhouse', 'Acme')");
     await expect(worker("insert into nudge.employer_feeds (kind, board) values ('greenhouse', 'acme')")).rejects.toThrow(/duplicate/);
     await worker("insert into nudge.employer_feeds (kind, board) values ('lever', 'acme')");
-    await expect(worker("insert into nudge.employer_feeds (kind, board) values ('workday', 'acme')")).rejects.toThrow(/check constraint/);
+    await expect(worker("insert into nudge.employer_feeds (kind, board) values ('taleo', 'acme')")).rejects.toThrow(/check constraint/);
     expect(await worker("select board from nudge.employer_feeds where kind = 'greenhouse'")).toEqual([{ board: "Acme" }]);
   });
 

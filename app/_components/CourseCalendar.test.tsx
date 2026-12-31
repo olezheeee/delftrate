@@ -52,3 +52,37 @@ it("has no link when the server found nothing to start, even with an open tile",
 it("carries the calendar's year in the link", () => {
   expect(render(true, true, 2)).toContain('href="/start-rating?from=2"');
 });
+
+// The exam block stands between quarter 2 and 3, for a year with something examined after quarter 2.
+const calendar = (courses: CalendarCourse[], signedIn = true) =>
+  renderToStaticMarkup(
+    <CourseCalendar
+      courses={courses}
+      scores={null}
+      rateStates={null}
+      canStart={false}
+      oldCurricula={{}}
+      initial={{ programme: "CSE", year: 1 }}
+      signedIn={signedIn}
+    />,
+  );
+const inQuarters = (code: string, quarters: number[]): CalendarCourse => ({ ...course(code), programme: "CSE", quarters });
+
+it("draws the exam block and moves the later quarters past it", () => {
+  const html = calendar([inQuarters("CSE1", [2]), inQuarters("CSE2", [2, 3]), inQuarters("CSE3", [4])]);
+  expect(html).toContain('href="/exams?programme=CSE&amp;year=1"');
+  // A course over quarters 2 and 3 covers the exam column; quarter 4 is the fifth column.
+  expect(html).toContain("grid-column:2 / span 3");
+  expect(html).toContain("grid-column:5 / span 1");
+});
+
+it("sends a signed-out visitor to the exams through the login page", () => {
+  expect(calendar([inQuarters("CSE1", [2])], false)).toContain('href="/login?next=%2Fexams%3Fprogramme%3DCSE%26year%3D1"');
+});
+
+it("has no exam block, and four plain columns, when nothing ends in quarter 2", () => {
+  const html = calendar([inQuarters("CSE2", [2, 3]), inQuarters("CSE3", [4])]);
+  expect(html).not.toContain("/exams");
+  expect(html).toContain("grid-column:2 / span 2");
+  expect(html).toContain("grid-column:4 / span 1");
+});

@@ -87,7 +87,8 @@ the same numbers are made a little differently:
   says so.
 - **Two halves**: a course examined in two halves has either one pair of booklets or one
   pair per part. Calculus I and Introduction to Aerospace Engineering-I (AE1110-I: General,
-  Aerodynamics, Flight mechanics) have a pair per part (see "Booklets per part"). Physics still
+  Aerodynamics, Flight mechanics) have a pair per part (see "Booklets per part"),
+  save Calculus 1B, which has a practice page instead. Physics still
   has one pair, with each half's shares scaled by one half, and can move to per-part booklets
   the same way.
 
@@ -104,8 +105,6 @@ content/resources/WI1421LR/
   parts.json                   the manifest
   calculus-1a/knowledge.json   required, one per part
   calculus-1a/exams.json       optional, as for a whole course
-  calculus-1b/knowledge.json
-  calculus-1b/exams.json
 ```
 
 - **The manifest** `parts.json` has exactly two keys: `course` (the folder's code) and
@@ -122,9 +121,45 @@ content/resources/WI1421LR/
   contains the part's `name` (case-sensitive), for example "Calculus 1A".
   `crossCheckPart` checks it, together with the checks of a whole course.
 - **No top-level pair.** A course with `parts.json` has no `knowledge.json` or `exams.json`
-  beside it. A part whose knowledge booklet is missing or not valid is left out of the page.
+  beside it. A part whose knowledge booklet is missing or not valid is left out of the page,
+  unless it has a practice page and no folder: then only its practice tile is shown.
 - The folder holds `resources.json`, `parts.json` and the folders `parts.json` lists, and
   nothing else; a part's folder holds `knowledge.json` and `exams.json` only.
+
+## Practice pages
+
+A course or a part may also have a practice page: a static page in `public/practice/<CODE>/<slug>/`, listed in
+`lib/practice.ts`, which puts a "Practice" tile under the booklets. Calculus 1B, Aerospace Materials (AE1108-I),
+Introduction to Aerospace Engineering II (AE1110-II) and Dynamics (AE1130-II) have one, and no booklets of
+their own: they were taken out because the practice page covers them with newer material.
+
+Calculus 1B is one file with everything in it. The other pages share one engine, `public/practice/engine/`
+(`practice.js`, `practice.css`), and are data:
+
+| File in the page's folder | What it is |
+| --- | --- |
+| `index.html` | the empty page that loads the engine |
+| `course.json` | parts, topics with their notes and videos, question types and how often they come up, the exam format |
+| `figs.js` | the small moving figures on the start page |
+| `q/<topic>.json` | the questions of a topic: level (`e`, `m`, `h`), type, text, answer fields, solution, hint, trap |
+| `q/exam.json` | the predicted exams |
+
+The rules above hold there too: questions are written for the page, in the style of the exam, and
+no past paper, exam question or model answer is copied. Shared fonts and KaTeX are in
+`public/practice/vendor/`. Pictures there can be opened without signing in (see `proxy.ts`).
+The Videos tab loads its pictures from
+YouTube, and the player only after a click.
+Lecture slides and real exam papers are never in the repository. On a developer's own computer the page shows
+those in its `s/` folder, which git ignores (`past.json` holds the papers); the live site has none. The
+recorded lectures of AE1110-II are there too: `s/rec.json` says which part of which recording belongs to a topic,
+and `s/rec/space` and `s/rec/structure` are links to the folders with the files. The live site shows the YouTube
+videos of `course.json` instead.
+The "Cooked attention span" button shows gameplay videos next to the questions. They are short, small copies in
+`public/practice/vendor/cooked/`, listed in `CKS` in the page or the engine.
+The predicted exams appear after "Scan the professor", a playful animation with the lecturer's photo.
+He agreed to it (Oleg, Dec 2026). The photo is loaded from TU Delft's own site, never copied into the
+repository; when it doesn't load, a drawing of nobody in particular takes its place. The lecturers of
+the other pages agreed too (Oleg, Dec 2026): their pictures are `prof1.webp` and `prof2.webp` in the page's folder. The scan runs once per account and page: `app/practice/scan/route.ts` remembers it. On your own computer, `?scan` in the address shows it again.
 
 ## Refreshing
 

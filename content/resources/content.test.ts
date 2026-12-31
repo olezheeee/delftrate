@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { partSlug } from "@/lib/part-pages";
+import { practiceFor } from "@/lib/practice";
 import { loadCourseFiles } from "@/lib/courseImport/schema";
 import {
   HOURS_PER_ECTS,
@@ -36,6 +37,11 @@ function read(code: string, file: string): unknown {
 function partsOf(code: string): BookletPart[] {
   const raw = read(code, "parts.json");
   return raw === undefined ? [] : parseBookletParts(raw).parts;
+}
+
+// Those with booklets: a part with a practice page may have none, and then it has no folder.
+function partsWithBooklets(code: string): BookletPart[] {
+  return partsOf(code).filter((part) => existsSync(join(ROOT, code, part.slug)) || !practiceFor(code, part.slug));
 }
 
 // The two booklets of a course, or of one of its parts, read and checked as the page reads
@@ -131,6 +137,7 @@ const withParts = courses.filter((code) => existsSync(join(ROOT, code, "parts.js
 
 describe.each(withParts)("%s, booklets per part", (code) => {
   const manifest = parseBookletParts(read(code, "parts.json"));
+  const withBooklets = partsWithBooklets(code).map((part) => [part.slug, part] as const);
 
   it(`${code}: the manifest is the course's, and the course has no booklets of its own`, () => {
     expect(manifest).toEqual(read(code, "parts.json"));
@@ -144,17 +151,17 @@ describe.each(withParts)("%s, booklets per part", (code) => {
     expect(manifest.parts.every((part) => part.slug === partSlug(part.name))).toBe(true);
   });
 
-  it.each(manifest.parts.map((part) => [part.slug, part] as const))("%s: holds only its booklets", (slug) => {
+  it.each(withBooklets)("%s: holds only its booklets", (slug) => {
     const folder = join(ROOT, code, slug);
     expect(existsSync(folder) && statSync(folder).isDirectory(), `${slug}/ is missing`).toBe(true);
     expect(readdirSync(folder).filter((file) => !PART_FILES.includes(file))).toEqual([]);
   });
 
-  it.each(manifest.parts.map((part) => [part.slug, part] as const))("%s: the booklets are valid and belong together", (slug, part) => {
+  it.each(withBooklets)("%s: the booklets are valid and belong together", (slug, part) => {
     checkPair(code, `${slug}/`, part);
   });
 
-  it.each(manifest.parts.map((part) => [part.slug, part] as const))("%s: marks what to know by heart, and not too much of it", (slug) => {
+  it.each(withBooklets)("%s: marks what to know by heart, and not too much of it", (slug) => {
     checkMarks(code, `${slug}/`);
   });
 

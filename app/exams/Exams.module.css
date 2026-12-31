@@ -1,0 +1,218 @@
+/* The exams page: the glass card of the course page, with the red of the exam block (--exam). */
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: var(--gut);
+}
+.top {
+  width: 100%;
+  max-width: 720px;
+}
+.brand {
+  font-size: 18px;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+}
+.brand em {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--accent);
+}
+.card,
+.skeleton {
+  width: 100%;
+  max-width: 720px;
+  padding: 32px;
+  border: 1px solid var(--glass-edge);
+  border-top: 3px solid var(--exam);
+  border-radius: 32px;
+  background: var(--glass-card);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-hi), var(--glass-glow), var(--glass-shadow);
+}
+/* It opens from the block on the calendar, so it comes up. */
+.card {
+  animation: pop 0.45s var(--ease) both;
+}
+.skeleton {
+  height: 560px;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: -10px;
+  font-size: 14px;
+  color: hsl(var(--fg) / 0.72);
+}
+.back:hover {
+  color: hsl(var(--fg));
+}
+.title {
+  margin: 6px 0 0;
+  font-size: clamp(34px, 7vw, 48px);
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.when {
+  margin: 10px 0 0;
+  color: hsl(var(--fg) / 0.72);
+}
+.message {
+  margin: 28px 0 0;
+  color: hsl(var(--fg) / 0.72);
+}
+.key {
+  margin: 28px 0 12px;
+  font-size: 14px;
+  color: hsl(var(--fg) / 0.6);
+}
+.list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list li {
+  animation: pop 0.45s var(--ease) both;
+  animation-delay: calc(80ms + var(--i, 0) * 45ms);
+}
+.row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 92px 116px;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding: 12px 16px;
+  border: 1px solid var(--exam);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--exam) 13%, hsl(210 12% 8% / 0.74));
+  transition:
+    background 0.2s var(--ease),
+    transform 0.32s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+a.row:hover {
+  background: color-mix(in srgb, var(--exam) 24%, hsl(210 12% 8% / 0.74));
+  transform: translateY(-2px);
+}
+/* A press answers at once; letting go springs back. */
+a.row:active {
+  transform: scale(0.985);
+  transition-duration: 0.07s;
+}
+/* No preparation page yet: the same row, without the red and without a click. */
+.row[data-empty] {
+  border: 1px dashed var(--line-2);
+  background: hsl(210 12% 8% / 0.5);
+}
+.rank {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: hsl(var(--fg) / 0.6);
+}
+.text b,
+.text small {
+  display: block;
+}
+.text b {
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+.text small {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: hsl(var(--fg) / 0.6);
+}
+.level b {
+  font-size: 22px;
+  line-height: 1;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--tone);
+}
+.level i {
+  display: block;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: linear-gradient(var(--tone), var(--tone)) 0 / var(--share) 100% no-repeat var(--glass-edge-soft);
+}
+.none,
+.soon {
+  font-size: 13px;
+  color: hsl(var(--fg) / 0.6);
+}
+.go,
+.soon {
+  justify-self: end;
+  white-space: nowrap;
+}
+.go {
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--exam-fill);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .card,
+  .skeleton {
+    padding: 24px 16px;
+    border-radius: 24px;
+  }
+  .row {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    gap: 10px 12px;
+    padding: 14px;
+  }
+  .level,
+  .none {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .level {
+    max-width: 120px;
+  }
+  .go,
+  .soon {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .list li {
+    animation: none;
+  }
+  .row {
+    transition: none;
+  }
+  a.row:hover,
+  a.row:active {
+    transform: none;
+  }
+}

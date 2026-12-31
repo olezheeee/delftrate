@@ -236,6 +236,72 @@
   border-radius: 16px;
   backdrop-filter: var(--glass-blur);
 }
+/* With the exam block: a narrow column between quarter 2 and quarter 3. */
+.grid[data-exams] {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 60px repeat(2, minmax(0, 1fr));
+  min-width: calc(max(720px, calc(var(--split, 1) * 350px)) + 70px);
+}
+/* The exam week as a red block as tall as the quarters, with a sign that floats on top. It is one
+   link. A course that runs from quarter 2 into 3 is drawn over it, as it comes later. */
+.exams {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-bottom: -8px;
+  padding-top: 64px;
+  border: 1px solid var(--exam);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.12), transparent 120px),
+    color-mix(in srgb, var(--exam-fill) 78%, transparent);
+  box-shadow: 0 0 18px -2px color-mix(in srgb, var(--exam) 55%, transparent);
+  color: #fff;
+  transition: background-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.exams:hover,
+.exams:focus-visible {
+  background-color: var(--exam-fill);
+  box-shadow: 0 0 22px 0 color-mix(in srgb, var(--exam) 75%, transparent);
+}
+.examsName {
+  writing-mode: vertical-rl;
+  align-self: flex-start;
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.examsSign {
+  position: absolute;
+  z-index: 3;
+  top: -12px;
+  left: 50%;
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--exam-fill);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.45);
+  translate: -50% 0;
+  animation: float 2.8s ease-in-out infinite;
+}
+.examsSign::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -7px;
+  border: 7px solid transparent;
+  border-top-color: #fff;
+  border-bottom: 0;
+}
+@keyframes float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
 .quarter {
   position: relative;
   /* The row is 12 + 18 + 2 = 32px high: the line height is fixed so the "now" label can
@@ -636,8 +702,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .block {
+  .block,
+  .examsSign {
     animation: none;
+  }
+  .exams {
+    transition: none;
   }
   .course,
   .course[data-glow],

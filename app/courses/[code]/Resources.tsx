@@ -2,6 +2,7 @@
 // student-run archives hold for the course (Lightspace for Computer Science, the AE student
 // Drive and the Treasure cave for Aerospace), as links. No state: it only shows what it gets.
 import Link from "next/link";
+import type { Practice } from "@/lib/practice";
 import { bookletHref, type CourseResources, type ResourceKind } from "@/lib/resources";
 import { materialWords } from "./material";
 import styles from "./Resources.module.css";
@@ -11,6 +12,8 @@ export type BookletPair = {
   knowledge: { topics: number; lectures: number } | null;
   // `noun` is what the papers are: "past papers", or "practice papers" when that is all there is.
   exams: { papers: number; noun: string } | null;
+  // The practice page of the course or part, where it has one.
+  practice?: Practice | null;
 };
 
 // The pair of the whole course, or (with `parts`) one pair per part, in order. With parts the
@@ -62,7 +65,7 @@ export function Resources({
         ? booklets.parts.map((part) => (
             <BookletTiles key={part.slug} code={code} pair={part} part={part.slug} name={part.name} />
           ))
-        : booklets.knowledge && <BookletTiles code={code} pair={booklets} />}
+        : (booklets.knowledge || booklets.practice) && <BookletTiles code={code} pair={booklets} />}
 
       {resources ? (
         <>
@@ -110,20 +113,23 @@ export function Resources({
   );
 }
 
-// The two tiles of one pair of booklets, for the course or for one of its parts.
+// The two tiles of one pair of booklets, for the course or for one of its parts, and below them
+// the tile of the practice page where there is one. It may be there alone.
 function BookletTiles({ code, pair, part, name }: { code: string; pair: BookletPair; part?: string; name?: string }) {
-  if (!pair.knowledge) return null;
+  if (!pair.knowledge && !pair.practice) return null;
   const kicker = (n: number) => (name ? `${name} · Booklet ${n}` : `Booklet ${n}`);
   return (
     <div className={styles.booklets}>
-      <Link href={bookletHref(code, "knowledge", part)} className={styles.booklet}>
-        <span className="mono">{kicker(1)}</span>
-        <b>What to know</b>
-        <small>
-          {plural(pair.knowledge.topics, "topic", "topics")}, with the {materialWords(pair.knowledge.lectures).card}
-          {pair.exams && pair.exams.papers > 0 ? " and exam weight" : ""} of each
-        </small>
-      </Link>
+      {pair.knowledge && (
+        <Link href={bookletHref(code, "knowledge", part)} className={styles.booklet}>
+          <span className="mono">{kicker(1)}</span>
+          <b>What to know</b>
+          <small>
+            {plural(pair.knowledge.topics, "topic", "topics")}, with the {materialWords(pair.knowledge.lectures).card}
+            {pair.exams && pair.exams.papers > 0 ? " and exam weight" : ""} of each
+          </small>
+        </Link>
+      )}
       {pair.exams ? (
         <Link href={bookletHref(code, "exams", part)} className={styles.booklet}>
           <span className="mono">{kicker(2)}</span>
@@ -136,11 +142,25 @@ function BookletTiles({ code, pair, part, name }: { code: string; pair: BookletP
         </Link>
       ) : (
         // No exams.json: nothing was known about the assessment, so there is no booklet to link to.
-        <div className={`${styles.booklet} ${styles.missing}`}>
-          <span className="mono">{kicker(2)}</span>
-          <b>No exam booklet</b>
-          <small>No past papers were summarised for this {name ? "part" : "course"}.</small>
-        </div>
+        pair.knowledge && (
+          <div className={`${styles.booklet} ${styles.missing}`}>
+            <span className="mono">{kicker(2)}</span>
+            <b>No exam booklet</b>
+            <small>No past papers were summarised for this {name ? "part" : "course"}.</small>
+          </div>
+        )
+      )}
+      {pair.practice && (
+        // A plain <a>, not next/link: the target is a static file in public/, not a route.
+        <a href={pair.practice.href} className={`${styles.booklet} ${styles.wide}`}>
+          <span className="mono">{name ? `${name} · Practice` : "Practice"}</span>
+          <b>Notes, videos and practice questions</b>
+          <small>
+            {pair.practice.topics} topics with videos and key ideas, over{" "}
+            {new Intl.NumberFormat("en-GB").format(pair.practice.questions)} questions with worked answers, and{" "}
+            {pair.practice.exams} practice exams
+          </small>
+        </a>
       )}
     </div>
   );

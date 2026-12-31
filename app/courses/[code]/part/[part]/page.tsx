@@ -11,7 +11,7 @@ import { getCourseSheet, getOwnRating } from "@/lib/course-sheet-data";
 import { findPartBySlug, partSlug, partsHaveOwnPages } from "@/lib/part-pages";
 import { borrowsCourseNumbers, NO_PART_RANKS, ownRatingForPart, partDetails, partSheet, sharesLecturers } from "@/lib/part-sheet";
 import { ratingLock, type OwnRating } from "@/lib/rating";
-import { isPartSlug } from "@/lib/resources";
+import { isPartSlug, resourcesForPart } from "@/lib/resources";
 import { getCourseMaterial } from "@/lib/resources-data";
 import { withCalendarFrom } from "@/lib/calendar";
 import { calendarBackHref, calendarFrom, parseCalendarFrom } from "@/lib/calendar-return";
@@ -120,9 +120,15 @@ async function Part({
         lock={lock}
         viewOnly={view !== null}
         calendarHref={calendarBackHref(found.course.programme, found.course.year, place)}
-        // One shared list: each paper holds all the parts.
-        resources={material.resources}
-        booklets={partBookletSummary(material, partSlug(part.name))}
+        // One list for the course, without the papers of the other parts.
+        resources={
+          material.resources &&
+          resourcesForPart(
+            material.resources,
+            found.parts.filter((other) => other.name !== part.name).map((other) => other.name),
+          )
+        }
+        booklets={partBookletSummary(found.course.code, material, partSlug(part.name))}
         part={{
           name: part.name,
           quarter: part.quarter,
