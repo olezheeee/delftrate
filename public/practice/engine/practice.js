@@ -131,8 +131,11 @@ const optsOf=(f,s)=>f.k==='tf'?[['True',f.c===true],['False',f.c===false]]:f.k==
 const isO=f=>'mc tf multi'.split(' ').includes(f.k),auto=F=>F?.some(f=>f.k!=='self');
 const round=v=>{const a=Math.abs(v);return a!==0&&(a>=1e5||a<1e-3)?v.toExponential(3).replace(/\.?0+e/,'e').replace(/e\+?(-?)(\d+)/,' \\cdot 10^{$1$2}'):String(+v.toPrecision(4))};
 // a number as people type it: 3.49, 3,49, 3.49 m/s, 1.2e5, 1.2*10^5, 3/4
-const toNum=s=>{let x=s.trim().replace(/[−–]/g,'-').replace(/^[a-zA-Z_ΔδσρωαθµμνητφΩ ]+=\s*/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1');
- if(/^-?\d+,\d+(\D|$)/.test(x)&&!/^-?\d{1,3}(,\d{3})+(\.|\D|$)/.test(x))x=x.replace(',','.');else x=x.replace(/,(?=\d{3})/g,'');
+// One comma before exactly three digits can be thousands (1,234) or a decimal comma (0,125). It is a decimal
+// comma after a zero, and with dec; otherwise thousands. judge takes the answer when either reading is right.
+const toNum=(s,dec)=>{let x=s.trim().replace(/[−–]/g,'-').replace(/^[a-zA-Z_ΔδσρωαθµμνητφΩ ]+=\s*/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1');
+ const one=/^-?\d{1,3},\d{3}([^\d,.]|$)/.test(x);
+ if(/^-?\d+,\d+(\D|$)/.test(x)&&(!/^-?\d{1,3}(,\d{3})+(\.|\D|$)/.test(x)||one&&(dec||/^-?0+,/.test(x))))x=x.replace(',','.');else x=x.replace(/,(?=\d{3})/g,'');
  const m=/^([-+]?(?:\d+\.?\d*|\.\d+))\s*(?:[eE]([-+]?\d+)|(?:[*x×·]\s*10\s*\^?\s*\(?([-+]?\d+)\)?))?\s*(°|%|[a-zA-ZµμΩ][^\d]*[\d²³⁻¹^/·*\-a-zA-Z² ]*)?$/.exec(x);
  if(m)return +m[1]*10**+(m[2]??m[3]??0);
  try{const v=CK.ev(CK.parse(x),{});return isFinite(v)?v:NaN}catch{return NaN}};
@@ -142,7 +145,7 @@ const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 // 1 right, 0 wrong, -1 can't be read, null not filled in (or not for the computer to judge)
 const judge=(F,s,v)=>F.map((f,i)=>{const x=v[i];if(f.k==='self'||x==null||x===''||Array.isArray(x)&&!x.length)return null;
  if(f.k==='multi')return +sameSet(x,f.c);if(isO(f))return +optsOf(f,s+i)[x][1];
- if(f.k==='num'){const n=toNum(x);return isNaN(n)?-1:+okNum(f,n)}return CK.check(['e','',f.v,f.tol??0],x)});
+ if(f.k==='num'){const n=toNum(x);return isNaN(n)?-1:+(okNum(f,n)||okNum(f,toNum(x,1)))}return CK.check(['e','',f.v,f.tol??0],x)});
 /* v: what was filled in, r: the judgement, open: the answers are shown */
 const fields=(F,s,v=[],r=[],open)=>`<div class="fs">${F.map((f,i)=>{const R=r[i],c=R===1?' yes':R===0||R===-1?' no':'',L=f.p?`<p id="${s}l${i}">${f.p}</p>`:'',by=f.p?`aria-labelledby="${s}l${i}"`:'aria-label="Your answer"';
  if(f.k==='self')return open?`<div class="f">${L}<ul class="marks">${f.pts.map(([t,p],j)=>`<li><label><input type="checkbox" data-m="${i}-${j}" data-w="${p}" ${v[i]?.includes(j)?'checked':''}><span>${t}</span><b>${p}</b></label></li>`).join('')}</ul></div>`:L?`<div class="f">${L}</div>`:'';

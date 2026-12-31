@@ -81,6 +81,48 @@ it("loads nothing from another site but the videos", () => {
   expect([...sites].sort()).toEqual(["i.ytimg.com", "www.youtube-nocookie.com", "www.youtube.com"]);
 });
 
+// The engine is a page script, so the two functions that read a typed number are taken out of its text.
+describe("a number typed as an answer", () => {
+  const source = readFileSync(join(PRACTICE, "engine", "practice.js"), "utf8");
+  const code = /\nconst toNum=[\s\S]*?\nconst okNum=.*\n/.exec(source)![0];
+  type Num = { v: number; tol?: number; abs?: number; alt?: number[] };
+  const { toNum, okNum } = new Function("CK", `${code}return {toNum,okNum}`)({
+    parse() {
+      throw new Error("not a formula");
+    },
+  }) as { toNum: (typed: string, decimal?: boolean) => number; okNum: (field: Num, value: number) => boolean };
+  // As judge does: right when either reading of a comma is.
+  const right = (v: number, typed: string) => okNum({ v }, toNum(typed)) || okNum({ v }, toNum(typed, true));
+
+  it("is read with a decimal comma or a decimal point", () => {
+    expect(toNum("3,49")).toBe(3.49);
+    expect(toNum("3.49 m/s")).toBe(3.49);
+    expect(toNum("0,125")).toBe(0.125);
+    expect(toNum("-0,002 m")).toBe(-0.002);
+    expect(toNum("1.2e5")).toBe(120000);
+  });
+
+  it("is read with commas or spaces between thousands", () => {
+    expect(toNum("1,234")).toBe(1234);
+    expect(toNum("1,234,567")).toBe(1234567);
+    expect(toNum("1,234.5")).toBe(1234.5);
+    expect(toNum("12 500 N")).toBe(12500);
+    expect(toNum("1,234,567", true)).toBe(1234567);
+    expect(toNum("1,234.5", true)).toBe(1234.5);
+  });
+
+  it("is right in either reading of one comma before three digits", () => {
+    expect(right(0.125, "0,125")).toBe(true);
+    expect(right(-3.142, "-3,142")).toBe(true);
+    expect(right(3.142, "3,142 rad")).toBe(true);
+    expect(right(3142, "3,142")).toBe(true);
+    expect(right(1234, "1,234 N")).toBe(true);
+    expect(right(125, "0,125")).toBe(false);
+    expect(right(3.142, "3,542")).toBe(false);
+    expect(right(1.234567, "1,234,567")).toBe(false);
+  });
+});
+
 it("knows a whole course and a part apart", () => {
   expect(practiceFor("WI1421LR", null)).toBeNull();
   expect(practiceFor("AE1130-II", "dynamics")).toBeNull();
