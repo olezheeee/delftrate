@@ -2,6 +2,7 @@
 import { getPathMatch } from "next/dist/shared/lib/router/utils/path-match";
 import { compileNonPath } from "next/dist/shared/lib/router/utils/prepare-destination";
 import { describe, expect, it } from "vitest";
+import { practiceFor } from "./lib/practice";
 import nextConfig from "./next.config";
 
 async function redirectOf(path: string): Promise<string | null> {
@@ -13,10 +14,17 @@ async function redirectOf(path: string): Promise<string | null> {
 }
 
 describe("the redirects", () => {
-  it("send the old Calculus I booklet addresses to the new part slugs", async () => {
-    for (const kind of ["knowledge", "exams"]) {
+  it("send the old Calculus 1A booklet addresses to the new part slug", async () => {
+    for (const kind of ["knowledge", "exams"])
       expect(await redirectOf(`/courses/WI1421LR/booklet/${kind}/part-a`)).toBe(`/courses/WI1421LR/booklet/${kind}/calculus-1a`);
-      expect(await redirectOf(`/courses/WI1421LR/booklet/${kind}/part-b`)).toBe(`/courses/WI1421LR/booklet/${kind}/calculus-1b`);
+  });
+
+  it("send the booklets that a practice page replaced to that page", async () => {
+    for (const kind of ["knowledge", "exams"]) {
+      for (const part of ["part-b", "calculus-1b"])
+        expect(await redirectOf(`/courses/WI1421LR/booklet/${kind}/${part}`)).toBe(practiceFor("WI1421LR", "calculus-1b")!.href);
+      for (const code of ["AE1108-I", "AE1110-II", "AE1130-II"])
+        expect(await redirectOf(`/courses/${code}/booklet/${kind}`)).toBe(practiceFor(code, null)!.href);
     }
   });
 
@@ -24,6 +32,9 @@ describe("the redirects", () => {
     expect(await redirectOf("/courses/WI1421LR/booklet/knowledge/calculus-1a")).toBeNull();
     expect(await redirectOf("/courses/WI1421LR/booklet/other/part-a")).toBeNull();
     expect(await redirectOf("/courses/AE1111-II/booklet/knowledge/part-a")).toBeNull();
+    expect(await redirectOf("/courses/AE1111-II/booklet/knowledge")).toBeNull();
+    expect(await redirectOf("/courses/AE1108-I/booklet/other")).toBeNull();
+    expect(await redirectOf("/courses/AE1108-I")).toBeNull();
     expect(await redirectOf("/courses/WI1421LR/booklet/knowledge/part-a/more")).toBeNull();
   });
 
