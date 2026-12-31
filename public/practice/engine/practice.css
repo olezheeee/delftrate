@@ -330,3 +330,6 @@ html.sm #mn svg{transform:rotate(180deg)}
 .katex .nb{font-family:"Geist Variable","Geist",system-ui,sans-serif;font-style:normal;font-weight:inherit;font-size:.826em}
 /* question numbers of three characters or more, such as B2k */
 .mq.lg>li:not(.hh,.sec){padding-left:48px}.mq.lg>li>b:first-child{font-size:18px}
+/* two professors, scanned at the same time */
+.scan:has(.duo){grid-template-columns:minmax(0,370px) minmax(0,1fr)}.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo .fr:nth-child(2) svg{scale:-1 1}
+@media(max-width:760px){.scan:has(.duo){grid-template-columns:minmax(0,1fr)}.duo{max-width:350px}.duo .fr{width:auto}}

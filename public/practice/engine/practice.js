@@ -358,10 +358,10 @@ let left=0,clock;
 function clockTick(){const e=$('clk');if(!e){clearInterval(clock);left=0;return}left--;e.textContent=left>0?Math.floor(left/3600)+':'+String(Math.floor(left/60)%60).padStart(2,'0')+':'+String(left%60).padStart(2,'0'):'Time’s up';if(left<=0)clearInterval(clock)}
 const started=k=>Object.keys(score).some(x=>x.startsWith(k+'-'));
 // ---- "Scan the professor": the predicted exams come out of a playful scan, once per account. The professor is a drawing
-// of nobody in particular. SCAN: the address that remembers it for the account
+// of nobody in particular; on a developer's own computer the pictures in s/ take its place. C.profs: how many are scanned at once. SCAN: the address that remembers it for the account
 const SCAN='/practice/scan?course='+C.key;
 let scanned=null;
-const SCAN_MS=10000,PHASES=['Analyzing hidden intentions','Predicting patterns','Adjusting cruelty','Looking at his eyes','Almost done...'];
+const SCAN_MS=10000,PHASES=['Analyzing hidden intentions','Predicting patterns','Adjusting cruelty',C.profs>1?'Looking at their eyes':'Looking at his eyes','Almost done...'];
 // true or false. When the account can't be asked, what this browser knows counts
 const wasScanned=async()=>{if(scanned!==null)return scanned;
  // to look at it again on a developer's own computer: ?scan in the address
@@ -378,7 +378,7 @@ const PROF=`<svg viewBox="0 0 278 371" aria-hidden="true"><rect width="278" heig
 <g fill="none" stroke="#1c2a33" stroke-width="4"><rect x="90" y="145" width="44" height="36" rx="13"/><rect x="144" y="145" width="44" height="36" rx="13"/><path d="M134 159q5-5 10 0M90 157l-13-4M188 157l13-4"/></g>
 <g fill="none" stroke="#c9ced3" stroke-width="7" stroke-linecap="round"><path class="brl" d="M94 134q17-9 34-1"/><path class="brr" d="M184 134q-17-9-34-1"/></g>
 <path d="M139 170q-10 24-4 29t13 1" fill="none" stroke="#c98d67" stroke-width="4" stroke-linecap="round"/><path d="M139 206c-8-6-32-2-38 12 12 4 28 2 38-4 10 6 26 8 38 4-6-14-30-18-38-12z" fill="#dfe3e6"/><path d="M124 226q15 8 30 0" fill="none" stroke="#a9654a" stroke-width="4" stroke-linecap="round"/></svg>`;
-const scanCard=()=>`<section class="scan" aria-label="Predicted exams"><div class="fr">${PROF}<i class="gr"></i><i class="ln"></i><i class="co"></i></div><div class="sx"><h2>Predicted exams</h2><button type="button" class="go" id="scan">Scan the professor to predict the exam</button></div></section>`;
+const scanCard=()=>`<section class="scan" aria-label="Predicted exams">${C.profs>1?'<div class="duo">':''}${Array.from({length:C.profs||1},(_,i)=>`<div class="fr">${PROF}${LOCAL?`<img src="s/prof${i+1}.webp" alt="" onload="this.parentNode.classList.add('has')" onerror="this.remove()">`:''}<i class="gr"></i><i class="ln"></i><i class="co"></i></div>`).join('')}${C.profs>1?'</div>':''}<div class="sx"><h2>Predicted exams</h2><button type="button" class="go" id="scan">Scan the professor${C.profs>1?'s':''} to predict the exam</button></div></section>`;
 function scan(done){
  const C=document.querySelector('.scan'),X=C.querySelector('.sx'),t0=Date.now();
  X.innerHTML=`<p class="ph" role="status" tabindex="-1"></p><div class="tk" role="progressbar" aria-label="Scan progress" aria-valuemin="0" aria-valuemax="100"><i></i></div>`;
@@ -446,7 +446,7 @@ function route(first){
  if(h.startsWith('sheet'))sheet(h.slice(6));else if(v==='exam')openExam(h.slice(5)).then(fin);else fin()}
 // for checking on a developer's own computer: all questions of a topic with their solutions (#sheet-l1, or #sheet-l1-e3-h7 for some)
 async function sheet(h){
- if(!LOCAL)return;const [t,...some]=h.split('-');await PAST;const L=/^[pr]\d+$/.test(t)?allQ(papers(await exam()).find(x=>x[0]===t)[2]).map(q=>({...q,q:`<b>${q.n}</b> (${q.p}) `+q.q,id:t+'-'+q.n})):t==='past'?past.past.filter(q=>!some.length||some.includes(q.topic)):((await fill(t))||[]).filter(q=>!some.length||some.includes(q.id.split('-').pop()));
+ if(!LOCAL)return;const [t,...some]=h.split('-');await PAST;const L=/^[pr]\d+[a-z]?$/.test(t)?allQ(papers(await exam()).find(x=>x[0]===t)[2]).map(q=>({...q,q:`<b>${q.n}</b> (${q.p}) `+q.q,id:t+'-'+q.n})):t==='past'?past.past.filter(q=>!some.length||some.includes(q.topic)):((await fill(t))||[]).filter(q=>!some.length||some.includes(q.id.split('-').pop()));
  $('v-exam').innerHTML=`<div class="sheet">${L.map(q=>`<div class="card" id="q-${q.id}"><p class="mut">${q.id} · ${q.type}</p><div class="ask">${ask(q)}</div>${fields(q.F||[],q.id,[],[],true)}<div class="hint"><b>Hint.</b> ${q.h||''}</div><div class="ans">${sol(q)}</div></div>`).join('')}</div>`;tex($('v-exam'));document.documentElement.dataset.sheet=t}
 document.addEventListener('click',e=>{
  const row=e.target.closest('[data-row]'),sm=e.target.closest('.sim'),go=e.target.closest('[data-sl]'),nn=e.target.closest('[data-n]'),vd=e.target.closest('[data-yt]');

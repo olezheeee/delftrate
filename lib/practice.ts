@@ -11,7 +11,7 @@ const PRACTICE: Record<string, Record<string, Practice>> = {
     "calculus-1b": { href: "/practice/WI1421LR/calculus-1b/index.html", topics: 14, questions: 2200, exams: 5 },
   },
   "AE1108-I": {
-    [WHOLE]: { href: "/practice/AE1108-I/materials/index.html", topics: 12, questions: 600, exams: 3 },
+    [WHOLE]: { href: "/practice/AE1108-I/materials/index.html", topics: 12, questions: 700, exams: 3 },
   },
   "AE1110-II": {
     [WHOLE]: { href: "/practice/AE1110-II/introduction-2/index.html", topics: 22, questions: 1200, exams: 3 },
