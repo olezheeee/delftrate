@@ -149,10 +149,13 @@ no past paper, exam question or model answer is copied. Shared fonts and KaTeX a
 `public/practice/vendor/`. Pictures there can be opened without signing in (see `proxy.ts`).
 The Videos tab loads its pictures from
 YouTube, and the player only after a click.
-Lecture slides and real exam papers are never in the repository. On a developer's own computer the page shows
-those in its `s/` folder, which git ignores (`past.json` holds the papers); the live site has none. The
-recorded lectures of AE1110-II are there too: `s/rec.json` says which part of which recording belongs to a topic,
-and `s/rec/space` and `s/rec/structure` are links to the folders with the files. The live site shows the YouTube
+The lecture slides and the real exam papers are in the page's `s/` folder and shown on the live site: everything
+the pages show was approved for it (Oleg, 31 Dec 2026). `s/past.json` holds the past exam questions per topic and the
+real papers, `s/<topic>.json` the slides of a topic, and the folders next to them their pictures. The questions of
+`q/` stay written for the page: a real question belongs in `s/past.json`, never in `q/`.
+The recorded lectures of AE1110-II are not in the repository, because the files are too large for it (14 GB). On a
+developer's own computer `s/rec.json` says which part of which recording belongs to a topic, and `s/rec/space` and
+`s/rec/structure` are links to the folders with the files; git ignores both. The live site shows the YouTube
 videos of `course.json` instead.
 The "Cooked attention span" button shows gameplay videos next to the questions. They are short, small copies in
 `public/practice/vendor/cooked/`, listed in `CKS` in the page or the engine.

@@ -16,7 +16,8 @@ const T=Object.fromEntries(C.topics.map(t=>[t.id,t])),ids=C.topics.map(t=>t.id);
 // a part has a colour by its place in the list
 const G=C.parts,col=g=>'c'+(G.findIndex(x=>x.id===g)+1);
 let solid=new Set(read('solid',[])),cur=load(key('cur'),'');if(!T[cur])cur='';
-// Lecture slides and real papers are not ours to share: on a developer's own computer they are shown from s/, which git ignores
+// LOCAL: a developer's own computer. The recorded lectures are only there (too large for the repository), and so are
+// the tools for checking (?scan, #sheet-...). The lecture slides and the real papers in s/ are shown everywhere.
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
 
@@ -200,9 +201,9 @@ let tab='notes';
 const CKB='<button type="button" class="ckbtn" popovertarget="ckp">COOKED ATTENTION SPAN</button>';
 const LEV=[['e','Easy'],['m','Medium'],['h','Exam style'],['x','Past exams']];
 let done=new Set(read('q',[])),miss=new Set(read('miss',[])),pos=read('pos',{}),skip={};
-// the questions of a topic, loaded when they are needed. PAST: real exam questions and papers, only where LOCAL is true
-const bank={},PAST=LOCAL?get('s/past.json').catch(()=>null):Promise.resolve(null);let past={past:[],real:[]},lev='e';
-PAST.then(p=>{if(p)past={past:p.past||[],real:p.real||[]}});
+// the questions of a topic, loaded when they are needed. PAST: real exam questions and papers; after a failed load the next call tries again
+const bank={};let PASTP,past={past:[],real:[]},lev='e';
+const PAST=()=>PASTP||(PASTP=get('s/past.json').then(p=>{past={past:p.past||[],real:p.real||[]};return p}).catch(()=>{PASTP=null;return null}));PAST();
 const fill=k=>bank[k]||(bank[k]=get('q/'+k+'.json').then(a=>bank[k]=a).catch(()=>{delete bank[k];return null}));
 const Q=l=>l==='x'?past.past.filter(q=>q.topic===cur):(Array.isArray(bank[cur])?bank[cur]:[]).filter(q=>q.l===l);
 const right=a=>a.filter(q=>done.has(q.id)).length;
@@ -261,10 +262,10 @@ document.addEventListener('click',act);document.addEventListener('change',act);
 function tally(){let a=0,b=0;document.querySelectorAll('[data-f]').forEach(e=>{const k=Q(e.dataset.f),n=right(k);a+=n;b+=k.length;e.hidden=!k.length;e.querySelector('small').textContent=n+' / '+k.length});prog[cur]=[a,b];keep('prog',prog)}
 function quiz(){
  const l=lev,has=LEV.filter(x=>Q(x[0]).length),nx=has[has.findIndex(x=>x[0]===l)+1];document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===lev));
- $('lvd').textContent=bank[cur]?'':'Some questions didn’t load. Reload the page to try again.';
+ $('lvd').textContent=bank[cur]&&PASTP?'':'Some questions didn’t load. Reload the page to try again.';
  play($('quiz'),cur+lev,()=>Q(l),{tick:tally,next:nx?`<button class="btn on" data-f2="${nx[0]}">Go to ${nx[1].toLowerCase()}</button>`:''});tally()}
 async function openQuiz(){
- const t=cur;await Promise.all([fill(t),PAST]);if(cur!==t||tab!=='practise'||!$('quiz'))return;
+ const t=cur;await Promise.all([fill(t),PAST()]);if(cur!==t||tab!=='practise'||!$('quiz'))return;
  lev=load('calcmap-lev','e');if(!LEV.some(x=>x[0]===lev)||!Q(lev).length)lev=LEV.find(x=>Q(x[0]).length)?.[0]||'e';quiz()}
 // a video is a picture with a play button. The pictures come from YouTube; the player loads only after a click
 const Y=id=>'https://www.youtube.com/watch?v='+id,YT='https://i.ytimg.com/vi/';
@@ -273,7 +274,7 @@ const PLAY='<i aria-hidden="true"><svg width="22" height="24" viewBox="0 0 22 24
 const vids=(a,order)=>`<${order?'ol':'ul'} class="vid${order?' tl':''}">${a.map(([t,c,id])=>`<li><a href="${Y(id)}" target="_blank" rel="noopener" data-yt="${id}"><span class="th">${fig(T[cur].g)}<img src="${YT+id}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">${PLAY}</span><b>${esc(t)}</b><small>${esc(c||'YouTube')}</small></a></li>`).join('')}</${order?'ol':'ul'}>`;
 // the lecture slides: s/<topic>.json lists them [page, title, address, width, height]
 const simg=([,t,s,w,h])=>`<button type="button" class="sim" aria-label="Enlarge this slide"><img src="${s}" width="${w||1200}" height="${h||675}" alt="Lecture slide: ${esc(t)}"></button>`;
-const SL={},spos={},slides=k=>LOCAL?SL[k]||(SL[k]=get('s/'+k+'.json').catch(()=>null)):Promise.resolve(null);
+const SL={},spos={},slides=k=>SL[k]||(SL[k]=get('s/'+k+'.json').catch(()=>{delete SL[k];return null}));
 async function deck(){
  const k=cur,L=await slides(k),E=$('deck');if(!E||cur!==k)return;
  document.querySelectorAll('.nt .pvw').forEach(b=>{const s=L?.find(x=>x[0]===+b.dataset.row);if(s)b.innerHTML=`<img src="${s[2]}" width="${s[3]||1200}" height="${s[4]||675}" alt="">`;else b.remove()});
@@ -286,7 +287,7 @@ async function slide(i){
  i=spos[k]=Math.max(0,Math.min(L.length-1,i));$('big').innerHTML=simg(L[i]);$('sn').textContent=i+1+' of '+L.length;
  $('deck').querySelectorAll('[data-sl]').forEach(b=>b.disabled=b.dataset.sl<0?!i:i===L.length-1);
  const o=$('deck').querySelector('ol');o.querySelectorAll('button').forEach((b,n)=>{if(n===i){b.setAttribute('aria-current','true');o.scrollTo({left:b.parentNode.offsetLeft-o.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})}else b.removeAttribute('aria-current')})}
-// recorded lectures: s/rec.json lists them per topic, with the chapters. Only on the student's own computer; elsewhere the page shows the YouTube videos
+// recorded lectures: s/rec.json lists them per topic, with the chapters. Only on a developer's own computer, where the files are; elsewhere the page shows the YouTube videos
 const REC=LOCAL?get('s/rec.json').catch(()=>null):Promise.resolve(null),hm=t=>{const h=Math.floor(t/3600),m=Math.floor(t%3600/60);return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(t%60).padStart(2,'0')};
 async function openVideos(){
  const k=cur,L=(await REC)?.[k],B=$('vb');if(!B||cur!==k)return;if(!L){B.innerHTML=TAB.vids();return}
@@ -301,19 +302,20 @@ async function openVideos(){
  B.onclick=e=>{const b=e.target.closest('[data-ch]');if(!b)return;const[i,j]=b.dataset.ch.split('.').map(Number);load(i,L[i].c[j][0],1);if(v.getBoundingClientRect().top<0)v.scrollIntoView({block:'center',behavior:'smooth'})}}
 const HS={sheet:'on the formula sheet',heart:'know by heart'};
 const TAB={
- notes:()=>`${T[cur].note?`<p class="note">${T[cur].note}</p>`:''}<dl class="nt">${T[cur].k.map(([a,b,s,h])=>`<div><dt>${a}</dt><dd>${b}${HS[h]?` <span class="hs">${HS[h]}</span>`:''}</dd>${LOCAL&&s?`<button type="button" class="pvw" data-row="${s}" aria-expanded="false" aria-label="Lecture slide for ${bare(a)}"></button>`:''}</div>`).join('')}</dl><div class="wo"><b class="h">Watch out</b>${T[cur].w.map(x=>`<p>${x}</p>`).join('')}</div><p class="nx"><a class="go" href="#${cur}-practise">Practise</a></p>${LOCAL?'<h2 class="sub">Lecture slides</h2><div id="deck"></div>':''}`,
+ notes:()=>`${T[cur].note?`<p class="note">${T[cur].note}</p>`:''}<dl class="nt">${T[cur].k.map(([a,b,s,h])=>`<div><dt>${a}</dt><dd>${b}${HS[h]?` <span class="hs">${HS[h]}</span>`:''}</dd>${s?`<button type="button" class="pvw" data-row="${s}" aria-expanded="false" aria-label="Lecture slide for ${bare(a)}"></button>`:''}</div>`).join('')}</dl><div class="wo"><b class="h">Watch out</b>${T[cur].w.map(x=>`<p>${x}</p>`).join('')}</div><p class="nx"><a class="go" href="#${cur}-practise">Practise</a></p><h2 class="sub">Lecture slides</h2><div id="deck"></div>`,
  videos:()=>'<div id="vb"></div>',
  vids:()=>vids(T[cur].v||[],1)+(T[cur].vl?.length?`<details class="fold"><summary>Longer lectures</summary>${vids(T[cur].vl)}</details>`:''),
  practise:()=>`<div class="lv" role="group" aria-label="Level">${LEV.map(([l,n])=>`<button data-f="${l}" aria-pressed="false" ${l==='x'?'hidden':''}>${n}<small>&nbsp;</small></button>`).join('')}</div><p class="mut" id="lvd"></p><div id="quiz" class="pl1"></div>${T[cur].book?`<details class="fold"><summary>${C.bookName||'In the book'}</summary>${T[cur].book}</details>`:''}`};
 function topic(){
  const n=T[cur],A=$('art'),tabs=[['notes','Notes'],['videos','Videos'],['practise','Practise']].filter(([k])=>k!=='videos'||n.v?.length);if(tab==='videos'&&!n.v?.length)tab='notes';A.className=col(n.g);
  A.innerHTML=`<div class="hd"><div>${n.lab?`<p>${n.lab}</p>`:''}<h1 tabindex="-1">${esc(n.t)}</h1></div><button class="kn" id="sb"></button></div><div class="ckr"><nav class="tabs" aria-label="Parts of this topic">${tabs.map(([k,t])=>`<a href="#${cur}${k==='notes'?'':'-'+k}" ${k===tab?'aria-current="page"':''}>${t}</a>`).join('')}</nav>${tab==='practise'?CKB:''}</div>${TAB[tab]()}`;
- mark();tex(A);if(tab==='practise')openQuiz();if(tab==='videos')openVideos();if(tab==='notes'&&LOCAL)deck()}
+ mark();tex(A);if(tab==='practise')openQuiz();if(tab==='videos')openVideos();if(tab==='notes')deck()}
 const mark=()=>{const b=$('sb');if(b){const on=solid.has(cur);b.innerHTML=on?tick+'Known':'Mark as known';b.setAttribute('aria-pressed',on)}};
 
 // ---- the exam pages: the question types, one type, the papers, one paper
 let EX,EXD,mk='',score=read('score',{});
-const exam=()=>EX||(EX=Promise.all([get('q/exam.json'),PAST]).then(([d])=>EXD=d).catch(()=>{EX=null;return null}));
+// q/exam.json is kept once it has loaded. Without the real papers the exam pages still open, and every visit tries the papers again (PAST)
+const exam=()=>(EX||(EX=get('q/exam.json').catch(()=>{EX=null;return null}))).then(d=>d?PAST().then(()=>EXD=d):null);
 const ty=k=>C.types.find(t=>t.id===k),tops=t=>[t.topic,...(t.also||[])];
 const everything=()=>Promise.all(ids.map(fill));
 // every question of a type: the real ones first
@@ -367,10 +369,13 @@ async function xDrill(k){
 const allQ=m=>m.secs.flatMap(s=>s.qs),num=x=>String(+x.toFixed(1));
 const papers=E=>[...E.mock.map((m,i)=>['p'+i,'Prediction exam '+(i+1),m]),...past.real.map((m,i)=>['r'+(m.id||i),m.name,m])];
 const paper=k=>papers(EXD).find(p=>p[0]===k)?.[2],tot=k=>Object.entries(score).filter(([x])=>x.startsWith(k+'-')).reduce((a,[,v])=>a+v,0);
-// the grade: straight lines between the points of C.exam.grade [[points, grade], ...]
-const mark10=x=>{const g=C.exam.grade;if(!g)return '';let i=1;while(i<g.length-1&&x>g[i][0])i++;const [[a,b],[c,d]]=[g[i-1],g[i]];return ', grade '+Math.max(1,b+(d-b)*(x-a)/(c-a)).toFixed(1)};
+// the grade: straight lines between the points [[points, grade], ...] of the paper itself (a real paper has its own
+// pass mark; null: no grade), or else of C.exam.grade
+const mark10=(x,m)=>{const g=m&&'grade' in m?m.grade:C.exam.grade;if(!g)return '';let i=1;while(i<g.length-1&&x>g[i][0])i++;const [[a,b],[c,d]]=[g[i-1],g[i]];return ', grade '+Math.max(1,b+(d-b)*(x-a)/(c-a)).toFixed(1)};
 const maxP=m=>allQ(m).reduce((a,q)=>a+q.p,0);
-const grade=k=>{const m=paper(k),x=tot(k),M=maxP(m);return num(x)+' of '+num(M)+' points'+mark10(x*C.exam.points/M)};
+// the minutes of a paper: its own (0: no clock, for a set of questions that is no exam), or else those of the exam
+const mins=m=>m?.minutes??C.exam.minutes;
+const grade=k=>{const m=paper(k),x=tot(k),M=maxP(m);return num(x)+' of '+num(M)+' points'+mark10(x*C.exam.points/M,m)};
 let left=0,clock;
 function clockTick(){const e=$('clk');if(!e){clearInterval(clock);left=0;return}left--;e.textContent=left>0?Math.floor(left/3600)+':'+String(Math.floor(left/60)%60).padStart(2,'0')+':'+String(left%60).padStart(2,'0'):'Time’s up';if(left<=0)clearInterval(clock)}
 const started=k=>Object.keys(score).some(x=>x.startsWith(k+'-'));
@@ -409,7 +414,7 @@ function scan(done){
  tick();p.focus({preventScroll:true})}
 function xPapers(E,fresh){
  const P=papers(E),li=c=>`<div class="plist"><ul class="rows">${P.filter(p=>p[0][0]===c).map(p=>`<li><a href="#exam-${p[0]}"><b>${p[1]}</b><span class="p">${started(p[0])?grade(p[0]):allQ(p[2]).length+' questions'}</span></a></li>`).join('')}</ul></div>`;
- $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">${C.exam.line}</p>${C.exam.note?`<p class="note">${C.exam.note}</p>`:''}<div id="pred"${fresh?' class="fresh"':''}>${scanned?li('p'):scanCard()}</div>`+(past.real.length?`<h2 class="sub">${C.exam.realName||'Real papers'}</h2>`+li('r'):'');
+ $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">${C.exam.line}</p>${C.exam.note?`<p class="note">${C.exam.note}</p>`:''}<div id="pred"${fresh?' class="fresh"':''}>${scanned?li('p'):scanCard()}</div>`+(past.real.length?`<h2 class="sub">${C.exam.realName||'Real papers'}</h2>`+li('r'):PASTP?'':'<p class="mut msg">The real exams didn’t load. Reload the page to try again.</p>');
  if(fresh)$('pred').querySelector('a').focus({preventScroll:true});
  if(!scanned)$('scan').onclick=()=>scan(()=>xPapers(E,1))}
 const PV={};
@@ -421,7 +426,7 @@ function worth(q,r,v){const F=q.F,S=F.filter(f=>f.k==='self'),sp=S.flatMap(f=>f.
 let see;
 function xMock(E){
  const V=$('v-exam'),[,name,m]=papers(E).find(p=>p[0]===mk);clearInterval(clock);
- V.innerHTML=`<div class="one"><div class="ckr">${back('exam-papers','Full exams')}${CKB}</div><h1 tabindex="-1">${name}</h1>${m.note?`<p class="note">${m.note}</p>`:''}<div class="sum" id="paper"><span id="ms"></span><span><button class="plain" id="go">Start ${C.exam.minutes/60}-hour clock</button><b id="clk"></b></span><nav class="nums all" aria-label="Questions of this exam"><ol>${allQ(m).map(q=>`<li><button type="button" class="num" data-go="${q.n}">${q.n}</button></li>`).join('')}</ol></nav></div><ol class="mq${allQ(m).some(q=>q.n.length>2)?' lg':''}">${m.secs.map(s=>`${s.t?`<li class="hh"><h2>${s.t}</h2>${s.info?`<p class="mut">${s.info}</p>`:''}</li>`:''}${s.qs.map((q,i)=>{const id=mk+'-'+q.n,t=ty(q.type),A=auto(q.F),S=q.F?.some(f=>f.k==='self');SPEC[id]=q.F;PV[id]=q;return `${q.stem&&JSON.stringify(q.stem)!==JSON.stringify(s.qs[i-1]?.stem)?`<li class="sec">${stem(q.stem)}</li>`:''}<li class="${t?col(T[t.topic].g):''}" id="mq${q.n}"><b>${q.n}</b><span class="pt">${num(q.p)} point${q.p===1?'':'s'}</span><div class="part">${q.q}${pic(q.fig)}<div data-s="${id}">${fields(q.F||[],id)}</div>${keys(q.F||[])}</div><div class="chk">${A?`<button class="btn on" data-pc="${id}">Check</button>`:''}<button class="plain" data-ps="${id}" aria-expanded="false">${S?'Show the marking points':'Show answer'}</button><span class="pr" aria-live="polite"></span></div><div class="ans" id="an-${id}" hidden></div><label class="pt">My points <select data-p="${id}" aria-label="My points for question ${q.n}">${['–',...Array(Math.round(q.p/step(q.p))+1).keys()].map(v=>v==='–'?v:near(q.p,v*step(q.p))).map(v=>`<option ${v===(score[id]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}`).join('')}</ol><div class="end">${allQ(m).some(q=>auto(q.F))?'<button class="btn on" id="chkall">Check everything</button>':''}<button class="plain" data-clear="${mk}">Clear my points</button></div></div>`;
+ V.innerHTML=`<div class="one"><div class="ckr">${back('exam-papers','Full exams')}${CKB}</div><h1 tabindex="-1">${name}</h1>${m.note?`<p class="note">${m.note}</p>`:''}<div class="sum" id="paper"><span id="ms"></span>${mins(m)?`<span><button class="plain" id="go">Start ${mins(m)/60}-hour clock</button><b id="clk"></b></span>`:''}<nav class="nums all" aria-label="Questions of this exam"><ol>${allQ(m).map(q=>`<li><button type="button" class="num" data-go="${q.n}">${q.n}</button></li>`).join('')}</ol></nav></div><ol class="mq${allQ(m).some(q=>q.n.length>2)?' lg':''}">${m.secs.map(s=>`${s.t?`<li class="hh"><h2>${s.t}</h2>${s.info?`<p class="mut">${s.info}</p>`:''}</li>`:''}${s.qs.map((q,i)=>{const id=mk+'-'+q.n,t=ty(q.type),A=auto(q.F),S=q.F?.some(f=>f.k==='self');SPEC[id]=q.F;PV[id]=q;return `${q.stem&&JSON.stringify(q.stem)!==JSON.stringify(s.qs[i-1]?.stem)?`<li class="sec">${stem(q.stem)}</li>`:''}<li class="${t?col(T[t.topic].g):''}" id="mq${q.n}"><b>${q.n}</b><span class="pt">${num(q.p)} point${q.p===1?'':'s'}</span><div class="part">${q.q}${pic(q.fig)}<div data-s="${id}">${fields(q.F||[],id)}</div>${keys(q.F||[])}</div><div class="chk">${A?`<button class="btn on" data-pc="${id}">Check</button>`:''}<button class="plain" data-ps="${id}" aria-expanded="false">${S?'Show the marking points':'Show answer'}</button><span class="pr" aria-live="polite"></span></div><div class="ans" id="an-${id}" hidden></div><label class="pt">My points <select data-p="${id}" aria-label="My points for question ${q.n}">${['–',...Array(Math.round(q.p/step(q.p))+1).keys()].map(v=>v==='–'?v:near(q.p,v*step(q.p))).map(v=>`<option ${v===(score[id]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}`).join('')}</ol><div class="end">${allQ(m).some(q=>auto(q.F))?'<button class="btn on" id="chkall">Check everything</button>':''}<button class="plain" data-clear="${mk}">Clear my points</button></div></div>`;
  tex(V);$('ms').textContent=grade(mk);circles();
  // the row of numbers follows the question on screen: a paper can have more of them than fit
  const S=V.querySelector('#paper ol');see?.disconnect();see=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const b=S.querySelector(`[data-go="${e.target.id.slice(2)}"]`);S.querySelector('[aria-current]')?.removeAttribute('aria-current');b.setAttribute('aria-current','true');S.scrollTo({left:b.parentNode.offsetLeft-S.clientWidth/2,behavior:'smooth'})}),{rootMargin:'-190px 0px -55% 0px'});
@@ -463,7 +468,7 @@ function route(first){
  if(h.startsWith('sheet'))sheet(h.slice(6));else if(v==='exam')openExam(h.slice(5)).then(fin);else fin()}
 // for checking on a developer's own computer: all questions of a topic with their solutions (#sheet-l1, or #sheet-l1-e3-h7 for some)
 async function sheet(h){
- if(!LOCAL)return;const [t,...some]=h.split('-');await PAST;const L=/^[pr]\d+[a-z]?$/.test(t)?allQ(papers(await exam()).find(x=>x[0]===t)[2]).map(q=>({...q,q:`<b>${q.n}</b> (${q.p}) `+q.q,id:t+'-'+q.n})):t==='past'?past.past.filter(q=>!some.length||some.includes(q.topic)):((await fill(t))||[]).filter(q=>!some.length||some.includes(q.id.split('-').pop()));
+ if(!LOCAL)return;const [t,...some]=h.split('-');await PAST();const L=/^[pr]\d+[a-z]?$/.test(t)?allQ(papers(await exam()).find(x=>x[0]===t)[2]).map(q=>({...q,q:`<b>${q.n}</b> (${q.p}) `+q.q,id:t+'-'+q.n})):t==='past'?past.past.filter(q=>!some.length||some.includes(q.topic)):((await fill(t))||[]).filter(q=>!some.length||some.includes(q.id.split('-').pop()));
  $('v-exam').innerHTML=`<div class="sheet">${L.map(q=>`<div class="card" id="q-${q.id}"><p class="mut">${q.id} · ${q.type}</p><div class="ask">${ask(q)}</div>${fields(q.F||[],q.id,[],[],true)}<div class="hint"><b>Hint.</b> ${q.h||''}</div><div class="ans">${sol(q)}</div></div>`).join('')}</div>`;tex($('v-exam'));document.documentElement.dataset.sheet=t}
 document.addEventListener('click',e=>{
  const row=e.target.closest('[data-row]'),sm=e.target.closest('.sim'),go=e.target.closest('[data-sl]'),nn=e.target.closest('[data-n]'),vd=e.target.closest('[data-yt]');
@@ -473,7 +478,7 @@ document.addEventListener('click',e=>{
  if(go)slide((spos[cur]||0)+ +go.dataset.sl);if(nn)slide(+nn.dataset.n);
  if(e.target.closest('#mn')){if(document.documentElement.classList.contains('ck'))peek=!peek;else{mini=!mini;save('calcmap-side',mini?'small':'')}menuSize()}else if(!e.target.closest('#side'))shut();
  if(e.target.closest('#sb')){solid.has(cur)?solid.delete(cur):solid.add(cur);keep('solid',[...solid]);nav();mark()}
- if(e.target.id==='go'){left=C.exam.minutes*60+1;e.target.remove();clockTick();clock=setInterval(clockTick,1000)}
+ if(e.target.id==='go'){left=mins(paper(mk))*60+1;e.target.remove();clockTick();clock=setInterval(clockTick,1000)}
  const cb=e.target.closest('[data-clear]');
  if(cb){for(const k in score)if(k.startsWith(cb.dataset.clear+'-'))delete score[k];keep('score',score);xMock(EXD);scrollTo(0,0)}
  const f=e.target.closest('[data-f],[data-f2]');

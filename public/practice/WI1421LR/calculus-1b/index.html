@@ -1111,7 +1111,7 @@ document.addEventListener('click',act);document.addEventListener('change',act);
 function tally(){let a=0,b=0;document.querySelectorAll('[data-f]').forEach(e=>{const k=Q(e.dataset.f),n=right(k);a+=n;b+=k.length;if(e.dataset.f==='x')e.hidden=!k.length;e.querySelector('small').textContent=n+' / '+k.length});prog[cur]=[a,b];save('calcmap-prog',JSON.stringify(prog))}
 function quiz(){
  const k=LEV.findIndex(x=>x[0]===lev),l=lev;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===lev));
- $('lvd').textContent=bank[cur]===null||!CHKS||cur!=='pre'&&!EXD?'Some questions didn’t load. Reload the page to try again.':'';
+ $('lvd').textContent=bank[cur]===null||!CHKS||cur!=='pre'&&(!EXD||EXD.nopast)?'Some questions didn’t load. Reload the page to try again.':'';
  play($('quiz'),cur+lev,()=>Q(l),{tick:tally,next:k<2||k===2&&QX().length?`<button class="btn on" data-f2="${LEV[k+1][0]}">Go to ${lvl(LEV[k+1][0])[1].toLowerCase()}</button>`:''});tally()}
 async function openQuiz(){
  const t=cur;if(!bank[t])bank[t]=await fetch('q/'+t+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>null);
@@ -1122,9 +1122,8 @@ const YT='https://i.ytimg.com/vi/';
 const PLAY='<i aria-hidden="true"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M3 2l17 10L3 22z" fill="currentColor"/></svg></i>';
 // `order`: the videos to watch one after another, numbered along a line
 const vids=(a,order)=>`<${order?'ol':'ul'} class="vid${order?' tl':''}">${a.map(([t,c,id])=>`<li><a href="${Y(id)}" target="_blank" rel="noopener" data-yt="${id}"><span class="th${YT?'':' dr'}">${YT?'':`<b>${esc(t)}</b>`}${fig(T[cur].g)}${YT?`<img src="${YT+id}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${PLAY}</span>${YT?`<b>${esc(t)}</b>`:''}<small>${esc(c||'YouTube')}</small></a></li>`).join('')}</${order?'ol':'ul'}>`;
-// Lecture slides are not ours to share, so none are in the repository. SLIDES: on a developer's own computer the notes
-// show those in s/ (ignored by git); anywhere else, and without the files, there are none.
-const SLIDES=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+// The lecture slides and the real papers are in s/ and shown everywhere. LOCAL: a developer's own computer, for ?scan.
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),SLIDES=true;
 // the lecture slides: SLIDE has the slide that explains each row of the notes, s/l1.json and so on every slide of a lecture: [page, title, picture]
 const SLIDE={"l1":[25,29,30,31,34],"l2":[11,18,35,48],"l3":[21,31,37,13],"l4":[8,22,14,27,33],"l5":[4,11,18,32,43],"l6":[6,24],"l7":[24,25,38,37],"l8":[4,8,35,40],"l9":[25,14,32,33,40],"l10":[35,41,49,18,11],"l11":[5,4,24,34],"l12":[28,24,41,8],"l13":[7,4,5,22],"l14":[13,9,22,25]};
 const simg=([p,t,s])=>`<button type="button" class="sim" aria-label="Enlarge this slide"><img src="${s}" width="1200" height="675" alt="Lecture slide: ${esc(t)}"></button>`;
@@ -1155,11 +1154,14 @@ const mark=()=>{const b=$('sb');if(b){const on=solid.has(cur);b.innerHTML=on?tic
 
 // the exam pages: the list of question types, one type, the list of papers, one paper
 let EX,mk='',score={};try{score=JSON.parse(load('calcmap-mock2','{}'))}catch(e){}
-const exam=()=>EX||(EX=chks.then(()=>fetch('q/exam.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(async d=>{
- // real papers, with their answers: only where the slides are too (see SLIDES)
- const p=SLIDES&&await fetch('s/past.json').then(r=>r.ok?r.json():null).catch(()=>null);
+// q/exam.json is kept once it has loaded. The real papers, with their answers: without them the exam pages still open,
+// and every visit tries them again
+let PP;
+const exam=()=>(EX||(EX=chks.then(()=>fetch('q/exam.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{EX=null;return null}))).then(async d=>{
+ if(!d)return null;
+ const p=await (PP||(PP=fetch('s/past.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{PP=null;return null})));
  if(p&&CHKS)Object.assign(CHKS.exam,p.keys);
- return EXD={...d,past:p?p.past:[],real:p?p.real:[]}}).catch(()=>{EX=null;return null}));
+ return EXD={...d,past:p?p.past:[],real:p?p.real:[],nopast:!p}});
 const show=a=>`<details><summary></summary><div class="ans">${a[1]}${box(a[2])}</div></details>`;
 const xAll=(E,k)=>[...E.past.filter(p=>p[0]===k).map(p=>xi(k,p.slice(2),p[1])),...E.drill[k].map(z=>xi(k,z))];
 // how many real exam questions there were of each type, 2013 to 2024
@@ -1232,7 +1234,7 @@ const SCAN_MS=10000,PHASES=['Analyzing hidden intentions','Predicting patterns',
 // true or false. When the account can't be asked, what this browser knows counts
 const wasScanned=async()=>{if(scanned!==null)return scanned;
  // to look at it again on a developer's own computer: ?scan in the address
- if(SLIDES&&/[?&]scan\b/.test(location.search))return scanned=false;
+ if(LOCAL&&/[?&]scan\b/.test(location.search))return scanned=false;
  const own=load('calcmap-scan','')==='1';
  if(!SCAN)return scanned=own;
  return scanned=await fetch(SCAN,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>d.done===true).catch(()=>own)};
@@ -1260,7 +1262,7 @@ function scan(done){
  tick();p.focus({preventScroll:true})}
 function xPapers(E,fresh){
  const P=papers(E),li=c=>`<div class="plist"><ul class="rows">${P.filter(p=>p[0][0]===c).map(p=>`<li><a href="#exam-${p[0]}"><b>${p[1]}</b><span class="p">${started(p[0])?grade(p[0]):p[3].length+' questions'}</span></a></li>`).join('')}</ul></div>`;
- $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">2 hours, 45 points, no calculator.</p>`+`<div id="pred"${fresh?' class="fresh"':''}>${scanned?li('p'):scanCard()}</div>`+(E.real.length?`<h2 class="sub">Real papers</h2>`+li('r'):'');
+ $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">2 hours, 45 points, no calculator.</p>`+`<div id="pred"${fresh?' class="fresh"':''}>${scanned?li('p'):scanCard()}</div>`+(E.real.length?`<h2 class="sub">Real papers</h2>`+li('r'):E.nopast?'<p class="mut msg">The real papers didn’t load. Reload the page to try again.</p>':'');
  if(fresh)$('pred').querySelector('a').focus({preventScroll:true});
  if(!scanned)$('scan').onclick=()=>scan(()=>xPapers(E,1))}
 function xMock(E){
