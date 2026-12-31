@@ -28,6 +28,7 @@ describe.each(["AE1108-I", "AE1110-II", "AE1130-II"])("the practice page of %s",
   const folder = join(PUBLIC, page.href, "..");
   const course = read(folder, "course.json");
   const types = new Set(course.types.map((type: { id: string }) => type.id));
+  const topics = new Set(course.topics.map((topic: { id: string }) => topic.id));
 
   it("has the topics, questions and exams its tile promises", () => {
     expect(course.code).toBe(code);
@@ -53,11 +54,21 @@ describe.each(["AE1108-I", "AE1110-II", "AE1130-II"])("the practice page of %s",
     }
   });
 
-  // The rule of content/resources/README.md: slides and real papers only on a developer's own computer, in s/.
-  it("holds no lecture slides or real papers", () => {
-    expect(readdirSync(folder).filter((name) => name !== "s" && !/^prof[12]\.webp$/.test(name)).sort()).toEqual(["course.json", "figs.js", "index.html", "q"]);
-    expect(Object.keys(read(folder, "q/exam.json"))).toEqual(["mock"]);
-    expect(readFileSync(join(folder, "course.json"), "utf8")).not.toContain('"s/');
+  // Approved for the live site (content/resources/README.md): the real papers and the lecture slides, in s/.
+  it("has its past exam questions, real papers and lecture slides, with every picture they name", () => {
+    expect(readdirSync(folder).filter((name) => !/^prof[12]\.webp$/.test(name)).sort()).toEqual(["course.json", "figs.js", "index.html", "q", "s"]);
+    const past = read(folder, "s/past.json");
+    expect(past.past.length).toBeGreaterThan(0);
+    expect(past.real.length).toBeGreaterThan(0);
+    for (const question of past.past) expect(topics.has(question.topic) && types.has(question.type), question.id).toBe(true);
+    const decks = readdirSync(join(folder, "s")).filter((name) => name.endsWith(".json") && name !== "past.json" && name !== "rec.json");
+    expect(decks.length).toBeGreaterThan(0);
+    for (const deck of decks) {
+      expect(topics.has(deck.slice(0, -5)), deck).toBe(true);
+      for (const [, , picture] of read(folder, "s", deck) as [number, string, string][]) expect(existsSync(join(folder, picture)), picture).toBe(true);
+    }
+    for (const [picture] of readFileSync(join(folder, "s/past.json"), "utf8").matchAll(/s\/[\w./-]+\.(?:webp|png)/g))
+      expect(existsSync(join(folder, picture)), picture).toBe(true);
   });
 
   it("has a picture of each lecturer who is scanned", () => {
@@ -121,6 +132,14 @@ describe("a number typed as an answer", () => {
     expect(right(3.142, "3,542")).toBe(false);
     expect(right(1.234567, "1,234,567")).toBe(false);
   });
+});
+
+it("has the real papers and the lecture slides of Calculus 1B", () => {
+  const folder = join(PUBLIC, practiceFor("WI1421LR", "calculus-1b")!.href, "..");
+  const past = read(folder, "s/past.json");
+  expect(past.past.length).toBeGreaterThan(0);
+  expect(past.real.length).toBeGreaterThan(0);
+  expect(readdirSync(join(folder, "s")).filter((name) => /^l\d+\.json$/.test(name)).length).toBeGreaterThan(0);
 });
 
 it("knows a whole course and a part apart", () => {
