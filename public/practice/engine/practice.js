@@ -262,7 +262,7 @@ document.addEventListener('click',act);document.addEventListener('change',act);
 function tally(){let a=0,b=0;document.querySelectorAll('[data-f]').forEach(e=>{const k=Q(e.dataset.f),n=right(k);a+=n;b+=k.length;e.hidden=!k.length;e.querySelector('small').textContent=n+' / '+k.length});prog[cur]=[a,b];keep('prog',prog)}
 function quiz(){
  const l=lev,has=LEV.filter(x=>Q(x[0]).length),nx=has[has.findIndex(x=>x[0]===l)+1];document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===lev));
- $('lvd').textContent=bank[cur]?'':'Some questions didn’t load. Reload the page to try again.';
+ $('lvd').textContent=bank[cur]&&PASTP?'':'Some questions didn’t load. Reload the page to try again.';
  play($('quiz'),cur+lev,()=>Q(l),{tick:tally,next:nx?`<button class="btn on" data-f2="${nx[0]}">Go to ${nx[1].toLowerCase()}</button>`:''});tally()}
 async function openQuiz(){
  const t=cur;await Promise.all([fill(t),PAST()]);if(cur!==t||tab!=='practise'||!$('quiz'))return;
@@ -314,7 +314,8 @@ const mark=()=>{const b=$('sb');if(b){const on=solid.has(cur);b.innerHTML=on?tic
 
 // ---- the exam pages: the question types, one type, the papers, one paper
 let EX,EXD,mk='',score=read('score',{});
-const exam=()=>EX||(EX=Promise.all([get('q/exam.json'),PAST()]).then(([d])=>EXD=d).catch(()=>{EX=null;return null}));
+// q/exam.json is kept once it has loaded. Without the real papers the exam pages still open, and every visit tries the papers again (PAST)
+const exam=()=>(EX||(EX=get('q/exam.json').catch(()=>{EX=null;return null}))).then(d=>d?PAST().then(()=>EXD=d):null);
 const ty=k=>C.types.find(t=>t.id===k),tops=t=>[t.topic,...(t.also||[])];
 const everything=()=>Promise.all(ids.map(fill));
 // every question of a type: the real ones first
@@ -368,10 +369,13 @@ async function xDrill(k){
 const allQ=m=>m.secs.flatMap(s=>s.qs),num=x=>String(+x.toFixed(1));
 const papers=E=>[...E.mock.map((m,i)=>['p'+i,'Prediction exam '+(i+1),m]),...past.real.map((m,i)=>['r'+(m.id||i),m.name,m])];
 const paper=k=>papers(EXD).find(p=>p[0]===k)?.[2],tot=k=>Object.entries(score).filter(([x])=>x.startsWith(k+'-')).reduce((a,[,v])=>a+v,0);
-// the grade: straight lines between the points of C.exam.grade [[points, grade], ...]
-const mark10=x=>{const g=C.exam.grade;if(!g)return '';let i=1;while(i<g.length-1&&x>g[i][0])i++;const [[a,b],[c,d]]=[g[i-1],g[i]];return ', grade '+Math.max(1,b+(d-b)*(x-a)/(c-a)).toFixed(1)};
+// the grade: straight lines between the points [[points, grade], ...] of the paper itself (a real paper has its own
+// pass mark; null: no grade), or else of C.exam.grade
+const mark10=(x,m)=>{const g=m&&'grade' in m?m.grade:C.exam.grade;if(!g)return '';let i=1;while(i<g.length-1&&x>g[i][0])i++;const [[a,b],[c,d]]=[g[i-1],g[i]];return ', grade '+Math.max(1,b+(d-b)*(x-a)/(c-a)).toFixed(1)};
 const maxP=m=>allQ(m).reduce((a,q)=>a+q.p,0);
-const grade=k=>{const m=paper(k),x=tot(k),M=maxP(m);return num(x)+' of '+num(M)+' points'+mark10(x*C.exam.points/M)};
+// the minutes of a paper: its own (0: no clock, for a set of questions that is no exam), or else those of the exam
+const mins=m=>m?.minutes??C.exam.minutes;
+const grade=k=>{const m=paper(k),x=tot(k),M=maxP(m);return num(x)+' of '+num(M)+' points'+mark10(x*C.exam.points/M,m)};
 let left=0,clock;
 function clockTick(){const e=$('clk');if(!e){clearInterval(clock);left=0;return}left--;e.textContent=left>0?Math.floor(left/3600)+':'+String(Math.floor(left/60)%60).padStart(2,'0')+':'+String(left%60).padStart(2,'0'):'Time’s up';if(left<=0)clearInterval(clock)}
 const started=k=>Object.keys(score).some(x=>x.startsWith(k+'-'));
@@ -410,7 +414,7 @@ function scan(done){
  tick();p.focus({preventScroll:true})}
 function xPapers(E,fresh){
  const P=papers(E),li=c=>`<div class="plist"><ul class="rows">${P.filter(p=>p[0][0]===c).map(p=>`<li><a href="#exam-${p[0]}"><b>${p[1]}</b><span class="p">${started(p[0])?grade(p[0]):allQ(p[2]).length+' questions'}</span></a></li>`).join('')}</ul></div>`;
- $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">${C.exam.line}</p>${C.exam.note?`<p class="note">${C.exam.note}</p>`:''}<div id="pred"${fresh?' class="fresh"':''}>${scanned?li('p'):scanCard()}</div>`+(past.real.length?`<h2 class="sub">${C.exam.realName||'Real papers'}</h2>`+li('r'):'');
+ $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">${C.exam.line}</p>${C.exam.note?`<p class="note">${C.exam.note}</p>`:''}<div id="pred"${fresh?' class="fresh"':''}>${scanned?li('p'):scanCard()}</div>`+(past.real.length?`<h2 class="sub">${C.exam.realName||'Real papers'}</h2>`+li('r'):PASTP?'':'<p class="mut msg">The real exams didn’t load. Reload the page to try again.</p>');
  if(fresh)$('pred').querySelector('a').focus({preventScroll:true});
  if(!scanned)$('scan').onclick=()=>scan(()=>xPapers(E,1))}
 const PV={};
@@ -422,7 +426,7 @@ function worth(q,r,v){const F=q.F,S=F.filter(f=>f.k==='self'),sp=S.flatMap(f=>f.
 let see;
 function xMock(E){
  const V=$('v-exam'),[,name,m]=papers(E).find(p=>p[0]===mk);clearInterval(clock);
- V.innerHTML=`<div class="one"><div class="ckr">${back('exam-papers','Full exams')}${CKB}</div><h1 tabindex="-1">${name}</h1>${m.note?`<p class="note">${m.note}</p>`:''}<div class="sum" id="paper"><span id="ms"></span><span><button class="plain" id="go">Start ${C.exam.minutes/60}-hour clock</button><b id="clk"></b></span><nav class="nums all" aria-label="Questions of this exam"><ol>${allQ(m).map(q=>`<li><button type="button" class="num" data-go="${q.n}">${q.n}</button></li>`).join('')}</ol></nav></div><ol class="mq${allQ(m).some(q=>q.n.length>2)?' lg':''}">${m.secs.map(s=>`${s.t?`<li class="hh"><h2>${s.t}</h2>${s.info?`<p class="mut">${s.info}</p>`:''}</li>`:''}${s.qs.map((q,i)=>{const id=mk+'-'+q.n,t=ty(q.type),A=auto(q.F),S=q.F?.some(f=>f.k==='self');SPEC[id]=q.F;PV[id]=q;return `${q.stem&&JSON.stringify(q.stem)!==JSON.stringify(s.qs[i-1]?.stem)?`<li class="sec">${stem(q.stem)}</li>`:''}<li class="${t?col(T[t.topic].g):''}" id="mq${q.n}"><b>${q.n}</b><span class="pt">${num(q.p)} point${q.p===1?'':'s'}</span><div class="part">${q.q}${pic(q.fig)}<div data-s="${id}">${fields(q.F||[],id)}</div>${keys(q.F||[])}</div><div class="chk">${A?`<button class="btn on" data-pc="${id}">Check</button>`:''}<button class="plain" data-ps="${id}" aria-expanded="false">${S?'Show the marking points':'Show answer'}</button><span class="pr" aria-live="polite"></span></div><div class="ans" id="an-${id}" hidden></div><label class="pt">My points <select data-p="${id}" aria-label="My points for question ${q.n}">${['–',...Array(Math.round(q.p/step(q.p))+1).keys()].map(v=>v==='–'?v:near(q.p,v*step(q.p))).map(v=>`<option ${v===(score[id]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}`).join('')}</ol><div class="end">${allQ(m).some(q=>auto(q.F))?'<button class="btn on" id="chkall">Check everything</button>':''}<button class="plain" data-clear="${mk}">Clear my points</button></div></div>`;
+ V.innerHTML=`<div class="one"><div class="ckr">${back('exam-papers','Full exams')}${CKB}</div><h1 tabindex="-1">${name}</h1>${m.note?`<p class="note">${m.note}</p>`:''}<div class="sum" id="paper"><span id="ms"></span>${mins(m)?`<span><button class="plain" id="go">Start ${mins(m)/60}-hour clock</button><b id="clk"></b></span>`:''}<nav class="nums all" aria-label="Questions of this exam"><ol>${allQ(m).map(q=>`<li><button type="button" class="num" data-go="${q.n}">${q.n}</button></li>`).join('')}</ol></nav></div><ol class="mq${allQ(m).some(q=>q.n.length>2)?' lg':''}">${m.secs.map(s=>`${s.t?`<li class="hh"><h2>${s.t}</h2>${s.info?`<p class="mut">${s.info}</p>`:''}</li>`:''}${s.qs.map((q,i)=>{const id=mk+'-'+q.n,t=ty(q.type),A=auto(q.F),S=q.F?.some(f=>f.k==='self');SPEC[id]=q.F;PV[id]=q;return `${q.stem&&JSON.stringify(q.stem)!==JSON.stringify(s.qs[i-1]?.stem)?`<li class="sec">${stem(q.stem)}</li>`:''}<li class="${t?col(T[t.topic].g):''}" id="mq${q.n}"><b>${q.n}</b><span class="pt">${num(q.p)} point${q.p===1?'':'s'}</span><div class="part">${q.q}${pic(q.fig)}<div data-s="${id}">${fields(q.F||[],id)}</div>${keys(q.F||[])}</div><div class="chk">${A?`<button class="btn on" data-pc="${id}">Check</button>`:''}<button class="plain" data-ps="${id}" aria-expanded="false">${S?'Show the marking points':'Show answer'}</button><span class="pr" aria-live="polite"></span></div><div class="ans" id="an-${id}" hidden></div><label class="pt">My points <select data-p="${id}" aria-label="My points for question ${q.n}">${['–',...Array(Math.round(q.p/step(q.p))+1).keys()].map(v=>v==='–'?v:near(q.p,v*step(q.p))).map(v=>`<option ${v===(score[id]??'–')?'selected':''}>${v}</option>`).join('')}</select></label></li>`}).join('')}`).join('')}</ol><div class="end">${allQ(m).some(q=>auto(q.F))?'<button class="btn on" id="chkall">Check everything</button>':''}<button class="plain" data-clear="${mk}">Clear my points</button></div></div>`;
  tex(V);$('ms').textContent=grade(mk);circles();
  // the row of numbers follows the question on screen: a paper can have more of them than fit
  const S=V.querySelector('#paper ol');see?.disconnect();see=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const b=S.querySelector(`[data-go="${e.target.id.slice(2)}"]`);S.querySelector('[aria-current]')?.removeAttribute('aria-current');b.setAttribute('aria-current','true');S.scrollTo({left:b.parentNode.offsetLeft-S.clientWidth/2,behavior:'smooth'})}),{rootMargin:'-190px 0px -55% 0px'});
@@ -474,7 +478,7 @@ document.addEventListener('click',e=>{
  if(go)slide((spos[cur]||0)+ +go.dataset.sl);if(nn)slide(+nn.dataset.n);
  if(e.target.closest('#mn')){if(document.documentElement.classList.contains('ck'))peek=!peek;else{mini=!mini;save('calcmap-side',mini?'small':'')}menuSize()}else if(!e.target.closest('#side'))shut();
  if(e.target.closest('#sb')){solid.has(cur)?solid.delete(cur):solid.add(cur);keep('solid',[...solid]);nav();mark()}
- if(e.target.id==='go'){left=C.exam.minutes*60+1;e.target.remove();clockTick();clock=setInterval(clockTick,1000)}
+ if(e.target.id==='go'){left=mins(paper(mk))*60+1;e.target.remove();clockTick();clock=setInterval(clockTick,1000)}
  const cb=e.target.closest('[data-clear]');
  if(cb){for(const k in score)if(k.startsWith(cb.dataset.clear+'-'))delete score[k];keep('score',score);xMock(EXD);scrollTo(0,0)}
  const f=e.target.closest('[data-f],[data-f2]');
