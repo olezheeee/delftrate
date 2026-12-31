@@ -41,24 +41,59 @@ afterEach(async () => {
 });
 
 describe("the apply queue", () => {
-  // Filled without the trigger, which counts the student's rows at every insert.
-  async function fill(userId: string, count: number): Promise<void> {
-    await db.exec("alter table nudge.apply_queue disable trigger cap_rows_per_student");
-    await db.query("insert into nudge.apply_queue (user_id, state) select $1, 'skipped' from generate_series(1, $2::integer)", [userId, count]);
-    await db.exec("alter table nudge.apply_queue enable trigger cap_rows_per_student");
-  }
-  const add = (userId: string) => rows(userId, "insert into nudge.apply_queue (state) values ('queued') returning id");
+  let linkedin: string;
+  let next = 0;
+  const job = () => {
+    next += 1;
+    return owner<string>("insert into nudge.jobs (source_id, external_id, title) values ($1, $2, 'Job') returning id", [linkedin, String(4100000000 + next)]);
+  };
+  const count = (userId: string) => owner<number>("select count(*)::integer from nudge.apply_queue where user_id = $1", [userId]);
 
-  it("takes a student's 10000th row and refuses the next, also from the worker", async () => {
-    await fill(a, 9999);
-    const [{ id }] = await add(a);
-    await expect(add(a)).rejects.toMatchObject({ code: "54000" });
-    await expect(db.query("insert into nudge.apply_queue (user_id, state) values ($1, 'queued')", [a])).rejects.toMatchObject({ code: "54000" });
-    // Another student is not held back, and a row that is there can still change or go.
-    await add(b);
-    await rows(a, "update nudge.apply_queue set state = 'skipped', reason = 'removed' where id = $1", [id]);
-    await rows(a, "delete from nudge.apply_queue where id = $1", [id]);
+  beforeEach(async () => {
+    linkedin = await owner<string>("insert into nudge.job_sources (slug, name, kind) values ('linkedin', 'linkedin', 'scraper') returning id");
+  });
+
+  it("takes no row without a job, from a student or the worker", async () => {
+    await expect(rows(a, "insert into nudge.apply_queue (state) values ('queued')")).rejects.toMatchObject({ code: "23502" });
+    await expect(db.query("insert into nudge.apply_queue (user_id, state) values ($1, 'queued')", [a])).rejects.toMatchObject({ code: "23502" });
+    // One statement for many jobs, as the Nudge site adds them: none goes in when one has no job.
+    const id = await job();
+    await expect(rows(a, "insert into nudge.apply_queue (job_id, state) values ($1, 'queued'), (null, 'queued')", [id])).rejects.toMatchObject({ code: "23502" });
+    expect(await count(a)).toBe(0);
+  });
+
+  it("takes a job once per student, again and again without a new row", async () => {
+    const id = await job();
+    const add = (userId: string) =>
+      rows(userId, "insert into nudge.apply_queue (job_id, state) values ($1, 'queued') on conflict (user_id, job_id) do nothing", [id]);
     await add(a);
+    await add(a);
+    await add(b);
+    expect(await count(a)).toBe(1);
+    expect(await count(b)).toBe(1);
+  });
+
+  it("lets nobody empty the job of a row while the job is there", async () => {
+    const id = await job();
+    const other = await job();
+    await rows(a, "insert into nudge.apply_queue (job_id, state) values ($1, 'queued')", [id]);
+    await expect(rows(a, "update nudge.apply_queue set job_id = null")).rejects.toMatchObject({ code: "23502" });
+    await expect(db.query("update nudge.apply_queue set job_id = null where user_id = $1", [a])).rejects.toMatchObject({ code: "23502" });
+    // Everything else about the row can change, its job too.
+    await rows(a, "update nudge.apply_queue set state = 'skipped', reason = 'removed'");
+    await rows(a, "update nudge.apply_queue set job_id = $1", [other]);
+    expect(await count(a)).toBe(1);
+  });
+
+  it("keeps the row of a job that is deleted, without its job", async () => {
+    const id = await job();
+    await rows(a, "insert into nudge.apply_queue (job_id, state) values ($1, 'sent')", [id]);
+    await db.query("delete from nudge.jobs where id = $1", [id]);
+    expect(await rows(a, "select job_id, state from nudge.apply_queue")).toEqual([{ job_id: null, state: "sent" }]);
+    // Such a row can still change and go.
+    await rows(a, "update nudge.apply_queue set state = 'skipped', reason = 'removed'");
+    await rows(a, "delete from nudge.apply_queue");
+    expect(await count(a)).toBe(0);
   });
 });
 
