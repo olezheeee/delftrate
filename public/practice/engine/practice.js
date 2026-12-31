@@ -16,7 +16,8 @@ const T=Object.fromEntries(C.topics.map(t=>[t.id,t])),ids=C.topics.map(t=>t.id);
 // a part has a colour by its place in the list
 const G=C.parts,col=g=>'c'+(G.findIndex(x=>x.id===g)+1);
 let solid=new Set(read('solid',[])),cur=load(key('cur'),'');if(!T[cur])cur='';
-// Lecture slides and real papers are not ours to share: on a developer's own computer they are shown from s/, which git ignores
+// LOCAL: a developer's own computer. The recorded lectures are only there (too large for the repository), and so are
+// the tools for checking (?scan, #sheet-...). The lecture slides and the real papers in s/ are shown everywhere.
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
 
@@ -200,8 +201,8 @@ let tab='notes';
 const CKB='<button type="button" class="ckbtn" popovertarget="ckp">COOKED ATTENTION SPAN</button>';
 const LEV=[['e','Easy'],['m','Medium'],['h','Exam style'],['x','Past exams']];
 let done=new Set(read('q',[])),miss=new Set(read('miss',[])),pos=read('pos',{}),skip={};
-// the questions of a topic, loaded when they are needed. PAST: real exam questions and papers, only where LOCAL is true
-const bank={},PAST=LOCAL?get('s/past.json').catch(()=>null):Promise.resolve(null);let past={past:[],real:[]},lev='e';
+// the questions of a topic, loaded when they are needed. PAST: real exam questions and papers
+const bank={},PAST=get('s/past.json').catch(()=>null);let past={past:[],real:[]},lev='e';
 PAST.then(p=>{if(p)past={past:p.past||[],real:p.real||[]}});
 const fill=k=>bank[k]||(bank[k]=get('q/'+k+'.json').then(a=>bank[k]=a).catch(()=>{delete bank[k];return null}));
 const Q=l=>l==='x'?past.past.filter(q=>q.topic===cur):(Array.isArray(bank[cur])?bank[cur]:[]).filter(q=>q.l===l);
@@ -273,7 +274,7 @@ const PLAY='<i aria-hidden="true"><svg width="22" height="24" viewBox="0 0 22 24
 const vids=(a,order)=>`<${order?'ol':'ul'} class="vid${order?' tl':''}">${a.map(([t,c,id])=>`<li><a href="${Y(id)}" target="_blank" rel="noopener" data-yt="${id}"><span class="th">${fig(T[cur].g)}<img src="${YT+id}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer">${PLAY}</span><b>${esc(t)}</b><small>${esc(c||'YouTube')}</small></a></li>`).join('')}</${order?'ol':'ul'}>`;
 // the lecture slides: s/<topic>.json lists them [page, title, address, width, height]
 const simg=([,t,s,w,h])=>`<button type="button" class="sim" aria-label="Enlarge this slide"><img src="${s}" width="${w||1200}" height="${h||675}" alt="Lecture slide: ${esc(t)}"></button>`;
-const SL={},spos={},slides=k=>LOCAL?SL[k]||(SL[k]=get('s/'+k+'.json').catch(()=>null)):Promise.resolve(null);
+const SL={},spos={},slides=k=>SL[k]||(SL[k]=get('s/'+k+'.json').catch(()=>null));
 async function deck(){
  const k=cur,L=await slides(k),E=$('deck');if(!E||cur!==k)return;
  document.querySelectorAll('.nt .pvw').forEach(b=>{const s=L?.find(x=>x[0]===+b.dataset.row);if(s)b.innerHTML=`<img src="${s[2]}" width="${s[3]||1200}" height="${s[4]||675}" alt="">`;else b.remove()});
@@ -286,7 +287,7 @@ async function slide(i){
  i=spos[k]=Math.max(0,Math.min(L.length-1,i));$('big').innerHTML=simg(L[i]);$('sn').textContent=i+1+' of '+L.length;
  $('deck').querySelectorAll('[data-sl]').forEach(b=>b.disabled=b.dataset.sl<0?!i:i===L.length-1);
  const o=$('deck').querySelector('ol');o.querySelectorAll('button').forEach((b,n)=>{if(n===i){b.setAttribute('aria-current','true');o.scrollTo({left:b.parentNode.offsetLeft-o.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})}else b.removeAttribute('aria-current')})}
-// recorded lectures: s/rec.json lists them per topic, with the chapters. Only on the student's own computer; elsewhere the page shows the YouTube videos
+// recorded lectures: s/rec.json lists them per topic, with the chapters. Only on a developer's own computer, where the files are; elsewhere the page shows the YouTube videos
 const REC=LOCAL?get('s/rec.json').catch(()=>null):Promise.resolve(null),hm=t=>{const h=Math.floor(t/3600),m=Math.floor(t%3600/60);return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(t%60).padStart(2,'0')};
 async function openVideos(){
  const k=cur,L=(await REC)?.[k],B=$('vb');if(!B||cur!==k)return;if(!L){B.innerHTML=TAB.vids();return}
@@ -301,14 +302,14 @@ async function openVideos(){
  B.onclick=e=>{const b=e.target.closest('[data-ch]');if(!b)return;const[i,j]=b.dataset.ch.split('.').map(Number);load(i,L[i].c[j][0],1);if(v.getBoundingClientRect().top<0)v.scrollIntoView({block:'center',behavior:'smooth'})}}
 const HS={sheet:'on the formula sheet',heart:'know by heart'};
 const TAB={
- notes:()=>`${T[cur].note?`<p class="note">${T[cur].note}</p>`:''}<dl class="nt">${T[cur].k.map(([a,b,s,h])=>`<div><dt>${a}</dt><dd>${b}${HS[h]?` <span class="hs">${HS[h]}</span>`:''}</dd>${LOCAL&&s?`<button type="button" class="pvw" data-row="${s}" aria-expanded="false" aria-label="Lecture slide for ${bare(a)}"></button>`:''}</div>`).join('')}</dl><div class="wo"><b class="h">Watch out</b>${T[cur].w.map(x=>`<p>${x}</p>`).join('')}</div><p class="nx"><a class="go" href="#${cur}-practise">Practise</a></p>${LOCAL?'<h2 class="sub">Lecture slides</h2><div id="deck"></div>':''}`,
+ notes:()=>`${T[cur].note?`<p class="note">${T[cur].note}</p>`:''}<dl class="nt">${T[cur].k.map(([a,b,s,h])=>`<div><dt>${a}</dt><dd>${b}${HS[h]?` <span class="hs">${HS[h]}</span>`:''}</dd>${s?`<button type="button" class="pvw" data-row="${s}" aria-expanded="false" aria-label="Lecture slide for ${bare(a)}"></button>`:''}</div>`).join('')}</dl><div class="wo"><b class="h">Watch out</b>${T[cur].w.map(x=>`<p>${x}</p>`).join('')}</div><p class="nx"><a class="go" href="#${cur}-practise">Practise</a></p><h2 class="sub">Lecture slides</h2><div id="deck"></div>`,
  videos:()=>'<div id="vb"></div>',
  vids:()=>vids(T[cur].v||[],1)+(T[cur].vl?.length?`<details class="fold"><summary>Longer lectures</summary>${vids(T[cur].vl)}</details>`:''),
  practise:()=>`<div class="lv" role="group" aria-label="Level">${LEV.map(([l,n])=>`<button data-f="${l}" aria-pressed="false" ${l==='x'?'hidden':''}>${n}<small>&nbsp;</small></button>`).join('')}</div><p class="mut" id="lvd"></p><div id="quiz" class="pl1"></div>${T[cur].book?`<details class="fold"><summary>${C.bookName||'In the book'}</summary>${T[cur].book}</details>`:''}`};
 function topic(){
  const n=T[cur],A=$('art'),tabs=[['notes','Notes'],['videos','Videos'],['practise','Practise']].filter(([k])=>k!=='videos'||n.v?.length);if(tab==='videos'&&!n.v?.length)tab='notes';A.className=col(n.g);
  A.innerHTML=`<div class="hd"><div>${n.lab?`<p>${n.lab}</p>`:''}<h1 tabindex="-1">${esc(n.t)}</h1></div><button class="kn" id="sb"></button></div><div class="ckr"><nav class="tabs" aria-label="Parts of this topic">${tabs.map(([k,t])=>`<a href="#${cur}${k==='notes'?'':'-'+k}" ${k===tab?'aria-current="page"':''}>${t}</a>`).join('')}</nav>${tab==='practise'?CKB:''}</div>${TAB[tab]()}`;
- mark();tex(A);if(tab==='practise')openQuiz();if(tab==='videos')openVideos();if(tab==='notes'&&LOCAL)deck()}
+ mark();tex(A);if(tab==='practise')openQuiz();if(tab==='videos')openVideos();if(tab==='notes')deck()}
 const mark=()=>{const b=$('sb');if(b){const on=solid.has(cur);b.innerHTML=on?tick+'Known':'Mark as known';b.setAttribute('aria-pressed',on)}};
 
 // ---- the exam pages: the question types, one type, the papers, one paper

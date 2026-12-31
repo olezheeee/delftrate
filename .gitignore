@@ -13,5 +13,8 @@ coverage/
 next-env.d.ts
 npm-debug.log*
 
-# Lecture slides and exam papers are not ours to share: they stay on a developer's own computer (content/resources/README.md).
-/public/practice/*/*/s/
+# The recorded lectures are too large for the repository: they stay on a developer's own computer (content/resources/README.md).
+/public/practice/*/*/s/rec/
+/public/practice/*/*/s/rec.json
+# Spare copies of the lecturers' pictures: the pages use prof1.webp and prof2.webp in their own folder.
+/public/practice/*/*/s/prof*.webp
