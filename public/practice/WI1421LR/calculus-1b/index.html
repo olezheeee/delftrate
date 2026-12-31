@@ -1111,7 +1111,7 @@ document.addEventListener('click',act);document.addEventListener('change',act);
 function tally(){let a=0,b=0;document.querySelectorAll('[data-f]').forEach(e=>{const k=Q(e.dataset.f),n=right(k);a+=n;b+=k.length;if(e.dataset.f==='x')e.hidden=!k.length;e.querySelector('small').textContent=n+' / '+k.length});prog[cur]=[a,b];save('calcmap-prog',JSON.stringify(prog))}
 function quiz(){
  const k=LEV.findIndex(x=>x[0]===lev),l=lev;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===lev));
- $('lvd').textContent=bank[cur]===null||!CHKS||cur!=='pre'&&!EXD?'Some questions didn’t load. Reload the page to try again.':'';
+ $('lvd').textContent=bank[cur]===null||!CHKS||cur!=='pre'&&(!EXD||EXD.nopast)?'Some questions didn’t load. Reload the page to try again.':'';
  play($('quiz'),cur+lev,()=>Q(l),{tick:tally,next:k<2||k===2&&QX().length?`<button class="btn on" data-f2="${LEV[k+1][0]}">Go to ${lvl(LEV[k+1][0])[1].toLowerCase()}</button>`:''});tally()}
 async function openQuiz(){
  const t=cur;if(!bank[t])bank[t]=await fetch('q/'+t+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>null);
@@ -1154,12 +1154,14 @@ const mark=()=>{const b=$('sb');if(b){const on=solid.has(cur);b.innerHTML=on?tic
 
 // the exam pages: the list of question types, one type, the list of papers, one paper
 let EX,mk='',score={};try{score=JSON.parse(load('calcmap-mock2','{}'))}catch(e){}
-const exam=()=>EX||(EX=chks.then(()=>fetch('q/exam.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(async d=>{
- // real papers, with their answers. Without them the exam pages still open; nothing is kept then, so the next visit tries again
- const p=await fetch('s/past.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>null);
+// q/exam.json is kept once it has loaded. The real papers, with their answers: without them the exam pages still open,
+// and every visit tries them again
+let PP;
+const exam=()=>(EX||(EX=chks.then(()=>fetch('q/exam.json')).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{EX=null;return null}))).then(async d=>{
+ if(!d)return null;
+ const p=await (PP||(PP=fetch('s/past.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{PP=null;return null})));
  if(p&&CHKS)Object.assign(CHKS.exam,p.keys);
- if(!p)EX=null;
- return EXD={...d,past:p?p.past:[],real:p?p.real:[]}}).catch(()=>{EX=null;return null}));
+ return EXD={...d,past:p?p.past:[],real:p?p.real:[],nopast:!p}});
 const show=a=>`<details><summary></summary><div class="ans">${a[1]}${box(a[2])}</div></details>`;
 const xAll=(E,k)=>[...E.past.filter(p=>p[0]===k).map(p=>xi(k,p.slice(2),p[1])),...E.drill[k].map(z=>xi(k,z))];
 // how many real exam questions there were of each type, 2013 to 2024
@@ -1260,7 +1262,7 @@ function scan(done){
  tick();p.focus({preventScroll:true})}
 function xPapers(E,fresh){
  const P=papers(E),li=c=>`<div class="plist"><ul class="rows">${P.filter(p=>p[0][0]===c).map(p=>`<li><a href="#exam-${p[0]}"><b>${p[1]}</b><span class="p">${started(p[0])?grade(p[0]):p[3].length+' questions'}</span></a></li>`).join('')}</ul></div>`;
- $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">2 hours, 45 points, no calculator.</p>`+`<div id="pred"${fresh?' class="fresh"':''}>${scanned?li('p'):scanCard()}</div>`+(E.real.length?`<h2 class="sub">Real papers</h2>`+li('r'):'');
+ $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">2 hours, 45 points, no calculator.</p>`+`<div id="pred"${fresh?' class="fresh"':''}>${scanned?li('p'):scanCard()}</div>`+(E.real.length?`<h2 class="sub">Real papers</h2>`+li('r'):E.nopast?'<p class="mut msg">The real papers didn’t load. Reload the page to try again.</p>':'');
  if(fresh)$('pred').querySelector('a').focus({preventScroll:true});
  if(!scanned)$('scan').onclick=()=>scan(()=>xPapers(E,1))}
 function xMock(E){

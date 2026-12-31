@@ -262,7 +262,7 @@ document.addEventListener('click',act);document.addEventListener('change',act);
 function tally(){let a=0,b=0;document.querySelectorAll('[data-f]').forEach(e=>{const k=Q(e.dataset.f),n=right(k);a+=n;b+=k.length;e.hidden=!k.length;e.querySelector('small').textContent=n+' / '+k.length});prog[cur]=[a,b];keep('prog',prog)}
 function quiz(){
  const l=lev,has=LEV.filter(x=>Q(x[0]).length),nx=has[has.findIndex(x=>x[0]===l)+1];document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===lev));
- $('lvd').textContent=bank[cur]?'':'Some questions didn’t load. Reload the page to try again.';
+ $('lvd').textContent=bank[cur]&&PASTP?'':'Some questions didn’t load. Reload the page to try again.';
  play($('quiz'),cur+lev,()=>Q(l),{tick:tally,next:nx?`<button class="btn on" data-f2="${nx[0]}">Go to ${nx[1].toLowerCase()}</button>`:''});tally()}
 async function openQuiz(){
  const t=cur;await Promise.all([fill(t),PAST()]);if(cur!==t||tab!=='practise'||!$('quiz'))return;
@@ -314,8 +314,8 @@ const mark=()=>{const b=$('sb');if(b){const on=solid.has(cur);b.innerHTML=on?tic
 
 // ---- the exam pages: the question types, one type, the papers, one paper
 let EX,EXD,mk='',score=read('score',{});
-// without the real papers the exam pages still open; nothing is kept then, so the next visit tries the papers again
-const exam=()=>EX||(EX=Promise.all([get('q/exam.json'),PAST()]).then(([d,p])=>{if(!p)EX=null;return EXD=d}).catch(()=>{EX=null;return null}));
+// q/exam.json is kept once it has loaded. Without the real papers the exam pages still open, and every visit tries the papers again (PAST)
+const exam=()=>(EX||(EX=get('q/exam.json').catch(()=>{EX=null;return null}))).then(d=>d?PAST().then(()=>EXD=d):null);
 const ty=k=>C.types.find(t=>t.id===k),tops=t=>[t.topic,...(t.also||[])];
 const everything=()=>Promise.all(ids.map(fill));
 // every question of a type: the real ones first
@@ -414,7 +414,7 @@ function scan(done){
  tick();p.focus({preventScroll:true})}
 function xPapers(E,fresh){
  const P=papers(E),li=c=>`<div class="plist"><ul class="rows">${P.filter(p=>p[0][0]===c).map(p=>`<li><a href="#exam-${p[0]}"><b>${p[1]}</b><span class="p">${started(p[0])?grade(p[0]):allQ(p[2]).length+' questions'}</span></a></li>`).join('')}</ul></div>`;
- $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">${C.exam.line}</p>${C.exam.note?`<p class="note">${C.exam.note}</p>`:''}<div id="pred"${fresh?' class="fresh"':''}>${scanned?li('p'):scanCard()}</div>`+(past.real.length?`<h2 class="sub">${C.exam.realName||'Real papers'}</h2>`+li('r'):'');
+ $('v-exam').innerHTML=xTabs(1)+`<p class="mut msg">${C.exam.line}</p>${C.exam.note?`<p class="note">${C.exam.note}</p>`:''}<div id="pred"${fresh?' class="fresh"':''}>${scanned?li('p'):scanCard()}</div>`+(past.real.length?`<h2 class="sub">${C.exam.realName||'Real papers'}</h2>`+li('r'):PASTP?'':'<p class="mut msg">The real exams didn’t load. Reload the page to try again.</p>');
  if(fresh)$('pred').querySelector('a').focus({preventScroll:true});
  if(!scanned)$('scan').onclick=()=>scan(()=>xPapers(E,1))}
 const PV={};
